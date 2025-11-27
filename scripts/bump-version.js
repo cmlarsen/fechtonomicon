@@ -71,6 +71,52 @@ rl.question('Select an option (1-4): ', (answer) => {
 
   console.log(`Updated version to ${newVersion}, iOS build to ${newBuildNumber}, Android versionCode to ${newVersionCode}`);
 
+  // Update Info.plist
+  const infoPlistPath = path.join(__dirname, '..', 'ios', 'fechtonomicon', 'Info.plist');
+  if (fs.existsSync(infoPlistPath)) {
+    let infoPlistContent = fs.readFileSync(infoPlistPath, 'utf8');
+
+    // Update CFBundleShortVersionString
+    infoPlistContent = infoPlistContent.replace(
+      /(<key>CFBundleShortVersionString<\/key>\s*<string>)[^<]+(<\/string>)/,
+      `$1${newVersion}$2`
+    );
+
+    // Update CFBundleVersion
+    infoPlistContent = infoPlistContent.replace(
+      /(<key>CFBundleVersion<\/key>\s*<string>)[^<]+(<\/string>)/,
+      `$1${newBuildNumber}$2`
+    );
+
+    fs.writeFileSync(infoPlistPath, infoPlistContent);
+    console.log(`Updated Info.plist version to ${newVersion} and build to ${newBuildNumber}`);
+  } else {
+    console.warn('Warning: Info.plist not found, skipping native version update.');
+  }
+
+  // Update project.pbxproj (MARKETING_VERSION and CURRENT_PROJECT_VERSION)
+  const pbxprojPath = path.join(__dirname, '..', 'ios', 'fechtonomicon.xcodeproj', 'project.pbxproj');
+  if (fs.existsSync(pbxprojPath)) {
+    let pbxprojContent = fs.readFileSync(pbxprojPath, 'utf8');
+
+    // Update MARKETING_VERSION (Version)
+    pbxprojContent = pbxprojContent.replace(
+      /(MARKETING_VERSION = )[\d\.]+;/g,
+      `$1${newVersion};`
+    );
+
+    // Update CURRENT_PROJECT_VERSION (Build)
+    pbxprojContent = pbxprojContent.replace(
+      /(CURRENT_PROJECT_VERSION = )[\d]+;/g,
+      `$1${newBuildNumber};`
+    );
+
+    fs.writeFileSync(pbxprojPath, pbxprojContent);
+    console.log(`Updated project.pbxproj MARKETING_VERSION to ${newVersion} and CURRENT_PROJECT_VERSION to ${newBuildNumber}`);
+  } else {
+    console.warn('Warning: project.pbxproj not found, skipping Xcode project update.');
+  }
+
   // Commit changes
   try {
     execSync(`git commit -am "bump version to ${newVersion}"`);

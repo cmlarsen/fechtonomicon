@@ -9,9 +9,9 @@ echo "🍎 Building iOS app for production..."
 echo "📦 This will create a build for App Store submission"
 echo ""
 
-# Auto-increment iOS build number
-echo "🔢 Incrementing iOS build number..."
-node scripts/increment-ios-build-number.js
+# Auto-increment iOS build number (Handled by bump-version.js)
+# echo "🔢 Incrementing iOS build number..."
+# node scripts/increment-ios-build-number.js
 echo ""
 
 # Check if EAS CLI is installed
