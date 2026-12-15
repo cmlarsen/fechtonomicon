@@ -1,0 +1,24 @@
+# This repository is public. Scans, saved web pages, renders and Blender files stay on this machine.
+.venv/
+__pycache__/
+*.blend
+*.blend1
+*.log
+renders/
+overlay.png
+refs/
+meyer/research/plates/
+meyer/research/figures/
+meyer/research/text/
+fiore/research/pages/
+fiore/research/figures/
+fiore/research/text/
+meyer/qa/img/
+meyer/qa/views/
+meyer/qa/index.html
+Meyer_*.jpg
+archive_robot/*.png
+archive_robot/*.jpg
+archive_robot/*.zip
+meyer/research/scripts/
+fiore/research/scripts/

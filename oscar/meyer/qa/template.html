@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Oscar pose review</title>
+<meta name="claude:search" content="A review sheet for a poseable lay figure with a longsword, set in guards and plays from Joachim Meyer and Fiore dei Liberi. Each row shows the historical picture beside the 3D render, with other views, known doubts, a verdict and a notes box that saves as you type. Notes can be copied or downloaded. Also: pose QA, side-by-side comparison, HEMA guard checklist.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a1a);--ink:light-dark(#122020,#eaf1ef);--dim:light-dark(#4d5f5e,#9fb3b0);--band:light-dark(#0e4a49,#0a3534);--gold:#f3bd1d;--line:light-dark(#cfd9d7,#25403e);--soft:light-dark(#eef4f2,#132827);--pic:#d9cfbb;--bad:light-dark(#b3261e,#ff8a7d);--ok:light-dark(#1b6b4a,#79d6a8);--fix:light-dark(#8a5a00,#f3bd1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding:0 16px}
+header{background:var(--band);color:#fff}
+header .w{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:28px;align-items:center;padding-block:26px}
+h1{font:600 clamp(38px,6vw,56px)/1 "Grenze Gotisch",serif;margin:0 0 12px}
+header p{margin:0 0 10px;max-width:56ch}
+header .duo{display:grid;grid-template-columns:1fr 1fr;gap:6px}header img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--pic)}
+nav{position:sticky;top:0;z-index:5;background:var(--gold);color:#122020}
+nav .w{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-block:8px}
+nav b{margin-right:auto}
+button,select,textarea{font:inherit;font-size:16px;color:inherit}
+button,select{min-height:44px;padding:0 14px;border:1.5px solid currentColor;background:transparent;border-radius:4px;cursor:pointer}
+nav select{background:#fff;color:#122020}nav .go{background:#0e4a49;color:#fff;border-color:#0e4a49;font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}nav :focus-visible{outline-color:#0e4a49}
+h2{font:600 36px/1.05 "Grenze Gotisch",serif;margin:44px 0 4px}h2+p{margin:0 0 6px;color:var(--dim);max-width:70ch}
+article{border-top:3px solid var(--ink);margin-top:22px;padding:12px 0 22px}
+h3{font-size:25px;line-height:1.15;margin:0;font-weight:800}h3 span{font-weight:400;color:var(--dim);font-size:19px}
+.meta{margin:2px 0 10px;color:var(--dim)}.meta a{color:inherit}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+figure{margin:0}figure>button{display:block;width:100%;padding:0;border:0;border-radius:0;background:var(--pic)}
+figure img{width:100%;height:clamp(230px,40vw,500px);object-fit:contain;display:block}
+figcaption{font-size:15px;color:var(--dim);padding-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:50px}
+.v button{min-height:44px;padding:0 11px;font-size:15px;border-color:var(--line);color:var(--ink)}.v button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 26px;margin-top:8px}.txt p{margin:0 0 8px;max-width:66ch}
+.txt q{font-style:italic}
+.doubt{background:var(--soft);padding:10px 12px}
+fieldset{border:0;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:700;padding:0 0 4px}
+label.r{display:inline-flex;align-items:center;min-height:44px;border:1.5px solid var(--line);border-radius:4px;padding:0 14px;cursor:pointer}
+label.r input{accent-color:var(--band);width:18px;height:18px;margin:0 8px 0 0}
+label.r:has(:checked){border-color:var(--ink);font-weight:700}
+textarea{width:100%;min-height:96px;padding:10px;border:1.5px solid var(--dim);border-radius:4px;background:var(--bg);resize:vertical;display:block}
+.st{font-size:15px;color:var(--dim);min-height:24px}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;margin:0;padding:0;background:#0c1a1a;color:#fff;overflow:auto}dialog img{display:block;margin:auto;max-width:100%;max-height:calc(100dvh - 60px)}dialog.big img{max-width:none;max-height:none}
+dialog div{position:sticky;top:0;left:0;display:flex;gap:8px;padding:8px;background:#0c1a1a;align-items:center}dialog button{color:#fff}dialog span{margin-right:auto}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:520px;background:#122020;color:#fff;padding:12px 16px;border-radius:4px;z-index:9}#msg:empty{display:none}
+#out{width:100%;height:45vh;margin-top:12px}
+footer{background:var(--band);color:#fff;margin-top:40px}footer .w{padding-block:26px}footer li{margin-bottom:6px;max-width:80ch}footer h2{margin-top:0}
+@media(max-width:720px){header .w{grid-template-columns:1fr}.txt{grid-template-columns:1fr}nav b{width:100%;font-size:15px}nav .w{gap:4px 6px;padding-block:6px}nav select{flex:1 1 0;padding:0 6px}nav button{padding:0 10px}}
+@media(max-width:520px){.pics{grid-template-columns:1fr}figure img{height:auto;max-height:78vw}figcaption{min-height:0}}
+</style></head><body>
+<header><div class="w"><div><h1>Oscar pose review</h1>
+<p><strong id="count"></strong> Each has the historical picture on the left and Oscar on the right, from the same side.</p>
+<p>Mark each one and write what is wrong. Notes save as you type. When you are done, tell Claude to read your notes, or use Copy notes and paste them into the chat.</p></div>
+<div class="duo"><img src="HERO_S" alt="Source picture"><img src="HERO_R" alt="Render of the same pose"></div></div></header>
+<nav><div class="w"><b id="prog" aria-live="polite"></b>
+<select id="sec" aria-label="Go to section"></select>
+<select id="flt" aria-label="Show"><option value="all">Show all</option><option value="open">Not reviewed yet</option><option value="noted">With notes or fixes</option></select>
+<button id="dl" hidden>Download</button><button id="cp" class="go">Copy notes</button></div></nav>
+<main class="w" id="main"></main>
+<footer><div class="w"><h2>Left out, and why</h2><ul id="left"></ul></div></footer>
+<dialog id="zoom"><div><span id="zt"></span><button id="zs">Full size</button><button id="zc">Close</button></div><img id="zi" alt=""></dialog>
+<div id="msg" role="status"></div>
+<script type="application/json" id="data">DATA</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const V=[['good','Good'],['fix','Small fix'],['wrong','Wrong'],['drop','Leave out']],LBL=Object.fromEntries(V);
+const all=D.groups.flatMap(g=>g.items),S={},KEY='oscar-qa-1';let db=null,ready=false;
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in o)S[k]=o[k]}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+$('count').textContent=D.headline;
+$('main').innerHTML=D.groups.map((g,i)=>`<section id="s${i}"><h2>${E(g.name)}</h2><p>${E(g.intro)}</p>${g.items.map(p=>`<article id="p-${p.id}" data-id="${p.id}"><h3>${E(p.name)} <span>${E(p.en)}</span></h3><p class="meta">${p.link?`<a href="${E(p.link)}" target="_blank" rel="noopener">${E(p.source)}</a>`:E(p.source)}</p>
+<div class="pics"><figure><button data-z aria-label="Enlarge source"><img loading="lazy" src="${p.src}" alt="${E(p.name)}, source picture"></button><figcaption>Source</figcaption></figure>
+<figure><button data-z aria-label="Enlarge render"><img loading="lazy" src="${p.views[0][1]}" alt="${E(p.name)}, Oscar"></button><figcaption class="v">${p.views.map((v,j)=>`<button data-v="${v[1]}" aria-pressed="${!j}">${E(v[0])}</button>`).join('')}</figcaption></figure></div>
+<div class="txt"><div><p>${E(p.text)}</p>${p.quote?`<p><q lang="${p.lang}">${E(p.quote)}</q></p>`:''}${p.doubt?`<p class="doubt"><strong>My doubts:</strong> ${E(p.doubt)}</p>`:''}</div>
+<div><fieldset><legend>Your verdict</legend>${V.map(v=>`<label class="r"><input type="radio" name="v-${p.id}" value="${v[0]}">${v[1]}</label>`).join('')}</fieldset><label for="n-${p.id}"><strong>Notes</strong></label><textarea id="n-${p.id}" placeholder="What should change?"></textarea><div class="st" id="t-${p.id}"></div></div></div></article>`).join('')}</section>`).join('');
+$('left').innerHTML=D.left.map(x=>`<li>${E(x)}</li>`).join('');
+$('sec').innerHTML='<option value="">Go to section</option>'+D.groups.map((g,i)=>`<option value="s${i}">${E(g.name)}</option>`).join('');
+$('sec').onchange=e=>{const s=e.target.value;if(s)$(s).scrollIntoView();e.target.value=''};
+const has=s=>s&&(s.verdict||(s.note||'').trim());
+const prog=()=>{$('prog').textContent=all.filter(p=>has(S[p.id])).length+' of '+all.length+' reviewed'};
+const paint=id=>{const s=S[id]||{},t=$('n-'+id);if(document.activeElement!==t&&t.value!==(s.note||''))t.value=s.note||'';document.querySelectorAll(`[name="v-${id}"]`).forEach(r=>r.checked=r.value===s.verdict)};
+const filt=()=>{const f=$('flt').value;document.querySelectorAll('article').forEach(a=>{const s=S[a.dataset.id];a.hidden=f==='open'?!!has(s):f==='noted'?!(s&&((s.note||'').trim()||(s.verdict&&s.verdict!=='good'))):false})};
+$('flt').onchange=filt;
+const tm={},busy={},st=(id,m)=>$('t-'+id).textContent=m;
+async function push(id){if(!db||!ready)return;if(busy[id]){busy[id]=2;return}busy[id]=1;const sent=JSON.stringify(S[id]);
+ try{await db.doc('qa/'+id).set(JSON.parse(sent));if(JSON.stringify(S[id])===sent){S[id].saved=1;keep();st(id,'Saved')}}catch(e){st(id,'Kept in this browser only. Use Copy notes to be safe.')}
+ const again=busy[id]===2;busy[id]=0;if(again)push(id)}
+function change(id,f){S[id]={verdict:'',note:'',...S[id],...f,at:new Date().toISOString()};delete S[id].saved;keep();prog();st(id,db&&ready?'Saving…':'Kept in this browser');clearTimeout(tm[id]);tm[id]=setTimeout(()=>push(id),700)}
+$('main').addEventListener('input',e=>{const a=e.target.closest('article');if(!a)return;const id=a.dataset.id;if(e.target.matches('textarea'))change(id,{note:e.target.value});else if(e.target.type==='radio')change(id,{verdict:e.target.value})});
+// the four extra views of a pose travel in one file, views/<pose>.json; opened from disk the single pictures are used
+const packs={};async function show(img,src){img.dataset.want=src;const m=src.match(/^img\/(.+)_([lrkh])\.jpg$/);let u=src;
+ if(m){try{const P=await(packs[m[1]]??=fetch('views/'+m[1]+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}));u=P[m[2]]||src}catch{delete packs[m[1]]}}
+ if(img.dataset.want===src)img.src=u}
+$('main').addEventListener('click',e=>{const v=e.target.closest('[data-v]'),z=e.target.closest('[data-z]');
+ if(v){const f=v.closest('figure');show(f.querySelector('img'),v.dataset.v);f.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b===v))}
+ if(z){const i=z.querySelector('img');$('zi').src=i.src;$('zi').alt=$('zt').textContent=i.alt;$('zoom').className='';$('zoom').showModal()}});
+$('zc').onclick=()=>$('zoom').close();$('zs').onclick=()=>$('zoom').classList.toggle('big');
+let mt;const say=m=>{$('msg').textContent=m;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',5000)};
+const text=()=>{const L=['# Oscar pose review, notes',''];for(const g of D.groups)for(const p of g.items){const s=S[p.id];if(has(s))L.push(`## ${p.name} [${p.id}]`,`Verdict: ${LBL[s.verdict]||'none'}`,(s.note||'').trim(),'')}L.push(`Not reviewed: ${all.filter(p=>!has(S[p.id])).map(p=>p.id).join(', ')||'none'}`);return L.join('\n')};
+$('cp').onclick=async()=>{const t=text();try{await navigator.clipboard.writeText(t);say('Notes copied. Paste them into the chat with Claude.')}catch{let o=$('out');if(!o){o=document.createElement('textarea');o.id='out';o.readOnly=true;o.setAttribute('aria-label','Your notes');$('main').prepend(o)}o.value=t;o.scrollIntoView();o.focus();o.select();say('Copying was blocked. The notes are in the box: copy them from there.')}};
+all.forEach(p=>paint(p.id));prog();
+(async()=>{const c=window.claude;if(!c)return;
+ c.use('downloads').then(d=>{if(!d)return;$('dl').hidden=false;$('dl').onclick=async()=>{try{await d.save({filename:'oscar-pose-notes.md',data:text()})}catch{say('Nothing was downloaded. Copy notes works too.')}}}).catch(()=>{});
+ db=await c.use('db').catch(()=>null);if(!db)return;
+ db.collection('qa').onSnapshot(q=>{for(const d of q.docs){const r=d.data(),l=S[d.id];if(!$('n-'+d.id))continue;if(l&&!l.saved&&(l.at||'')>(r.at||''))continue;if(busy[d.id])continue;S[d.id]={...r,saved:1};paint(d.id);st(d.id,'Saved')}
+  if(!ready&&!(q.metadata&&q.metadata.fromCache)){ready=true;for(const k in S)if(!S[k].saved&&has(S[k])&&$('n-'+k))push(k)}keep();prog()},()=>say('Saving online is not available. Notes stay in this browser: use Copy notes.'))})();
+}</script></body></html>
