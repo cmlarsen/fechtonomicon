@@ -37,6 +37,7 @@ Frames are clip frames (30 per second). A man is `A` (does the strike; tan) or `
 | `A.edge` | [[f0,f1,[x,y,z]]]: direction of the true edge; x right, y away from the camera, z up |
 | `A.yaw` | {"frame":deg}: only if the turn of the body is wrong: 0 = chest to the camera, 90 = facing right, -90 = left, 180 = back to the camera |
 | `A.feetfree` | [[f0,f1]]: the feet may stand in line or crossed here; otherwise the left foot stays at least 10 cm to the left of the right one, seen along the line to the opponent |
+| `A.footR`, `A.footL` | {"frame":m}: first guess for the depth of the foot, in metres, minus = toward the camera; straight lines between the marks, held before the first and after the last. The pelvis then starts midway between the feet. Only a start: the fit moves the feet on from there. Needed where a foot steps far toward or away from the camera and the fit leaves it 20 cm or more too high or too low in the picture. Give `A.feetfree` as well if the feet come into line or cross |
 | `A.plantedR/L`, `A.movingR/L` | [[f0,f1]]: correct the automatic foot contact |
 | `front` | [[f0,f1,"A.forearmL","A.head"]]: where the two cross in the picture, the first is nearer the camera. Parts: upperarmR/L, forearmR/L, handR/L, head, neck, chest, blade, grip, thighR/L. **Write one for every arm that crosses a head, chest or other arm** |
 | `nodepth` | [[f0,f1,"B"]]: the second model is wrong about this man (it often swaps the near and the far arm of a man seen from the side) |
