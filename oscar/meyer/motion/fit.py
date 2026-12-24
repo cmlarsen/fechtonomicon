@@ -105,7 +105,7 @@ def fit(name,iters=1100,verbose=True):
     M=lambda m,k,d=None:sp.get(m,{}).get(k,d)
     opp=np.zeros((T,n))
     for i in range(n): opp[:,i]=np.sign(K[:,1-i,19,0]-K[:,i,19,0]) if n==2 else sp.get('opp',1)
-    grips=[[Grip(M(m,'gripR','handshake'),'R'),Grip(M(m,'gripL','pommel'),'L')] for m in men]
+    grips=[[Grip(M(m,'gripR','handshake'),'R'),Grip('loose' if M(m,'looseL',[]) else M(m,'gripL','pommel'),'L')] for m in men]
     bl=B.copy(); bw=np.where(B[:,:,4]>.3,np.clip(B[:,:,4],0,1),0.); tw=bw*.25; cx=np.zeros((T,n,2)); cw=np.zeros((T,n)); dv=np.zeros((T,n)); dw=np.zeros((T,n))
     for i,m in enumerate(men):
         for a,b in rg(M(m,'noblade',[])): bw[a:b+1,i]=0; tw[a:b+1,i]=0
@@ -165,6 +165,7 @@ def fit(name,iters=1100,verbose=True):
     cuts=[[(a,b,e) for a,b,e in rg(M(m,'cut',[]))] for m in men]; edges=[[(a,b,unit(V(*map(float,v)))) for a,b,v in rg(M(m,'edge',[]))] for m in men]
     auto=[sp.get(m,{}).get('auto_long',m=='B') and not cuts[i] for i,m in enumerate(men)]
     apart=torch.stack([1-mask(T,rg(M(m,'feetfree',[]))) for m in men],1)
+    loose=torch.stack([mask(T,rg(M(m,'looseL',[]))) for m in men],1)
     p={a:b.clone().requires_grad_(True) for a,b in p.items()}; opt=torch.optim.Adam([dict(params=[p[a] for a in p],lr=.02),dict(params=[cam.p],lr=.004)]); rho=lambda x:((1+x*x).sqrt()-1)*2
     def loss(stage,p=p,PF=None):
         r=fk_all(p); L={}
@@ -191,10 +192,10 @@ def fit(name,iters=1100,verbose=True):
         side=torch.stack([0*opp,opp,0*opp],-1); add('body',pos(.10-((r['anL']-r['anR'])*side).sum(-1))**2*apart,5)
         for i,(s,sg) in enumerate((('R',-1),('L',1))):
             add('reach',r['ov'+s]**2,250); add('reach',r['kov'+s]**2,200); fl,dv_,pr_,al=wrist(r,s,sg)
-            add('wrist',fl**2,1.2); add('wrist',pos(fl.abs()-rad(35))**2,10); add('wrist',(dv_-rad(6))**2,1.2); add('wrist',pos(dv_-rad(36))**2+pos(-rad(18)-dv_)**2,12); sn_=cross(unit(r['el'+s]-r['sh'+s]),unit(r['wr'+s]-r['el'+s])).norm(dim=-1); add('wrist',pr_**2*sn_,.6); add('wrist',pos(pr_.abs()-rad(75))**2*sn_,3); add('wrist',pos(.3-al)**2,8)
+            lz=loose*i; add('wrist',fl**2*(1-.8*lz),1.2); add('wrist',pos(fl.abs()-rad(35)-rad(20)*lz)**2,10); add('wrist',(dv_-rad(6))**2*(1-.8*lz),1.2); add('wrist',pos(dv_-rad(36))**2+pos(-rad(18)-rad(14)*lz-dv_)**2,12); sn_=cross(unit(r['el'+s]-r['sh'+s]),unit(r['wr'+s]-r['el'+s])).norm(dim=-1); add('wrist',pr_**2*sn_,.6); add('wrist',pos(pr_.abs()-rad(75))**2*sn_,3); add('wrist',pos(.3-al)**2,8)
             over=overarm(*shoulder(r,s,sg)); add('shoulder',over[0]**2+over[1]**2,16); add('shoulder',over[0]+over[1],1.5); add('shoulder',over[2]**2,7); add('shoulder',over[3]**2,14)
-            g=[grips[j][i].g for j in range(n)]; fr=torch.tensor([1. if x=='pommel' else 0. for x in g]); ph=p['phi'][...,i]; add('wrist',(2*(ph/2).sin())**2*fr,.5); add('wrist',(ph**2*9+pos(ph.abs()-rad(15))**2*100)*(1-fr))
-            lo_,hi_=hands[0][i],hands[1][i]; td=torch.rad2deg(p['tau'][...,i]); add('wrist',(pos(td-hi_)+pos(lo_-td))**2,.4); add('wrist',(p['tau'][...,i]-rad(30))**2,1.5)
+            g=[grips[j][i].g for j in range(n)]; fr=torch.tensor([1. if x in('pommel','loose') else 0. for x in g]); ph=p['phi'][...,i]; add('wrist',(2*(ph/2).sin())**2*fr,.5); add('wrist',(ph**2*9+pos(ph.abs()-rad(15))**2*100)*(1-fr))
+            lo_,hi_=hands[0][i],hands[1][i]; td=torch.rad2deg(p['tau'][...,i]); lo_=torch.where((lz<1)&torch.tensor([x=='loose' for x in g]),torch.tensor(float(gu.RANGE['pommel'][1]),dtype=lo_.dtype),lo_) if i else lo_; add('wrist',(pos(td-hi_)+pos(lo_-td))**2,.4); add('wrist',(p['tau'][...,i]-rad(30))**2*(1-.95*lz),1.5)
             add('body',p['eth'][...,i]**2,.25); add('body',p['kth'][...,i]**2,2.); add('body',pos(p['kth'][...,i].abs()-.6)**2,10)
             pf=-r['Rpel'][...,1]; a=torch.atan2(pf[...,0],-pf[...,1]); dd=sg*(p['fy'][...,i]-a); dd=torch.atan2(dd.sin(),dd.cos()); add('body',(dd-rad(22))**2,.8); add('body',pos(dd-rad(85))**2+pos(-rad(20)-dd)**2,8)
             pl=plant[...,i]; add('feet',p['air'][...,i]**2*(pl*900+4)); add('feet',pos(-p['air'][...,i])**2,60); lf=p['lf'][...,i]; add('feet',lf**2,1.5); add('feet',pos(lf-rad(60))**2+pos(-rad(25)-lf)**2,20)
