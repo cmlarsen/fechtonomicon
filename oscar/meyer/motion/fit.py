@@ -5,6 +5,7 @@ import torch
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 from body import *
 import gripuse as gu
+from lean import PARTS
 from track import WORK,FPS,spec
 """fit.py NAME ... : Oscar's skeleton through time, fitted to the tracked joints and blades of a clip. Both men and all frames are solved together."""
 torch.set_num_threads(4); D=torch.float32; X,Y,Z=torch.eye(3); rad=math.radians
@@ -170,6 +171,7 @@ def fit(name,iters=1100,verbose=True):
         lk=torch.stack([opp,-0*opp,-.05+0*opp],-1); add('body',(-r['Rhead'][...,1]-unit(lk)).pow(2).sum(-1),1.5); add('body',pos(p['hd'][...,0].abs()-rad(78))**2,10); add('body',pos(p['hd'][...,1].abs()-.5)**2+.1*p['hd'][...,1]**2,8)
         for a,b,k_,j,w in(('elR','shR',8,6,1.3),('elL','shL',7,5,1.3),('wrR','shR',10,6,1.),('wrL','shL',9,5,1.),('shL','shR',5,6,1.),('elL','elR',7,8,.7)): add('depth',rho((r[a][...,1]-r[b][...,1]-dzT[:,:,k_]+dzT[:,:,j])/.09)*torch.minimum(dcT[:,:,k_],dcT[:,:,j]),w*sp.get('depthw',.7))
         for a,b,(i,u),(j,v) in front: o,gap=order(r,u,i,v,j); add('order',pos(o[a:b+1]+gap),9.); add('order',pos(o[a:b+1]+gap)**2,20.); PF is not None and PF[a:b+1,i].add_(81*pos(o[a:b+1]+gap)+400*pos(o[a:b+1]+gap)**2)
+        com=sum(w*(r[a]+r[b])/2 for a,b,w in PARTS)[...,:2]/sum(w for *_,w in PARTS); fA,fB=[(r['an'+s]*.45+r['to'+s]*.55)[...,:2] for s in 'RL']; u=fB-fA; t_=((com-fA)*u).sum(-1)/(u*u).sum(-1).clamp(1e-3); off=(com-fA-u*t_.clamp(0,1)[...,None]).pow(2).sum(-1).add(1e-8).sqrt(); add('balance',pos(off-.05)**2*(.3+.7*plant[...,0]*plant[...,1]),sp.get('balance',14))
         side=torch.stack([0*opp,opp,0*opp],-1); add('body',pos(.10-((r['anL']-r['anR'])*side).sum(-1))**2,5)
         for i,(s,sg) in enumerate((('R',-1),('L',1))):
             add('reach',r['ov'+s]**2,250); add('reach',r['kov'+s]**2,200); fl,dv_,pr_,al=wrist(r,s,sg)

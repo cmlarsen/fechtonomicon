@@ -16,6 +16,7 @@ Python: `uv venv --python 3.12 ../../.venv` with `../../requirements.txt` and `o
 | `./m go NAME 0,20,40` | fit (about 25 s), then `look.jpg`: the video beside Oscar from the front, left, behind, and along the line to the opponent. **These frame numbers count from the start of `trim`**; the yellow numbers on the sheet are clip frames |
 | `./m depth NAME` | `depth.npz`: distance of each joint from the camera, from a second model (10 s; once per clip, after `track`, **before `fit`**) |
 | `./m arms NAME 0,7,14,20` | `arms.jpg`: each man close up, the video, then Oscar from the camera, from his two sides, from behind and from above. **Read every row before calling a motion done.** Frames count from the start of `trim` |
+| `./m lean NAME ...` | how far each man's centre of mass is from the line between his feet; a guard, a bind or an end pose should stay under about 12 cm |
 | `./m wr NAME` | wrist angles over time |
 
 ## The spec
@@ -39,6 +40,7 @@ Frames are clip frames (30 per second). A man is `A` (does the strike; tan) or `
 | `front` | [[f0,f1,"A.forearmL","A.head"]]: where the two cross in the picture, the first is nearer the camera. Parts: upperarmR/L, forearmR/L, handR/L, head, neck, chest, blade, grip, thighR/L. **Write one for every arm that crosses a head, chest or other arm** |
 | `nodepth` | [[f0,f1,"B"]]: the second model is wrong about this man (it often swaps the near and the far arm of a man seen from the side) |
 | `depthw` | 0.7; weight of the second model |
+| `balance` | 14; pulls the centre of mass over the feet, less while a foot moves |
 | `smooth` | 1; larger = calmer |
 | `azimuth` | camera angle of the film, -18; choose the side that shows the action |
 
