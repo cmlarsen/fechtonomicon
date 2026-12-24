@@ -168,6 +168,9 @@ def fit(name,iters=1100,verbose=True):
     cuts=[[(a,b,e) for a,b,e in rg(M(m,'cut',[]))] for m in men]; edges=[[(a,b,unit(V(*map(float,v)))) for a,b,v in rg(M(m,'edge',[]))] for m in men]
     auto=[sp.get(m,{}).get('auto_long',m=='B') and not cuts[i] for i,m in enumerate(men)]
     apart=torch.stack([1-mask(T,rg(M(m,'feetfree',[]))) for m in men],1)
+    bowed=torch.full((T,n),12.)
+    for i,m in enumerate(men):
+        for a,b,d in rg(M(m,'bow',[])): bowed[a:b+1,i]=d
     loose=torch.stack([mask(T,rg(M(m,'looseL',[]))) for m in men],1)
     p={a:b.clone().requires_grad_(True) for a,b in p.items()}; opt=torch.optim.Adam([dict(params=[p[a] for a in p],lr=.02),dict(params=[cam.p],lr=.004)]); rho=lambda x:((1+x*x).sqrt()-1)*2
     def loss(stage,p=p,PF=None):
@@ -188,7 +191,7 @@ def fit(name,iters=1100,verbose=True):
         for i,w,mx in((0,4,25),(1,2.5,20),(2,1.6,42)): add('body',p['sp'][...,i]**2,w); add('body',pos(p['sp'][...,i].abs()-rad(mx))**2,15)
         rise=[rad(28)*((unit(r['el'+s_]-r['sh'+s_])*r['Rch'][...,2]).sum(-1).detach()*.8+.2).clamp(0,1) for s_ in 'RL']
         for i,(lo_,hi_,w) in enumerate(((-8,34,4.),(-18,30,1.),(-8,34,4.),(-18,30,1.))): c=p['cl'][...,i]; add('body',(c-(rise[i//2] if i%2==0 else 0))**2,w); add('body',pos(c-rad(hi_))**2+pos(rad(lo_)-c)**2,25)
-        lk=torch.stack([opp,-0*opp,-.05+0*opp],-1); add('body',(-r['Rhead'][...,1]-unit(lk)).pow(2).sum(-1),1.5); add('body',pos(p['hd'][...,0].abs()-rad(78))**2,10); add('body',pos(p['hd'][...,1].abs()-.5)**2+.1*p['hd'][...,1]**2,8)
+        lk=torch.stack([opp,-0*opp,-.05+0*opp],-1); add('body',(-r['Rhead'][...,1]-unit(lk)).pow(2).sum(-1),1.5); add('body',pos(p['hd'][...,0].abs()-rad(78))**2,10); add('body',pos(r['Rhead'][...,2,1]-torch.sin(torch.deg2rad(bowed)))**2,16); add('body',pos(p['hd'][...,1].abs()-.5)**2+.1*p['hd'][...,1]**2,8)
         for a,b,k_,j,w in(('elR','shR',8,6,1.3),('elL','shL',7,5,1.3),('wrR','shR',10,6,1.),('wrL','shL',9,5,1.),('shL','shR',5,6,1.),('elL','elR',7,8,.7)): add('depth',rho((r[a][...,1]-r[b][...,1]-dzT[:,:,k_]+dzT[:,:,j])/.09)*torch.minimum(dcT[:,:,k_],dcT[:,:,j]),w*sp.get('depthw',.7))
         for a,b,(i,u),(j,v) in front: o,gap=order(r,u,i,v,j); add('order',pos(o[a:b+1]+gap),9.); add('order',pos(o[a:b+1]+gap)**2,20.); PF is not None and PF[a:b+1,i].add_(81*pos(o[a:b+1]+gap)+400*pos(o[a:b+1]+gap)**2)
         com=sum(w*(r[a]+r[b])/2 for a,b,w in PARTS)[...,:2]/sum(w for *_,w in PARTS); fA,fB=[(r['an'+s]*.45+r['to'+s]*.55)[...,:2] for s in 'RL']; u=fB-fA; t_=((com-fA)*u).sum(-1)/(u*u).sum(-1).clamp(1e-3); off=(com-fA-u*t_.clamp(0,1)[...,None]).pow(2).sum(-1).add(1e-8).sqrt(); add('balance',pos(off-.05)**2*(.3+.7*plant[...,0]*plant[...,1]),sp.get('balance',14))
