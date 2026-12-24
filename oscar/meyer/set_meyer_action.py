@@ -39,3 +39,11 @@ from sets_common import C
 C(G,'MA_Schielhauw_A 0 1;MA_Schielhauw_B .7 .75;MA_Windthauw_A .33 .94;MA_Windthauw_B .5 -.86;MA_PrellhauwDouble_A .15 -1;MA_PrellhauwDouble_B .33 .94;MA_PrellhauwSingle_A 0 1;MA_PrellhauwSingle_B .63 -.77;MA_Zwerch_A .75 .65;MA_Zwerch_B .75 -.65;MA_ZwerchCaught_A .05 1;MA_ZwerchCaught_B .43 .9;MA_HangingCatch .1 1;MA_ZwerchCircle_A .7 -.72;MA_ZwerchCircle_B .8 -.6',tipw=.4,tw=4)
 for n in('MA_ZwerchCircle_A','MA_ZwerchCircle_B'): G[n].update(hw=3,aw=1.6)
 G['MA_Windthauw_A'].update(lean=2)
+# ---- user's review, 15 December 2026. Plates L and N measured again; who is in front at each crossing is in solvepairs.py
+from sets_common import R as RV,HANDS
+RV(G,'MA_Windthauw_A MA_Windthauw_B MA_PrellhauwDouble_A MA_PrellhauwSingle_A MA_PrellhauwSingle_B MA_Zwerch_A MA_Zwerch_B MA_ZwerchCaught_A MA_ZwerchCaught_B MA_ZwerchCircle_A MA_ZwerchCircle_B',stance=.08,**HANDS)
+RV(G,'MA_PrellhauwDouble_B',stance=.08,gR='shake',kn=(4,2))
+RV(G,'MA_Zwerch_A',yaw=(70,65),turn='R',kn=(0,0),hw=2.5,lean=1.8,px='head 555 550;shR 580 645;shL 560 615;elR 728 640;wrR 845 577;wrL 690 575;cross 900 535;pommel 700 515;tip 1500 585;pel 450 920;knR 690 1100;anR 685 1345;toR 800 1375;knL 230 1115;anL 25 1290;toL 32 1385',cross=(0,.8,.6))
+RV(G,'MA_Zwerch_B',turn='R',kn=(0,0),hw=2,lean=1.5,px='head 1608 535;shR 1520 628;elR 1442 608;wrR 1418 495;wrL 1552 454;cross 1337 510;tip 764 780')
+RV(G,'MA_ZwerchCaught_A',px='head 2050 715;elR 1850 890;wrR 1745 685;elL 1970 770;wrL 1885 635;cross 1686 627;pommel 1880 565;tip 1060 812')
+RV(G,'MA_ZwerchCaught_B',px='elL 1042 806;wrL 1060 612;cross 1247 648;tip 1855 912')

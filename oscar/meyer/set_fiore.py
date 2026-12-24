@@ -59,3 +59,25 @@ G['F_Finestra']['bw']=2.5; G['F_CroceBastarda']['bw']=2
 G['F_Sagittaria']['yaw']=(60,62)
 
 G['F_Donna22v'].update(guardclear=True)
+# ---- user's review, 15 December 2026. Fiore draws the rear heel almost straight above the toes, and the toes toward the opponent.
+from sets_common import R,HANDS
+R(G,'F_Finestra F_DonnaSinistra',wst={'R':2,'L':2},stance=.06,gR='shake',gL='pommel',kn=(4,3),fixL=True)
+R(G,'F_Longa F_Breve F_CodaLonga F_Frontale F_Donna22v',toe='R',lift=52,stance=.08,**HANDS)
+R(G,'F_PortaMezana F_Dente',toe='L',lift=48,stance=.08,show='--',**HANDS)
+R(G,'F_Longa',yaw=(80,75),px='anR 80 822;toR 106 900')
+R(G,'F_Breve',yaw=(78,70),px='anR 34 838;toR 62 918')
+R(G,'F_CodaLonga',yaw=(25,10),px='anR 312 808;toR 350 862')
+R(G,'F_PortaMezana',yaw=(-40,-32))
+R(G,'F_Dente',yaw=(-20,-10))
+R(G,'F_Bicorno',toe='R',lift=28,stance=.08,between=True,cline=8,bw=3,show='--',px='elL 545 485;wrL 566 402;elR 545 455;wrR 505 335',**HANDS)
+R(G,'F_DenteMezano',yaw=(-30,-25),stance=.10,straight='R',show='--',px='shR 235 230;elR 208 365;wrR 340 440;shL 455 185;wrL 488 332;cross 385 480;pommel 505 345;pel 400 490;knR 225 680;anR 95 860;toR 62 925;knL 560 600;anL 528 800;toL 610 855',**HANDS)
+R(G,'F_DenteMezano',px='elL 495 285',aw=2,armL=1.5,yaw=(-15,-10)); G['F_DenteMezano']['cross']=(.8,0,-.57)
+R(G,'F_DonnaContraDente',show='--',**HANDS)
+R(G,'F_SerpentinoSoprano',toe='R',lift=38,behindhead=.125,front=-.30,hy=.10,tipy=.10,wst={'R':1.5},gR='shake',kn=(3,0))
+R(G,'F_DenteMezano',tipw=.6,tw=10,hy=-.30,tipy=-.32,bw=1.6)        # blade down along the extended right leg
+R(G,'F_DonnaSinistra',bw=3)
+R(G,'F_CodaLonga',yaw=(44,12),foot={'R':54}); R(G,'F_Donna22v',yaw=(38,13),foot={'R':46},show='F-',near='L')
+# ---- new hands, 15 December 2026 (solve.py hold)
+R(G,'F_DonnaDestra',guardclear=True,wst=dict(L=1))      # a straight right wrist pushes the hilt into the shoulder
+# feet.py: the rear leg is drawn nearly straight, so the man rises more and the rear foot may go further back than in the first fit
+R(G,'F_SerpentinoSoprano',feetx=24,feetup=6)

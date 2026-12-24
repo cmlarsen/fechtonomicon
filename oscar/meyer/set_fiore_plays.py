@@ -33,3 +33,9 @@ G={
 from sets_common import C
 C(G,'FP_CrossPoint_A 1 -.1;FP_CrossPoint_B .7 .7;FP_CrossMid_A .65 -.75;FP_CrossMid_B .85 .5;FP_FaceThrust_A .2 -1;FP_FaceThrust_B .8 .6;FP_VillanoCover_A .87 .47;FP_VillanoCover_B .7 -.7;FP_VillanoThrust_A 0 1;FP_VillanoThrust_B .87 -.5;FP_LegSlip_A .2 -1;FP_LegSlip_B .4 -.9;FP_CutBehind_A .5 -.85;FP_CutBehind_B 1 0',tipw=.2,tw=6)
 for n in('FP_VillanoCover_A','FP_VillanoCover_B'): G[n].update(bw=3,aw=2)
+# ---- user's review, 15 December 2026
+from sets_common import R,HANDS
+R(G,'FP_FaceThrust_A FP_CrossMid_A FP_LegSlip_A FP_CutBehind_B',toe='R',lift=48,stance=.08,**HANDS)
+R(G,'FP_FaceThrust_B FP_CrossMid_B FP_VillanoCover_B FP_LegSlip_B',toe='L',lift=45,stance=.08,show='--',**HANDS)
+R(G,'FP_VillanoCover_A FP_CutBehind_A',stance=.08,**HANDS)
+R(G,'FP_LegSlip_A',px='knL 405 590;anL 338 838;toL 440 872')      # the front foot drawn back, as the text says, so that the cut at the leg misses

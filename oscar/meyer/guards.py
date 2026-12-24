@@ -44,3 +44,11 @@ G={
    cross=(122,125),tip=(5,182),pel=(200,110),knR=(156,132),anR=(162,188),toR=(145,197),knL=(240,145),anL=(272,197),toL=(268,208)),
   hy=-.2,tipy=-.1,edge=(.45,0,-.9),ew=8,ground=True),
 }
+# ---- user's review, 15 December 2026
+from sets_common import R,HANDS
+R(G,'Ochs',foot={'R':5})
+R(G,'Langort',foot={'R':-106})
+R(G,'Pflug',edge=(0,-.7,-.7),ew=14,stance=.10,**HANDS)                     # cross 45 degrees to the ground, in line with the forearm
+R(G,'Alber',yaw=(-85,-85),hy=0,tipy=0,cline=14,stance=.18,inline=None,show='--',**HANDS)  # sword on the centre line, feet a shoulder apart
+R(G,'Wechsel',tauL=47,back=.35,stance=.08,show='-B',**dict(HANDS,wst=dict(R=1.5)))      # the left hand comes over the pommel from above
+R(G,'Nebenhut',stance=.12,show='--',**HANDS)

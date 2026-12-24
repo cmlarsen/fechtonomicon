@@ -4,30 +4,33 @@ from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as Ro
 from body import *
 # usage: solve.py [set:NAME] [pose ...]   NAME = meyer2, fiore ... (set_NAME.py); without it the first eight guards
-SET=next((a[4:] for a in sys.argv[1:] if a.startswith('set:')),None); NAMES=[a for a in sys.argv[1:] if not a.startswith('set:')]
+SET=next((a[4:] for a in sys.argv[1:] if a.startswith('set:')),None); WARM=bool({'warm','regrip','hold'}&set(sys.argv)); REGRIP='regrip' in sys.argv; NAMES=[a for a in sys.argv[1:] if not a.startswith('set:') and a not in('warm','regrip','hold')]     # warm: refine the stored solution only
 import importlib; G=importlib.import_module('set_'+SET if SET else 'guards').G
+import gripuse as gu; gu.assign(G)      # hR, hL: which fitted grip each hand has
+import edits; HELD=edits.overlay(G)      # poses changed by hand in the editor: never solved again
 HERE=os.path.dirname(os.path.abspath(__file__)); H=HERE+('/sets/'+SET if SET else ''); os.makedirs(H,exist_ok=True)
 rad=np.radians
 def rz(a): c,s=np.cos(a),np.sin(a); return np.array([[c,-s,0],[s,c,0],[0,0,1.]])
 def rv(v): return Ro.from_rotvec(v).as_matrix()
 def unit(v): return v/(np.linalg.norm(v)+1e-9)
 X,Y,Z=np.eye(3); EXT=.995 if SET in(None,'meyer2') else .985   # a fully straight limb is a singular case for the rig's IK
-def ik(S,W,a,b,ref,th):
+def ik(S,W,a,b,ref,th,EXT=None):
+    EXT=EXT or globals()['EXT']
     v=W-S; d=np.linalg.norm(v)+1e-9; u=v/d; over=max(0,d-(a+b)*EXT); dd=min(max(d,abs(a-b)+.02),(a+b)*EXT)
     ca=(a*a+dd*dd-b*b)/(2*a*dd); p=unit(ref-u*(ref@u)); q=np.cross(u,p); n=np.cos(th)*p+np.sin(th)*q
     E=S+a*(ca*u+np.sqrt(max(0,1-ca*ca))*n); return E,n,over
 # parameter layout
-N=dict(pel=3,py=1,pt=2,sp=3,clR=2,clL=2,sw=3,sd=3,roll=1,phi=2,tau=2,eth=2,kth=2,aR=2,aL=2,fy=2,cam=3)
+N=dict(pel=3,py=1,pt=2,sp=3,clR=2,clL=2,sw=3,sd=3,roll=1,phi=2,tau=2,eth=2,kth=2,aR=2,aL=2,fy=2,cam=3,lf=2)   # lf came later: older parameter lists end before it and read as 0
 def split(p):
     o={};i=0
-    for k,n in N.items(): o[k]=p[i:i+n]; i+=n
+    for k,n in N.items(): o[k]=p[i:i+n] if len(p)>=i+n else np.zeros(n); i+=n
     return o
 def fk(p,g={}):
     q=split(p); r={}; Lz=g.get('Lz'); fl=-1 if Lz and g.get('flip') else 1
     Rp=rz(q['py'][0])@rv(np.r_[q['pt'],0]); P=q['pel']; r['Rpel']=Rp; r['pel']=P
     st=rv(q['sp']/3); R=Rp; pt=P; prev=0; r['Rsp']=[]; r['Jsp']=[]
-    for j in J:
-        pt=pt+R@(Z*(j-prev)); prev=j; R=R@st; r['Rsp'].append(R); r['Jsp'].append(pt)
+    for i,j in enumerate(J):
+        pt=pt+R@(Z*(j-prev)); prev=j; R=R@st; R=R@rv(np.array(g['bend'][i],float)) if g.get('bend') else R; r['Rsp'].append(R); r['Jsp'].append(pt)
     C=lambda v: pt+R@(np.asarray(v)-Z*J[2])
     r['Rch']=R; r['neck']=C(Z*NECK); r['C']=C
     d=unit(q['sd']); z=d; e0=unit(np.cross(d,[.31,.87,.38])); e1=np.cross(d,e0); a=q['roll'][0]
@@ -36,12 +39,10 @@ def fk(p,g={}):
         m=np.array([sg,1,1]); c0=C(CLAV*m); cl=q['cl'+s]   # (raise, forward)
         Rc=R@rv(np.array([0,-sg*cl[0],0]))@rv(np.array([0,0,-sg*cl[1]])); r['Rcl'+s]=Rc; r['cl'+s]=c0
         S=c0+Rc@((SHO-CLAV)*m); r['sh'+s]=S
-        ph,ta=q['phi'][i],q['tau'][i]; e=np.cos(ph)*Rs[:,0]+np.sin(ph)*Rs[:,1]
-        zz=z*(fl if s=='L' else 1); y=np.sin(ta)*zz+np.cos(ta)*e; rd=np.cos(ta)*zz-np.sin(ta)*e; x=sg*rd; Rh=np.c_[x,y,np.cross(x,y)]
-        gp=q['sw']+z*(R_HAND if s=='R' else Lz or L_HAND); W=gp-Rh@grip_c(ta,BLADE_DZ if s=='L' and Lz else 0); r['Rh'+s]=Rh; r['wr'+s]=W; r['ha'+s]=gp
-        E,n,ov=ik(S,W,UARM,FARM,R@np.array([sg*.5,.45,-.75]),q['eth'][i]); r['el'+s]=E; r['en'+s]=n; r['ov'+s]=ov
-        hp=P+Rp@np.array([sg*HIP_X,0,0]); A=np.r_[q['a'+s],ANKLE_Z]; fy=q['fy'][i]; ft=rz(fy)@-Y; r['hi'+s]=hp; r['an'+s]=A; r['ft'+s]=ft; r['to'+s]=A+ft*.15-Z*.05
-        K,n,ov=ik(hp,A,THIGH,SHIN,unit(ft+Rp@(-Y)*.5),q['kth'][i]); r['kn'+s]=K; r['kp'+s]=n; r['kov'+s]=ov
+        bl=g['h'+s]=='blade'; Rh,w0=gu.on_sword(g['h'+s],q['tau'][i],q['phi'][i],s,bl and fl<0); Rh=Rs@Rh; w0=w0+(Z*Lz if bl else 0); W=q['sw']+Rs@w0; r['Rh'+s]=Rh; r['wr'+s]=W; r['ha'+s]=q['sw']+z*(Lz if bl else gu.place(g['h'+s],q['tau'][i],s)[3])
+        E,n,ov=ik(S,W,UARM,FARM,R@np.array([sg*.5,.45,-.75]),q['eth'][i],g.get('ext')); r['el'+s]=E; r['en'+s]=n; r['ov'+s]=ov
+        hp=P+Rp@np.array([sg*HIP_X,0,0]); fy=q['fy'][i]; ft=rz(fy)@-Y; Rf,_=foot_lift(ft,q['lf'][i]); A=np.r_[q['a'+s],TOE_F-(Rf@np.array([0,TOE_Y,TOE_Z]))[2]+g.get('air',{}).get(s,0)]; r['hi'+s]=hp; r['an'+s]=A; r['ft'+s]=ft; r['to'+s]=A+Rf@np.array([0,TOE_Y,TOE_Z])+ft*(.15-TOE_Y)-Z*(.05+TOE_Z)
+        K,n,ov=ik(hp,A,THIGH,SHIN,unit(ft+Rp@(-Y)*.5),q['kth'][i],g.get('ext')); r['kn'+s]=K; r['kp'+s]=n; r['kov'+s]=ov
     return r,q
 def proj(g,q,pt):
     s=g['s']*np.exp(q['cam'][0]); e=EL
@@ -56,7 +57,7 @@ def ell(p,c,R,ax): return np.linalg.norm((R.T@(p-c))/ax)
 def headrot(g,r):
     f=unit(np.array([g['opp'],-.22,-.10])); loc=r['Rch'].T@f
     yaw=np.arctan2(loc[0],-loc[1]); yaw=np.clip(yaw,-rad(78),rad(78)); pit=np.clip(np.arcsin(np.clip(loc[2],-1,1)),-.6,.6)
-    return r['Rch']@rz(yaw)@rv(np.array([pit*-1,0,0])),yaw,pit
+    Rh=r['Rch']@rz(yaw)@rv(np.array([pit*-1,0,0])); return Rh@rv(np.array(g['headturn'],float)) if g.get('headturn') else Rh,yaw,pit
 def seg(a,b,n): return [a+(b-a)*t for t in np.linspace(0,1,n)]
 def segd(a,b,c,d):
     P=np.array(seg(a,b,9)); Q=np.array(seg(c,d,9)); return np.linalg.norm(P[:,None]-Q[None],axis=2).min()
@@ -65,6 +66,17 @@ def wristangles(r,s,sg):
     h=np.cross(-r['en'+s],f); h=unit(np.cross(unit(r['el'+s]-r['sh'+s]),f)) if np.linalg.norm(np.cross(unit(r['el'+s]-r['sh'+s]),f))>.05 else unit(np.cross(f,-r['en'+s])*-1)
     do=Rh[:,2]-f*(Rh[:,2]@f); do=unit(do); n0=h*(-sg); pr=np.arctan2(np.cross(n0,do)@f*(-sg),n0@do)
     return np.arctan2(fx[2],fx[1]),np.arctan2(rd,np.hypot(fx[1],fx[2])),pr,f@Rh[:,1]
+HOLD={n:{k:np.array(v) for k,v in h.items()} for n,h in json.load(open(HERE+'/backup_v2/hold.json')).items()} if REGRIP or 'hold' in sys.argv else {}
+HOLDW=[(k,15) for k in('pel','neck','head','shR','shL','knR','knL','anR','anL','toR','toL','cross','tip')]+[('elR',6),('elL',6)]
+for n_,g_ in G.items(): g_['name']=n_
+IP=list(N).index('phi'); IP=sum(list(N.values())[:IP]); IE=sum(list(N.values())[:list(N).index('eth')])
+def regrip(p,g):
+    """Old solution -> new grips: same tilt, each hand turned round the handle to lie as close as it can to the old hand."""
+    p=p.copy(); h=HOLD[g['name']]; Rs=h['Rs']
+    for i,s in enumerate('RL'):
+        _,lo,hi=gu.RANGE[g['h'+s]]; ta=np.clip(h['tau'][i],rad(lo),rad(hi)); p[IP+2+i]=ta; bl=g['h'+s]=='blade'; F=np.linspace(-np.pi,np.pi,181) if not(bl or g['h'+s]=='thumb') else np.array([0,np.pi]) if bl else np.zeros(1); p[IP+i]=F[np.argmin([np.linalg.norm(Rs@gu.on_sword(g['h'+s],ta,f,s,bl and bool(g.get('flip')))[0]-h['Rh'+s]) for f in F])]
+        if g['h'+s]=='handshake': p[IP+i]=np.clip(p[IP+i],-.3,.3)
+    return p
 def resid(p,g,full=False):
     r,q=fk(p,g); out=[]; k=1/g['s']
     Rh_,yaw,pit=headrot(g,r); r['Rhead']=Rh_; nk=r['neck']; r['headj']=nk+unit(r['Rch']@Z+Rh_@Z)*(HEADJ-NECK); r['head']=r['headj']+Rh_@Z*(HEADC-HEADJ)
@@ -83,6 +95,7 @@ def resid(p,g,full=False):
     for a,b,w in RELS:
         if a=='head': w*=g.get('hw',1)
         if b in('elL','wrL'): w*=g.get('armL',1)
+        if b=='elR': w*=g.get('erw',1)
         if a in L2 and b in L2: out+=list(((proj(g,q,r[b])-proj(g,q,r[a]))*k-(L2[b]-L2[a]))*w/.035)
     t(q['cam'][0],4)
     # balance and torso
@@ -96,15 +109,27 @@ def resid(p,g,full=False):
     for s,sg,i in(('R',-1,0),('L',1,1)):
         c=q['cl'+s]; 
         for j,(lo,hi) in enumerate(((-8,22),(-18,30))): t(c[j],(2.2,1.)[j]); t(hinge(c[j]-rad(hi))+hinge(rad(lo)-c[j]),25)
-        t(r['ov'+s],150); t(r['kov'+s],150)
+        t(r['ov'+s],600 if 'gR' in g else 150); t(r['kov'+s],150)
         fl,dv,pr,al=wristangles(r,s,sg)
         t(fl,.8); t(hinge(abs(fl)-rad(40)),10); t(dv-rad(8),.8); t(hinge(dv-rad(36))+hinge(-rad(18)-dv),12); t(pr,.5); t(hinge(abs(pr)-rad(80)),6); t(hinge(.3-al),8)
         bl=s=='L' and g.get('Lz')
-        if not bl: t(q['phi'][i],.7); t(hinge(abs(q['phi'][i])-rad(40)),10)
-        ta=q['tau'][i]; tl=g.get('tauL') if s=='L' else None; t(ta-rad(tl or 15),3 if tl else 1.5); t(hinge(ta-rad(tl+3 if tl else 30))+hinge(rad(8)-ta),20)
+        turn=(g['h'+s]=='pommel' and not g.get('fixL'))     # this hand may turn freely round the handle
+        if turn: t(2*np.sin(q['phi'][i]/2),.8)
+        elif bl: t(np.sin(q['phi'][i]),8)      # the flat lies in the palm, either edge up
+        elif g['h'+s]=='thumb': t(q['phi'][i],8); t(hinge(abs(q['phi'][i])-rad(6)),20)      # the thumb lies on the flat
+        else: t(q['phi'][i],.7); t(hinge(abs(q['phi'][i])-rad(40)),10)
+        ta=q['tau'][i]; tl=g.get('tauL') if s=='L' else None; t0,lo_,hi_=gu.RANGE[g['h'+s]]; tl=min(tl,hi_) if tl else tl; t(ta-rad(tl or t0),3 if tl else 1.5); t(hinge(ta-rad(hi_))+hinge(rad(lo_)-ta),20)
+        kw=g.get('kn',(0,0))[i]        # middle knuckles in line with the long edge
+        if kw and g['h'+s]=='handshake': t(q['phi'][i],kw); t(hinge(abs(q['phi'][i])-rad(15)),10)
+        ws=g.get('wst',{}).get(s)      # straight wrist
+        if ws: t(fl,ws); t(dv-rad(4),ws); t(hinge(abs(fl)-rad(18)),15); t(pr,ws*.3)
+        on=s in g.get('toe',''); lf=q['lf'][i]     # heel off the floor, foot bent at the ball
+        if on: t(lf-rad(g.get('lift',38)),5); t(hinge(rad(15)-lf)+hinge(lf-rad(66)),20)
+        else: t(lf,60)
         t(q['eth'][i],.25); t(q['kth'][i],2.5); t(hinge(abs(q['kth'][i])-.6),10)
         # foot turn-out relative to the pelvis
-        pf=r['Rpel']@-Y; a=np.arctan2(pf[0],-pf[1]); d=sg*(q['fy'][i]-a); t(d-rad(25),1.8); t(hinge(d-rad(75))+hinge(-rad(12)-d),10)
+        pf=r['Rpel']@-Y; a=np.arctan2(pf[0],-pf[1]); d=sg*(q['fy'][i]-a); fo=g.get('foot',{}).get(s); t(d-rad(12 if on else 25),.3 if fo is not None else 3 if on else 1.8); t(hinge(d-rad(75))+hinge(-rad(12)-d),10)
+        if fo is not None: e_=q['fy'][i]-rad(fo); t(np.arctan2(np.sin(e_),np.cos(e_)),6)
         # elbow must not go behind the back; arms stay off torso and head
         el=r['Rch'].T@(r['el'+s]-r['sh'+s]); t(hinge(el[1]/UARM-.55),6)
         cc=r['C']([0,.005,.40]); hc=r['head']
@@ -116,7 +141,7 @@ def resid(p,g,full=False):
         t(hinge(.15-segd(r['hi'+s]*.5+r['kn'+s]*.5,r['kn'+s],r['el'+s],r['wr'+s])),40)
         t(hinge(.15-np.linalg.norm(r['ha'+s]-r['kn'+s])),40)
     t(hinge(.094-segd(r['elR'],r['wrR'],r['elL'],r['wrL'])),90)
-    t(hinge(.068-segd(r['elL'],r['elL']*.15+r['wrL']*.85,r['pommel'],r['pommel']*.8+r['cross']*.2)),90)
+    t(hinge((.034 if g['hL']=='pommel' else .068)-segd(r['elL'],r['elL']*.15+r['wrL']*.85,r['pommel'],r['pommel']*.8+r['cross']*.2)),90)
     for s in 'RL':t(hinge(.075-segd(r['el'+s],r['wr'+s],r['cross'],r['tip'])) ,90)
     t(hinge(.095-segd(r['shR'],r['elR'],r['elL'],r['wrL'])),60); t(hinge(.095-segd(r['shL'],r['elL'],r['elR'],r['wrR'])),60)
     for s in 'RL': t(hinge(.085-segd(r['sh'+s],r['el'+s],r['cross'],r['tip'])),80)
@@ -134,13 +159,38 @@ def resid(p,g,full=False):
             for s in 'RL': t(hinge(.075-segd(r['sh'+s],r['el'+s],pt,pt+Z*1e-4)),90)
     ex=r['Rs'][:,0]
     if g.get('edge') is not None: t(1-ex@unit(np.array(g['edge'],float)),g.get('ew',5))
-    if g.get('cross') is not None: t(1-abs(ex@unit(np.array(g['cross'],float))),8)
+    if g.get('cross') is not None: t(1-abs(ex@unit(np.array(g['cross'],float))),g.get('crw',8))
     if not g.get('behind'):
-        for s in 'L' if g.get('free') else 'RL': t(hinge((.02 if g.get('over') else .17)-(r['ha'+s]-r['C']([0,0,.25]))@(r['Rch']@-Y)),30)
+        for s in 'L' if g.get('free') else 'RL': t(hinge((g['front'] if 'front' in g else .02 if g.get('over') else .17)-(r['ha'+s]-r['C']([0,0,.25]))@(r['Rch']@-Y)),30)
     for s,w_ in zip('RL',g.get('show','FB')):   # which side of each hand faces the viewer
         dv=r['Rh'+s][:,2]@np.array([0,-np.cos(EL),np.sin(EL)]); t(hinge(g.get('back',.45)-dv if w_=='B' else dv+.25 if w_=='F' else 0),14)
+    if g.get('gR')=='shake':      # arms, handle and left hand stay clear of each other (the first handshake poses ran the pommel through the forearm)
+        e_,w_=r['elR'],r['wrR']; t(hinge(.070-segd(e_,e_*.2+w_*.8,r['pommel'],r['cross']*.35+r['pommel']*.65)),120); t(hinge(.086-segd(e_,e_*.1+w_*.9,r['haL'],r['haL']*.5+r['wrL']*.5)),120)
+        for s in 'RL':
+            o_='L' if s=='R' else 'R'; t(hinge(.090-segd(r['sh'+s],r['sh'+s]+Z*1e-4,r['pommel'],r['cross'])),120); t(hinge(.136-segd(r['hi'+s],r['kn'+s],r['haL'],r['haL']+Z*1e-4)),90)
+            t(hinge(.114-segd(r['sh'+s],r['el'+s],r['el'+o_],r['wr'+o_])),120); t(hinge(.112-segd(r['neck'],r['headj'],r['sh'+s]*.6+r['el'+s]*.4,r['el'+s])),90)
+    side=np.sign(g['opp'] or 1)*Y             # the figure's left when he faces his opponent
+    if g.get('stance'): t(hinge(g['stance']-(r['anL']-r['anR'])@side),40)      # feet do not stand on one line or cross it
+    if g.get('cline'):     # sword in the vertical plane through the middle of the body
+        mc=(r['C']([0,0,.3])+P)/2; t((r['cross']-mc)@side,g['cline']); t((r['tip']-mc)@side,g['cline'])
+    if g.get('between'):   # sword passes between the forearms, right one far, left one near (figure facing left) or the reverse
+        for s,sg in(('R',-1),('L',1)):
+            for f_ in(0,.5): pt=r['el'+s]*(1-f_)+r['wr'+s]*f_; t(hinge(.05-sg*(pt-r['cross'])@side),60)
+    if g.get('bicep'):     # blade lies on top of this upper arm at mid-length, away from the shoulder
+        s=g['bicep']; m_=r['sh'+s]*.40+r['el'+s]*.60; u_=unit(r['tip']-r['cross']); v_=(r['cross']-m_)-u_*((r['cross']-m_)@u_); t(v_[2]-.058,50); t(np.hypot(v_[0],v_[1]),22); t(hinge(.15-np.linalg.norm((r['cross']-r['sh'+s])-u_*((r['cross']-r['sh'+s])@u_))),60)
+    if g.get('behindhead'):
+        B_=np.array(seg(r['cross'],r['tip'],25)); j_=np.linalg.norm((B_-r['head'])[:,[0,2]],axis=1).argmin(); t(hinge(g['behindhead']-(B_[j_]-r['head'])[1]),60)
+    if g.get('elhi'):      # this elbow at least so far above the hand
+        s,d_=g['elhi']; t(hinge(d_-(r['el'+s]-r['ha'+s])[2]),30)
+    if g.get('elfar'):     # this elbow at least so far behind the middle of the head, seen from the viewer
+        s,d_=g['elfar']; t(hinge(d_-(r['el'+s]-r['head'])[1]),40)
     if g.get('near'):      # this forearm passes on the viewer's side of the other
         a,b=('L','R') if g['near']=='L' else ('R','L'); t(hinge(((r['el'+a]+r['wr'+a])-(r['el'+b]+r['wr'+b]))[1]/2+.085),40)
+    if g.get('xarms'):     # the forearms cross as the viewer sees them, this one in front
+        a,b=('R','L') if g['xarms']=='R' else ('L','R'); p0,p1,q0,q1=r['el'+a],r['ha'+a],r['el'+b],r['ha'+b]; M_=np.c_[(p1-p0)[[0,2]],-(q1-q0)[[0,2]]]; det=np.linalg.det(M_); det=det if abs(det)>.004 else .004*(1 if det>=0 else -1)
+        e_=(q0-p0)[[0,2]]; s_=(e_[0]*M_[1,1]-e_[1]*M_[0,1])/det; t_=(M_[0,0]*e_[1]-M_[1,0]*e_[0])/det
+        for v_ in(s_,t_): t(min(hinge(.15-v_)+hinge(v_-.80),1.5),12)
+        s_,t_=np.clip([s_,t_],0,1); t(hinge((p0+(p1-p0)*s_)[1]-(q0+(q1-q0)*t_)[1]+.100),60)
     if g.get('rest'):      # blade lies on this upper arm
         t(segd(r['sh'+g['rest']],r['el'+g['rest']],r['cross'],r['tip'])-.087,25)
     if g.get('over'):      # blade passes behind the neck (away from the viewer)
@@ -152,7 +202,11 @@ def resid(p,g,full=False):
     t(hinge(.012-r['tip'][2]),120); t(hinge(.05-r['pommel'][2]),50)
     if g.get('behind'):
         for pt in seg(r['cross'],r['tip'],5)[1:4]: t(hinge((r['Rch'].T@(pt-r['C']([0,0,.4])))@(-Y)+.15),30)
-    t(r['cross'][1]-g['hy'],12 if g.get('behind') else 3); t(r['tip'][1]-g['tipy'],g.get('tw',2))
+    h_=HOLD.get(g.get('name'))      # stay where the approved pose stood: only the hands were new on 15 December 2026
+    if h_:
+        for k_,w_ in HOLDW: out+=list((r[k_]-h_[k_])*w_)
+        out+=list((ex-h_['Rs'][:,0])*3)
+    t(r['cross'][1]-g['hy'],12 if g.get('behind') else g.get('hyw',3)); t(r['tip'][1]-g['tipy'],g.get('tw',2))
     if full: return r,q,tot
     return np.array(out)
 def init(g,rng,j):
@@ -168,10 +222,20 @@ def init(g,rng,j):
         y=-(px['an'+s][1]-min(px['anR'][1],px['anL'][1]))*k/np.sin(EL); o['a'+s]=np.array([px['an'+s][0]*k-x0,np.clip(y,-.35,.35)*.6])
         dx=px['to'+s][0]-px['an'+s][0]; 
     o['fy']=o['py'][0]+rad(25)*np.array([-1,1]); o['tau'][:]=rad(15); o['eth'][:]=rng.uniform(-2,2,2)*(j>0); o['phi'][:]=rng.uniform(-.4,.4,2)*(j>0)
+    for i,s in enumerate('RL'): o['lf'][i]=rad(g.get('lift',38)) if s in g.get('toe','') else 0
+    if g.get('gR')=='shake': o['tau'][0]=rad(32)
+    for i,s in enumerate('RL'):
+        if (s=='L' and g.get('gL')=='pommel' and not g.get('fixL')) or s in g.get('turn',''): o['phi'][i]=rad((0,90,-90,180)[(j>>i)%4])+rng.uniform(-.3,.3)
     if g.get('Lz'): o['phi'][1]=rng.uniform(-np.pi,np.pi)
     o['sp']=rng.normal(0,.15,3)*(j>0); p=np.concatenate([o[k_] for k_ in N]); return p
 def fit(name,n=16):
-    g=G[name]; best=None; both=g.get('Lz') and g.get('flip') is None
+    g=G[name]; best=None
+    if WARM:
+        f_=json.load(open(H+'/flips.json')).get(name); p0=np.array(json.load(open(H+'/params.json'))[name]); p0=np.r_[p0,np.zeros(sum(N.values())-len(p0))]; g=dict(g,flip=f_) if g.get('Lz') else g; p0=regrip(p0,g) if REGRIP else p0
+        for de in((0,0),(.6,0),(-.6,0),(0,.6),(0,-.6)) if REGRIP else((0,0),):
+            p1=p0.copy(); p1[IE:IE+2]+=de; s=least_squares(resid,p1,args=(g,),loss='soft_l1',f_scale=1.5,max_nfev=250); best=s if best is None or s.cost<best.cost else best
+        return name,best.x,best.cost,f_
+    both=g.get('Lz') and g.get('flip') is None
     for j in range(n*2 if both else n):
         if both: g=dict(g,flip=bool(j%2))
         rng=np.random.default_rng(j); p0=init(g,rng,j)
@@ -188,7 +252,7 @@ def dump(name,r,q):
     for k,v in r.items():
         if k in('C',): continue
         o[k]=np.asarray(v).tolist()
-    o['tau']=q['tau'].tolist(); o['fy']=q['fy'].tolist(); o['cam']=q['cam'].tolist(); o['s']=G[name]['s']; o['Lz']=G[name].get('Lz'); o['flip']=bool(G[name].get('flip')); return o
+    o['tau']=q['tau'].tolist(); o['fy']=q['fy'].tolist(); o['cam']=q['cam'].tolist(); o['lf']=q['lf'].tolist(); o['hR']=G[name]['hR']; o['hL']=G[name]['hL']; o['phi']=q['phi'].tolist(); o['s']=G[name]['s']; o['Lz']=G[name].get('Lz'); o['flip']=bool(G[name].get('flip')); return o
 def overlay(res):
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; from PIL import Image
     nc=7; nr=-(-len(res)//nc); fig,ax=plt.subplots(2*nr,nc,figsize=(5*nc,9*nr),squeeze=False); cells=[(ax[2*i,j],ax[2*i+1,j]) for i in range(nr) for j in range(nc)]
@@ -206,11 +270,12 @@ def overlay(res):
     plt.tight_layout();plt.savefig(H+'/overlay.png',dpi=60)
 if __name__=='__main__':
     from multiprocessing import Pool
-    names=[n for n in G if not NAMES or n in NAMES]
+    names=[n for n in G if (not NAMES or n in NAMES) and n not in HELD]; HELD and print('changed by hand, left alone:',*sorted(HELD))
     with Pool(8) as po: R=po.map(fit,names,chunksize=1)
     f=H+'/params.json'; D=json.load(open(f)) if os.path.exists(f) else {}
     FL=json.load(open(H+'/flips.json')) if os.path.exists(H+'/flips.json') else {}
     for n,p,c,fl in R: D[n]=list(p); FL[n]=fl; print(n,'cost',round(c,1),'flip',fl if G[n].get('Lz') else '-')
+    if WARM and os.path.exists(H+'/params_pairs.json'): DP=json.load(open(H+'/params_pairs.json')); DP.update({n:list(p) for n,p,c,fl in R if n[-2:] not in('_A','_B')}); json.dump(DP,open(H+'/params_pairs.json','w'))
     json.dump(FL,open(H+'/flips.json','w'))
     for n in FL:
         if n in G and G[n].get('Lz'): G[n]['flip']=FL[n]

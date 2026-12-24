@@ -22,3 +22,8 @@ archive_robot/*.jpg
 archive_robot/*.zip
 meyer/research/scripts/
 fiore/research/scripts/
+meyer/qa/3d/
+meyer/qa/notes_*.json
+meyer/vendor/makehuman_hand_src/*.obj
+meyer/vendor/makehuman_hand_src/*.json
+meyer/editor/rig.json

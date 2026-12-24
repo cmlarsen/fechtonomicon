@@ -12,7 +12,9 @@ SET=next((a[4:] for a in args if a.startswith('set:')),None); SETS=[SET] if SET 
 G={}; POSES={}
 for s_ in SETS:
     G.update(importlib.import_module('set_'+s_ if s_ else 'guards').G); POSES.update(json.load(open(H+(f'/sets/{s_}' if s_ else '')+'/poses.json')))
-OUT=H+(f'/sets/{SET}' if SET else '')
+JUST=next((a[5:].split(',') for a in args if a.startswith('just:')),None)      # only these poses, as if there were no others (pose editor)
+if JUST: G={n:G[n] for n in JUST}; POSES={n:POSES[n] for n in JUST}
+OUT=next((a[4:] for a in args if a.startswith('out:')),H+(f'/sets/{SET}' if SET else ''))
 FAST='fast' in args; ONLY=[a for a in args if a in G or a=='Rest'] ; NORENDER='norender' in args
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
 unit=lambda v:np.asarray(v,float)/(np.linalg.norm(v)+1e-12)
@@ -32,6 +34,13 @@ STEEL=mat('Feder steel',(.40,.41,.43),.50,1); BLACK=mat('Feder furniture',(.16,.
 # grime in the seams: ambient occlusion darkens the clay
 nt=TAN.node_tree; ao=nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.016; ao.samples=8; cr=nt.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].position=.25; cr.color_ramp.elements[0].color=(.07,.04,.022,1); cr.color_ramp.elements[1].position=.72; cr.color_ramp.elements[1].color=(.47,.325,.195,1)
 nt.links.new(ao.outputs['AO'],cr.inputs['Fac']); nt.links.new(cr.outputs['Color'],nt.nodes['Principled BSDF'].inputs['Base Color'])
+FOOT={'R':mat('Right side green',(.035,.30,.06),.5),'L':mat('Left side blue',(.03,.12,.50),.5)}; RED=mat('True edge red',(.75,.008,.008),.45)
+def facemix(m):        # the front of the head is darker: factor from the vertex attribute 'face', 0 on every other part
+    nt=m.node_tree; b=nt.nodes['Principled BSDF'].inputs['Base Color']; at=nt.nodes.new('ShaderNodeAttribute'); at.attribute_name='face'; mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; A_,B_=[i for i in mx.inputs if i.type=='RGBA']; B_.default_value=(.040,.022,.013,1)
+    if b.links: nt.links.new(b.links[0].from_socket,A_)
+    else: A_.default_value=b.default_value
+    nt.links.new(at.outputs['Fac'],mx.inputs[0]); nt.links.new([o for o in mx.outputs if o.type=='RGBA'][0],b)
+facemix(TAN)
 # ---------------------------------------------------------------- mesh helpers
 def mesh(name,v,f):
     me=bpy.data.meshes.new(name); me.from_pydata([tuple(map(float,p)) for p in v],[],f); me.update(); return me
@@ -100,7 +109,7 @@ def frames(r):
         Rc=a('Rcl'+s); d=unit(a('sh'+s)-a('cl'+s)); x=unit(np.cross(d,Rc[:,2])); B['clavicle.'+s]=M(np.c_[x,d,np.cross(x,d)],a('cl'+s))
         S,E,W=a('sh'+s),a('el'+s),a('wr'+s); n=a('en'+s); B['upper_arm.'+s]=M(limb(E-S,n,'arm'),S); B['forearm.'+s]=M(limb(W-E,n,'arm'),E); B['hand.'+s]=M(a('Rh'+s),W)
         P,K,A=a('hi'+s),a('kn'+s),a('an'+s); n=a('kp'+s); B['thigh.'+s]=M(limb(K-P,n,'leg'),P); B['shin.'+s]=M(limb(A-K,n,'leg'),K)
-        f=a('ft'+s); B['foot.'+s]=M(np.c_[np.cross(f,Z),f,Z],A)
+        Rf,Rt=foot_lift(a('ft'+s),(r.get('lf') or [0,0])['RL'.index(s)]); B['foot.'+s]=M(Rf,A); B['toes.'+s]=M(Rt,A+Rf@np.array([0,TOE_Y,TOE_Z]))
     B['feder']=M(a('Rs'),a('cross')); return B
 def restsolve():
     r={'Rpel':np.eye(3),'pel':Z*HIP_Z,'Rsp':[np.eye(3)]*3,'Jsp':[Z*(HIP_Z+j) for j in J],'Rch':np.eye(3),'neck':Z*(HIP_Z+NECK),'headj':Z*(HIP_Z+HEADJ),'Rhead':np.eye(3)}
@@ -110,81 +119,27 @@ def restsolve():
         hp=np.array([sg*HIP_X,0,HIP_Z]); A=np.array([sg*(HIP_X+.02),0,ANKLE_Z]); A[2]=hp[2]-(THIGH+SHIN)*.9965; A[2]=max(A[2],ANKLE_Z); r['hi'+s]=hp; r['an'+s]=A; r['kp'+s]=-Y; r['kn'+s]=ik(hp,A,THIGH,SHIN,-Y); f=unit([sg*.2,-1,0]); r['ft'+s]=f
     r['Rs']=np.c_[-Y,X,Z]; r['Rs']=np.c_[X,np.cross(Z,X),Z]; r['cross']=np.array([-.75,0,POMMEL+.03]); return r
 REST=restsolve(); B0=frames(REST)
-# ---------------------------------------------------------------- hands: (u radial, y distal, z dorsal)
-FING={'index':((.0285,.090,.000),(.044,.027,.021),.0096,9),'middle':((.0085,.0955,.0025),(.048,.031,.022),.0099,2),'ring':((-.0115,.091,.001),(.044,.029,.022),.0094,-6),'little':((-.030,.082,-.003),(.034,.021,.019),.0083,-15)}
-THB=np.array([.021,.024,-.010]); THL=(.044,.034,.027); THR=.0112
+# ---------------------------------------------------------------- hands: the real hand mesh (handrig.py) in the fitted grips (gripuse.py)
+import handrig as hr, gripuse as gu
+HAND=hr.Hand(1); FING=hr.FN; U_,D_,N_=np.eye(3); SM={'R':np.diag([-1.,1,1]),'L':np.eye(3)}
 def rot(ax,a): a=np.asarray(a,float); ax=unit(ax); K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]); return np.eye(3)+math.sin(a)*K+(1-math.cos(a))*K@K
-U_,D_,N_=np.eye(3)                        # radial, distal, dorsal.  flexion turns D towards -N
-_d=unit([.024,.038,-.018]); _e=np.array([-.10,.66,-.74]); _n=-unit(_e-_d*(_d@_e)); TH0=np.c_[np.cross(_d,_n),_d,_n]   # thumb already opposes the fingers
-def chain(base,R,L,fl):
-    out=[]; p=np.array(base,float)
-    for l,a in zip(L,fl): R=R@rot(U_,-a); out.append((p.copy(),R.copy(),l)); p=p+R@D_*l
-    return out,p
-def finger(name,fl,spread=0.): b,L,r,fan=FING[name]; return chain(b,rot(N_,-math.radians(fan*(1-spread)+{'index':-2.2,'middle':-.6,'ring':.6,'little':2.6}[name]*spread)),L,fl)
-def thumb(v): return chain(THB,TH0@rot(D_,v[2])@rot(N_,v[0]),THL,(v[1],v[3],v[4]))
-def nm(f,x0,step,it=700):                 # small Nelder-Mead
-    n=len(x0); S=[np.array(x0,float)]+[np.array(x0,float)+np.eye(n)[i]*step for i in range(n)]; V=[f(s) for s in S]
-    for _ in range(it):
-        o=np.argsort(V); S=[S[i] for i in o]; V=[V[i] for i in o]; c=np.mean(S[:-1],0); xr=c+(c-S[-1]); fr=f(xr)
-        if fr<V[0]: xe=c+2*(c-S[-1]); fe=f(xe); S[-1],V[-1]=(xe,fe) if fe<fr else (xr,fr)
-        elif fr<V[-2]: S[-1],V[-1]=xr,fr
-        else:
-            xc=c+.5*(S[-1]-c); fc=f(xc)
-            if fc<V[-1]: S[-1],V[-1]=xc,fc
-            else: S=[S[0]]+[S[0]+.5*(s-S[0]) for s in S[1:]]; V=[V[0]]+[f(s) for s in S[1:]]
-    return S[int(np.argmin(V))]
 HR={'R':HANDLE_R*.985,'L':HANDLE_R*.895}   # handle radius under each hand
-GC=H+'/grips.json'; GCD=json.load(open(GC)) if os.path.exists(GC) else {}
-def wrap(tau,hr):
-    k=f'{round(math.degrees(tau))}_{hr*1e4:.0f}'
-    if k not in GCD: GCD[k]={a:np.asarray(v).tolist() for a,v in wrap_(math.radians(float(k.split('_')[0])),hr).items()}; json.dump(GCD,open(GC,'w'))
-    return GCD[k]
-def wrap_(tau,HANDLE_R):
-    """Close the hand on the handle (axis tilted by tau in the palm plane)."""
-    GRIP_C=grip_c(tau,BLADE_DZ if HANDLE_R==BLADE_R else 0); ax=math.cos(tau)*U_+math.sin(tau)*D_; dist=lambda p:np.linalg.norm(np.cross(p-GRIP_C,ax)); out={}; segs=[]
-    for n,(b,L,r,_) in FING.items():
-        def cost(a):
-            c,tip=finger(n,a,1); e=0
-            for i,(p,R,l) in enumerate(c):
-                for t in(.3,.6,.95): d=dist(p+R@D_*l*t)-(HANDLE_R+r*(1-.06*i)); e+=d*d*(8 if d<0 else 1)
-            lim=((.35,1.65),(.5,1.85),(.2,1.3)); return e*1e4+sum(max(0,lo-x)**2+max(0,x-hi)**2 for x,(lo,hi) in zip(a,lim))*20
-        a=nm(cost,[1.1,1.4,.8],.2); out[n]=a; c,_t=finger(n,a,1); segs+=[(p+R@D_*l*t,r) for p,R,l in c for t in(0,.33,.66,1)]
-    SP=np.array([x[0] for x in segs]); SR=np.array([x[1] for x in segs])
-    idx=[(p+R@D_*l*t) for p,R,l in finger('index',out['index'],1)[0][1:] for t in(0,.5,1)]
-    s0=min(max(ax@(q-GRIP_C) for q in idx)+FING['index'][2]*.95+THR*.9,.0475)
-    tgt=GRIP_C+ax*s0+unit([0,.35-1.1*math.sin(tau),-.9])*(HANDLE_R+THR*.86)
-    def cost(v):
-        c,tip=thumb(v); e=np.sum((tip-tgt)**2)*1.0
-        for i,(p,R,l) in enumerate(c):
-            for t in(.35,.7,1):
-                q=p+R@D_*l*t; d=dist(q)-(HANDLE_R+THR)
-                over=ax@(q-GRIP_C)+THR-.0600; e+=12*max(0,over)**2
-                if i: e+=d*d*(8 if d<0 else 2.5 if i==2 else .8)
-                elif d<0: e+=d*d*6
-                g=np.minimum(0,np.linalg.norm(q-SP,axis=1)-(THR+SR)*.95); e+=5*(g@g)
-        return e*1e4+sum(max(0,abs(x)-m)**2 for x,m in zip(v,(.6,.6,.5,1.1,1.2)))*20+sum(max(0,.12-x)**2 for x in v[3:])*20
-    best=min((nm(cost,s,.25,900) for s in([0,0,0,.4,.5],[.2,.2,.2,.3,.3],[-.2,.2,-.2,.5,.5],[0,-.2,0,.7,.7])),key=cost); out['thumb']=best; out['err']=cost(best); return out
-def hand_bones(sg):      # rest matrices in hand space
-    m=np.diag([sg,1,1]); o={}
-    for n in FING:
-        c,_=finger(n,(.12,.12,.08))
-        for i,(p,R,l) in enumerate(c): o[f'{n}.{i+1}']=(m@p,m@R@np.diag([sg,1,1]),l)
-    c,_=thumb((0,0,0,.1,.1))
-    for i,(p,R,l) in enumerate(c): o[f'thumb.{i+1}']=(m@p,m@R@np.diag([sg,1,1]),l)
-    return o
-def hand_pose(sg,w):
-    m=np.diag([sg,1,1]); o={}
-    for n in FING:
-        for i,(p,R,l) in enumerate(finger(n,w[n],1)[0]): o[f'{n}.{i+1}']=(m@p,m@R@m)
-    for i,(p,R,l) in enumerate(thumb(w['thumb'])[0]): o[f'thumb.{i+1}']=(m@p,m@R@m)
-    return o
-HB={'R':hand_bones(-1),'L':hand_bones(1)}
+HPAR=dict(HAND.par,wrist='hand')
+def hand_pose(s,w): S=SM[s]; return {n:(S@p,S@R@S) for n,(p,R) in HAND.fk(w).items() if n!='hand'}
+def hand_bones(s):      # rest matrices in hand space; 'wrist' carries the stub that stays inside the forearm
+    S=SM[s]; o={n:(S@HAND.rest[n][0],S@HAND.rest[n][1]@S,HAND.len.get(n) or float(np.linalg.norm(HAND.J[n][1]-HAND.J[n][0]))) for n in HAND.order}; o['wrist']=(np.zeros(3),np.diag([-1.,-1,1]),.05); return o
+HB={s:hand_bones(s) for s in'RL'}
+def grip_surface(r,s):      # signed distance to the sword, in (left) hand space, for solved pose r
+    S=SM[s]; Rh,Rs=np.array(r['Rh'+s]),np.array(r['Rs']); tl=lambda v:S@(Rh.T@v); C=tl(np.array(r['cross'])-np.array(r['wr'+s])); a,e=tl(Rs[:,2]),tl(Rs[:,0])
+    if r['h'+s]=='blade': return lambda P:hr.slab(P,C+a*r['Lz'],a,e)
+    return (lambda P:hr.hilt_end(P,C,a,0.)) if r['h'+s]=='pommel' else (lambda P:hr.sword(P,C,a,e,0.,HR['R']))
+def hand_press(r,s): w=gu.fingers(r['h'+s],r['tau']['RL'.index(s)]); P=HAND.skin(w); return np.einsum('nji,nj->ni',HAND.blend(HAND.mats(w)),HAND.press(P,grip_surface(r,s))-P)
 # ---------------------------------------------------------------- armature
 ar=bpy.data.armatures.new('Oscar rig'); rig=bpy.data.objects.new('Oscar rig',ar); cO.objects.link(rig); bpy.context.view_layer.objects.active=rig; rig.select_set(True)
 bpy.ops.object.mode_set(mode='EDIT')
-LEN={'hips':.09,'waist':.085,'ribs':.085,'chest':.25,'neck':.085,'head':.20,'clavicle':.15,'upper_arm':UARM,'forearm':FARM,'hand':.085,'thigh':THIGH,'shin':SHIN,'foot':.15,'feder':.25}
+LEN={'hips':.09,'waist':.085,'ribs':.085,'chest':.25,'neck':.085,'head':.20,'clavicle':.15,'upper_arm':UARM,'forearm':FARM,'hand':.085,'thigh':THIGH,'shin':SHIN,'foot':.12,'toes':.07,'feder':.25}
 PAR={'waist':'hips','ribs':'waist','chest':'ribs','neck':'chest','head':'neck'}
-for s in'RL': PAR.update({'clavicle.'+s:'chest','upper_arm.'+s:'clavicle.'+s,'forearm.'+s:'upper_arm.'+s,'hand.'+s:'forearm.'+s,'thigh.'+s:'hips','shin.'+s:'thigh.'+s,'foot.'+s:'shin.'+s})
+for s in'RL': PAR.update({'clavicle.'+s:'chest','upper_arm.'+s:'clavicle.'+s,'forearm.'+s:'upper_arm.'+s,'hand.'+s:'forearm.'+s,'thigh.'+s:'hips','shin.'+s:'thigh.'+s,'foot.'+s:'shin.'+s,'toes.'+s:'foot.'+s})
 REST_B={}
 def eb(n,m,l,par=None,deform=True):
     e=ar.edit_bones.new(n); e.head=(0,0,0); e.tail=(0,l,0); e.matrix=Matrix(m.tolist()); e.length=l; e.use_deform=deform
@@ -193,8 +148,7 @@ def eb(n,m,l,par=None,deform=True):
 eb('root',M(np.eye(3),np.zeros(3)),.3,None,False)
 for n,m in B0.items(): eb(n,m,LEN[n.split('.')[0]],PAR.get(n,'root'),n!='feder')
 for s in'RL':
-    for n,(p,R,l) in HB[s].items():
-        k,i=n.split('.'); eb(f'{n}.{s}',B0['hand.'+s]@M(R,p),l,f'{k}.{int(i)-1}.{s}' if i!='1' else 'hand.'+s)
+    for n,(p,R,l) in HB[s].items(): eb(f'{n}.{s}',B0['hand.'+s]@M(R,p),l,f'{HPAR[n]}.{s}')
     eb('ctrl_hand.'+s,B0['hand.'+s],.12,'feder',False); eb('ctrl_foot.'+s,B0['foot.'+s],.2,'root',False)
     POLE=.35
     eb('pole_elbow.'+s,M(np.eye(3),REST['el'+s]+REST['en'+s]*POLE),.06,'root',False); eb('pole_knee.'+s,M(np.eye(3),REST['kn'+s]+REST['kp'+s]*POLE),.06,'root',False)
@@ -206,12 +160,13 @@ for s in'RL':
         c=pb[f'{low}.{s}'].constraints.new('IK'); c.name='IK'; c.target=rig; c.subtarget=f'{ct}.{s}'; c.pole_target=rig; c.pole_subtarget=f'{pole}.{s}'; c.chain_count=2; c.iterations=200
         c.pole_angle=math.radians(-90 if low=='shin' else 90)
         r=pb[f'{end}.{s}'].constraints.new('COPY_ROTATION'); r.name='follow control'; r.target=rig; r.subtarget=f'{ct}.{s}'
+for s in'RL': c=pb['wrist.'+s].constraints.new('DAMPED_TRACK'); c.name='into the forearm'; c.target=rig; c.subtarget='forearm.'+s; c.track_axis='TRACK_Y'
 # bone collections + widgets
 bc={n:ar.collections.new(n) for n in('Controls','Body (FK)','Fingers','Deform')}
 CTRL={'root','feder'}|{f'{a}.{s}' for s in'RL' for a in('ctrl_hand','ctrl_foot','pole_elbow','pole_knee')}
 for b in ar.bones:
     k=b.name.split('.')[0]
-    bc['Controls' if b.name in CTRL else 'Fingers' if k in(*FING,'thumb') else 'Body (FK)' if k in('hips','waist','ribs','chest','neck','head','clavicle') else 'Deform'].assign(b)
+    bc['Controls' if b.name in CTRL else 'Fingers' if k in(*FING,'thumb','palm') else 'Body (FK)' if k in('hips','waist','ribs','chest','neck','head','clavicle','toes') else 'Deform'].assign(b)
 bc['Deform'].is_visible=False; bc['Fingers'].is_visible=False; ar.display_type='WIRE'; rig.show_in_front=True
 cW=coll('Widgets'); cW.hide_render=True; cW.hide_viewport=True
 def wid(name,v,e): me=bpy.data.meshes.new(name); me.from_pydata(v,e,[]); o=bpy.data.objects.new(name,me); cW.objects.link(o); return o
@@ -242,7 +197,8 @@ wz('Oscar chest','chest',[ch],[(lambda a:a)(ball((0,0,P+.600),(.062,.058,.040)))
 wz('Oscar neck','neck',[z([(.545,.03,.03),(.553,.052,.050),(.575,.054,.052),(.60,.049,.049),(.645,.050,.052),(.68,.045,.048),(.695,.02,.02)],2)],[])
 # egg head: broad cranium, narrow chin, no face
 Vh,Fh=ball((0,0,0),1,72); t=Vh[:,2]; w=1+.17*t-.07*t*t-.05*np.clip(-t,0,1)**2; Vh=np.c_[Vh[:,0]*.082*w,Vh[:,1]*.100*(1+.13*t-.04*t*t)+.004-.022*np.clip(-t,0,1)**1.5,t*.130+P+HEADC+.008]
-wz('Oscar head','head',[(Vh,Fh)],[ball((0,.030,P+HEADC-.150),(.066,.076,.052))],smooth=5)
+hd=wz('Oscar head','head',[(Vh,Fh)],[ball((0,.030,P+HEADC-.150),(.066,.076,.052))],smooth=5)
+V=np.array([v.co for v in hd.data.vertices])-[0,HEADC-HEADJ+.008,0]; V=V/[.082,.130,.100]; V/=np.linalg.norm(V,axis=1)[:,None]; w=np.clip((V[:,2]-.50)/.10,0,1); at=hd.data.attributes.new('face','FLOAT','POINT'); at.data.foreach_set('value',(w*w*(3-2*w)).astype('f'))
 PIN=lambda c,ax,r,d:cyl(np.asarray(c)-np.asarray(ax)*d,np.asarray(c)+np.asarray(ax)*d,r)
 def part(name,bone,adds,cuts,**k): o=sculpt(name,adds,cuts,**k); attach(o,bone); return o
 def core(name,bone,c,r): o=obj(name,ball(c,r),DARK,cO); attach(o,bone)
@@ -257,7 +213,6 @@ for s,sg in(('R',-1),('L',1)):
     part(n('upper arm'),'upper_arm'+S,[lathe([(.047,.030,.030),(.050,.044,.044),(.058,.0505,.0515),(.10,.0515,.053),(.16,.0485,.0495),(.22,.0445,.0455),(.262,.0425,.044),(.272,.039,.040),(.276,.028,.028)],n=2.1)],[ball((0,UARM,0),.0435),lathe([(UARM-.030,.02,.03),(UARM-.028,.08,.06),(UARM+.05,.08,.06)],k=4)] if 0 else [ball((0,UARM,0),.0450)],raw=True)
     part(n('elbow'),'forearm'+S,[ball((0,0,0),.0415)],[PIN((0,0,0),(1,0,0),.0050,.2) if 0 else ball((.043,0,0),.0075,16),ball((-.043,0,0),.0075,16)],vox=.0022,smooth=4)
     part(n('forearm'),'forearm'+S,[lathe([(.024,.028,.028),(.028,.038,.039),(.040,.0435,.0455),(.075,.0460,.0475),(.12,.0430,.0435),(.17,.0365,.0355),(.215,.0315,.0290),(.236,.0300,.0275),(.243,.0265,.024),(.245,.018,.016)],n=2.1)],[])
-    core(n('wrist'),'hand'+S,(0,-.001,0),(.0235,.018,.0205))
     # thigh and shin
     part(n('thigh'),'thigh'+S,[lathe([(-.052,.03,.03),(-.046,.054,.054),(-.028,.073,.074),(.01,.0825,.085),(.08,.0840,.087),(.17,.0775,.080),(.27,.0665,.068),(.35,.0580,.060),(.392,.0555,.058),(.404,.051,.053),(.409,.036,.038)],n=2.1),ball((0,0,0),.0845)],[ball((0,THIGH,0),.0595)],raw=True)
     part(n('knee'),'shin'+S,[ball((0,0,0),(.0535,.0555,.0560))],[ball((.0555,0,0),.0085,16),ball((-.0555,0,0),.0085,16)],vox=.0026,smooth=4)
@@ -266,40 +221,38 @@ for s,sg in(('R',-1),('L',1)):
     # foot: y forward, z up, sole at -ANKLE_Z
     f=lathe([(-.068,.012,.012,0,-.052),(-.063,.026,.024,0,-.050),(-.045,.035,.033,0,-.045),(-.015,.038,.045,0,-.034),(.02,.039,.046,0,-.034),(.06,.042,.036,0,-.044),(.10,.047,.029,0,-.051),(.14,.047,.024,0,-.056),(.17,.040,.020,0,-.060),(.188,.026,.015,0,-.063),(.194,.010,.007,0,-.064)],n=2.35,k=56)
     V=f[0]; V[:,0]+=-sg*.012*np.clip((V[:,1]-.02)/.15,0,1)**1.5*1; V[:,2]=np.maximum(V[:,2],-ANKLE_Z)
-    part(n('foot'),'foot'+S,[f,lathe([(0,.02,.02),(.004,.032,.033),(.05,.031,.032),(.056,.026,.027),(.058,.015,.015)],n=2)[0:2] and (lambda q:(np.c_[q[0][:,0],-q[0][:,2]-.004,q[0][:,1]-.040],q[1]))(lathe([(0,.030,.030),(.02,.034,.036),(.045,.032,.034),(.053,.027,.029),(.055,.015,.015)]))],[])
-    # hand: one soft casting, skinned to the finger bones
-    adds=[]; m=np.diag([sg,1,1]); mv=lambda vf:(vf[0]@m,vf[1])
-    adds.append(mv(lathe([(.004,.014,.012),(.006,.022,.0175),(.014,.0255,.0195,0,-.001),(.035,.033,.0195,.000,-.002),(.060,.0385,.0165,0,-.002),(.078,.0395,.0135,0,-.001),(.090,.035,.011,0,0),(.097,.022,.007,0,.001)],n=2.5,k=48)))
-    adds.append(mv(ball((.020,.040,-.010),(.0165,.030,.0145)))); adds.append(mv(ball((-.022,.040,-.009),(.013,.030,.012))))
-    def caps(p,q,r0,r1):
-        p,q=E(p),E(q); d=unit(q-p); L=np.linalg.norm(q-p); a=unit(np.cross(d,[.2,.3,.9])); R=np.c_[a,d,np.cross(a,d)]
-        rows=[(-r0*.98,r0*.2,r0*.2),(-r0*.7,r0*.71,r0*.71),(0,r0,r0),(L,r1,r1),(L+r1*.7,r1*.71,r1*.71),(L+r1*.98,r1*.2,r1*.2)]; vf=lathe(rows,k=20,sub=4); return vf[0]@R.T+p,vf[1]
-    for nme,(b,L,r,fan) in FING.items():
-        c,tip=finger(nme,(.12,.12,.08)); pts=[x[0] for x in c]+[tip-c[2][1]@D_*r*.8]; pts[0]=pts[0]-c[0][1]@D_*.016
-        for i in range(3): adds.append(mv(caps(pts[i],pts[i+1],r*(1.02-.05*i),r*(.99-.07*i))))
-    c,tip=thumb((0,0,0,.1,.1)); pts=[x[0] for x in c]+[tip-c[2][1]@D_*.009]
-    for i in range(3): adds.append(mv(caps(pts[i],pts[i+1],(.0140,.0115,.0110)[i],(.0118,.0110,.0092)[i])))
-    o=sculpt(n('hand'),adds,[],vox=.0013/(1.5 if FAST else 1),smooth=7)
-    V=np.array([v.co for v in o.data.vertices]); segs=[]
-    names=list(HB[s]); D=[]
-    for k in names: p,R,l=HB[s][k]; t=np.clip((V-p)@(R@D_),0,l); D.append(np.linalg.norm(V-p-np.outer(t,R@D_),axis=1))
-    D=np.array(D); rr=np.array([THR if k[0]=='t' else FING[k.split('.')[0]][2] for k in names]); rr[names.index('thumb.1')]=.012
-    fam=[k.split('.')[0] for k in names]; best=np.argmin(D/rr[:,None],0); W=np.zeros((len(names)+1,len(V)))
-    sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
-    for j,nme in enumerate(dict.fromkeys(fam)):
-        ids=[i for i,x in enumerate(fam) if x==nme]; mk=np.isin(best,ids); rem=np.ones(len(V))
-        for i in ids:
-            p,R,l=HB[s][names[i]]; bw=.023 if names[i]=='thumb.1' else .011 if names[i].endswith('.1') else .007; g=sm(((V-p)@(R@D_)+bw)/(2*bw)); 
-            if names[i].endswith('.1') and nme!='thumb': g*=sm((.030-np.abs((V-p)@(R@N_)))/.012)
-            if i!=ids[0]: W[i-1]+=np.where(mk,rem*(1-g),0); rem=rem*g
-            else: W[-1]+=np.where(mk,1-g,0); rem=g
-            if i==ids[-1]: W[i]+=np.where(mk,rem,0)
-    o.data.transform(Matrix(B0['hand'+S].tolist())); 
-    for i,k in enumerate(names+['hand']):
-        vg=o.vertex_groups.new(name=f'{k}{S}'); 
-        for v in np.nonzero(W[i]>1e-3)[0]: vg.add([int(v)],float(W[i][v]),'REPLACE')
+    o=sculpt(n('foot'),[f,lathe([(0,.02,.02),(.004,.032,.033),(.05,.031,.032),(.056,.026,.027),(.058,.015,.015)],n=2)[0:2] and (lambda q:(np.c_[q[0][:,0],-q[0][:,2]-.004,q[0][:,1]-.040],q[1]))(lathe([(0,.030,.030),(.02,.034,.036),(.045,.032,.034),(.053,.027,.029),(.055,.015,.015)]))],[],m=FOOT[s])
+    V=np.array([v.co for v in o.data.vertices]); g=np.clip((V[:,1]-TOE_Y)/.052+.5,0,1); g=g*g*(3-2*g); o.data.transform(Matrix(B0['foot'+S].tolist()))
+    for k,w in(('foot',1-g),('toes',g)):
+        vg=o.vertex_groups.new(name=k+S)
+        for v in np.nonzero(w>1e-3)[0]: vg.add([int(v)],float(w[v]),'REPLACE')
     o.parent=rig; a=o.modifiers.new('rig','ARMATURE'); a.object=rig; a.use_deform_preserve_volume=True
-    c=o.modifiers.new('soften','CORRECTIVE_SMOOTH'); c.iterations=20; c.factor=.5; c.use_only_smooth=True
+    # hand
+    BH=B0['hand'+S]; hv=lambda V:V@SM[s]@BH[:3,:3].T+BH[:3,3]; o=bpy.data.objects.new(n('hand'),mesh(n('hand'),hv(HAND.V),[list(map(int,q))[::-1 if s=='R' else 1] for q in HAND.F])); cO.objects.link(o); o.data.materials.append(FOOT[s]); o.data.shade_smooth()
+    for k,nm_ in enumerate(HAND.names):
+        vg=o.vertex_groups.new(name=('wrist' if nm_=='arm' else nm_)+S)
+        for v in np.nonzero(HAND.W[:,k]>1e-4)[0]: vg.add([int(v)],float(HAND.W[v,k]),'REPLACE')
+    def key(o,name,d,hv=hv): q=o.shape_key_add(name=name); q.data.foreach_set('co',hv(HAND.V+d).ravel()); q.slider_max=1.5; q.value=0
+    o.shape_key_add(name='rest'); key(o,'ball of the thumb',HAND.NV*HAND.SW[:,:1]*.005); key(o,'finger roots',HAND.NV*HAND.SW[:,1:]*.003)
+    for g_ in G:      # flesh flattened on the sword, one key per pose
+        if not(ONLY and 'nosave' in args) or g_ in ONLY: key(o,'press '+g_,hand_press(POSES[g_],s))
+    o.parent=rig; a=o.modifiers.new('rig','ARMATURE'); a.object=rig; a.use_deform_preserve_volume=True; a=o.modifiers.new('smooth','SUBSURF'); a.levels=a.render_levels=1
+def fcurves(a):
+    try: return list(a.fcurves)
+    except AttributeError: return [f for l in a.layers for s in l.strips for cb in s.channelbags for f in cb.fcurves]
+def keyhands(hands,frames):
+    """Shape keys of the hands over time: frames = [(frame, pose name)]."""
+    for s,o in hands.items():
+        K_=o.data.shape_keys; K_.animation_data_clear(); B_=K_.key_blocks
+        for f_,n in frames:
+            w=gu.fingers(POSES[n]['h'+s],POSES[n]['tau']['RL'.index(s)]) if n in POSES else {'swell':(0,0)}
+            for k_,v in(('ball of the thumb',w['swell'][0]/.005),('finger roots',w['swell'][1]/.003)): B_[k_].value=v; B_[k_].keyframe_insert('value',frame=f_)
+            q=B_.get('press '+n)
+            if q:
+                for d_ in(-1,1): q.value=0; q.keyframe_insert('value',frame=f_+d_)
+                q.value=1; q.keyframe_insert('value',frame=f_)
+        for f in fcurves(K_.animation_data.action):
+            for k in f.keyframe_points: k.interpolation='CONSTANT'
 # ---------------------------------------------------------------- feder (bone space: +Z to the point, X edges, Y flat)
 def blade():
     rows=[(-.0,.0115,.0030),(.010,.0125,.0030),(.015,.0255,.0030),(.021,.0285,.0030),(.055,.0270,.0029),(.085,.0215,.0028),(.112,.0150,.0027),(.14,.0135,.0027),(.50,.0122,.0021),(.86,.0110,.0014),(.925,.0125,.0013),(.945,.0130,.0012),(.955,.0105,.0011),(.9585,.0065,.0010),(BLADE,.0015,.0008)]
@@ -313,6 +266,9 @@ xl=(lambda q:(np.c_[q[0][:,1],q[0][:,2],q[0][:,0]-.004],q[1]))(lathe([(-.122,.00
 h=HANDLE_R; g=zl([(-GRIP_L,h*.88,h*.84),(-.215,h*.93,h*.89),(-.135,h*1.05,h*1.0),(-.07,h*1.0,h*.97),(-.010,h*.98,h*.96)],k=36,sub=40); V=g[0]; ph=np.arctan2(V[:,1],V[:,0]); V[:,:2]*=(1+.022*np.abs(np.sin((V[:,2]/.0055*math.pi)+ph/2)))[:,None]; fo.append(obj('Feder grip',g,LEATHER,cF))
 for zz in(-.137,-.014): fo.append(obj('Feder grip ring',zl([(zz-.003,h*1.0,h*.95),(zz-.0015,h*1.15,h*1.10),(zz+.0015,h*1.15,h*1.10),(zz+.003,h*1.0,h*.95)],k=36),LEATHER,cF))
 fo.append(obj('Feder pommel',zl([(-POMMEL,.004,.004),(-POMMEL+.002,.010,.010),(-POMMEL+.008,.0185,.0185),(-POMMEL+.020,.0225,.0225),(-POMMEL+.036,.0185,.0185),(-POMMEL+.050,.0130,.0125),(-POMMEL+.060,.0140,.0130),(-POMMEL+.063,.0120,.0110)],k=40),BLACK,cF))
+# red line along the true (long) edge, +X
+tr=[(.0220,.0284),(.055,.0270),(.085,.0215),(.112,.0150),(.14,.0135),(.50,.0122),(.86,.0110),(.925,.0125),(.945,.0130),(.955,.0105),(.9585,.0065)]; V=[(x_+dx,y_,z_) for z_,x_ in tr for dx,y_ in((-.0042,-.0034),(.0012,-.0034),(.0012,.0034),(-.0042,.0034))]; k=len(tr)
+fo.append(obj('True edge',(np.array(V),[(4*j+a,4*j+(a+1)%4,4*j+4+(a+1)%4,4*j+4+a) for j in range(k-1) for a in range(4)]+[(3,2,1,0),(4*k-4,4*k-3,4*k-2,4*k-1)]),RED,cF)); fo[-1].data.shade_flat()
 for o in fo: attach(o,'feder'); o.modifiers.new('e','EDGE_SPLIT') if 0 else None
 # ---------------------------------------------------------------- poses
 D=POSES; TL={}
@@ -330,8 +286,7 @@ def target(r,hands=True):
         T['ctrl_hand.'+s]=B['hand.'+s]; T['ctrl_foot.'+s]=B['foot.'+s]
         T['pole_elbow.'+s]=M(np.eye(3),np.array(r['el'+s])+np.array(r['en'+s])*POLE); T['pole_knee.'+s]=M(np.eye(3),np.array(r['kn'+s])+np.array(r['kp'+s])*POLE)
         if hands:
-            w=wrap(r['tau'][i],BLADE_R if s=='L' and r.get('Lz') else HR[s]); print('   grip',s,'thumb err %.3f'%w['err'])
-            for n,(p,R) in hand_pose(sg,w).items(): T[f'{n}.{s}']=B['hand.'+s]@M(R,p)
+            for n,(p,R) in hand_pose(s,gu.fingers(r['h'+s],r['tau'][i])).items(): T[f'{n}.{s}']=B['hand.'+s]@M(R,p)
     return T
 def keyall(f):
     for b in pb:
@@ -346,11 +301,9 @@ for n,T in Ts.items():
 master=action('Meyer guards')
 for i,(n,T) in enumerate(Ts.items()):
     setpose(T); keyall(i+1); sc.timeline_markers.new(n,frame=i+1); TL[n]=i+1
-def fcurves(a):
-    try: return list(a.fcurves)
-    except AttributeError: return [f for l in a.layers for s in l.strips for cb in s.channelbags for f in cb.fcurves]
 for f in fcurves(master):
     for k in f.keyframe_points: k.interpolation='CONSTANT'
+keyhands({s:bpy.data.objects['Oscar hand.'+s] for s in'RL'},[(TL[n],n) for n in Ts])
 sc.frame_start=1; sc.frame_end=len(Ts); sc.render.fps=1
 # verify the IK rig reproduces the solver
 for n,T in Ts.items():
@@ -365,7 +318,7 @@ def hit(n):
     sc.frame_set(TL[n]); dg=bpy.context.evaluated_depsgraph_get(); T={}
     for o in [o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith(('Oscar','Feder')) and 'core' not in o.name]:
         e=o.evaluated_get(dg); me=e.to_mesh(); mw=o.matrix_world; T[o.name]=(BVHTree.FromPolygons([mw@v.co for v in me.vertices],[tuple(p.vertices) for p in me.polygons]),[mw@v.co for v in me.vertices]); e.to_mesh_clear()
-    bo=lambda x:bpy.data.objects[x].parent_bone or 'hand.'+x[-1]; out=[]
+    bo=lambda x:bpy.data.objects[x].parent_bone or ('foot.' if 'foot' in x else 'hand.')+x[-1]; out=[]
     def near(a,b):
         a,b=bo(a),bo(b); chain=lambda x:[x]+[p.name for p in ar.bones[x].parent_recursive]; return a in chain(b)[:3] or b in chain(a)[:3] or {a[:5],b[:5]}=={'thigh'} or {'ribs','chest','clavi'}&{a[:5],b[:5]} and 'upper' in (a+b) and 'ribs' not in (a,b)
     for a,b in combinations(T,2):
@@ -381,26 +334,46 @@ def hit(n):
             return d
         d=max(depth(a,b),depth(b,a))*1000
         if d>1: out.append(f'{a} x {b} {d:.0f}mm')
-    h=[]
-    for s in'RL':            # which part of the hand is inside the handle, and by how much
-        o=bpy.data.objects['Oscar hand.'+s]; me=o.evaluated_get(dg).to_mesh(); V=np.array([o.matrix_world@v.co for v in me.vertices]); F_=np.linalg.inv(Ts[n]['feder']); q=V@F_[:3,:3].T+F_[:3,3]
-        rr_=np.hypot(q[:,0],q[:,1]); ins=(rr_<HANDLE_R-.0015)&(q[:,2]<-.01)&(q[:,2]>-GRIP_L); cr=(np.abs(q[:,2]+.004)<.006)&(np.abs(q[:,0])<.12)&(np.abs(q[:,1])<.006)
-        gn=[max(v.groups,key=lambda g:g.weight).group if v.groups else -1 for v in o.data.vertices]; from_=lambda m:{o.vertex_groups[g].name:round(1000*float((HANDLE_R-rr_[(np.array(gn)==g)&m]).max())) for g in set(np.array(gn)[m])}
-        if n in D:
-            rep=[]; lz=D[n].get('Lz') if s=='L' else None
-            for fn in('thumb','index','middle','ring','little'):
-                gi=[o.vertex_groups[f'{fn}.{j}.{s}'].index for j in(2,3)]; res=[]
-                for g in gi:
-                    if lz:   # half-sword: signed distance to the blade itself (about 25 x 5 mm here)
-                        k_=(np.array(gn)==g)&(np.abs(q[:,2]-lz)<.09); u_=np.abs(q[k_,0])-.0125; v_=np.abs(q[k_,1])-.0022
-                        res.append(round(1000*float((np.hypot(np.maximum(u_,0),np.maximum(v_,0))+np.minimum(np.maximum(u_,v_),0)).min()),1) if k_.any() else None); continue
-                    k_=(np.array(gn)==g)&(q[:,2]<-.008)&(q[:,2]>-GRIP_L); res.append(round(1000*float((np.hypot(q[k_,0],q[k_,1])-HR[s]).min()),1) if k_.any() else None)
-                rep.append(f'{fn} {res[0]}/{res[1]}')
-            print('CONTACT',n,s,'gap mm mid/tip:',', '.join(rep))
-        h.append((s,'tau',round(math.degrees(D[n]['tau'][0 if s=='R' else 1])) if n in D else 0,'handle',from_(ins),'cross',sorted({o.vertex_groups[g].name for g in set(np.array(gn)[cr])}) ))
-    print('GRIP',n,h); return out
+    for s in'RL' if n in D else '':      # the skin against the sword itself, mm: deepest point inside it, and the gap of the palm and of each finger segment (negative = pressed in)
+        o=bpy.data.objects['Oscar hand.'+s]; me=o.evaluated_get(dg).to_mesh(); nv=len(o.data.vertices); V=np.array([o.matrix_world@v.co for v in me.vertices][:nv]); F_=np.linalg.inv(Ts[n]['feder']); q=V@F_[:3,:3].T+F_[:3,3]; O_=np.zeros(3); g_=D[n]['h'+s]
+        d=1000*(hr.slab(q,np.array([0,0,D[n]['Lz']]),Z,X) if g_=='blade' else hr.hilt_end(q,O_,Z,0.) if g_=='pommel' else hr.sword(q,O_,Z,X,0.,HR['R'])); dom=HAND.W.argmax(1); gp=lambda *k:round(float(d[np.isin(dom,[HAND.names.index(x) for x in k])].min()),1)
+        print('CONTACT',n,s,g_,'tilt %.0f'%math.degrees(D[n]['tau']['RL'.index(s)]),'deepest %.1f'%-min(0,d.min()),'palm',gp('hand','palm.index','palm.middle','palm.ring','palm.little'),', '.join(f+' '+'/'.join(str(gp(f'{f}.{i}')) for i in(1,2,3)) for f in('thumb',)+FING))
+    return out
 if not 'nohit' in args:
     for n in Ts: print('HITS',n,hit(n) or 'none')
+# ---------------------------------------------------------------- light meshes for the 3D view on the review page (option mesh3d)
+if 'mesh3d' in args:
+    import base64
+    O3=H+'/qa/3d'; os.makedirs(O3,exist_ok=True); b64=lambda a,t:base64.b64encode(np.asarray(a).astype(t).tobytes()).decode()
+    KIND={'Oscar clay':0,'Oscar joint':1,'Feder steel':2,'Feder furniture':3,'Grip leather':4,'True edge red':5,'Right side green':6,'Left side blue':7}; lo=[]; IDX=[]; KND=[]; FAC=[]; base=0
+    for o in [o for o in list(cO.objects)+list(cF.objects) if o.type=='MESH']:
+        if 'Oscar hand' in o.name:
+            o.modifiers['smooth'].show_viewport=False; d_=json.load(open(H+'/hand_source.json')); tri=np.array([t for f in d_['F'] for t in((f[0],f[1],f[2]),(f[0],f[2],f[3]))]); tri=tri[:,::-1] if o.name[-1]=='R' else tri; k_=len(d_['V']); lo.append((o,np.arange(k_))); IDX.append(tri+base); base+=k_; KND.append(np.full(k_,KIND[o.data.materials[0].name])); FAC.append(np.zeros(k_)); continue
+        me=o.data.copy(); o2=o.copy(); o2.data=me; o2.name='light '+o.name; o2.modifiers.clear(); cO.objects.link(o2); me.calc_loop_triangles(); n_=len(me.loop_triangles); nm_=o.name
+        want=3600 if 'hand' in nm_ else 1500 if 'foot' in nm_ or 'head' in nm_ else 1100 if any(k in nm_ for k in('chest','pelvis')) else 90 if 'pin' in nm_ else 260 if 'core' in nm_ or 'wrist' in nm_ or 'ankle' in nm_ else 420 if 'Feder' in nm_ else 620
+        if n_>want*1.2 and 'blade' not in nm_ and 'edge' not in nm_:
+            d_=o2.modifiers.new('d','DECIMATE'); d_.ratio=want/n_; dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o2.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg); o2.modifiers.clear(); o2.data=me
+        me.calc_loop_triangles(); tri=np.array([t.vertices for t in me.loop_triangles]); flat='blade' in nm_ or 'edge' in nm_; pick=tri.reshape(-1) if flat else np.arange(len(me.vertices)); tri=np.arange(len(pick)).reshape(-1,3) if flat else tri
+        f_=np.zeros(len(me.vertices)); 
+        if 'face' in me.attributes: me.attributes['face'].data.foreach_get('value',f_)
+        if o.vertex_groups: a_=o2.modifiers.new('rig','ARMATURE'); a_.object=rig; a_.use_deform_preserve_volume=True
+        lo.append((o2,pick)); IDX.append(tri+base); base+=len(pick); KND.append(np.full(len(pick),KIND[o.data.materials[0].name])); FAC.append(f_[pick]*255)
+    json.dump(dict(n=base,i=b64(np.concatenate(IDX),'<u2'),k=b64(np.concatenate(KND),'u1'),f=b64(np.concatenate(FAC),'u1')),open(O3+'/model.json','w')); assert base<65536
+    P3={}
+    for n in G:
+        sc.frame_set(TL[n]); dg=bpy.context.evaluated_depsgraph_get(); V_=[]
+        for o2,pick in lo: e=o2.evaluated_get(dg); me=e.to_mesh(); c=np.empty(len(me.vertices)*3); me.vertices.foreach_get('co',c); mw=np.array(o2.matrix_world); V_.append((c.reshape(-1,3)@mw[:3,:3].T+mw[:3,3])[pick]); e.to_mesh_clear()
+        P3[n]=np.concatenate(V_)
+    OFF={}
+    for s_ in SETS:
+        if s_ and os.path.exists(H+f'/sets/{s_}/pairs.json'): OFF.update(json.load(open(H+f'/sets/{s_}/pairs.json')))
+    q1=lambda v:b64(np.clip(np.round(v*1e4),-32767,32767),'<i2')
+    for n in G:
+        if n.endswith('_B') and n[:-2]+'_A' in G: continue
+        play=n[:-2] if n.endswith('_A') and n[:-2]+'_B' in G else None; men=[P3[n]]
+        if play: v=OFF[play]; men.append(P3[play+'_B']@rot(Z,v[2]).T+[v[0],v[1],0])
+        hl=[(Ts[n]['feder']@np.array([0,0,-.13,1]))[:3].round(3).tolist()]; json.dump(dict(men=[q1(m) for m in men],hilt=hl[0]),open(f'{O3}/{play or n}.json','w'))
+    print('MESH3D',base,'points',sum(len(x) for x in IDX),'triangles',len(P3),'figures'); [bpy.data.objects.remove(o2) for o2,_ in lo if o2.name.startswith('light')]; [setattr(bpy.data.objects['Oscar hand.'+s].modifiers['smooth'],'show_viewport',True) for s in'RL']
 # ---------------------------------------------------------------- second Oscar for the two-figure plays
 PAIRS=[n[:-2] for n in G if n.endswith('_A') and n[:-2]+'_B' in G and (not ONLY or n in ONLY)] if 'pairs' in args else []
 PJ={}
@@ -408,14 +381,16 @@ for s_ in SETS:
     f_=H+f'/sets/{s_}/pairs.json'
     if s_ and os.path.exists(f_): PJ.update(json.load(open(f_)))
 if PAIRS:
-    MB=mat('Oscar B',(.30,.17,.085),.42); cB=coll('Oscar B'); mp={}
+    MB=mat('Oscar B',(.15,.225,.32),.42); facemix(MB); cB=coll('Oscar B'); mp={}
     for o in list(cO.objects)+list(cF.objects): o2=o.copy(); o2.name=o.name+' B'; cB.objects.link(o2); mp[o]=o2
+    for o,o2 in mp.items():
+        if 'Oscar hand' in o.name: o2.data=o.data.copy()      # his own flesh keys
     rig2=mp[rig]; rig2.data=ar.copy(); rig2.animation_data_clear()
     for o,o2 in mp.items():
         if o.parent==rig: o2.parent=rig2; o2.parent_type=o.parent_type; o2.parent_bone=o.parent_bone; o2.matrix_parent_inverse=o.matrix_parent_inverse.copy()
         for mod in o2.modifiers:
             if mod.type=='ARMATURE': mod.object=rig2
-        if o.type=='MESH' and o.name.startswith('Oscar') and 'core' not in o.name and 'wrist' not in o.name and 'ankle' not in o.name: o2.material_slots[0].link='OBJECT'; o2.material_slots[0].material=MB
+        if o.type=='MESH' and o.name.startswith('Oscar') and 'core' not in o.name and 'wrist' not in o.name and 'ankle' not in o.name and 'foot' not in o.name and 'hand' not in o.name: o2.material_slots[0].link='OBJECT'; o2.material_slots[0].material=MB
     for b_ in rig2.pose.bones:
         for c in b_.constraints:
             c.target=rig2
@@ -426,7 +401,7 @@ if PAIRS:
     rig2.animation_data_create(); rig2.animation_data.action=bpy.data.actions.new('Plays, second man'); pb=rig2.pose.bones; rig2.rotation_mode='XYZ'
     for i,p in enumerate(PAIRS):
         setpose(Ts[p+'_B']); keyall(i+1); v=PL[p]; rig2.location=(v[0],v[1],0); rig2.rotation_euler=(0,0,v[2]); rig2.keyframe_insert('location',frame=i+1); rig2.keyframe_insert('rotation_euler',frame=i+1)
-    pb=pb1; sc.frame_end=len(PAIRS)
+    pb=pb1; sc.frame_end=len(PAIRS); keyhands({s:bpy.data.objects['Oscar hand.'+s] for s in'RL'},[(i+1,p+'_A') for i,p in enumerate(PAIRS)]); keyhands({s:mp[bpy.data.objects['Oscar hand.'+s]] for s in'RL'},[(i+1,p+'_B') for i,p in enumerate(PAIRS)])
     for r_ in(rig,rig2):
         for f in fcurves(r_.animation_data.action):
             for k in f.keyframe_points: k.interpolation='CONSTANT'
@@ -486,6 +461,11 @@ if not NORENDER:
             cam.data.type='PERSP'; cam.data.lens=70
             for k,az in(('a',38),('b',-38),('back',165)):
                 a=math.radians(az); turn.rotation_euler[2]=a; d=4.9; look(tuple(c+d*np.array([math.sin(a),-math.cos(a),.22])),tuple(c)); shot(f'{n}_{k}',600 if FAST else 1200,600 if FAST else 1200)
+if 'end' in args:      # along the line to the opponent: the only view that shows balance from side to side. The middle of the picture is the centre of mass
+    sys.path.insert(0,H+'/tools'); import balance
+    for n in(ONLY or list(G)):
+        sc.frame_set(TL[n]); c=balance.com(POSES[n]); c[2]=1.0; cam.data.type='ORTHO'; cam.data.ortho_scale=2.5; sd=-np.sign(G[n]['opp'] or 1)
+        for k,d in(('end',np.array([-sd,0,0.])),('endback',np.array([sd,0,0.]))): turn.rotation_euler[2]=math.atan2(d[0],-d[1]); look(tuple(c+8*(d*.985+np.array([0,0,.17]))),tuple(c)); shot(f'{n}_{k}',500,500)
 turn.rotation_euler[2]=0
 if 'hands' in args:
     cam.data.type='PERSP'; cam.data.lens=85
@@ -494,9 +474,10 @@ if 'hands' in args:
         c=(Ts[n]['feder']@np.array([0,0,-.13,1]))[:3]; e=math.radians(10); cam.data.type='ORTHO'; cam.data.ortho_scale=.62; turn.rotation_euler[2]=0   # plate direction
         look(tuple(c+np.array([0,-5*math.cos(e),5*math.sin(e)])),tuple(c)); [setattr(o,'hide_render',False) for o in cO.objects]; shot(f'{n}_hands',700,700); cam.data.type='PERSP'; [setattr(o,'hide_render',o.parent==rig and not any(k in o.name for k in('hand','forearm','wrist','Feder')) and o.name.startswith('Oscar')) for o in cO.objects]
         for s,sg in(('R',-1),('L',1)) if 'grips' in args else ():
-            T=Ts[n]['hand.'+s]; c=(T@np.array([*grip_c(0),1]))[:3]; x,y,z_=T[:3,0]*sg,T[:3,1],T[:3,2]
+            T=Ts[n]['hand.'+s]; c=(T@np.array([0,.070,-.028,1]))[:3]; x,y,z_=T[:3,0]*sg,T[:3,1],T[:3,2]
             for k,d in(('f',-z_*.9+y*.55+x*.35),('t',-y*.75+x*.75-z_*.45)): look(tuple(c+.62*unit(d)),tuple(c)); turn.rotation_euler[2]=math.atan2(d[0],-d[1]); shot(f'{n}_{s}{k}',500,500)
 turn.rotation_euler[2]=0; [setattr(o,'hide_render',False) for o in cO.objects]
 sc.frame_set(2); cam.data.type='PERSP'; cam.data.lens=60; look((1.3,-5.6,1.5),(0,0,.85)); sc.render.resolution_x,sc.render.resolution_y=1500,1200; sc.render.filepath='//renders/render.png'
-bpy.context.preferences.filepaths.save_version=0; bpy.ops.wm.save_as_mainfile(filepath=OUT+'/'+(f'Oscar_{SET}{"_pairs" if PAIRS else ""}.blend' if SET else 'Oscar_all.blend'))
+bpy.context.preferences.filepaths.save_version=0
+if 'nosave' not in args: bpy.ops.wm.save_as_mainfile(filepath=OUT+'/'+(f'Oscar_{SET}{"_pairs" if PAIRS else ""}.blend' if SET else 'Oscar_all.blend'))
 print('faces',sum(len(o.data.polygons) for o in bpy.data.objects if o.type=='MESH'))

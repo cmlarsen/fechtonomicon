@@ -28,3 +28,8 @@ F='research/figures/'
 G['Schrankhut'].update(img=F+'F_left_schrankhut.jpg',k=1,s=720,aw=1.6,px=P('head 737 84;shR 768 192;shL 791 276;elR 937 192;wrR 1060 322;elL 860 330;wrL 1006 246;cross 1094 369;tip 1452 1006;pel 607 522;knR 284 676;anR 92 937;toR 95 1060;knL 922 653;anL 806 937;toL 960 968'),lean=2)
 G['Schluessel'].update(img=F+'D_left_schluessel.jpg',k=1,s=620,hw=2.5,px=P('head 515 100;shR 426 179;shL 588 240;elL 493 330;wrL 359 246;wrR 381 207;cross 465 223;tip 1007 257;pel 482 492;knL 744 626;anL 806 849;toL 940 855;knR 213 715;anR 169 927;toR 68 1000'))
 G['Einhorn'].update(img=F+'E_right_einhorn.jpg',k=1,s=680,aw=2,px=P('head 852 238;shL 720 337;shR 885 324;elL 647 258;wrR 740 185;cross 664 152;pommel 911 185;tip 20 30;pel 793 654;knL 495 852;anL 436 1116;toL 343 1209;knR 1004 878;anR 1149 1169;toR 1176 1235'))
+# ---- user's review, 15 December 2026
+from sets_common import R as RV,HANDS
+RV(G,'Schrankhut',elhi=('R',.15),stance=.08,**HANDS)
+RV(G,'Hangetort',stance=.08,**HANDS)
+RV(G,'Schluessel',rest=None,bicep='L',show='--',tipy=-.40,tw=14,hy=-.32,**HANDS)

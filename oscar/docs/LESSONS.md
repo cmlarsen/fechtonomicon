@@ -17,12 +17,29 @@ What went wrong, why, and what now prevents it. Numbers are from the December 20
 - **The fit has several local minima** (elbow up or down), so each pose gets 16 seeded starts, 32 when the half-sword grip direction is undecided.
 
 ## Hands
-- Each finger has three bones plus a three-joint thumb, and the curl is fitted to the handle for that hand's tilt (`wrap()`, cached in `grips.json`).
+- Each finger has three bones plus a three-joint thumb, and the curl is fitted to the handle for that hand's tilt (old hand, replaced on 15 December 2026).
 - First version: fingers apart like prongs, thumbs arching off the grip. Both the user and the judge noticed. `CONTACT` now measures the skin-to-grip gap per finger.
 - Comparing enlarged plate hands with enlarged render hands exposed wrong left hands in Alber, Wechsel and Nebenhut that nobody had seen at normal size.
 - Forcing the right hand side can flip an elbow to another solution. Weight the arm's landmarks (`armL`, `aw`) at the same time.
 - Half-sword: the grip is fitted to a thin rod instead of a flat blade, so finger joints stand up to 8.5 mm off it. Known and not solved. The fix would be a
   contact fit against the real blade section (25 x 5 mm).
+
+- **The user's rules for hands** (review of 15 December 2026): handshake grip, not hammer grip; thumb toward the Schilt; left hand on the pommel; middle knuckles in line
+  with the true edge; straight wrists. The first version broke them in most poses: knuckles up to 50 degrees off the edge, wrists bent 40 degrees. Print `phi`, `tau` and the wrist angles.
+- (Old hand.) **Finger fits have a wrong second solution.** With the left hand tilted more than about 40 degrees along the handle (`tau`), the index folded flat into the palm under the thumb
+  and the little finger into a V. The contact numbers looked fine; the user saw it in the Wechsel, and 17 poses had it. `FAR` in `wrap_()` (build.py) gives both their own start and limits.
+  Look at each hand from four sides, and compare joint angles between neighbouring `tau` values in `grips.json`: a jump means a wrong solution. After changing `wrap_()` delete the affected keys there.
+- The user prefers a small correction to a grip they call close over a new grip. Ask what is wrong with it before rebuilding it.
+- A straight-wrist rule can flip a hand palm up (Donna sinistra). `fixL` stops that. In the Wechsel the plate really bends the left wrist, so the rule is off there.
+
+## Feet
+- Fiore draws the rear heel almost straight above the toes, toes toward the opponent. The old foot had no joint there, so every rear foot lay flat and turned out, and the hips with it.
+- Two feet on one line, or crossed, do not show from the front. Print the sideways distance: the first Dente mezano had the feet 63 cm crossed.
+
+## Two men
+- **Where the blades cross is not enough: read off who is in front, and whether it is a blade at all.** Windthauw and Zwerch out of the circle cross an *arm*. The first version tied the blades
+  together, or tied nothing. Enlarge each crossing in the plate before writing `MEET`.
+- A cut to the head comes down edge first on the crown. A distance to the middle of the head alone lets the flat lie on the temple.
 
 ## Rig and Blender
 - **Fully straight arms are singular for IK** (26 mm error). `EXT` limits reach to .985 in the newer sets. The first eight and `meyer2` use .995: do not unify it,
@@ -32,12 +49,23 @@ What went wrong, why, and what now prevents it. Numbers are from the December 20
 - Solver and Blender share `body.py`. Change a dimension there and every pose must be solved and built again.
 - Elements named `Oscar ... core`, wrists and ankles are dark joint balls and are excluded from overlap checks.
 
+## The pose editor
+- **The parameters are the editor.** A pose is 45 numbers with fixed bone lengths, so the page moves those and not the mesh: nothing can stretch, and the result goes back into the pipeline as if it had been solved.
+- **Nearly every part is rigid.** Comparing the light meshes of 74 figures gives the bone of every part without opening Blender. The page then differs from Blender by 0.5 mm as a rule; the 4-8 mm at a few forearms and shins is Blender's IK missing the solver's joint (`CHECK`), not the page.
+- **Work from the start of the drag, not from the last frame,** else every correction at a limit adds up and the pose creeps.
+- **Left or right Ochs is not a mirror image.** Mirroring gives a left-handed fencer. For the other side the body and sword mirror, the hands keep their places on the sword and the arms must be solved again. Half-sword guards have no such other side: the hilt would move 14 to 30 cm.
+- Mirroring a half-sword grip keeps its `flip`; rotation vectors mirror as (x, -y, -z), the blade roll has to be worked out again from the edge.
+- An overlap list is only useful against the same list of the original. The first eight had none on record (now `sets/first8.hits.log`), and without his name in the call the second man's hands are not pressed on (5 mm at the pommel).
+- `TransformControls` of three.js r128 draws its arrows along the object even in world space. The page gives the proxy a straight rotation when moving.
+
 ## Checks that lie
 - The skeleton fitting well does not mean the mesh is clear: the Donna blade first ran through the throat, and later the crossguard sat 41 mm inside the chest,
   in renders that looked fine from the front. `guardclear` and `over` came from these two.
 - Depth values against open shells (`yoke`) can be nonsense (144 mm, 859 mm). Do not dismiss the line, though: look at the other parts it names.
 - A judge's score is for the version it saw. Keep track of what changed since.
 - Judges get left and right and lead feet wrong too. The first judge called Langort's left lead "correct" and took it back when pointed to the doublet buttons.
+
+- After new grips or arm rules run the overlap check before the long render. It found the pommel 37 mm inside a forearm in an Alber that looked right in all five views.
 
 ## Sources
 - `meyer/research/CATALOGUE.md` and the Fiore one carry the evidence. Plate letters vary between copies of the 1570 book: identify plates by picture.
@@ -52,16 +80,33 @@ What went wrong, why, and what now prevents it. Numbers are from the December 20
 - Extra grip close-ups (`grips`) add four renders per pose and are rarely needed.
 - Scratch directories vanish. The saved period texts and the measuring tool only survived because they were copied here.
 
+## Small background pairs and crossed hands (16 December 2026)
+- Crossed hands need a side-on chest, the sword turned toward the viewer and `xarms`. Without these the left forearm stays outside the right one and the picture reads as an open grip.
+- A meeting point measured with clipped ends gives the solver no slope at the end of a blade: the opponent's blade sat in the striker's hand until `line2` let the crossing run past it.
+- **A short drawn blade is the artist's short blade.** Winden was first solved by letting both blades run away from the viewer, so that the crossing fell where drawn. That pulled both of the winder's hands toward the viewer and straightened his arms, and the user rejected the arms. Fit the arms first (hand at the brow, the far elbow beside the head: see where the sleeve comes out), then let the blade run on past the head (`BEYOND`, `FARSIDE`) and the men stand a little wider (`WIDER`).
+- **A bind at the hilt needs the crossguard.** In Krumphau it was not enough that the blades met: the user wants the opponent's blade caught between crossguard and blade, and pushed off the body (`CORNER`, `AWAY`). Always look at plays from `_a` and `_b`: the plate view hid a blade lying on a chest.
+- The feder is wide at the base: where blades meet near a hilt, set the axes 26-32 mm apart, not 6-13.
+- Judged by a separate agent on 16 December 2026 before the final render. Departures left: Fehler, crossguard flatter than drawn and the right hand closed; Kurzhau, opponent's sword about 10 degrees too steep; Unterhau, men 30 cm closer than drawn.
+- Feet and arms hidden in a small pair are inferred. Say which, on the page.
+
+- **Right from the front, falling over from the side.** The user turned the 3D view (17 December 2026) and found many men off balance sideways. Cause: the feet's depth came from the few pixels one ankle is drawn lower than the other, divided by sin 10 degrees, so every drawing error grew sixfold (feet up to 78 cm apart in depth, seven men with crossed feet, the mass up to 26 cm beside the foot line). The checks looked from 38 degrees and hid it. Depth of the feet is now set by balance (`feet.py`), and the view along the fencing line is part of the check.
+- **Feet brought in make a man sit.** The pelvis had been fitted low to reach feet that were too far apart. Moving the feet alone bent the rear knee of Serpentino to 108 degrees. `feet.py` therefore lets the whole man rise, in a play both men by the same height so that no contact changes.
+
 ## Known weak spots
 | Pose | What |
 |---|---|
-| Pflug, Alber | head a little upright; hilt a little low |
+| Pflug | head a little upright |
 | Langort | lead foot undecided between plate and text |
-| F_DonnaContraDente | left elbow a little higher than drawn |
+| F_SerpentinoSoprano | stance about 30 cm longer than drawn: the drawn knee bends and the drawn distance of the feet do not fit one body |
 | F_Sagittaria | body less side-on than drawn |
-| F_Finestra | blade rises a little, Fiore draws it level |
-| Half-sword set | finger gaps, see above |
-| FP_FaceThrust | point 2 cm inside the throat, blade grazing the player's grip by 3 mm |
+| FP_FaceThrust | point 2 cm inside the throat |
 | FP_VillanoThrust | point lands a little short; player's point close to his own back foot |
-| FP_CutBehind_A | rig 10 mm off the solved forearm |
-| MA_Windthauw, MA_Zwerch, FP_VillanoCover, FP_LegSlip | men closer than drawn |
+| MA_Zwerch | men 45 cm closer than drawn, so the blades cross nearer A's hilt (.27 of the blade, drawn .52) |
+| MA_Windthauw, MA_PrellhauwDouble, FP_VillanoCover | men 20-30 cm closer than drawn |
+
+- **Loose grip = wrong hand, not wrong angles.** Fitting capsule fingers round a handle left the palm up to 4 mm and the thumb side 7 to 12 mm off it. A real hand mesh, fitted on its skin with the palm, web, heel and ball of the thumb as contact zones, closed it (palm 0 to 0.8 mm). Take an existing CC0 asset before modelling anatomy by hand. Cross-sections along the handle show the gaps that renders hide.
+- **A finger bends more than 180 degrees in all.** Dual-quaternion signs must be aligned bone by bone along the chain, not against the hand; otherwise the fingertip tears.
+- **Change the hands, hold the body.** The new grips moved the sword in the hand by up to 2 cm. With a light spring from every joint to its old place (`hold`) no body joint moved more than 5 cm and the approved stances stayed. Without it the solver would have been free to find another pose.
+- **A solver can stop on the spot.** MA_Zwerch came back unchanged with an arm 17 mm too short, at the same cost, after the full number of steps. Three slightly shifted starts freed it (cost 49.7 to 34.6). If nothing at all moved, distrust it.
+- **The grip decides the roll of the blade.** Zwerch out of the circle had its crossguard upright although the picture draws it slanting. With the thumb on the flat it fell into the drawn direction by itself.
+- Straight wrists can cost more than they give: in Donna destra they pushed the hilt 2 cm into the shoulder, so the right wrist stays bent there.
