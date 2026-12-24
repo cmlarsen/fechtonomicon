@@ -31,6 +31,7 @@ Frames are clip frames (30 per second). A man is `A` (does the strike; tan) or `
 | `A.tip`, `B.tip` | {"frame":[x,y]}: the point, read off `zoom`. Between marks at most 12 frames apart it runs in a straight line |
 | `A.cross` | the same for the middle of the crossguard |
 | `A.depth` | {"frame":m}: how far the point is behind (+) or in front of (-) the cross as the camera sees it, at most .96. **Needed where the blade is foreshortened**: a picture cannot say toward or away |
+| `depthsq` | 1: hold the blade at its `depth` marks. **Use it in every new spec.** Without it the marks only set the first guess: the fit adds the difference without squaring it, which pulls every blade with a `depth` mark toward the camera, whatever the mark says. It is off by default so that the older specs, which were tuned without it, fit as before |
 | `A.behind` | [[f0,f1]]: the blade hangs behind the back (Zornhut) |
 | `A.noblade` | [[f0,f1]]: the automatic blade is wrong here, ignore it |
 | `A.cut` | [[f0,f1,"long" or "short" or "flat"]]: which edge leads while the blade swings. From Meyer's text, not from the picture |
