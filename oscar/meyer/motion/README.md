@@ -14,6 +14,8 @@ Python: `uv venv --python 3.12 ../../.venv` with `../../requirements.txt` and `o
 | `./m sheet NAME 8 [track or diff or fit]` | contact sheet `track.jpg`: green right, blue left, orange blade (red = not sure) |
 | `./m zoom NAME A 10,14,18 [fit] [r=1.25]` | `zoom.jpg`: one man close up, below it the difference to the empty background, where the blade shows best. The rulers are in the clip's own pixels: read the point's place there |
 | `./m go NAME 0,20,40` | fit (about 25 s), then `look.jpg`: the video beside Oscar from the front, left, behind, and along the line to the opponent. **These frame numbers count from the start of `trim`**; the yellow numbers on the sheet are clip frames |
+| `./m depth NAME` | `depth.npz`: distance of each joint from the camera, from a second model (10 s; once per clip, after `track`, **before `fit`**) |
+| `./m arms NAME 0,7,14,20` | `arms.jpg`: each man close up, the video, then Oscar from the camera, from his two sides, from behind and from above. **Read every row before calling a motion done.** Frames count from the start of `trim` |
 | `./m wr NAME` | wrist angles over time |
 
 ## The spec
@@ -34,10 +36,19 @@ Frames are clip frames (30 per second). A man is `A` (does the strike; tan) or `
 | `A.edge` | [[f0,f1,[x,y,z]]]: direction of the true edge; x right, y away from the camera, z up |
 | `A.yaw` | {"frame":deg}: only if the turn of the body is wrong: 0 = chest to the camera, 90 = facing right, -90 = left, 180 = back to the camera |
 | `A.plantedR/L`, `A.movingR/L` | [[f0,f1]]: correct the automatic foot contact |
+| `front` | [[f0,f1,"A.forearmL","A.head"]]: where the two cross in the picture, the first is nearer the camera. Parts: upperarmR/L, forearmR/L, handR/L, head, neck, chest, blade, grip, thighR/L. **Write one for every arm that crosses a head, chest or other arm** |
+| `nodepth` | [[f0,f1,"B"]]: the second model is wrong about this man (it often swaps the near and the far arm of a man seen from the side) |
+| `depthw` | 0.7; weight of the second model |
 | `smooth` | 1; larger = calmer |
 | `azimuth` | camera angle of the film, -18; choose the side that shows the action |
 
+## Arms
+
+A flat picture fits an arm in front of the head and an arm behind it equally well. The first Zwerchhau had this wrong, with a joint error of only 3 cm, and the user saw it at once. So `fit.py` has limits for the shoulder (how far the elbow goes behind and across the body), the turn of the upper arm and the elbow, and prints an audit: `ARM` = no human can do this, `ORDER` = contradicts a `front` line, `LOOK` = the second model disagrees; check the video, either may be wrong. `ARM` and `ORDER` must be gone; `export.sh` refuses otherwise.
+A guard held still must give the same pose in all its frames. If it wanders, the blade is badly marked: give `tip`, `cross` and `depth` at least every 10 frames, also while nothing moves.
+
 ## What good looks like
+0. `arms: no faults`, and every row of `arms.jpg` shows the arm position of the video: which arm is in front, the height of elbow and hand, and a pose you could take yourself.
 1. Joints and blades lie on the video in every frame (`./m sheet NAME 6 fit`). Mean joint error 2-5 cm.
 2. **The blade of A is right through the whole swing**: which side it passes, in front of or behind the body, toward or away from the camera. This is where fits fail. Mark the point every 3-6 frames while it moves.
 3. The bind is where the video shows it, the hit lands where the video shows it, no blade goes through a body.

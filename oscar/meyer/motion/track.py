@@ -32,7 +32,11 @@ def people(fs,sp):
     net=BodyWithFeet(mode='performance',backend='onnxruntime',device='cpu')
     n=1 if sp.get('solo') else 2; out=np.zeros((len(fs),n,26,3)); last=None
     for t,f in enumerate(fs):
-        im=cv2.imread(str(f)); k,s=net(im)
+        im=cv2.imread(str(f))
+        try: k,s=net(im)
+        except Exception as e:
+            if t%10==0: print('nobody found in frame',t,type(e).__name__)
+            k,s=[],[]
         c=[np.c_[a,b] for a,b in zip(k,s)]
         size=lambda q: np.ptp(q[:,1])*q[:,2].mean()
         c=sorted(c,key=size,reverse=True)[:n+1]

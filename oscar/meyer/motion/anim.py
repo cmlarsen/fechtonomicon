@@ -5,7 +5,7 @@ import bpy,json,math,os,sys,time
 import numpy as np
 from mathutils import Matrix,Vector
 HERE=os.path.dirname(os.path.abspath(__file__)); MEY=os.path.dirname(HERE); sys.path.insert(0,MEY); sys.dont_write_bytecode=True
-ARG=sys.argv[sys.argv.index('--')+1:]; OPT={'look','film','blend','glb'}&set(ARG); NAMES=[a for a in ARG if a not in OPT and ':' not in a]; FR=next(([int(x) for x in a[7:].split(',')] for a in ARG if a.startswith('frames:')),None)
+ARG=sys.argv[sys.argv.index('--')+1:]; OPT={'arms','look','film','blend','glb'}&set(ARG); NAMES=[a for a in ARG if a not in OPT and ':' not in a]; FR=next(([int(x) for x in a[7:].split(',')] for a in ARG if a.startswith('frames:')),None)
 WORKD=os.environ.get('OSCAR_WORK',os.path.expanduser('~/Library/Caches/oscar-motion/work'))
 OUTD=next((a[4:] for a in ARG if a.startswith('out:')),WORKD)
 src=open(MEY+'/build.py').read(); cut=src.index("Ts={'Rest':target(REST,False)}"); t0=time.time()
@@ -98,12 +98,23 @@ for name in NAMES:
                 if e>worst[0]: worst=(e,f"{'AB'[i]} {b} frame {t}")
     print('KEYED',name,T,'frames %.0fs'%(time.time()-t0),'| rig against solver, worst %.1f mm'%worst[0],worst[1])
     P=np.array([[r[k] for k in('head','tip','pommel','anR','anL','elR','elL','pel')] for m,_ in men for r in m]).reshape(-1,3); lo,hi=np.percentile(P,1,0),np.percentile(P,99,0); c=(lo+hi)/2; c[2]=max(.95,(hi[2]+.0)/2); wide=max(hi[0]-lo[0]+.7,1.5*(hi[2]+.45)); deep=max(hi[1]-lo[1]+.9,2.3)
-    if OPT&{'look','film'} and not turn: studio()
+    if OPT&{'arms','look','film'} and not turn: studio()
     if 'look' in OPT:
         sc.render.image_settings.file_format='JPEG'
         for t in(FR or [round(x) for x in np.linspace(0,T-1,8)]):
             sc.frame_set(t+1)
             for k,az,sp in(('front',0,wide),('left',-50,wide),('back',180,wide),('end',90,max(deep*1.1,2.6*1.2))): shoot(f'{O}/look/{t:04d}_{k}.jpg',az,c,sp,600,400); bpy.ops.render.render(write_still=True)
+    if 'arms' in OPT:
+        sc.render.image_settings.file_format='JPEG'; sc.eevee.taa_render_samples=6; os.makedirs(f'{O}/arms',exist_ok=True); [os.remove(os.path.join(O,'arms',f)) for f in os.listdir(f'{O}/arms')]
+        for t in FR:
+            sc.frame_set(t+1)
+            for i in range(len(men)):
+                if i: [setattr(o,'hide_render',True) for o in g['cO'].objects]; [setattr(o,'hide_render',True) for o in g['cF'].objects]
+                for o in(cB.objects if not i else []): o.hide_render=True
+                q=men[i][0][t]; c2=(np.array(q['neck'])*.6+np.array(q['wrR'])*.2+np.array(q['wrL'])*.2)+np.array([0,0,-.05])
+                for k,az,e in(('0',0,3),('1',-55,8),('2',55,8),('3',180,8),('4',0,80)): shoot(f'{O}/arms/{t:04d}_{i}_{k}.jpg',az,c2,1.45,360,360,e); bpy.ops.render.render(write_still=True)
+                for o in(*g['cO'].objects,*g['cF'].objects,*(cB.objects if len(men)==2 else [])): o.hide_render=False
+        sc.eevee.taa_render_samples=16
     if 'film' in OPT:
         d=f'{O}/film'; os.makedirs(d,exist_ok=True); [os.remove(os.path.join(d,f)) for f in os.listdir(d)]; sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=93
         for t in range(T): sc.frame_set(t+1); shoot(f'{d}/{t:04d}.jpg',float(json.load(open(f'{HERE}/specs/{name}.json')).get('azimuth',-18)),c,wide*1.02,1080,720); bpy.ops.render.render(write_still=True)
