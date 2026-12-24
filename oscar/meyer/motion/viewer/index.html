@@ -10,6 +10,7 @@ video{display:block;width:100%;margin-bottom:12px;border-radius:8px;border:1px s
 #t{position:absolute;left:18px;top:12px;max-width:55%;pointer-events:none}#t b{font-size:21px}#t p{margin:2px 0;color:var(--dim);font-size:13px}
 footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}#scrub{flex:1;min-width:140px;accent-color:var(--on)}output{width:64px;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr}nav{max-height:28vh;border-right:0;border-bottom:1px solid var(--line)}}
+#t details{pointer-events:auto}#t summary{cursor:pointer;font-size:13px}#t details[open] p{background:#efe9dcee;padding:8px;border-radius:6px;color:#2a241c}
 </style></head><body><nav><h1>Oscar motions</h1><video muted playsinline preload="auto"></video><section id="list"></section></nav>
 <main><div id="stage"><canvas></canvas><div id="t"></div></div>
 <footer><button id="play">Pause</button><input id="scrub" type="range" min="0" max="1" step="0.0001" value="0" aria-label="Time"><output id="time"></output>

@@ -87,11 +87,13 @@ async function show(m) {
   view(m.azimuth);
   time = 0;
   video.src = `data/${m.id}-video.mp4`;
-  const title = document.createElement('b'), clip = document.createElement('p'), note = document.createElement('p');
+  const title = document.createElement('b'), clip = document.createElement('p'), notes = document.createElement('details'), sum = document.createElement('summary'), note = document.createElement('p');
   title.textContent = `${m.strike}, take ${m.take}`;
   clip.textContent = m.clip;
   note.textContent = [].concat(m.note).join(' ');
-  $('#t').replaceChildren(title, clip, note);
+  sum.textContent = 'Notes: what is inferred';
+  notes.append(sum, note);
+  $('#t').replaceChildren(title, clip, notes);
   document.body.dataset.ready = m.id;
 }
 

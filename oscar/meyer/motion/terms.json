@@ -1,0 +1,22 @@
+{
+ "zwerch": "meyer1570.long.zwerchhau",
+ "krumphau": "meyer1570.long.krumphau",
+ "schielhau": "meyer1570.long.schielhau",
+ "kurzhau": "meyer1570.long.kurzhau",
+ "blendhau14r": "meyer1570.long.blendhau",
+ "blendhau61r": "meyer1570.long.blendhau",
+ "wechselhau": "meyer1570.long.wechselhau",
+ "gluetzhau": "meyer1570.long.glutzhau",
+ "kronhau": "meyer1570.long.kronhau",
+ "sturzhau": "meyer1570.long.sturzhau",
+ "zornhau": "meyer1570.long.zornhau",
+ "prellhau1": "meyer1570.long.prellhau",
+ "prellhau2": "meyer1570.long.prellhau",
+ "mittelhau": "meyer1570.long.mittelhau",
+ "oberhau": [
+  "meyer1570.long.oberhau",
+  "meyer1570.long.unterhau"
+ ],
+ "kniechelhau": null,
+ "windhau": null
+}
