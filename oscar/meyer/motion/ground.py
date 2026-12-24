@@ -22,6 +22,7 @@ def ground(m,cap=.10):
     for i,M in enumerate(m['men']):
         for r,d in zip(M,drop):
             for k in BODY: r[k][2]=round(r[k][2]-float(d),5)
+            for q in r['Jsp']: q[2]=round(q[2]-float(d),5)
         for j,s in enumerate('RL'):
             ft,toe,kp,lf,goal,w=feet[i,j]; H=np.array([r['hi'+s] for r in M]); a=lf.copy(); todo=np.ones(T,bool); top=np.minimum(THIGH+SHIN,np.maximum(REACH,np.linalg.norm(goal-turn(ft,lf)@BALL-H,axis=-1)))
             for q in np.radians(np.arange(0,75,.5)):

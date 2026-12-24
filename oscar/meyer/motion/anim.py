@@ -1,17 +1,40 @@
 """blender -b --factory-startup -P anim.py -- NAME ... [look] [film] [blend] [glb] [frames:a,b,c]
 Oscar's own rig (build.py up to its poses) with every frame of work/NAME/motion.json keyed on it.
 look: stills of chosen frames from four sides; film: MP4; blend: Oscar_NAME.blend; glb: light model with the baked motion."""
-import bpy,json,math,os,sys,time
+import bmesh,bpy,json,math,os,sys,time
 import numpy as np
 from mathutils import Matrix,Vector
 HERE=os.path.dirname(os.path.abspath(__file__)); MEY=os.path.dirname(HERE); sys.path.insert(0,MEY); sys.dont_write_bytecode=True
-ARG=sys.argv[sys.argv.index('--')+1:]; OPT={'arms','look','film','blend','glb'}&set(ARG); NAMES=[a for a in ARG if a not in OPT and ':' not in a]; FR=next(([int(x) for x in a[7:].split(',')] for a in ARG if a.startswith('frames:')),None)
+ARG=sys.argv[sys.argv.index('--')+1:]; OPT={'arms','look','close','film','blend','glb','fit'}&set(ARG); NAMES=[a for a in ARG if a not in OPT and ':' not in a]; FR=next(([int(x) for x in a[7:].split(',')] for a in ARG if a.startswith('frames:')),None)
 WORKD=os.environ.get('OSCAR_WORK',os.path.expanduser('~/Library/Caches/oscar-motion/work'))
 OUTD=next((a[4:] for a in ARG if a.startswith('out:')),WORKD)
 src=open(MEY+'/build.py').read(); cut=src.index("Ts={'Rest':target(REST,False)}"); t0=time.time()
 sys.argv=['blender','--','set:meyer2','just:Schluessel',*([] if 'blend' in OPT else ['fast'])]; ns={'__file__':MEY+'/build.py','__name__':'oscar'}; exec(compile(src[:cut],'build.py','exec'),ns)
 g=ns; sc=bpy.context.scene; rig=g['rig']; ar=g['ar']; print('rig built %.0fs'%(time.time()-t0))
 hands={s:bpy.data.objects['Oscar hand.'+s] for s in 'RL'}
+JOINTS=[.14,.26,.38,.50,.62,.74,.86]; SPRING=['blade.%d'%(k+1) for k in range(len(JOINTS))]
+def shift(z): m=np.eye(4); m[2,3]=z; return m
+def bendy():
+    """a chain of bones up the blade, so that it can bend over its flat"""
+    bpy.context.view_layer.objects.active=rig; bpy.ops.object.mode_set(mode='EDIT')
+    for k,(n,z) in enumerate(zip(SPRING,JOINTS)): g['eb'](n,g['REST_B']['feder']@shift(z),.03,SPRING[k-1] if k else 'feder')
+    ar.edit_bones['feder'].use_deform=True; bpy.ops.object.mode_set(mode='OBJECT')
+    for n in SPRING: rig.pose.bones[n].rotation_mode='QUATERNION'; g['bc']['Fingers'].assign(ar.bones[n])
+    edge=[0.,*JOINTS,.96]; mid=[(a+b)/2 for a,b in zip(edge,edge[1:])]; names=['feder',*SPRING]
+    for o in [o for o in g['cF'].objects if 'blade' in o.name or 'edge' in o.name]:
+        bm=bmesh.new(); bm.from_mesh(o.data)
+        for z in np.arange(.16,.95,.02): bmesh.ops.bisect_plane(bm,geom=[*bm.verts,*bm.edges,*bm.faces],plane_co=(0,0,z),plane_no=(0,0,1),dist=1e-5)
+        bm.to_mesh(o.data); bm.free(); o.data.transform(Matrix(g['REST_B']['feder'].tolist())); o.parent_type='OBJECT'; o.parent_bone=''; o.matrix_parent_inverse.identity(); G=[o.vertex_groups.new(name=n) for n in names]; inv=np.linalg.inv(g['REST_B']['feder'])
+        for v in o.data.vertices:
+            z=float((inv@np.array([*v.co,1]))[2]); k=int(np.clip(np.searchsorted(mid,z)-1,0,len(mid)-2)); f=min(1,max(0,(z-mid[k])/(mid[k+1]-mid[k]))) if z>JOINTS[0]-.05 else 0
+            if f<1: G[k].add([v.index],1-f,'REPLACE')
+            if f>0: G[k+1].add([v.index],f,'REPLACE')
+        m=o.modifiers.new('Rig','ARMATURE'); m.object=rig
+def springs(T,bend):
+    m=T['feder']; last=0
+    for n,z,a in zip(SPRING,JOINTS,bend or [0]*len(JOINTS)): c,s=math.cos(a),math.sin(a); x=np.eye(4); x[1,1]=x[2,2]=c; x[1,2]=-s; x[2,1]=s; m=m@shift(z-last)@x; last=z; T[n]=m
+    return T
+bendy()
 def light():
     want=lambda n:3600 if 'hand' in n else 1300 if 'foot' in n or 'head' in n else 1000 if any(k in n for k in('chest','pelvis')) else 80 if 'pin' in n else 220 if 'core' in n or 'ankle' in n else 380 if 'Feder' in n else 560
     for o in [o for o in list(g['cO'].objects)+list(g['cF'].objects) if o.type=='MESH']:
@@ -79,17 +102,17 @@ def shoot(path,az,c,span,w,h,el=9):
     a,e=math.radians(az),math.radians(el); cam.data.type='PERSP'; cam.data.lens=60; d=span/(2*18/60)*1.06; turn.rotation_euler[2]=a; turn.location=(c[0],c[1],0); u=np.array([math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e)]); loc=np.array(c)+u*d
     cam.parent=None; cam.location=loc; cam.rotation_euler=(Vector(c)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); sc.render.resolution_x,sc.render.resolution_y=w,h; sc.render.filepath=path
 for name in NAMES:
-    t0=time.time(); W=os.path.join(WORKD,name); O=os.path.join(OUTD,name); os.makedirs(O,exist_ok=True); mo=json.load(open(W+'/motion.json')); men=mo['men']; T=len(men[0])
+    t0=time.time(); W=os.path.join(WORKD,name); O=os.path.join(OUTD,name); os.makedirs(O,exist_ok=True); src_=W+('/physics.json' if 'fit' not in OPT and os.path.exists(W+'/physics.json') else '/motion.json'); mo=json.load(open(src_)); STEP=mo['fps']/30; men=mo['men']; T=len(men[0])
     for i,rg in enumerate(RIGS):
         on=i<len(men); [setattr(o,'hide_render',not on) or setattr(o,'hide_viewport',not on) for o in(cB.objects if i else [])]
         if on:
             rows=[]; Ts=[]
-            for r in men[i]: q=g['target'](r); Ts.append(q); rows.append(channels(q))
+            for r in men[i]: q=springs(g['target'](r),r.get('bend')); Ts.append(q); rows.append(channels(q))
             key(rg,rows,f"{name} {'AB'[i]}"); men[i]=(men[i],Ts)
     for s in 'RL':
         for o in(hands[s],mp[hands[s]]):
             if o.data.shape_keys: o.data.shape_keys.key_blocks['ball of the thumb'].value=.5; o.data.shape_keys.key_blocks['finger roots'].value=.5
-    sc.frame_start=1; sc.frame_end=T; sc.render.fps=mo['fps']; worst=(0,'')
+    at=lambda t:min(T-1,round(t*STEP)); sc.frame_start=1; sc.frame_end=T; sc.render.fps=mo['fps']; worst=(0,'')
     for t in range(0,T,max(1,T//12)):
         sc.frame_set(t+1); bpy.context.view_layer.update()
         for i in range(len(men)):
@@ -98,26 +121,32 @@ for name in NAMES:
                 if e>worst[0]: worst=(e,f"{'AB'[i]} {b} frame {t}")
     print('KEYED',name,T,'frames %.0fs'%(time.time()-t0),'| rig against solver, worst %.1f mm'%worst[0],worst[1])
     P=np.array([[r[k] for k in('head','tip','pommel','anR','anL','elR','elL','pel')] for m,_ in men for r in m]).reshape(-1,3); lo,hi=np.percentile(P,1,0),np.percentile(P,99,0); c=(lo+hi)/2; c[2]=max(.95,(hi[2]+.0)/2); wide=max(hi[0]-lo[0]+.7,1.5*(hi[2]+.45)); deep=max(hi[1]-lo[1]+.9,2.3)
-    if OPT&{'arms','look','film'} and not turn: studio()
+    if OPT&{'arms','look','close','film'} and not turn: studio()
     if 'look' in OPT:
         sc.render.image_settings.file_format='JPEG'
-        for t in(FR or [round(x) for x in np.linspace(0,T-1,8)]):
-            sc.frame_set(t+1)
+        for t in(FR or [round(x) for x in np.linspace(0,(T-1)/STEP,8)]):
+            sc.frame_set(at(t)+1)
             for k,az,sp in(('front',0,wide),('left',-50,wide),('back',180,wide),('end',90,max(deep*1.1,2.6*1.2))): shoot(f'{O}/look/{t:04d}_{k}.jpg',az,c,sp,600,400); bpy.ops.render.render(write_still=True)
     if 'arms' in OPT:
         sc.render.image_settings.file_format='JPEG'; sc.eevee.taa_render_samples=6; os.makedirs(f'{O}/arms',exist_ok=True); [os.remove(os.path.join(O,'arms',f)) for f in os.listdir(f'{O}/arms')]
         for t in FR:
-            sc.frame_set(t+1)
+            sc.frame_set(at(t)+1)
             for i in range(len(men)):
                 if i: [setattr(o,'hide_render',True) for o in g['cO'].objects]; [setattr(o,'hide_render',True) for o in g['cF'].objects]
                 for o in(cB.objects if not i else []): o.hide_render=True
-                q=men[i][0][t]; c2=(np.array(q['neck'])*.6+np.array(q['wrR'])*.2+np.array(q['wrL'])*.2)+np.array([0,0,-.05])
+                q=men[i][0][at(t)]; c2=(np.array(q['neck'])*.6+np.array(q['wrR'])*.2+np.array(q['wrL'])*.2)+np.array([0,0,-.05])
                 for k,az,e in(('0',0,3),('1',-55,8),('2',55,8),('3',180,8),('4',0,80)): shoot(f'{O}/arms/{t:04d}_{i}_{k}.jpg',az,c2,1.45,360,360,e); bpy.ops.render.render(write_still=True)
                 for o in(*g['cO'].objects,*g['cF'].objects,*(cB.objects if len(men)==2 else [])): o.hide_render=False
         sc.eevee.taa_render_samples=16
+    if 'close' in OPT:
+        sc.render.image_settings.file_format='JPEG'; sc.eevee.taa_render_samples=8; os.makedirs(f'{O}/close',exist_ok=True); [os.remove(os.path.join(O,'close',f)) for f in os.listdir(f'{O}/close')]; cam.data.clip_start=.02
+        for t in FR:
+            sc.frame_set(at(t)+1); p=[men[i][0][at(t)] for i in(0,1)]; a,b=(np.array([np.array(q['cross'])*(1-x)+np.array(q['tip'])*x for x in np.linspace(0,1,60)]) for q in p); d=np.linalg.norm(a[:,None]-b[None],axis=-1); j,k=np.unravel_index(d.argmin(),d.shape); c2=(a[j]+b[k])/2
+            for k,az,e in(('0',-1,3),('1',-60,10),('2',60,10),('3',180,10),('4',0,80)): shoot(f'{O}/close/{t:04d}_{k}.jpg',az,c2,.85,400,400,e); bpy.ops.render.render(write_still=True)
+        sc.eevee.taa_render_samples=16
     if 'film' in OPT:
         d=f'{O}/film'; os.makedirs(d,exist_ok=True); [os.remove(os.path.join(d,f)) for f in os.listdir(d)]; sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=93
-        for t in range(T): sc.frame_set(t+1); shoot(f'{d}/{t:04d}.jpg',float(json.load(open(f'{HERE}/specs/{name}.json')).get('azimuth',-18)),c,wide*1.02,1080,720); bpy.ops.render.render(write_still=True)
+        for j,t in enumerate(range(0,T,max(1,mo['fps']//60))): sc.frame_set(t+1); shoot(f'{d}/{j:04d}.jpg',float(json.load(open(f'{HERE}/specs/{name}.json')).get('azimuth',-18)),c,wide*1.02,1080,720); bpy.ops.render.render(write_still=True)
     if 'blend' in OPT:
         for m in list(sc.timeline_markers): sc.timeline_markers.remove(m)
         bpy.context.preferences.filepaths.save_version=0; bpy.ops.wm.save_as_mainfile(filepath=f'{O}/Oscar_{name}.blend',copy=True)
