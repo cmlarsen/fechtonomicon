@@ -112,6 +112,14 @@ def impacts(touch,quiet=.1,window=.012,least=.15):
                 W=[x for x in L[k:k+int(window/DT)+5] if x[0]<t+window]; J=sum(x[2] for x in W)*DT; top=max(W,key=lambda x:x[2]); pos=sum(x[2]*x[3] for x in W)/sum(x[2] for x in W); out.append(dict(t=round(t,4),kind=key,impulse=round(J,3),peak=round(top[2]),at=np.round(pos,4).tolist(),parts=[top[4].split('blade')[0]+('blade' if 'blade' in top[4] else ''),top[5].split('blade')[0]+('blade' if 'blade' in top[5] else '')]))
             last=L[k][0]; k+=1
     return sorted([e for e in out if e['impulse']>=least],key=lambda e:e['t'])
+def snaps(men,lo):
+    """points that change their step by more than a man can within a thirtieth of a second: cm and clip frame"""
+    n=OUT//FPS; o=[]
+    for i,m in enumerate(men):
+        for a,most in(('tip',.36),('elR',.10),('elL',.10),('wrR',.13),('wrL',.13)):
+            x=np.array([r[a] for r in m]); q=np.linalg.norm(x[2*n:]-2*x[n:-n]+x[:-2*n],axis=1); k=q.argmax()
+            if q[k]>most: o.append(f"{'AB'[i]}.{a} {q[k]*100:.0f} cm at clip {(k+n)/n+lo:.1f}")
+    return o
 def run(name):
     t0=time.time(); J=json.load(open(WORK/name/'motion.json')); lo=J['trim'][0]; men=J['men']
     if len(men)<2: return print(name,'one man, nothing to simulate')
@@ -123,6 +131,7 @@ def run(name):
         r=rows(o,men[i])
         for x,b in zip(r,rec[i][:,7:]): x['bend']=np.round(b,5).tolist()
         out.append(r)
+    for x in snaps(out,lo): print('   SNAP',x)
     ev=impacts(touch)
     for e in ev: print(f"   {e['kind']} impact at clip {e['t']*FPS+lo:.1f}: {e['parts'][0]} on {e['parts'][1]}, {e['impulse']:.2f} N s, peak {e['peak']} N")
     json.dump(dict(J,men=out,fps=OUT,impacts=ev,joints=JOINTS),open(WORK/name/'physics.json','w'))

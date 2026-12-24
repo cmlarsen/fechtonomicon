@@ -29,6 +29,111 @@ floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
 
+const glow = (draw) => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.translate(64, 64);
+  draw(g);
+  return new THREE.CanvasTexture(c);
+};
+const halo = (g, inner, outer) => {
+  const r = g.createRadialGradient(0, 0, 0, 0, 0, 62);
+  r.addColorStop(0, inner);
+  r.addColorStop(0.25, outer);
+  r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r;
+  g.fillRect(-64, -64, 128, 128);
+};
+const starMap = glow((g) => {
+  halo(g, 'rgba(255,250,225,1)', 'rgba(255,190,80,.45)');
+  g.fillStyle = 'rgba(255,248,220,.95)';
+  for (let i = 0; i < 8; i++) {
+    g.rotate(Math.PI / 4);
+    g.beginPath();
+    g.moveTo(-3, 0);
+    g.lineTo(0, i % 2 ? 40 : 62);
+    g.lineTo(3, 0);
+    g.fill();
+  }
+});
+const bodyMap = glow((g) => {
+  halo(g, 'rgba(200,40,20,.9)', 'rgba(200,40,20,.4)');
+  g.strokeStyle = 'rgba(200,40,20,.9)';
+  g.lineWidth = 5;
+  g.beginPath();
+  g.arc(0, 0, 50, 0, 7);
+  g.stroke();
+});
+const SPARKS = 26, FLASH = 0.14, LIFE = 0.3;
+const random = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+function effect(hit, i) {
+  const at = new THREE.Vector3(hit.at[0], hit.at[2], -hit.at[1]), steel = hit.kind === 'steel', size = Math.min(1, 0.45 + 0.45 * hit.impulse);
+  const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: steel ? starMap : bodyMap, transparent: true, depthTest: false, toneMapped: false }));
+  flash.position.copy(at);
+  flash.material.rotation = i;
+  const group = new THREE.Group();
+  group.add(flash);
+  const next = random(i * 7919 + 17), flights = [];
+  let lines;
+  if (steel) {
+    for (let k = 0; k < SPARKS; k++) {
+      const d = new THREE.Vector3(next() - 0.5, next() * 0.9 - 0.25, next() - 0.5).normalize();
+      flights.push({ v: d.multiplyScalar((1.2 + 2.4 * next()) * size), life: LIFE * (0.45 + 0.55 * next()) });
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SPARKS * 6), 3));
+    lines = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: '#e06a00', transparent: true, toneMapped: false }));
+    lines.frustumCulled = false;
+    group.add(lines);
+  }
+  const place = (f, t, out, o) => {
+    out[o] = at.x + f.v.x * t;
+    out[o + 1] = Math.max(0.01, at.y + f.v.y * t - 4.9 * t * t);
+    out[o + 2] = at.z + f.v.z * t;
+  };
+  return {
+    group,
+    update(time) {
+      const t = time - hit.t;
+      group.visible = t >= 0 && t < LIFE;
+      if (!group.visible) return;
+      const f = Math.max(0, 1 - t / FLASH);
+      flash.visible = f > 0;
+      flash.material.opacity = f;
+      flash.scale.setScalar((steel ? 0.5 * (0.6 + 0.4 * f) : 0.34 * (1.5 - f)) * size);
+      if (!lines) return;
+      const p = lines.geometry.attributes.position;
+      flights.forEach((s, k) => {
+        const u = Math.min(t, s.life), tail = t < s.life ? Math.max(0, u - 0.018) : u;
+        place(s, u, p.array, k * 6);
+        place(s, tail, p.array, k * 6 + 3);
+      });
+      p.needsUpdate = true;
+      lines.material.opacity = 1 - (t / LIFE) ** 2;
+    },
+  };
+}
+
+let audio;
+function ring(hit) {
+  if (!audio) return;
+  const now = audio.currentTime, loud = Math.min(1, 0.35 + 0.6 * hit.impulse), out = audio.createGain();
+  out.gain.value = 0.2 * loud;
+  out.connect(audio.destination);
+  const tones = hit.kind === 'steel' ? [[1180, 0.5, 0.16], [2310, 0.8, 0.12], [3720, 0.6, 0.09], [5480, 0.4, 0.05], [7900, 0.25, 0.03]] : [[95, 1.6, 0.05], [140, 0.6, 0.03]];
+  tones.forEach(([pitch, level, decay]) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = pitch;
+    g.gain.setValueAtTime(level, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + decay * 7);
+    o.connect(g).connect(out);
+    o.start(now);
+    o.stop(now + decay * 7);
+  });
+}
+
 const waiting = {}, loaded = {};
 let current, playing = true, time = 0;
 const center = new THREE.Vector3(0, 0.95, 0);
@@ -78,11 +183,20 @@ async function show(m) {
   location.hash = m.id;
   const gltf = await load(m.id);
   if (location.hash.slice(1) !== m.id) return;
-  if (current) scene.remove(current.root);
+  if (current) scene.remove(current.root, ...current.effects.map((e) => e.group));
   const mixer = new THREE.AnimationMixer(gltf.scene);
   gltf.animations.forEach((a) => mixer.clipAction(a).play());
-  current = { ...m, root: gltf.scene, mixer, length: Math.max(...gltf.animations.map((a) => a.duration)) };
-  scene.add(gltf.scene);
+  current = { ...m, root: gltf.scene, mixer, length: Math.max(...gltf.animations.map((a) => a.duration)), effects: (m.impacts ?? []).map(effect) };
+  scene.add(gltf.scene, ...current.effects.map((e) => e.group));
+  $('#marks').replaceChildren(...(m.impacts ?? []).map((hit) => {
+    const b = document.createElement('button'), what = `${hit.kind === 'steel' ? 'Steel on steel' : 'Blade on body'}, ${hit.t.toFixed(2)} s, ${hit.impulse.toFixed(1)} N·s (simulated)`;
+    b.className = hit.kind;
+    b.style.left = `${(100 * hit.t) / current.length}%`;
+    b.title = what;
+    b.setAttribute('aria-label', what);
+    b.onclick = () => { pause(); time = Math.min(hit.t + 0.012, current.length); };
+    return b;
+  }));
   frame(current);
   view(m.azimuth);
   time = 0;
@@ -113,9 +227,24 @@ groups.forEach((items, strike) => {
   $('#list').append(row);
 });
 
+const pause = () => { playing = false; $('#play').textContent = 'Play'; };
+const toggle = (q, value) => { $(q).classList.toggle('on', value); $(q).setAttribute('aria-pressed', value); return value; };
+let slow = true, sound = false;
+$('#slow').onclick = () => { slow = toggle('#slow', !slow); };
+$('#snd').onclick = () => { sound = toggle('#snd', !sound); if (sound) { audio ??= new AudioContext(); audio.resume(); } };
 $('#play').onclick = () => { playing = !playing; $('#play').textContent = playing ? 'Pause' : 'Play'; };
-scrub.oninput = () => { playing = false; $('#play').textContent = 'Play'; if (current) time = scrub.value * current.length; };
+scrub.oninput = () => { pause(); if (current) time = scrub.value * current.length; };
 document.querySelectorAll('[data-az]').forEach((b) => { b.onclick = () => view(+b.dataset.az); });
+$('#close').onclick = () => {
+  const hits = current?.impacts ?? [];
+  if (!hits.length) return;
+  const hit = hits.reduce((a, b) => (Math.abs(b.t - time) < Math.abs(a.t - time) ? b : a));
+  const way = camera.position.clone().sub(orbit.target).normalize();
+  orbit.target.set(hit.at[0], hit.at[2], -hit.at[1]);
+  camera.position.copy(orbit.target).addScaledVector(way, 2.2);
+  orbit.update();
+  time = playing ? Math.max(0, hit.t - 0.3) : hit.t + 0.012;
+};
 $('#vid').onclick = () => { video.hidden = !video.hidden; $('#vid').classList.toggle('on', !video.hidden); };
 
 const clock = new THREE.Clock();
@@ -129,9 +258,15 @@ renderer.setAnimationLoop(() => {
     camera.updateProjectionMatrix();
   }
   if (current) {
-    if (playing) time = (time + d * +$('#speed').value) % (current.length + 0.6);
+    if (playing) {
+      const near = slow && (current.impacts ?? []).some((hit) => time > hit.t - 0.05 && time < hit.t + 0.16);
+      const step = d * +$('#speed').value * (near ? 0.2 : 1);
+      if (sound) (current.impacts ?? []).forEach((hit) => { if (hit.t > time && hit.t <= time + step) ring(hit); });
+      time = (time + step) % (current.length + 0.6);
+    }
     const t = Math.min(time, current.length - 1e-4);
     current.mixer.setTime(t);
+    current.effects.forEach((e) => e.update(t));
     scrub.value = t / current.length;
     $('#time').textContent = `${t.toFixed(2)} s`;
     if (!video.hidden && !video.seeking && Math.abs(video.currentTime - t) > 0.02) video.currentTime = t;

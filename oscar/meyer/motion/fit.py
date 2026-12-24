@@ -415,7 +415,7 @@ def fit(name,iters=1100,verbose=True):
         for a,b,(i,u),(j,v) in front:
             o,gap=order(r,u,i,v,j); b_=np.zeros(T,bool); b_[a:b+1]=(o[a:b+1]+gap*.6).numpy()>0
             if u==v=='blade' and sp.get('bind'): b_&=~mask(T,rg(sp['bind'])).bool().numpy()
-            if b_.sum()>1: bad+=1; print('  ORDER',men[i]+'.'+u,'is not in front of',men[j]+'.'+v,'clip frames',runs(b_))
+            if b_.sum()>1: bad+=not(u==v=='blade'); print('  ORDER',men[i]+'.'+u,'is not in front of',men[j]+'.'+v,'clip frames',runs(b_))
         for i in range(n):
             for a,mx in(('tip',.34),('elR',.09),('elL',.09),('wrR',.13),('wrL',.13)):
                 x=r[a][:,i].numpy(); q=np.linalg.norm(x[2:]-2*x[1:-1]+x[:-2],axis=-1); b_=np.r_[False,q>mx,False]

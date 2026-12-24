@@ -1,11 +1,11 @@
 # Motion: Oscar moves, from video
 
-A clip of a strike goes in, an animated Oscar comes out. Everything is solved by `fit.py`; nothing is animated by hand.
+A clip of a strike goes in, an animated Oscar comes out. `fit.py` solves the men and their swords, `physics.py` then lets the swords collide. Nothing is animated by hand, except where a spec has a `guide`: there the path of the sword was corrected by hand against the film.
 
-    clip -> track.py (joints, blades in the picture) -> specs/NAME.json (what the picture hides) -> fit.py (3D, all frames, both men) -> look -> correct the spec -> out
+    clip -> track.py (joints, blades in the picture) -> specs/NAME.json (what the picture hides) -> fit.py (3D, all frames, both men) -> physics.py (two swords of solid steel) -> look -> correct the spec -> out
 
 The clips are cut by `../video/cut.py` from `../video/clips.txt` into `~/Desktop/Meyer Class clips`. The footage belongs to Hammaborg (Björn Rüther): it stays out of this public repo. Working files are in `~/Library/Caches/oscar-motion/work/NAME/` (`OSCAR_WORK` overrides).
-Python: `uv venv --python 3.12 ../../.venv` with `../../requirements.txt` and `opencv-python-headless rtmlib onnxruntime torch`.
+Python: `uv venv --python 3.12 ../../.venv` with `../../requirements.txt` and `opencv-python-headless rtmlib onnxruntime torch mujoco`.
 
 ## Commands (from this folder)
 | Command | Makes |
@@ -18,6 +18,12 @@ Python: `uv venv --python 3.12 ../../.venv` with `../../requirements.txt` and `o
 | `./m arms NAME 0,7,14,20` | `arms.jpg`: each man close up, the video, then Oscar from the camera, from his two sides, from behind and from above. **Read every row before calling a motion done.** Frames count from the start of `trim` |
 | `./m lean NAME ...` | how far each man's centre of mass is from the line between his feet; a guard, a bind or an end pose should stay under about 12 cm |
 | `./m wr NAME` | wrist angles over time |
+| `./m physics NAME` | the simulation, about 30 s: `physics.json`, 120 poses a second, bend of the blades, impacts. Reports how far hilt and point left the fit, every impact, and `SNAP` |
+| `./all.sh physics [NAME ...]`, `./all.sh clash [NAME ...]` | the same for many or all motions, ten at a time; `clash` tests the result: do blades change sides, what overlaps, how deep, how long |
+| `./m close NAME 40,44,50` | `close.jpg`: the crossing of the blades close up, the video beside five views. Frames count from the start of `trim` |
+| `./m strip NAME 40,41,42 [r=.5]` | the video alone, close on the crossing: read here which blade is in front. Clip frames |
+| `./m order NAME [fit]` | which blade is nearer the camera in the motion, and where they cross |
+| `./take.sh NAME ...` | takes a new fit from `try/` (made with `OSCAR_WORK=…/try ./m fit NAME`) into `work/`. Refuses anything but blade faults |
 
 ## The spec
 Frames are clip frames (30 per second). A man is `A` (does the strike; tan) or `B` (receives it; blue).
@@ -52,12 +58,28 @@ Frames are clip frames (30 per second). A man is `A` (does the strike; tan) or `
 | `bindat` | [[f0,f1,a,b]]: where the blades cross, as a part of each blade's length from the crossguard (0 to 1), measured in the video |
 | `A.joints` | {"elR":{"19":[x,y]}}: place of a joint by hand, where the tracker is wrong or the joint is hidden. Names: shR/L elR/L wrR/L hiR/L knR/L anR/L toR/L heR/L |
 | `A.auto_long` | true for B when he has no `cut`: the long edge leads whenever his blade moves (a plain Oberhau). Give B a `cut` when he does something else |
+| `nearer` | [[f0,f1,"A"]]: this man's blade is nearer the camera where the two cross. Read it off `strip`. The swords are moved in depth only, so the picture stays the same, and rest on each other inside `bind` |
+| `guide` | {"A":[[frame,dx,dy,dz,hx,hy,hz]]}: moves the point by dx,dy,dz metres (x right, y away from the camera, z up) while the sword turns about its cross; hx,hy,hz, optional, move the whole sword. For fast swings the fit cannot follow. Write it over several frames and use `calm` with it, or the arms snap |
+| `calm` | {"A":[[f0,f1,width]]}: evens out the path of the sword; width in frames, about 1 in a swing, 3 in a hold |
 | `smooth` | 1; larger = calmer; 0.4 where a fast turn lags behind the video |
 | `azimuth` | camera angle of the film, -18; choose the side that shows the action |
+
+## Physics
+
+The fit knows points and lines, so blades could pass through each other. `physics.py` (MuJoCo, 9600 steps a second) makes both swords solid: section and taper from `body.py`, steel density, seven joints along the blade so that it bends over its flat. Each sword is pulled along its fitted path by hands that give a little, and hits the other sword and the other man. The arms are then solved again to the simulated hilt.
+
+- **Simulated:** blade, crossguard and grip against blade, crossguard, body; bend and recoil; time, place and force of an impact.
+- **Not simulated:** the men. Bodies follow the video and are not pushed. The strength of an impact comes from the fitted speed and an assumed grip, so read it as a comparison between motions, not as a measurement.
+- Physics cannot know on which side a blade should pass. If the fit has the wrong blade in front, the swords meet from the wrong side and stay there. Set `nearer` first, then simulate.
+- `clash.py` needs `shapes.json` in the cache: `blender -b --factory-startup -P shapes.py`, again after a change to the body or the sword.
+- An impact counts from .15 N s, after .1 s without contact. Sparks, sound and marks on the page are drawn from that list; the sparks are there to show the moment and are larger than life.
+- Good: `clash` says `blades change sides at clip frames []`, no `SNAP`, and nothing deeper than about 1 cm in a body. Then look at `close` and `arms` in the frames around every impact, one by one: a sword can be right and the arms wrong.
 
 ## Arms
 
 A flat picture fits an arm in front of the head and an arm behind it equally well. The first Zwerchhau had this wrong, with a joint error of only 3 cm, and the user saw it at once. So `fit.py` has limits for the shoulder (how far the elbow goes behind and across the body), the turn of the upper arm and the elbow, and prints an audit: `ARM` = no human can do this, `ORDER` = contradicts a `front` line, `LOOK` = the second model disagrees; check the video, either may be wrong. `JUMP` = a snap or flap within a frame or two. `edge` lists the angle of the true edge to the cut; `blade ... against the other head` how far the blade and its point are from their place in the video. `ARM`, `ORDER` and `JUMP` must be gone; `export.sh` refuses otherwise.
+
+Wrong order of the blades and blades passing through something are printed but do not count as faults: `physics.py` settles them, and `clash` proves it.
 
 `export.sh` first runs `ground.py` on `motion.json`: the fit raises the feet of the man farther from the camera to match the picture, so both men sink together until the standing feet are on the floor, and the legs are solved again. Everything above the hips keeps its place to the millimetre, so a motion checked before this step stays checked.
 
@@ -75,4 +97,4 @@ A guard held still must give the same pose in all its frames. If it wanders, the
 
 ## Export
 
-`./export.sh NAME ...` (three at a time, about 30 s each) writes to `~/Desktop/Oscar motions/`: `NAME.mp4` (film), `NAME.blend` (full rig, every frame keyed), `NAME.glb` (light model with the motion, plain colours, since glTF cannot carry the procedural ones), and `data/` for the page. `./page.sh` rebuilds the page alone. Open `index.html` there by double click: 3D view, scrubber, and the video in step. That folder contains third-party footage: keep it out of git and off public pages.
+`./export.sh NAME ...` (three at a time, 1 to 3 minutes each; the simulation runs first where it is missing or older than the fit or the spec) writes to `~/Desktop/Oscar motions/`: `NAME.mp4` (film, 60 frames a second, with the sound of the impacts from `sound.py`, synthesized), `NAME.blend` (full rig, every frame keyed, impacts as timeline markers), `NAME.glb` (light model with the motion, plain colours, since glTF cannot carry the procedural ones), and `data/` for the page. `./page.sh` rebuilds the page alone. Open `index.html` there by double click: 3D view, scrubber with a mark for every impact, slow motion at impacts, sound, and the video in step. That folder contains third-party footage: keep it out of git and off public pages.

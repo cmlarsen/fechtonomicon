@@ -54,8 +54,19 @@ def guide(men,spec,lo):
             if np.isnan(x).any() or not x.any(): continue
             P=np.array(r['cross'],float); R=np.array(r['Rs'],float); a=R[:,2]; b=a*BLADE+x[:3]; b=b/np.linalg.norm(b); v=np.cross(a,b); s=np.linalg.norm(v); Q=Ro.from_rotvec(v/s*np.arctan2(s,a@b)).as_matrix() if s>1e-6 else np.eye(3); carry(r,P+x[3:],Q@R)
     return out
+def calm(men,spec,lo):
+    """spec key `calm`: {"A":[[f0,f1,width],...]}: evens out the path of the sword in these frames; width in frames (about 1 for a swing, 3 for a hold)"""
+    for who,L in spec.get('calm',{}).items():
+        m=men['AB'.index(who)]; t=np.arange(len(m))+lo
+        for a,b,w in L:
+            P=np.array([r['cross'] for r in m],float); R=Ro.from_matrix([r['Rs'] for r in m])
+            for k in np.flatnonzero((t>=a)&(t<=b)):
+                s=w*min(1,(t[k]-a+1)/(w+1),(b-t[k]+1)/(w+1)) if t[k]>lo and t[k]<t[-1] else 0
+                if s<.2: continue
+                g=np.exp(-.5*((t-t[k])/s)**2); carry(m[k],(P*g[:,None]).sum(0)/g.sum(),R[g>1e-3].mean(g[g>1e-3]).as_matrix())
+    return men
 def apply(men,spec,lo,log=print):
-    men=guide(men,spec,lo)
+    men=calm(guide(men,spec,lo),spec,lo)
     if not spec.get('nearer'): return men
     d,at,on,bind=shifts(men,spec,lo); T=len(d); s=rate(d,on,bind); X=np.array([a if a else (np.nan,np.nan) for a in at],float)
     if not on.any(): return men

@@ -101,6 +101,28 @@ def studio():
 def shoot(path,az,c,span,w,h,el=9):
     a,e=math.radians(az),math.radians(el); cam.data.type='PERSP'; cam.data.lens=60; d=span/(2*18/60)*1.06; turn.rotation_euler[2]=a; turn.location=(c[0],c[1],0); u=np.array([math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e)]); loc=np.array(c)+u*d
     cam.parent=None; cam.location=loc; cam.rotation_euler=(Vector(c)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); sc.render.resolution_x,sc.render.resolution_y=w,h; sc.render.filepath=path
+def glow(name,col,power):
+    m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); e=nt.nodes.new('ShaderNodeEmission'); o=nt.nodes.new('ShaderNodeOutputMaterial'); e.inputs['Color'].default_value=(*col,1); e.inputs['Strength'].default_value=power; nt.links.new(e.outputs[0],o.inputs[0]); m.diffuse_color=(*col,1); return m
+def spindle(name,mat,n=4):
+    """a thin double cone along z, one metre long"""
+    me=bpy.data.meshes.new(name); v=[(0,0,-.5),(0,0,.5)]+[(.03*math.cos(2*math.pi*k/n),.03*math.sin(2*math.pi*k/n),0) for k in range(n)]; me.from_pydata(v,[],[f for k in range(n) for f in((0,2+(k+1)%n,2+k),(1,2+k,2+(k+1)%n))]); me.materials.append(mat); return me
+FX=[]
+def sparks(mo):
+    """a flash and flying sparks where steel meets steel, a short red glow where a blade meets a body; markers on the timeline"""
+    global FX
+    [bpy.data.objects.remove(o) for o in FX]; FX=[]; [sc.timeline_markers.remove(m) for m in list(sc.timeline_markers)]
+    if 'Impacts' not in bpy.data.collections: g['coll']('Impacts')
+    C=bpy.data.collections['Impacts']; f=mo['fps']; mats=[bpy.data.materials.get(n) or glow(n,c,p) for n,c,p in(('Impact flash',(1,.86,.55),30),('Impact spark',(1,.55,.16),18),('Impact body',(1,.12,.05),4))]; star,streak,ray=(bpy.data.meshes.get(n) or spindle(n,m) for n,m in(('Impact ray',mats[0]),('Impact streak',mats[1]),('Impact body ray',mats[2])))
+    def put(me,keys,rot):
+        o=bpy.data.objects.new(me.name,me); C.objects.link(o); o.rotation_mode='QUATERNION'; o.rotation_quaternion=rot; o.visible_shadow=False; FX.append(o)
+        for t,p,z in keys: o.location=p; o.scale=(z[0],z[0],z[1]); o.keyframe_insert('location',frame=t); o.keyframe_insert('scale',frame=t)
+    rng=np.random.default_rng(3)
+    for e in mo.get('impacts',[]):
+        t0=e['t']*f+1; p=np.array(e['at']); steel=e['kind']=='steel'; size=min(1,.45+.45*e['impulse']); sc.timeline_markers.new(('blade: ' if steel else 'body: ')+f"{e['impulse']:.1f} N s",frame=round(t0))
+        for k in range(7 if steel else 5):
+            d=rng.normal(size=3); d/=np.linalg.norm(d); L=size*(.20 if steel else .11)*rng.uniform(.6,1.2); w=L*(.9 if steel else 1.6); put(star if steel else ray,[(t0-1,p,(0,0)),(t0,p,(w,L)),(t0+.03*f,p,(w*.6,L*.8)),(t0+.09*f,p,(0,0))],Vector(d).to_track_quat('Z','Y'))
+        for k in range(round(18*size) if steel else 0):
+            d=rng.normal(size=3); d[2]=abs(d[2])*.8; d/=np.linalg.norm(d); v=d*rng.uniform(1.2,3.2)*size; life=rng.uniform(.12,.26); put(streak,[(t0-1,p,(0,0)),*((t0+x*life*f,p+v*x*life+np.array([0,0,-4.9])*(x*life)**2,(.10*(1-x),.055*(1-x*.8))) for x in(0,.33,.66)),(t0+life*f,p+v*life,(0,0))],Vector(v).to_track_quat('Z','Y'))
 for name in NAMES:
     t0=time.time(); W=os.path.join(WORKD,name); O=os.path.join(OUTD,name); os.makedirs(O,exist_ok=True); src_=W+('/physics.json' if 'fit' not in OPT and os.path.exists(W+'/physics.json') else '/motion.json'); mo=json.load(open(src_)); STEP=mo['fps']/30; men=mo['men']; T=len(men[0])
     for i,rg in enumerate(RIGS):
@@ -120,6 +142,7 @@ for name in NAMES:
                 e=np.linalg.norm(np.array(RIGS[i].pose.bones[b].matrix)[:3,3]-m[:3,3])*1000
                 if e>worst[0]: worst=(e,f"{'AB'[i]} {b} frame {t}")
     print('KEYED',name,T,'frames %.0fs'%(time.time()-t0),'| rig against solver, worst %.1f mm'%worst[0],worst[1])
+    if OPT&{'film','blend','look','close'}: sparks(mo)
     P=np.array([[r[k] for k in('head','tip','pommel','anR','anL','elR','elL','pel')] for m,_ in men for r in m]).reshape(-1,3); lo,hi=np.percentile(P,1,0),np.percentile(P,99,0); c=(lo+hi)/2; c[2]=max(.95,(hi[2]+.0)/2); wide=max(hi[0]-lo[0]+.7,1.5*(hi[2]+.45)); deep=max(hi[1]-lo[1]+.9,2.3)
     if OPT&{'arms','look','close','film'} and not turn: studio()
     if 'look' in OPT:
@@ -148,7 +171,6 @@ for name in NAMES:
         d=f'{O}/film'; os.makedirs(d,exist_ok=True); [os.remove(os.path.join(d,f)) for f in os.listdir(d)]; sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=93
         for j,t in enumerate(range(0,T,max(1,mo['fps']//60))): sc.frame_set(t+1); shoot(f'{d}/{j:04d}.jpg',float(json.load(open(f'{HERE}/specs/{name}.json')).get('azimuth',-18)),c,wide*1.02,1080,720); bpy.ops.render.render(write_still=True)
     if 'blend' in OPT:
-        for m in list(sc.timeline_markers): sc.timeline_markers.remove(m)
         bpy.context.preferences.filepaths.save_version=0; bpy.ops.wm.save_as_mainfile(filepath=f'{O}/Oscar_{name}.blend',copy=True)
     if 'glb' in OPT:
         bpy.ops.object.select_all(action='DESELECT')
