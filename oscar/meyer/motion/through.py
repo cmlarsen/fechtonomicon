@@ -21,7 +21,10 @@ def through(men,steps=20):
             if blade and a[0]==b[0] and 'hand' in a[1]+b[1]: continue
             (p,q),(r,s)=L[a],L[b]; d,u,v=nearest(p,q,r,s); d=np.where((u>.02)&(u<.98)&(v>.02)&(v<.98),d,9); side=((p-r)*np.cross(q-p,s-r)).sum(-1); far=np.linalg.norm(side[...,None],axis=-1)/(np.linalg.norm(np.cross(q-p,s-r),axis=-1)+1e-9)
             hit=(d.min(1)<.02)&(side[:,0]*side[:,-1]<0)
-            if blade: hit&=np.minimum(far[:,0],far[:,-1])>(.025 if a[1]==b[1] else .015)
+            if blade and a[1]!=b[1]: hit&=np.minimum(far[:,0],far[:,-1])>.015
+            if a[1]==b[1]=='blade':
+                g=np.sign(side)*far; n=len(g); past=[max((g[k,0]*np.sign(g[t,0]) for k in range(max(0,t-2),t+1)),default=0) for t in range(n)]; then=[max((g[k,-1]*np.sign(g[t,-1]) for k in range(t,min(n,t+3))),default=0) for t in range(n)]
+                hit&=np.minimum(past,then)>.025
             for t in np.flatnonzero(hit): j=d[t].argmin(); out.append((int(t),'.'.join(a),'.'.join(b),float(u[t,j]),float(v[t,j]),float(far[t,0]),float(far[t,-1])))
     return sorted(out)
 if __name__=='__main__':
