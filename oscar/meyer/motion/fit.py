@@ -142,6 +142,9 @@ def fit(name,iters=1100,verbose=True):
         for s,(a,b) in enumerate(((16,21),(15,20))):
             gx,_=lift(k[:,i,a,0],k[:,i,a,1]); p['foot'][:,i,2*s]=torch.tensor(gx,dtype=D); p['foot'][:,i,2*s+1]=float((1,-1)[s]*.1*opp[0,i])
             d=(k[:,i,b,0]-k[:,i,a,0])/(.15*scale[i]); p['fy'][:,i,s]=torch.tensor(np.arccos(np.clip(-smooth(d,5)*-1,-.98,.98)),dtype=D); p['fy'][:,i,s]=torch.tensor(np.arcsin(np.clip(smooth(d,5),-.98,.98)),dtype=D)
+        for s,c_ in enumerate('RL'):
+            q=sorted((int(a)-lo,b) for a,b in M(men[i],'foot'+c_,{}).items())
+            if q: p['foot'][:,i,2*s+1]=torch.tensor(np.interp(np.arange(T),[a for a,_ in q],[b for _,b in q]),dtype=D); p['pel'][:,i,1]=p['foot'][:,i,[1,3]].mean(1)
         wx,wz=lift(k[:,i,10,0],k[:,i,10,1]); dy0=np.where(dc[:,i,10]>.3,dz[:,i,10]-dz[:,i,[11,12]].mean(1),0*wx); p['sw'][:,i]=torch.tensor(np.c_[wx,dy0,wz/r_],dtype=D)
         d2=np.where((bw[:,i]>0)[:,None],bl[:,i,2:4]-np.where(np.isnan(bl[:,i,:2]),k[:,i,10],bl[:,i,:2]),(k[:,i,10]-k[:,i,9])); d2=d2/np.linalg.norm(d2,axis=1,keepdims=True)
         lp=np.linalg.norm(bl[:,i,2:4]-k[:,i,10],axis=1)/scale[i]; dy=np.where(dw[:,i]>0,dv[:,i]/BLADE,0.); dy=np.clip(dy,-.97,.97); zd=np.c_[d2[:,0]*np.sqrt(1-dy**2),dy,-d2[:,1]*np.sqrt(1-dy**2)]
