@@ -7,6 +7,7 @@ from body import *
 import gripuse as gu
 from lean import PARTS
 from track import WORK,FPS,spec
+from through import through
 """fit.py NAME ... : Oscar's skeleton through time, fitted to the tracked joints and blades of a clip. Both men and all frames are solved together."""
 torch.set_num_threads(4); D=torch.float32; X,Y,Z=torch.eye(3); rad=math.radians
 V=lambda *a:torch.tensor(a,dtype=D)
@@ -216,6 +217,13 @@ def fit(name,iters=1100,verbose=True):
         if stage:
             add('clear',pos(.09-dist(seg(r['elR'],r['wrR'],6),seg(r['elL'],r['wrL'],6)))**2,80); add('clear',pos(.095-dist(seg(r['shR'],r['elR'],5),seg(r['elL'],r['wrL'],5)))**2,60); add('clear',pos(.095-dist(seg(r['shL'],r['elL'],5),seg(r['elR'],r['wrR'],5)))**2,60)
             add('clear',pos(.066-dist(seg(r['elR'],r['wrR'],5,0.,.8),seg(r['pommel'],r['cross'],5,0.,.65)))**2,90); add('clear',pos(.05-r['tip'][...,2])**2,60)
+            if sp.get('nopass'):
+                for w in(.25,.5,.75):
+                    h={a:(1-w)*r[a][:-1]+w*r[a][1:] for a in('shR','elR','wrR','shL','elL','wrL','cross','tip')}; g_=lambda a,b,n=12:seg(h[a],h[b],n)
+                    for a,b in((('elR','wrR'),('elL','wrL')),(('shR','elR'),('elL','wrL')),(('shL','elL'),('elR','wrR'))): add('clear',pos(.075-dist(g_(*a),g_(*b)))**2,150)
+                    if n==2:
+                        fr_=(~mask(T,rg(sp.get('bind',[]))).bool()[1:]).float() if sp.get('bind') else torch.ones(T-1)
+                        add('clear',pos(.045-dist(seg(h['cross'][:,0],h['tip'][:,0],30),seg(h['cross'][:,1],h['tip'][:,1],30)))**2*fr_,150)
             add('clear',pos(.13-dist(seg(r['knR'],r['anR'],5),seg(r['knL'],r['anL'],5)))**2,60); add('clear',pos(.12-dist(seg(r['anR'],r['toR'],4),seg(r['anL'],r['toL'],4)))**2,60)
             sword=seg(r['pommel'],r['tip'],24); cc=r['C']([0,.005,.40]); add('clear',pos(1-ell(sword,r['head'],r['Rhead'],(.105,.13,.155)))**2,14); add('clear',pos(1-ell(sword,cc,r['Rch'],(.165,.135,.215)))**2,14); add('clear',pos(1-ell(sword,P+r['Rpel'][...,2]*.06,r['Rpel'],(.18,.14,.16)))**2,14); add('clear',pos(1-ell(sword,r['neck'],r['Rch'],(.095,.095,.09)))**2,14)
         ex=r['Rs'][...,0]
@@ -368,6 +376,7 @@ def fit(name,iters=1100,verbose=True):
             tp=(r['cross'][:,i]+r['Rs'][:,i,:,2]*.7).numpy(); v=np.gradient(tp,axis=0)*FPS; z_=r['Rs'][:,i,:,2].numpy(); v-=z_*(v*z_).sum(1,keepdims=True); sp_d=np.linalg.norm(v,axis=1); an=np.degrees(np.arccos(np.clip((r['Rs'][:,i,:,0].numpy()*v).sum(1)/(sp_d+1e-6),-1,1))); f_=sp_d>2.5
             if f_.any(): print('  edge',men[i],'angle of the true edge to the cut (0 long, 90 flat, 180 short), clip frame:angle',{int(t+lo):int(an[t]) for t in np.flatnonzero(f_)[::2]})
             if float(ovT[:,i].sum())>0: a_,b_,h_=(cam(r[x][:,y]) for x,y in(('cross',i),('tip',i),('head',1-i))); m_=cam.F/(cam.d+r['head'][:,1-i,1]); d_=b_-a_; d_=d_/d_.norm(dim=-1,keepdim=True); l_=((h_-a_)[:,0]*d_[:,1]-(h_-a_)[:,1]*d_[:,0])/m_; w=ovT[:,i]>.99; print('  blade',men[i],'against the other head: off the video by cm',((l_-ovl[:,i])[w]*100).numpy().round().tolist()[::4],'point',(((b_-h_)/m_[:,None]-ovt[:,i])[w].norm(dim=-1)*100).numpy().round().tolist()[::4])
+        for t_,a,b,*_ in through([{k:r[k][:,i].numpy() for k in('shR','elR','wrR','shL','elL','wrL','cross','tip')} for i in range(n)]): bad+=1; print('  THROUGH',a,'passes through',b,'clip frames',[t_+lo,t_+1+lo])
         print('  arms:','%d faults'%bad if bad else 'no faults')
         keys=['Rpel','pel','neck','Rch','Rhead','headj','head','Rs','cross','tip','pommel']+[a+s for s in 'RL' for a in('Rcl','cl','sh','Rh','wr','ha','el','en','hi','an','ft','to','kn','kp')]
         out=[]
