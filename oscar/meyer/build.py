@@ -132,7 +132,7 @@ HB={s:hand_bones(s) for s in'RL'}
 def grip_surface(r,s):      # signed distance to the sword, in (left) hand space, for solved pose r
     S=SM[s]; Rh,Rs=np.array(r['Rh'+s]),np.array(r['Rs']); tl=lambda v:S@(Rh.T@v); C=tl(np.array(r['cross'])-np.array(r['wr'+s])); a,e=tl(Rs[:,2]),tl(Rs[:,0])
     if r['h'+s]=='blade': return lambda P:hr.slab(P,C+a*r['Lz'],a,e)
-    return (lambda P:hr.hilt_end(P,C,a,0.)) if r['h'+s]=='pommel' else (lambda P:hr.sword(P,C,a,e,0.,HR['R']))
+    return (lambda P:hr.hilt_end(P,C,a,0.)) if r['h'+s] in('pommel','loose') else (lambda P:hr.sword(P,C,a,e,0.,HR['R']))
 def hand_press(r,s): w=gu.fingers(r['h'+s],r['tau']['RL'.index(s)]); P=HAND.skin(w); return np.einsum('nji,nj->ni',HAND.blend(HAND.mats(w)),HAND.press(P,grip_surface(r,s))-P)
 # ---------------------------------------------------------------- armature
 ar=bpy.data.armatures.new('Oscar rig'); rig=bpy.data.objects.new('Oscar rig',ar); cO.objects.link(rig); bpy.context.view_layer.objects.active=rig; rig.select_set(True)
@@ -336,7 +336,7 @@ def hit(n):
         if d>1: out.append(f'{a} x {b} {d:.0f}mm')
     for s in'RL' if n in D else '':      # the skin against the sword itself, mm: deepest point inside it, and the gap of the palm and of each finger segment (negative = pressed in)
         o=bpy.data.objects['Oscar hand.'+s]; me=o.evaluated_get(dg).to_mesh(); nv=len(o.data.vertices); V=np.array([o.matrix_world@v.co for v in me.vertices][:nv]); F_=np.linalg.inv(Ts[n]['feder']); q=V@F_[:3,:3].T+F_[:3,3]; O_=np.zeros(3); g_=D[n]['h'+s]
-        d=1000*(hr.slab(q,np.array([0,0,D[n]['Lz']]),Z,X) if g_=='blade' else hr.hilt_end(q,O_,Z,0.) if g_=='pommel' else hr.sword(q,O_,Z,X,0.,HR['R'])); dom=HAND.W.argmax(1); gp=lambda *k:round(float(d[np.isin(dom,[HAND.names.index(x) for x in k])].min()),1)
+        d=1000*(hr.slab(q,np.array([0,0,D[n]['Lz']]),Z,X) if g_=='blade' else hr.hilt_end(q,O_,Z,0.) if g_ in('pommel','loose') else hr.sword(q,O_,Z,X,0.,HR['R'])); dom=HAND.W.argmax(1); gp=lambda *k:round(float(d[np.isin(dom,[HAND.names.index(x) for x in k])].min()),1)
         print('CONTACT',n,s,g_,'tilt %.0f'%math.degrees(D[n]['tau']['RL'.index(s)]),'deepest %.1f'%-min(0,d.min()),'palm',gp('hand','palm.index','palm.middle','palm.ring','palm.little'),', '.join(f+' '+'/'.join(str(gp(f'{f}.{i}')) for i in(1,2,3)) for f in('thumb',)+FING))
     return out
 if not 'nohit' in args:

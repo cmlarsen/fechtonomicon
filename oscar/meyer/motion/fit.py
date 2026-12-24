@@ -105,7 +105,7 @@ def fit(name,iters=1100,verbose=True):
     M=lambda m,k,d=None:sp.get(m,{}).get(k,d)
     opp=np.zeros((T,n))
     for i in range(n): opp[:,i]=np.sign(K[:,1-i,19,0]-K[:,i,19,0]) if n==2 else sp.get('opp',1)
-    grips=[[Grip(M(m,'gripR','handshake'),'R'),Grip(M(m,'gripL','pommel'),'L')] for m in men]
+    grips=[[Grip(M(m,'gripR','handshake'),'R'),Grip('loose' if M(m,'looseL',[]) else M(m,'gripL','pommel'),'L')] for m in men]
     bl=B.copy(); bw=np.where(B[:,:,4]>.3,np.clip(B[:,:,4],0,1),0.); tw=bw*.25; cx=np.zeros((T,n,2)); cw=np.zeros((T,n)); dv=np.zeros((T,n)); dw=np.zeros((T,n))
     for i,m in enumerate(men):
         for a,b in rg(M(m,'noblade',[])): bw[a:b+1,i]=0; tw[a:b+1,i]=0
@@ -142,6 +142,9 @@ def fit(name,iters=1100,verbose=True):
         for s,(a,b) in enumerate(((16,21),(15,20))):
             gx,_=lift(k[:,i,a,0],k[:,i,a,1]); p['foot'][:,i,2*s]=torch.tensor(gx,dtype=D); p['foot'][:,i,2*s+1]=float((1,-1)[s]*.1*opp[0,i])
             d=(k[:,i,b,0]-k[:,i,a,0])/(.15*scale[i]); p['fy'][:,i,s]=torch.tensor(np.arccos(np.clip(-smooth(d,5)*-1,-.98,.98)),dtype=D); p['fy'][:,i,s]=torch.tensor(np.arcsin(np.clip(smooth(d,5),-.98,.98)),dtype=D)
+        for s,c_ in enumerate('RL'):
+            q=sorted((int(a)-lo,b) for a,b in M(men[i],'foot'+c_,{}).items())
+            if q: p['foot'][:,i,2*s+1]=torch.tensor(np.interp(np.arange(T),[a for a,_ in q],[b for _,b in q]),dtype=D); p['pel'][:,i,1]=p['foot'][:,i,[1,3]].mean(1)
         wx,wz=lift(k[:,i,10,0],k[:,i,10,1]); dy0=np.where(dc[:,i,10]>.3,dz[:,i,10]-dz[:,i,[11,12]].mean(1),0*wx); p['sw'][:,i]=torch.tensor(np.c_[wx,dy0,wz/r_],dtype=D)
         d2=np.where((bw[:,i]>0)[:,None],bl[:,i,2:4]-np.where(np.isnan(bl[:,i,:2]),k[:,i,10],bl[:,i,:2]),(k[:,i,10]-k[:,i,9])); d2=d2/np.linalg.norm(d2,axis=1,keepdims=True)
         lp=np.linalg.norm(bl[:,i,2:4]-k[:,i,10],axis=1)/scale[i]; dy=np.where(dw[:,i]>0,dv[:,i]/BLADE,0.); dy=np.clip(dy,-.97,.97); zd=np.c_[d2[:,0]*np.sqrt(1-dy**2),dy,-d2[:,1]*np.sqrt(1-dy**2)]
@@ -164,6 +167,11 @@ def fit(name,iters=1100,verbose=True):
     hands=[torch.tensor([g[j].lo for g in grips]) for j in(0,1)],[torch.tensor([g[j].hi for g in grips]) for j in(0,1)]
     cuts=[[(a,b,e) for a,b,e in rg(M(m,'cut',[]))] for m in men]; edges=[[(a,b,unit(V(*map(float,v)))) for a,b,v in rg(M(m,'edge',[]))] for m in men]
     auto=[sp.get(m,{}).get('auto_long',m=='B') and not cuts[i] for i,m in enumerate(men)]
+    apart=torch.stack([1-mask(T,rg(M(m,'feetfree',[]))) for m in men],1)
+    bowed=torch.full((T,n),12.)
+    for i,m in enumerate(men):
+        for a,b,d in rg(M(m,'bow',[])): bowed[a:b+1,i]=d
+    loose=torch.stack([mask(T,rg(M(m,'looseL',[]))) for m in men],1)
     p={a:b.clone().requires_grad_(True) for a,b in p.items()}; opt=torch.optim.Adam([dict(params=[p[a] for a in p],lr=.02),dict(params=[cam.p],lr=.004)]); rho=lambda x:((1+x*x).sqrt()-1)*2
     def loss(stage,p=p,PF=None):
         r=fk_all(p); L={}
@@ -183,17 +191,17 @@ def fit(name,iters=1100,verbose=True):
         for i,w,mx in((0,4,25),(1,2.5,20),(2,1.6,42)): add('body',p['sp'][...,i]**2,w); add('body',pos(p['sp'][...,i].abs()-rad(mx))**2,15)
         rise=[rad(28)*((unit(r['el'+s_]-r['sh'+s_])*r['Rch'][...,2]).sum(-1).detach()*.8+.2).clamp(0,1) for s_ in 'RL']
         for i,(lo_,hi_,w) in enumerate(((-8,34,4.),(-18,30,1.),(-8,34,4.),(-18,30,1.))): c=p['cl'][...,i]; add('body',(c-(rise[i//2] if i%2==0 else 0))**2,w); add('body',pos(c-rad(hi_))**2+pos(rad(lo_)-c)**2,25)
-        lk=torch.stack([opp,-0*opp,-.05+0*opp],-1); add('body',(-r['Rhead'][...,1]-unit(lk)).pow(2).sum(-1),1.5); add('body',pos(p['hd'][...,0].abs()-rad(78))**2,10); add('body',pos(p['hd'][...,1].abs()-.5)**2+.1*p['hd'][...,1]**2,8)
+        lk=torch.stack([opp,-0*opp,-.05+0*opp],-1); add('body',(-r['Rhead'][...,1]-unit(lk)).pow(2).sum(-1),1.5); add('body',pos(p['hd'][...,0].abs()-rad(78))**2,10); add('body',pos(r['Rhead'][...,2,1]-torch.sin(torch.deg2rad(bowed)))**2,16); add('body',pos(p['hd'][...,1].abs()-.5)**2+.1*p['hd'][...,1]**2,8)
         for a,b,k_,j,w in(('elR','shR',8,6,1.3),('elL','shL',7,5,1.3),('wrR','shR',10,6,1.),('wrL','shL',9,5,1.),('shL','shR',5,6,1.),('elL','elR',7,8,.7)): add('depth',rho((r[a][...,1]-r[b][...,1]-dzT[:,:,k_]+dzT[:,:,j])/.09)*torch.minimum(dcT[:,:,k_],dcT[:,:,j]),w*sp.get('depthw',.7))
         for a,b,(i,u),(j,v) in front: o,gap=order(r,u,i,v,j); add('order',pos(o[a:b+1]+gap),9.); add('order',pos(o[a:b+1]+gap)**2,20.); PF is not None and PF[a:b+1,i].add_(81*pos(o[a:b+1]+gap)+400*pos(o[a:b+1]+gap)**2)
         com=sum(w*(r[a]+r[b])/2 for a,b,w in PARTS)[...,:2]/sum(w for *_,w in PARTS); fA,fB=[(r['an'+s]*.45+r['to'+s]*.55)[...,:2] for s in 'RL']; u=fB-fA; t_=((com-fA)*u).sum(-1)/(u*u).sum(-1).clamp(1e-3); off=(com-fA-u*t_.clamp(0,1)[...,None]).pow(2).sum(-1).add(1e-8).sqrt(); add('balance',pos(off-.05)**2*(.3+.7*plant[...,0]*plant[...,1]),sp.get('balance',14))
-        side=torch.stack([0*opp,opp,0*opp],-1); add('body',pos(.10-((r['anL']-r['anR'])*side).sum(-1))**2,5)
+        side=torch.stack([0*opp,opp,0*opp],-1); add('body',pos(.10-((r['anL']-r['anR'])*side).sum(-1))**2*apart,5)
         for i,(s,sg) in enumerate((('R',-1),('L',1))):
             add('reach',r['ov'+s]**2,250); add('reach',r['kov'+s]**2,200); fl,dv_,pr_,al=wrist(r,s,sg)
-            add('wrist',fl**2,1.2); add('wrist',pos(fl.abs()-rad(35))**2,10); add('wrist',(dv_-rad(6))**2,1.2); add('wrist',pos(dv_-rad(36))**2+pos(-rad(18)-dv_)**2,12); sn_=cross(unit(r['el'+s]-r['sh'+s]),unit(r['wr'+s]-r['el'+s])).norm(dim=-1); add('wrist',pr_**2*sn_,.6); add('wrist',pos(pr_.abs()-rad(75))**2*sn_,3); add('wrist',pos(.3-al)**2,8)
+            lz=loose*i; add('wrist',fl**2*(1-.8*lz),1.2); add('wrist',pos(fl.abs()-rad(35)-rad(20)*lz)**2,10); add('wrist',(dv_-rad(6))**2*(1-.8*lz),1.2); add('wrist',pos(dv_-rad(36))**2+pos(-rad(18)-rad(14)*lz-dv_)**2,12); sn_=cross(unit(r['el'+s]-r['sh'+s]),unit(r['wr'+s]-r['el'+s])).norm(dim=-1); add('wrist',pr_**2*sn_,.6); add('wrist',pos(pr_.abs()-rad(75))**2*sn_,3); add('wrist',pos(.3-al)**2,8)
             over=overarm(*shoulder(r,s,sg)); add('shoulder',over[0]**2+over[1]**2,16); add('shoulder',over[0]+over[1],1.5); add('shoulder',over[2]**2,7); add('shoulder',over[3]**2,14)
-            g=[grips[j][i].g for j in range(n)]; fr=torch.tensor([1. if x=='pommel' else 0. for x in g]); ph=p['phi'][...,i]; add('wrist',(2*(ph/2).sin())**2*fr,.5); add('wrist',(ph**2*9+pos(ph.abs()-rad(15))**2*100)*(1-fr))
-            lo_,hi_=hands[0][i],hands[1][i]; td=torch.rad2deg(p['tau'][...,i]); add('wrist',(pos(td-hi_)+pos(lo_-td))**2,.4); add('wrist',(p['tau'][...,i]-rad(30))**2,1.5)
+            g=[grips[j][i].g for j in range(n)]; fr=torch.tensor([1. if x in('pommel','loose') else 0. for x in g]); ph=p['phi'][...,i]; add('wrist',(2*(ph/2).sin())**2*fr,.5); add('wrist',(ph**2*9+pos(ph.abs()-rad(15))**2*100)*(1-fr))
+            lo_,hi_=hands[0][i],hands[1][i]; td=torch.rad2deg(p['tau'][...,i]); lo_=torch.where((lz<1)&torch.tensor([x=='loose' for x in g]),torch.tensor(float(gu.RANGE['pommel'][1]),dtype=lo_.dtype),lo_) if i else lo_; add('wrist',(pos(td-hi_)+pos(lo_-td))**2,.4); add('wrist',(p['tau'][...,i]-rad(30))**2*(1-.95*lz),1.5)
             add('body',p['eth'][...,i]**2,.25); add('body',p['kth'][...,i]**2,2.); add('body',pos(p['kth'][...,i].abs()-.6)**2,10)
             pf=-r['Rpel'][...,1]; a=torch.atan2(pf[...,0],-pf[...,1]); dd=sg*(p['fy'][...,i]-a); dd=torch.atan2(dd.sin(),dd.cos()); add('body',(dd-rad(22))**2,.8); add('body',pos(dd-rad(85))**2+pos(-rad(20)-dd)**2,8)
             pl=plant[...,i]; add('feet',p['air'][...,i]**2*(pl*900+4)); add('feet',pos(-p['air'][...,i])**2,60); lf=p['lf'][...,i]; add('feet',lf**2,1.5); add('feet',pos(lf-rad(60))**2+pos(-rad(25)-lf)**2,20)
