@@ -134,6 +134,9 @@ def run(name):
     for x in snaps(out,lo): print('   SNAP',x)
     ev=impacts(touch)
     for e in ev: print(f"   {e['kind']} impact at clip {e['t']*FPS+lo:.1f}: {e['parts'][0]} on {e['parts'][1]}, {e['impulse']:.2f} N s, peak {e['peak']} N")
+    first=min((e['t'] for e in ev if e['kind']=='flesh' and {p[:2] for p in e['parts']}=={'A:','B.'}),default=None)
+    for e in ev:
+        if first is not None and e['t']>=first and {p[:2] for p in e['parts']}=={'B:','A.'}: print(f"   DOUBLE at clip {e['t']*FPS+lo:.1f}: after A's hit B's sword reaches {next(p for p in e['parts'] if p[1]=='.')}")
     json.dump(dict(J,men=out,fps=OUT,impacts=ev,joints=JOINTS),open(WORK/name/'physics.json','w'))
 if __name__=='__main__':
     for n in sys.argv[1:]: run(n)

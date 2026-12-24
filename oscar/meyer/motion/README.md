@@ -23,6 +23,7 @@ Python: `uv venv --python 3.12 ../../.venv` with `../../requirements.txt` and `o
 | `./m close NAME 40,44,50` | `close.jpg`: the crossing of the blades close up, the video beside five views. Frames count from the start of `trim` |
 | `./m over NAME 40,41,42 [r=.7]` | `over.jpg`: the simulated swords and arms drawn over the film, beside it the difference to the empty background, where a blurred blade still shows. The quickest way to see whether a contact is where the film has it. Clip frames |
 | `./m strip NAME 40,41,42 [r=.5]` | the video alone, close on the crossing: read here which blade is in front. Clip frames |
+| `./m lock NAME [from=F] [to=F] [step=5]` | does the technique keep the other man from hitting back? From each of these frames B leaves the film and strikes by the shortest way at A's head, chest and hands, while A goes on. `steel` = A's sword stops it, `HIT` = it lands, `far` = out of reach. Strict: B may do anything, also in a pause that the film only makes to show the position |
 | `./m order NAME [fit]` | which blade is nearer the camera in the motion, and where they cross |
 | `./take.sh NAME ...` | takes a new fit from `try/` (made with `OSCAR_WORK=…/try ./m fit NAME`) into `work/`. Refuses anything but blade faults |
 
@@ -72,6 +73,9 @@ The fit knows points and lines, so blades could pass through each other. `physic
 - **Simulated:** blade, crossguard and grip against blade, crossguard, body; bend and recoil; time, place and force of an impact.
 - **Not simulated:** the men. Bodies follow the video and are not pushed. The strength of an impact comes from the fitted speed and an assumed grip, so read it as a comparison between motions, not as a measurement.
 - Physics cannot know on which side a blade should pass. If the fit has the wrong blade in front, the swords meet from the wrong side and stay there. Set `nearer` first, then simulate.
+- **Which blade is in front: prove it with the take from the other side.** Every strike was filmed from both sides, so the `nearer` of NAME-a and NAME-b must be opposite. A bright blade seems to lie in front of a dim one even when it does not: look at the pixels of the crossing, the blade in front is the one whose line is not interrupted. Both Blendhau motions and Sturzhau a had this wrong, and B struck A after A's hit although A's sword closes that line in the film.
+- **`DOUBLE` in the report of `physics` = B's sword reaches A after A's hit.** Meyer's plays are there to prevent this, so take it as a fault in A's sword (wrong side, wrong lean), not in B's. `lock` tests the same for blows that the film does not show.
+- The lean of a blade follows from the size of the two men in the picture: the smaller one stands farther away, and a blade that points at him leans away from the camera. Blendhau 14r a: B is 1 m farther away, so his blade leans toward the camera by .3, not away.
 - `clash.py` needs `shapes.json` in the cache: `blender -b --factory-startup -P shapes.py`, again after a change to the body or the sword.
 - An impact counts from .15 N s, after .1 s without contact. Sparks, sound and marks on the page are drawn from that list; the sparks are there to show the moment and are larger than life.
 - **Check every body hit against the film with `over`.** A hit the film does not show means a blade goes round the wrong side of an arm: Krumphau b first struck a hand that the film's blade passes behind.
