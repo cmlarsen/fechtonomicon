@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oscar motions</title>
+<style>
+:root{--bg:#efe7d8;--ink:#2b2520;--dim:#75695b;--line:#d3c6af;--on:#8c2f1f}
+*{box-sizing:border-box}body{margin:0;height:100vh;display:grid;grid-template-columns:380px 1fr;font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+nav{overflow:auto;padding:16px 10px;border-right:1px solid var(--line)}nav h1{font-size:17px;margin:0 8px 12px}
+nav div{display:flex;align-items:center;gap:6px;padding:3px 8px}nav span{flex:1}
+button,select{font:inherit;color:inherit;background:#fffaf0;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}button.on{background:var(--on);border-color:var(--on);color:#fff}
+main{display:grid;grid-template-rows:1fr auto;min-width:0;min-height:0}#stage{position:relative;min-height:0;min-width:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+video{display:block;width:100%;margin-bottom:12px;border-radius:8px;border:1px solid var(--line)}video[hidden]{display:none}
+#t{position:absolute;left:18px;top:12px;max-width:55%;pointer-events:none}#t b{font-size:21px}#t p{margin:2px 0;color:var(--dim);font-size:13px}
+footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}#scrub{flex:1;min-width:140px;accent-color:var(--on)}output{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr}nav{max-height:28vh;border-right:0;border-bottom:1px solid var(--line)}}
+</style></head><body><nav><h1>Oscar motions</h1><video muted playsinline preload="auto"></video><section id="list"></section></nav>
+<main><div id="stage"><canvas></canvas><div id="t"></div></div>
+<footer><button id="play">Pause</button><input id="scrub" type="range" min="0" max="1" step="0.0001" value="0" aria-label="Time"><output id="time"></output>
+<select id="speed" aria-label="Speed"><option value="0.25">¼ speed</option><option value="0.5">½ speed</option><option value="1" selected>As filmed</option><option value="2">2× speed</option></select>
+<button data-az="0">Front</button><button data-az="-90">Left end</button><button data-az="90">Right end</button><button data-az="180">Back</button><button id="vid" class="on">Video</button></footer></main>
+<script src="data/list.js"></script><script src="data/viewer.js"></script></body></html>

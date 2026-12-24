@@ -44,3 +44,7 @@ Frames are clip frames (30 per second). A man is `A` (does the strike; tan) or `
 4. From every side it looks like a man who can stand there: weight between the feet, knees and elbows bend the right way, both hands on the hilt, wrists at most about 45 degrees.
 5. The edge is what Meyer says, and the picture does not contradict it.
 6. No jumps, no sliding feet.
+
+## Export
+
+`./export.sh NAME ...` (three at a time, about 30 s each) writes to `~/Desktop/Oscar motions/`: `NAME.mp4` (film), `NAME.blend` (full rig, every frame keyed), `NAME.glb` (light model with the motion, plain colours, since glTF cannot carry the procedural ones), and `data/` for the page. `./page.sh` rebuilds the page alone. Open `index.html` there by double click: 3D view, scrubber, and the video in step. That folder contains third-party footage: keep it out of git and off public pages.

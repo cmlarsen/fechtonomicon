@@ -24,8 +24,15 @@ def light():
             d=o.modifiers.new('d','DECIMATE'); d.ratio=want(o.name)/n
             arm=[m for m in o.modifiers if m.type=='ARMATURE']; [setattr(m,'show_viewport',False) for m in arm]
             me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.remove(d); [setattr(m,'show_viewport',True) for m in arm]; o.data=me
-if 'glb' in OPT: light()
-MB=g['mat']('Oscar B',(.15,.225,.32),.42); g['facemix'](MB); cB=g['coll']('Oscar B'); mp={}
+def plain(m,col,metal=0):
+    b=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+    for k in('Base Color','Normal'): [m.node_tree.links.remove(l) for l in list(b.inputs[k].links)]
+    b.inputs['Base Color'].default_value=(*col,1); b.inputs['Metallic'].default_value=metal
+if 'glb' in OPT:
+    light(); plain(g['TAN'],(.47,.325,.195)); FACE=g['mat']('Oscar face',(.045,.028,.018),.5); hd=next(o for o in g['cO'].objects if o.name.startswith('Oscar head')).data; hd.materials.append(FACE); fa=hd.attributes['face']; val=np.array([d.value for d in fa.data])
+    for f in hd.polygons: f.material_index=int(np.mean([val[v] for v in f.vertices])>.5)
+    for m,c in(('Feder steel',(.55,.56,.58)),('Feder furniture',(.16,.16,.17))): plain(bpy.data.materials[m],c,.25)
+MB=g['mat']('Oscar B',(.15,.225,.32),.42); g['facemix'](MB) if 'glb' not in OPT else plain(MB,(.15,.225,.32)); cB=g['coll']('Oscar B'); mp={}
 for o in list(g['cO'].objects)+list(g['cF'].objects): o2=o.copy(); o2.name=o.name+' B'; cB.objects.link(o2); mp[o]=o2
 rig2=mp[rig]; rig2.data=ar.copy()
 for o,o2 in mp.items():
