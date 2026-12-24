@@ -62,12 +62,15 @@ def wrist(r,s,sg):
     f=unit(r['wr'+s]-r['el'+s]); Rh=r['Rh'+s]; fx=(f[...,None,:]@Rh)[...,0,:]; h=cross(unit(r['el'+s]-r['sh'+s]),f); h=unit(h+1e-3*r['en'+s]); do=unit(Rh[...,2]-f*(Rh[...,2]*f).sum(-1,True)); n0=-sg*h
     return torch.atan2(fx[...,2],fx[...,1]),torch.atan2(sg*fx[...,0],(fx[...,1]**2+fx[...,2]**2+1e-6).sqrt()),torch.atan2(-sg*(cross(n0,do)*f).sum(-1),(n0*do).sum(-1)),fx[...,1]
 def shoulder(r,s,sg):
-    """upper arm in the frame of the chest (outward, forward, up), turn of the upper arm about itself (rad; - inward, + outward), angle inside the elbow (rad)"""
+    """upper arm in the frame of the chest (outward, forward, up), turn of the upper arm about itself (rad; - inward, + outward), angle inside the elbow (rad), its sine, and where the forearm of a raised arm folds (rad; 0 = over the head, + forward, - behind the head)"""
     loc=lambda v:(v[...,None,:]@r['Rch'])[...,0,:]*V(sg,-1,1); U=unit(loc(r['el'+s]-r['sh'+s])); F=unit(loc(r['wr'+s]-r['el'+s])); u0=unit(V(.5,.6,-.6)); f0=V(0,.7,.7); f0=unit(f0-u0*(f0*u0).sum()); u0,f0=u0.expand(U.shape),f0.expand(U.shape)
-    k=cross(u0,U); n=f0+cross(k,f0)+cross(k,cross(k,f0))/(1+(U*u0).sum(-1,True)).clamp(.02); f=F-U*(F*U).sum(-1,True); si=f.norm(dim=-1); return U,torch.atan2((cross(n,f)*U).sum(-1),(n*f).sum(-1)+1e-6),torch.acos((-(U*F).sum(-1)).clamp(-.9999,.9999)),si
-def overarm(U,h,el,si):
-    """how far beyond what a shoulder and an elbow can do: elbow behind the body, elbow across the body without going forward, upper arm turned too far, elbow shut"""
-    return pos(-U[...,1]-(.38-.18*U[...,2])),pos(-U[...,0]-.12-.95*pos(U[...,1])),(pos(h-rad(75))+pos(-rad(112)-h))*si.clamp(0,.5)*2,pos(rad(32)-el)
+    k=cross(u0,U); n=f0+cross(k,f0)+cross(k,cross(k,f0))/(1+(U*u0).sum(-1,True)).clamp(.02); f=F-U*(F*U).sum(-1,True); si=f.norm(dim=-1); return U,torch.atan2((cross(n,f)*U).sum(-1),(n*f).sum(-1)+1e-6),torch.acos((-(U*F).sum(-1)).clamp(-.9999,.9999)),si,fold(U,f)
+def fold(U,f):
+    t=V(0,1,0).expand(U.shape); t=t-U*(t*U).sum(-1,True); return torch.atan2((f*t).sum(-1),(f*cross(U,t)).sum(-1)+1e-6)
+def overarm(U,h,el,si,fo):
+    """how far beyond what a shoulder and an elbow can do: elbow behind the body, elbow across the body without going forward, upper arm turned too far (a hanging arm folds forward, a raised one over or behind the head: forward at most 25 degrees when it points straight up), elbow shut"""
+    e=U[...,2]; up=pos(fo-rad(90)+rad(65)*((e-.35)/.6).clamp(0,1))*((e-.35)/.2).clamp(0,1)
+    return pos(-U[...,1]-(.38-.18*U[...,2])),pos(-U[...,0]-.12-.95*pos(U[...,1])),(pos(h-rad(75))+pos(-rad(112)-h)+up)*si.clamp(0,.5)*2,pos(rad(32)-el)
 PART=dict(upperarmR=('shR','elR'),upperarmL=('shL','elL'),forearmR=('elR','wrR'),forearmL=('elL','wrL'),handR=('wrR','haR'),handL=('wrL','haL'),head=('headj','head'),neck=('neck','headj'),chest=('pel','neck'),blade=('cross','tip'),grip=('pommel','cross'),thighR=('hiR','knR'),thighL=('hiL','knL'))
 THICK=dict(head=.10,neck=.06,chest=.11,blade=.01,grip=.02,handR=.035,handL=.035)
 def order(r,a,i,b,j):
@@ -402,7 +405,7 @@ def fit(name,iters=1100,verbose=True):
         runs=lambda b:[[int(lo+a[0]),int(lo+a[-1])] for a in np.split(np.flatnonzero(b),np.flatnonzero(np.diff(np.flatnonzero(b))>1)+1) if len(a)]; bad=0
         for i in range(n):
             for s,sg in(('R',-1),('L',1)):
-                U,h,el,si=shoulder(r,s,sg); o=[x[:,i].numpy() for x in overarm(U,h,el,si)]; fa=torch.cat([seg(r['sh'+s],r['el'+s],5,.6,1.),seg(r['el'+s],r['wr'+s],9)],-2); hd=ell(fa,r['head'],r['Rhead'],(.105,.125,.155)).min(-1).values[:,i].numpy()
+                o=[x[:,i].numpy() for x in overarm(*shoulder(r,s,sg))]; fa=torch.cat([seg(r['sh'+s],r['el'+s],5,.6,1.),seg(r['el'+s],r['wr'+s],9)],-2); hd=ell(fa,r['head'],r['Rhead'],(.105,.125,.155)).min(-1).values[:,i].numpy()
                 for what,b in(('elbow too far behind the body',o[0]>.10),('elbow across the body but not in front of it',o[1]>.10),('upper arm turned too far',o[2]>rad(12)),('elbow shut too far',o[3]>rad(6)),('arm in the head',hd<.9)):
                     if b.sum()>1: bad+=1; print('  ARM',men[i]+'.'+s,what,'clip frames',runs(b))
                 for a,j in(('el',7 if s=='L' else 8),('wr',9 if s=='L' else 10)):
