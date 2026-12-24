@@ -37,6 +37,7 @@ export const CorrectionModal: React.FC = () => {
   const card = data?.card ?? null;
   const fieldName = data?.fieldName ?? '';
   const fieldValue = data?.fieldValue ?? '';
+  const interpretationId = data?.interpretationId;
 
   const trimmedEditedText = editedText.trim();
   const hasChanged = trimmedEditedText !== fieldValue.trim();
@@ -84,7 +85,7 @@ export const CorrectionModal: React.FC = () => {
     const subject = encodeURIComponent(`Suggested Edit: ${card.originalTerm} - ${fieldName}`);
     const body = encodeURIComponent(`Card ID: ${card.id}
 Term: ${card.originalTerm} / ${card.englishTerm}
-Field: ${fieldName}
+Field: ${fieldName}${interpretationId ? `\nInterpretation: ${interpretationId}` : ''}
 Original Value: ${fieldValue}
 Corrected Value: ${editedText}
 
@@ -178,6 +179,7 @@ Additional notes:
           userId,
           cardId: card.id,
           fieldName,
+          interpretationId,
           originalValue: fieldValue,
           correctedValue: editedText,
           term: card.originalTerm,

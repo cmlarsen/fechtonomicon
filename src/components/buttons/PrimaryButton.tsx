@@ -1,5 +1,12 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native';
+import {
+  type AccessibilityRole,
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  ViewStyle,
+} from 'react-native';
 import { borderRadius, colors, fontFamily, fontSize, shadows, spacing } from '../../theme/tokens';
 
 interface PrimaryButtonProps {
@@ -10,6 +17,8 @@ interface PrimaryButtonProps {
   style?: ViewStyle;
   testID?: string;
   showLoading?: boolean;
+  accessibilityRole?: AccessibilityRole;
+  'aria-selected'?: boolean;
 }
 
 const sizeConfig = {
@@ -38,6 +47,8 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   style,
   testID,
   showLoading = false,
+  accessibilityRole,
+  'aria-selected': ariaSelected,
 }) => {
   const sizeStyles = sizeConfig[size];
 
@@ -56,6 +67,8 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
       disabled={disabled}
       activeOpacity={0.8}
       testID={testID}
+      accessibilityRole={accessibilityRole}
+      aria-selected={ariaSelected}
     >
       {showLoading && (
         <ActivityIndicator size="small" color={colors.iron.dark} style={styles.loadingIndicator} />

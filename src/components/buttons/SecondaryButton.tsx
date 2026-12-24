@@ -1,5 +1,12 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native';
+import {
+  type AccessibilityRole,
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  ViewStyle,
+} from 'react-native';
 import { borderRadius, colors, fontFamily, fontSize, shadows, spacing } from '../../theme/tokens';
 
 interface SecondaryButtonProps {
@@ -11,6 +18,8 @@ interface SecondaryButtonProps {
   style?: ViewStyle;
   testID?: string;
   showLoading?: boolean;
+  accessibilityRole?: AccessibilityRole;
+  'aria-selected'?: boolean;
 }
 
 const sizeConfig = {
@@ -40,6 +49,8 @@ export const SecondaryButton: React.FC<SecondaryButtonProps> = ({
   style,
   testID,
   showLoading = false,
+  accessibilityRole,
+  'aria-selected': ariaSelected,
 }) => {
   const sizeStyles = sizeConfig[size];
   const variantStyles = variant === 'burgundy' ? styles.burgundyVariant : styles.parchmentVariant;
@@ -62,6 +73,8 @@ export const SecondaryButton: React.FC<SecondaryButtonProps> = ({
       disabled={disabled}
       activeOpacity={0.8}
       testID={testID}
+      accessibilityRole={accessibilityRole}
+      aria-selected={ariaSelected}
     >
       {showLoading && (
         <ActivityIndicator size="small" color={indicatorColor} style={styles.loadingIndicator} />
