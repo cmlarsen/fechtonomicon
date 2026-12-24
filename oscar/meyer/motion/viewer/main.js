@@ -41,7 +41,7 @@ const halo = (g, inner, outer) => {
   const r = g.createRadialGradient(0, 0, 0, 0, 0, 62);
   r.addColorStop(0, inner);
   r.addColorStop(0.25, outer);
-  r.addColorStop(1, 'rgba(0,0,0,0)');
+  r.addColorStop(1, outer.replace(/[^,]+$/, '0)'));
   g.fillStyle = r;
   g.fillRect(-64, -64, 128, 128);
 };
@@ -153,6 +153,7 @@ const load = (id) => (loaded[id] ??= new Promise((done) => {
   waiting[id] = done;
   const s = document.createElement('script');
   s.src = `data/${id}.js`;
+  s.onerror = () => { delete loaded[id]; s.remove(); $('#t').textContent = `Could not load ${id}. Press its button to try again.`; };
   document.head.append(s);
 }));
 
@@ -181,6 +182,7 @@ function frame(motion) {
 async function show(m) {
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.id === m.id));
   location.hash = m.id;
+  $('#t').textContent = `Loading ${m.strike}, take ${m.take} …`;
   const gltf = await load(m.id);
   if (location.hash.slice(1) !== m.id) return;
   if (current) scene.remove(current.root, ...current.effects.map((e) => e.group));
@@ -200,7 +202,7 @@ async function show(m) {
   frame(current);
   view(m.azimuth);
   time = 0;
-  video.src = `data/${m.id}-video.mp4`;
+  if (video) video.src = `data/${m.id}-video.mp4`;
   const title = document.createElement('b'), clip = document.createElement('p'), notes = document.createElement('details'), sum = document.createElement('summary'), note = document.createElement('p');
   title.textContent = `${m.strike}, take ${m.take}`;
   clip.textContent = m.clip;
@@ -245,7 +247,7 @@ $('#close').onclick = () => {
   orbit.update();
   time = playing ? Math.max(0, hit.t - 0.3) : hit.t + 0.012;
 };
-$('#vid').onclick = () => { video.hidden = !video.hidden; $('#vid').classList.toggle('on', !video.hidden); };
+if (video) $('#vid').onclick = () => { video.hidden = !video.hidden; $('#vid').classList.toggle('on', !video.hidden); };
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
@@ -269,7 +271,7 @@ renderer.setAnimationLoop(() => {
     current.effects.forEach((e) => e.update(t));
     scrub.value = t / current.length;
     $('#time').textContent = `${t.toFixed(2)} s`;
-    if (!video.hidden && !video.seeking && Math.abs(video.currentTime - t) > 0.02) video.currentTime = t;
+    if (video && !video.hidden && !video.seeking && Math.abs(video.currentTime - t) > 0.02) video.currentTime = t;
   }
   renderer.render(scene, camera);
 });

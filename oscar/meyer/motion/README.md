@@ -21,6 +21,7 @@ Python: `uv venv --python 3.12 ../../.venv` with `../../requirements.txt` and `o
 | `./m physics NAME` | the simulation, about 30 s: `physics.json`, 120 poses a second, bend of the blades, impacts. Reports how far hilt and point left the fit, every impact, and `SNAP` |
 | `./all.sh physics [NAME ...]`, `./all.sh clash [NAME ...]` | the same for many or all motions, ten at a time; `clash` tests the result: do blades change sides, what overlaps, how deep, how long |
 | `./m close NAME 40,44,50` | `close.jpg`: the crossing of the blades close up, the video beside five views. Frames count from the start of `trim` |
+| `./m over NAME 40,41,42 [r=.7]` | `over.jpg`: the simulated swords and arms drawn over the film, beside it the difference to the empty background, where a blurred blade still shows. The quickest way to see whether a contact is where the film has it. Clip frames |
 | `./m strip NAME 40,41,42 [r=.5]` | the video alone, close on the crossing: read here which blade is in front. Clip frames |
 | `./m order NAME [fit]` | which blade is nearer the camera in the motion, and where they cross |
 | `./take.sh NAME ...` | takes a new fit from `try/` (made with `OSCAR_WORK=…/try ./m fit NAME`) into `work/`. Refuses anything but blade faults |
@@ -73,6 +74,9 @@ The fit knows points and lines, so blades could pass through each other. `physic
 - Physics cannot know on which side a blade should pass. If the fit has the wrong blade in front, the swords meet from the wrong side and stay there. Set `nearer` first, then simulate.
 - `clash.py` needs `shapes.json` in the cache: `blender -b --factory-startup -P shapes.py`, again after a change to the body or the sword.
 - An impact counts from .15 N s, after .1 s without contact. Sparks, sound and marks on the page are drawn from that list; the sparks are there to show the moment and are larger than life.
+- **Check every body hit against the film with `over`.** A hit the film does not show means a blade goes round the wrong side of an arm: Krumphau b first struck a hand that the film's blade passes behind.
+- **Read the line `point ..., most N at clip F` of each man.** Over 10 cm in a hold means the sword is caught on the wrong side of a guard or a hand: in Zornhau b B's blade stayed on top of A's guard while the film's blade slides off it. Compare with `over`, then free it with `guide`.
+- Both figures are 1.80 m, the men in the film are not (`camera.rel` in `motion.json`). Where the blades touch in space, `over` can therefore draw one of them 10 to 24 cm off the film. Contact wins; do not correct that with `guide`.
 - Good: `clash` says `blades change sides at clip frames []`, no `SNAP`, and nothing deeper than about 1 cm in a body. Then look at `close` and `arms` in the frames around every impact, one by one: a sword can be right and the arms wrong.
 
 ## Arms
@@ -97,4 +101,4 @@ A guard held still must give the same pose in all its frames. If it wanders, the
 
 ## Export
 
-`./export.sh NAME ...` (three at a time, 1 to 3 minutes each; the simulation runs first where it is missing or older than the fit or the spec) writes to `~/Desktop/Oscar motions/`: `NAME.mp4` (film, 60 frames a second, with the sound of the impacts from `sound.py`, synthesized), `NAME.blend` (full rig, every frame keyed, impacts as timeline markers), `NAME.glb` (light model with the motion, plain colours, since glTF cannot carry the procedural ones), and `data/` for the page. `./page.sh` rebuilds the page alone. Open `index.html` there by double click: 3D view, scrubber with a mark for every impact, slow motion at impacts, sound, and the video in step. That folder contains third-party footage: keep it out of git and off public pages.
+`./export.sh NAME ...` (three at a time, 1 to 3 minutes each; the simulation runs first where it is missing or older than the fit or the spec) writes to `~/Desktop/Oscar motions/`: `NAME.mp4` (film, 60 frames a second, with the sound of the impacts from `sound.py`, synthesized), `NAME.blend` (full rig, every frame keyed, impacts as timeline markers), `NAME.glb` (light model with the motion, plain colours, since glTF cannot carry the procedural ones), and `data/` for the page. `./page.sh` rebuilds the page alone. `./artifact.sh DIR` makes a copy without the footage. Open `index.html` there by double click: 3D view, scrubber with a mark for every impact, slow motion at impacts, sound, and the video in step. That folder contains third-party footage: keep it out of git and off public pages.
