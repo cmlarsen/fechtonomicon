@@ -7,7 +7,7 @@ from body import *
 import gripuse as gu
 from lean import PARTS
 from track import WORK,FPS,spec
-from through import through
+from through import through,KEYS,HAND
 """fit.py NAME ... : Oscar's skeleton through time, fitted to the tracked joints and blades of a clip. Both men and all frames are solved together."""
 torch.set_num_threads(4); D=torch.float32; X,Y,Z=torch.eye(3); rad=math.radians
 V=lambda *a:torch.tensor(a,dtype=D)
@@ -174,6 +174,41 @@ def fit(name,iters=1100,verbose=True):
         for a,b,d in rg(M(m,'bow',[])): bowed[a:b+1,i]=d
     loose=torch.stack([mask(T,rg(M(m,'looseL',[]))) for m in men],1)
     p={a:b.clone().requires_grad_(True) for a,b in p.items()}; opt=torch.optim.Adam([dict(params=[p[a] for a in p],lr=.02),dict(params=[cam.p],lr=.004)]); rho=lambda x:((1+x*x).sqrt()-1)*2
+    limb=[('upperarmR','shR','elR'),('forearmR','elR','wrR'),('handR','wrR','knR_'),('upperarmL','shL','elL'),('forearmL','elL','wrL'),('handL','wrL','knL_'),('blade','cross','tip')]; ends={a:(b,c) for a,b,c in limb}; tangle=[]; chosen=[]
+    groups=[[((i,a),(i,b)) for a in('upperarmR','forearmR','handR') for b in('upperarmL','forearmL','handL') if a[:4]!=b[:4] or a=='forearmR'] for i in range(n)]
+    if n==2: groups+=[[((0,'blade'),(1,'blade'))]]+[[((1-i,'blade'),(i,a+s)) for a in('forearm','hand')] for i in(0,1) for s in 'RL']
+    free=~mask(T,rg(sp['bind'])).bool() if sp.get('bind') else torch.ones(T,dtype=torch.bool)
+    def crossing(r,a,b):
+        end=lambda i,k:(r['wr'+k[2]]+HAND*(r['ha'+k[2]]-r['wr'+k[2]]))[:,i] if k[-1]=='_' else r[k][:,i]
+        P0,P1=(end(a[0],k) for k in ends[a[1]]); Q0,Q1=(end(b[0],k) for k in ends[b[1]]); A,B=P1-P0,Q1-Q0; w=(P0-Q0).detach(); A_,B_=A.detach(),B.detach(); aa,bb,ab,aw,bw=((x*y).sum(-1) for x,y in((A_,A_),(B_,B_),(A_,B_),(A_,w),(B_,w))); den=(aa*bb-ab*ab).clamp(min=1e-7)
+        u,v=(ab*bw-bb*aw)/den,(aa*bw-ab*aw)/den; N=torch.linalg.cross(A_,B_); N=N/(N.norm(dim=-1,keepdim=True)+1e-7); d=(P0+A*u.clamp(0,1)[:,None]-Q0-B*v.clamp(0,1)[:,None])
+        return (d*N).sum(-1),(u>0)&(u<1)&(v>0)&(v<1),d[:,1].detach()
+    def untangle():
+        tangle.clear(); moved=[]
+        with torch.no_grad(): r=fk_all(p)
+        for t_,u_,v_,*_ in through([{k:r[k][:,i].numpy() for k in KEYS} for i in range(n)]):
+            x_,y_=(('AB'.index(z[0]),z[2:]) for z in(u_,v_)); g_=next((g for g in groups if (x_,y_) in g or (y_,x_) in g),None)
+            if g_ is None or sp['nopass']!=1 and not any(x[0]<=t_+lo<=x[1] for x in sp['nopass']): continue
+            both=g_[0][1][1]=='blade'; blade=g_[0][0][1]=='blade'; S_=[]; I_=[]; W_=[]
+            if both and not(free[t_] and free[t_+1]): continue
+            for a,b in g_:
+                s,inside,dy=crossing(r,a,b); w_=torch.zeros(T)
+                for f0,f1,x,y in front:
+                    for g,h,k in((a,b,1),(b,a,-1)):
+                        if x==g and y==h: w_[f0:f1+1]=torch.sign(s[f0:f1+1])*torch.where(dy[f0:f1+1]*k<0,1.,-1.)
+                S_.append(s); I_.append(inside&free if both else inside); W_.append(w_)
+            S_,I_,W_=map(torch.stack,(S_,I_,W_)); k=torch.where(I_,S_.abs(),torch.tensor(99.)).argmin(0); at=torch.arange(T); s=torch.sign(S_[k,at]); inside=I_.any(0); w=W_[k,at]
+            a0=t_; b1=t_+1
+            while a0>0 and inside[a0-1] and s[a0-1]==s[t_]: a0-=1
+            while b1<T-1 and inside[b1+1] and s[b1+1]==s[t_+1]: b1+=1
+            L_=t_+1-a0; R_=b1-t_; side=float((w[a0:b1+1].sum()*4)+s[t_]*L_+s[t_+1]*R_)
+            side=1. if side>0 else -1.; side=-side if not blade and any(x[0]<=t_+lo<=x[1] for x in sp.get('otherside',[])) else side; old=[c for c in chosen if c[0] is g_ and c[1]<=b1 and c[2]>=a0]
+            if old: side=old[0][3]; old[0][1]=min(old[0][1],a0); old[0][2]=max(old[0][2],b1)
+            else: chosen.append([g_,a0,b1,side])
+            m_=torch.zeros(T); m_[a0:b1+1]=1
+            for a,b in g_: tangle.append((a,b,m_,side,.045 if both else .035 if blade else .075))
+            moved.append(f"{u_}/{v_} {t_+lo} {'later' if side==float(s[t_]) else 'earlier'} part moved ({R_ if side==float(s[t_]) else L_} of {L_+R_})")
+        return moved
     def loss(stage,p=p,PF=None):
         r=fk_all(p); L={}
         def add(k_,v,w=1.):
@@ -215,15 +250,24 @@ def fit(name,iters=1100,verbose=True):
                 add('clear',pos(1-ell(seg(r['sh'+s],r['el'+s],3,.6,1.),r['head'],r['Rhead'],(.14,.16,.19)))**2,20); add('clear',pos(1-ell(fa,P+r['Rpel'][...,2]*.04,r['Rpel'],(.205,.155,.175)))**2,9)
                 bld=seg(r['cross'],r['tip'],14); add('clear',pos(.075-dist(fa,bld))**2,80); add('clear',pos(.075-dist(seg(r['sh'+s],r['el'+s],5,.35,1.),bld))**2,70); add('clear',pos(.11-dist(seg(r['hi'+s],r['kn'+s],5),bld))**2,60); add('clear',pos(.08-dist(seg(r['kn'+s],r['an'+s],5),bld))**2,60)
         if stage:
-            add('clear',pos(.09-dist(seg(r['elR'],r['wrR'],6),seg(r['elL'],r['wrL'],6)))**2,80); add('clear',pos(.095-dist(seg(r['shR'],r['elR'],5),seg(r['elL'],r['wrL'],5)))**2,60); add('clear',pos(.095-dist(seg(r['shL'],r['elL'],5),seg(r['elR'],r['wrR'],5)))**2,60)
+            ok_=torch.ones(T,n); okb=torch.ones(T)
+            if tangle and p['tau'].shape[0]==T:
+                for a,b,m_,side,gap in tangle:
+                    s_,in_,_=crossing(r,a,b); add('clear',(pos(gap-side*s_)**2*in_*m_)[:,None],100); wrong=((side*s_.detach()<gap*.4)&in_&(m_>0)).float()
+                    if a[1]!='blade': ok_[:,a[0]]=torch.minimum(ok_[:,a[0]],1-wrong)
+                    elif b[1]=='blade': okb=torch.minimum(okb,1-wrong)
+            add('clear',pos(.09-dist(seg(r['elR'],r['wrR'],6),seg(r['elL'],r['wrL'],6)))**2*ok_,80); add('clear',pos(.095-dist(seg(r['shR'],r['elR'],5),seg(r['elL'],r['wrL'],5)))**2*ok_,60); add('clear',pos(.095-dist(seg(r['shL'],r['elL'],5),seg(r['elR'],r['wrR'],5)))**2*ok_,60)
             add('clear',pos(.066-dist(seg(r['elR'],r['wrR'],5,0.,.8),seg(r['pommel'],r['cross'],5,0.,.65)))**2,90); add('clear',pos(.05-r['tip'][...,2])**2,60)
             if sp.get('nopass'):
+                np_=mask(T,rg(sp['nopass'])).float() if sp['nopass']!=1 else torch.ones(T); np_=np_[1:]
                 for w in(.25,.5,.75):
-                    h={a:(1-w)*r[a][:-1]+w*r[a][1:] for a in('shR','elR','wrR','shL','elL','wrL','cross','tip')}; g_=lambda a,b,n=12:seg(h[a],h[b],n)
-                    for a,b in((('elR','wrR'),('elL','wrL')),(('shR','elR'),('elL','wrL')),(('shL','elL'),('elR','wrR'))): add('clear',pos(.075-dist(g_(*a),g_(*b)))**2,150)
+                    h={a:(1-w)*r[a][:-1]+w*r[a][1:] for a in KEYS}; h.update({'kn'+s+'_':h['wr'+s]+HAND*(h['ha'+s]-h['wr'+s]) for s in 'RL'}); g_=lambda a,b,n=12:seg(h[a],h[b],n)
+                    for a,b in((('elR','wrR'),('elL','wrL')),(('shR','elR'),('elL','wrL')),(('shL','elL'),('elR','wrR')),(('elR','wrR'),('wrL','knL_')),(('elL','wrL'),('wrR','knR_')),(('shR','elR'),('wrL','knL_')),(('shL','elL'),('wrR','knR_'))): add('clear',pos(.075-dist(g_(*a),g_(*b)))**2*ok_[1:]*ok_[:-1]*np_[:,None],150)
                     if n==2:
+                        for i_ in(0,1):
+                            for a,b in(('elR','wrR'),('elL','wrL'),('wrR','knR_'),('wrL','knL_')): add('clear',pos(.035-dist(seg(h['cross'][:,1-i_],h['tip'][:,1-i_],30),seg(h[a][:,i_],h[b][:,i_],8)))**2,100)
                         fr_=(~mask(T,rg(sp.get('bind',[]))).bool()[1:]).float() if sp.get('bind') else torch.ones(T-1)
-                        add('clear',pos(.045-dist(seg(h['cross'][:,0],h['tip'][:,0],30),seg(h['cross'][:,1],h['tip'][:,1],30)))**2*fr_,150)
+                        add('clear',pos(.045-dist(seg(h['cross'][:,0],h['tip'][:,0],30),seg(h['cross'][:,1],h['tip'][:,1],30)))**2*fr_*okb[1:]*okb[:-1]*np_,150)
             add('clear',pos(.13-dist(seg(r['knR'],r['anR'],5),seg(r['knL'],r['anL'],5)))**2,60); add('clear',pos(.12-dist(seg(r['anR'],r['toR'],4),seg(r['anL'],r['toL'],4)))**2,60)
             sword=seg(r['pommel'],r['tip'],24); cc=r['C']([0,.005,.40]); add('clear',pos(1-ell(sword,r['head'],r['Rhead'],(.105,.13,.155)))**2,14); add('clear',pos(1-ell(sword,cc,r['Rch'],(.165,.135,.215)))**2,14); add('clear',pos(1-ell(sword,P+r['Rpel'][...,2]*.06,r['Rpel'],(.18,.14,.16)))**2,14); add('clear',pos(1-ell(sword,r['neck'],r['Rch'],(.095,.095,.09)))**2,14)
         ex=r['Rs'][...,0]
@@ -342,6 +386,7 @@ def fit(name,iters=1100,verbose=True):
         if it in(int(iters*.12),int(iters*.26),int(iters*.4),int(iters*.6)): mve=reelbow(); verbose and print('  elbows moved in',mve,'of the frames (A.R B.R A.L B.L)')
         if it in(int(iters*.3),int(iters*.5),int(iters*.7)): mvd=reroll(); verbose and print('  roll changed in',[round(x,2) for x in mvd],'of the frames')
         if it in(int(iters*.32),int(iters*.52),int(iters*.72)): mvg=regrip(); verbose and print('  hand turned on the pommel in',mvg,'of the frames')
+        if sp.get('nopass') and iters*.3<it<iters*.9 and it%(iters//40)==0: un=untangle(); verbose and un and print('  apart:',', '.join(un))
         f=it/iters; opt.param_groups[0]['lr']=.02*(min(1,it/30))*(.5+.5*math.cos(math.pi*f))+.0004; opt.zero_grad(); l,L,r=loss(it>iters*.25); l.backward(); torch.nn.utils.clip_grad_norm_([*p.values()],2000.); opt.step()
     with torch.no_grad(): l,L,r=loss(1)
     E2=lambda a,j:((pr2(r[a])-Kt[:,:,j,:2]).norm(dim=-1)*px)
@@ -376,7 +421,7 @@ def fit(name,iters=1100,verbose=True):
             tp=(r['cross'][:,i]+r['Rs'][:,i,:,2]*.7).numpy(); v=np.gradient(tp,axis=0)*FPS; z_=r['Rs'][:,i,:,2].numpy(); v-=z_*(v*z_).sum(1,keepdims=True); sp_d=np.linalg.norm(v,axis=1); an=np.degrees(np.arccos(np.clip((r['Rs'][:,i,:,0].numpy()*v).sum(1)/(sp_d+1e-6),-1,1))); f_=sp_d>2.5
             if f_.any(): print('  edge',men[i],'angle of the true edge to the cut (0 long, 90 flat, 180 short), clip frame:angle',{int(t+lo):int(an[t]) for t in np.flatnonzero(f_)[::2]})
             if float(ovT[:,i].sum())>0: a_,b_,h_=(cam(r[x][:,y]) for x,y in(('cross',i),('tip',i),('head',1-i))); m_=cam.F/(cam.d+r['head'][:,1-i,1]); d_=b_-a_; d_=d_/d_.norm(dim=-1,keepdim=True); l_=((h_-a_)[:,0]*d_[:,1]-(h_-a_)[:,1]*d_[:,0])/m_; w=ovT[:,i]>.99; print('  blade',men[i],'against the other head: off the video by cm',((l_-ovl[:,i])[w]*100).numpy().round().tolist()[::4],'point',(((b_-h_)/m_[:,None]-ovt[:,i])[w].norm(dim=-1)*100).numpy().round().tolist()[::4])
-        for t_,a,b,*_ in through([{k:r[k][:,i].numpy() for k in('shR','elR','wrR','shL','elL','wrL','cross','tip')} for i in range(n)]): bad+=1; print('  THROUGH',a,'passes through',b,'clip frames',[t_+lo,t_+1+lo])
+        for t_,a,b,*_ in through([{k:r[k][:,i].numpy() for k in KEYS} for i in range(n)]): bad+=1; print('  THROUGH',a,'passes through',b,'clip frames',[t_+lo,t_+1+lo])
         print('  arms:','%d faults'%bad if bad else 'no faults')
         keys=['Rpel','pel','neck','Rch','Rhead','headj','head','Rs','cross','tip','pommel']+[a+s for s in 'RL' for a in('Rcl','cl','sh','Rh','wr','ha','el','en','hi','an','ft','to','kn','kp')]
         out=[]
