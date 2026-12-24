@@ -55,6 +55,9 @@ Frames are clip frames (30 per second). A man is `A` (does the strike; tan) or `
 ## Arms
 
 A flat picture fits an arm in front of the head and an arm behind it equally well. The first Zwerchhau had this wrong, with a joint error of only 3 cm, and the user saw it at once. So `fit.py` has limits for the shoulder (how far the elbow goes behind and across the body), the turn of the upper arm and the elbow, and prints an audit: `ARM` = no human can do this, `ORDER` = contradicts a `front` line, `LOOK` = the second model disagrees; check the video, either may be wrong. `JUMP` = a snap or flap within a frame or two. `edge` lists the angle of the true edge to the cut; `blade ... against the other head` how far the blade and its point are from their place in the video. `ARM`, `ORDER` and `JUMP` must be gone; `export.sh` refuses otherwise.
+
+`export.sh` first runs `ground.py` on `motion.json`: the fit raises the feet of the man farther from the camera to match the picture, so both men sink together until the standing feet are on the floor, and the legs are solved again. Everything above the hips keeps its place to the millimetre, so a motion checked before this step stays checked.
+
 The shoulder girdle rises with the arm (up to about 28 degrees overhead), and raised hands and elbows are placed against the man's own head as in the video. Without that, hands held high sat 8-20 cm too low and covered the face.
 A guard held still must give the same pose in all its frames. If it wanders, the blade is badly marked: give `tip`, `cross` and `depth` at least every 10 frames, also while nothing moves.
 
