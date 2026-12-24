@@ -1,1 +1,16 @@
-{"clip": "11-sturzhau/02-take-a.mp4", "side": "left"}
+{"clip": "11-sturzhau/10-montage-a.mp4",
+ "side": "left",
+ "trim": [4, 68],
+ "note": "The take-* clips of this strike show one man alone, so this is the partner montage from the same folder. Inferred: A's points 28-33 (motion blur) and the short edge. Marks of cross and point between the read frames in still phases follow the tracked wrist. Arms, nearer to the camera first: A 4-22 head between the arms, right arm nearer; 24-27 right upper arm in front of face; 27-32 right arm in front of left; 33-68 right arm in front of chin, left forearm below and beyond. B left arm in front of right. Crossguard 19-28 read inside the blur, about 15 px either way.",
+ "A": {"tip": {"4": [273, 195], "14": [280, 219], "20": [290, 335], "22": [324, 383], "24": [410, 418], "26": [515, 410], "27": [570, 322], "28": [660, 200], "29": [745, 125], "30": [870, 60], "31": [1000, 45], "32": [1165, 80], "33": [1335, 215], "34": [1420, 318], "35": [1435, 340], "38": [1446, 345], "48": [1520, 366], "57": [1525, 363], "66": [1520, 362], "68": [1519, 362]},
+  "cut": [[31, 37, "short"]],
+  "cross": {"4": [573, 246], "14": [578, 258], "16": [592, 267], "18": [606, 284], "19": [610, 295], "20": [626, 297], "21": [640, 308], "22": [656, 315], "23": [686, 311], "24": [710, 318], "25": [748, 320], "26": [795, 318], "27": [840, 327], "28": [888, 332], "38": [1179, 406], "48": [1258, 413], "57": [1258, 409], "66": [1249, 407], "68": [1248, 407]},
+  "depth": {"4": 0, "14": 0}},
+ "B": {"tip": {"4": [1593, 82], "14": [1588, 84], "24": [1567, 114], "26": [1500, 105], "29": [1415, 70], "31": [1290, 90], "32": [1220, 105], "33": [1140, 165], "34": [1118, 185], "35": [1095, 232], "37": [1087, 255], "42": [1148, 199], "52": [1189, 237], "59": [1185, 247], "66": [1176, 262], "68": [1175, 262]},
+  "cut": [[25, 36, "long"]],
+  "cross": {"4": [1387, 261], "14": [1383, 264], "24": [1369, 288], "30": [1334, 361], "35": [1308, 419], "42": [1347, 418], "52": [1399, 448], "59": [1402, 450], "66": [1401, 457], "68": [1400, 457]},
+  "depth": {"4": 0, "14": 0, "24": 0, "52": 0, "66": 0, "68": 0}},
+ "bind": [[37, 68]],
+ "hit": [{"f": [37, 68], "by": "A", "on": "head"}],
+ "front": [[23, 27, "A.upperarmR", "A.head"], [4, 24, "B.upperarmL", "B.head"], [4, 24, "B.head", "B.forearmR"]],
+ "azimuth": -18}
