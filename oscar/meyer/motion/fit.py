@@ -249,6 +249,7 @@ def fit(name,iters=1100,verbose=True):
             q=torch.minimum(still[1:],still[:-1])
             for a,w in(('elR',14),('elL',14),('wrR',14),('wrL',14),('tip',7),('head',10),('pel',10)): add('speed',(r[a][1:]-r[a][:-1]).pow(2).sum(-1)*q,w)
             acc=ex[2:]-2*ex[1:-1]+ex[:-2]; add('smooth',acc.pow(2).sum(-1),7*sm)
+            add('speed',pos((p['phi'][1:]-p['phi'][:-1]).abs()-rad(12))**2,60)
             for a in('tau','phi','kth','eth','fy','lf','hd'): add('smooth',(p[a][1:]-p[a][:-1])**2,{'phi':10,'tau':18}.get(a,3)*sm)
         return sum(L.values()),L,r
     def fk_all(p):
@@ -289,6 +290,25 @@ def fit(name,iters=1100,verbose=True):
                     if far.any(): p['eth'].data[:,i,s_]=a
             opt.state.clear()
         return moved
+    def regrip(k=36):
+        """A hand on the pommel can turn round it, and descent can leave it stuck half a turn off for a few frames, which reads as a snap. Price the whole turn in every frame, take the cheapest smooth path."""
+        moved=[]
+        with torch.no_grad():
+            A=torch.arange(k)*2*math.pi/k; dA=A[:,None]-A[None]; dA=torch.atan2(dA.sin(),dA.cos()).abs(); pen=20*dA**2+400*pos(dA-rad(11))**2
+            for s_ in(0,1):
+                own=[i for i in range(n) if grips[i][s_].g in('pommel','loose')]
+                if not own: continue
+                C=torch.zeros(k,T,n)
+                for j,a in enumerate(A): q_=dict(p); ph=p['phi'].clone(); ph[...,s_]=a; q_['phi']=ph; loss(1,q_,C[j])
+                for i in own:
+                    c=C[:,0,i].clone(); B_=[]
+                    for t in range(1,T): v,b=(c[:,None]+pen).min(0); B_.append(b); c=v+C[:,t,i]
+                    j=int(c.argmin()); path=[j]
+                    for b in B_[::-1]: j=int(b[j]); path.append(j)
+                    a=np.unwrap(A[path[::-1]].numpy()); a-=2*np.pi*np.round(a.mean()/(2*np.pi)); a=torch.tensor(a,dtype=D); d=a-p['phi'][:,i,s_]; far=torch.atan2(d.sin(),d.cos()).abs()>rad(25); moved.append(round(float(far.float().mean()),2))
+                    if far.any(): p['phi'].data[:,i,s_]=a
+            opt.state.clear()
+        return moved
     def borrow(off=(0,-16,-10,-6,-3,3,6,10,16)):
         """A frame stuck in a bad pose may take the pose of a frame near it, if that explains its own picture better: price every offer, take the cheapest smooth path."""
         names=('py','pt','sp','cl','q','phi','tau','eth','hd'); snap={a:b.detach().clone() for a,b in p.items()}; ti=torch.arange(T); offers=[]; C=torch.zeros(len(off),T,n); G=[]; moved=[]
@@ -313,6 +333,7 @@ def fit(name,iters=1100,verbose=True):
         if it in[int(iters*x) for x in(.28,.35,.43,.55,.65)]: mvb=borrow(); verbose and print('  poses taken from a neighbour in',mvb,'of the frames')
         if it in(int(iters*.12),int(iters*.26),int(iters*.4),int(iters*.6)): mve=reelbow(); verbose and print('  elbows moved in',mve,'of the frames (A.R B.R A.L B.L)')
         if it in(int(iters*.3),int(iters*.5),int(iters*.7)): mvd=reroll(); verbose and print('  roll changed in',[round(x,2) for x in mvd],'of the frames')
+        if it in(int(iters*.32),int(iters*.52),int(iters*.72)): mvg=regrip(); verbose and print('  hand turned on the pommel in',mvg,'of the frames')
         f=it/iters; opt.param_groups[0]['lr']=.02*(min(1,it/30))*(.5+.5*math.cos(math.pi*f))+.0004; opt.zero_grad(); l,L,r=loss(it>iters*.25); l.backward(); torch.nn.utils.clip_grad_norm_([*p.values()],2000.); opt.step()
     with torch.no_grad(): l,L,r=loss(1)
     E2=lambda a,j:((pr2(r[a])-Kt[:,:,j,:2]).norm(dim=-1)*px)
@@ -333,6 +354,10 @@ def fit(name,iters=1100,verbose=True):
                 for a,j in(('el',7 if s=='L' else 8),('wr',9 if s=='L' else 10)):
                     j0=5 if s=='L' else 6; d=(r[a+s][:,i,1]-r['sh'+s][:,i,1]).numpy()-(dz[:,i,j]-dz[:,i,j0]); b=(abs(d)>.22)&(np.minimum(dc[:,i,j],dc[:,i,j0])>.5)
                     if b.sum()>3: print('  LOOK',men[i]+'.'+a+s,'depth differs from the second model by over 22 cm, clip frames',runs(b))
+        for i in range(n):
+            for s in 'RL':
+                q_=r['Rs'][:,i].transpose(-1,-2)@r['Rh'+s][:,i]; q_=q_[:-1].transpose(-1,-2)@q_[1:]; a_=np.degrees(np.arccos(np.clip((q_.diagonal(dim1=-2,dim2=-1).sum(-1).numpy()-1)/2,-1,1))); b_=np.r_[False,a_>25]
+                if b_.any(): bad+=1; print('  SNAP',men[i]+'.'+s,'the hand turns %.0f degrees on the sword in one frame'%a_.max(),'clip frames',runs(b_))
         for a,b,(i,u),(j,v) in front:
             o,gap=order(r,u,i,v,j); b_=np.zeros(T,bool); b_[a:b+1]=(o[a:b+1]+gap*.6).numpy()>0
             if b_.sum()>1: bad+=1; print('  ORDER',men[i]+'.'+u,'is not in front of',men[j]+'.'+v,'clip frames',runs(b_))
