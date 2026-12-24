@@ -41,12 +41,16 @@ Frames are clip frames (30 per second). A man is `A` (does the strike; tan) or `
 | `nodepth` | [[f0,f1,"B"]]: the second model is wrong about this man (it often swaps the near and the far arm of a man seen from the side) |
 | `depthw` | 0.7; weight of the second model |
 | `balance` | 14; pulls the centre of mass over the feet, less while a foot moves |
-| `smooth` | 1; larger = calmer |
+| `over` | [[f0,f1,"A"]]: aim A's blade by its place against the other man's head, as in the video. Set automatically where `hit` is the head or neck; add it where a blade stops above or beside the head. Needs good `cross` and `tip` marks there. Both Oscars are equally tall, the two men in the video are not: without this the blade lands too low |
+| `bindat` | [[f0,f1,a,b]]: where the blades cross, as a part of each blade's length from the crossguard (0 to 1), measured in the video |
+| `A.joints` | {"elR":{"19":[x,y]}}: place of a joint by hand, where the tracker is wrong or the joint is hidden. Names: shR/L elR/L wrR/L hiR/L knR/L anR/L toR/L heR/L |
+| `A.auto_long` | true for B when he has no `cut`: the long edge leads whenever his blade moves (a plain Oberhau). Give B a `cut` when he does something else |
+| `smooth` | 1; larger = calmer; 0.4 where a fast turn lags behind the video |
 | `azimuth` | camera angle of the film, -18; choose the side that shows the action |
 
 ## Arms
 
-A flat picture fits an arm in front of the head and an arm behind it equally well. The first Zwerchhau had this wrong, with a joint error of only 3 cm, and the user saw it at once. So `fit.py` has limits for the shoulder (how far the elbow goes behind and across the body), the turn of the upper arm and the elbow, and prints an audit: `ARM` = no human can do this, `ORDER` = contradicts a `front` line, `LOOK` = the second model disagrees; check the video, either may be wrong. `ARM` and `ORDER` must be gone; `export.sh` refuses otherwise.
+A flat picture fits an arm in front of the head and an arm behind it equally well. The first Zwerchhau had this wrong, with a joint error of only 3 cm, and the user saw it at once. So `fit.py` has limits for the shoulder (how far the elbow goes behind and across the body), the turn of the upper arm and the elbow, and prints an audit: `ARM` = no human can do this, `ORDER` = contradicts a `front` line, `LOOK` = the second model disagrees; check the video, either may be wrong. `JUMP` = a snap or flap within a frame or two. `edge` lists the angle of the true edge to the cut; `blade ... against the other head` how far the blade and its point are from their place in the video. `ARM`, `ORDER` and `JUMP` must be gone; `export.sh` refuses otherwise.
 A guard held still must give the same pose in all its frames. If it wanders, the blade is badly marked: give `tip`, `cross` and `depth` at least every 10 frames, also while nothing moves.
 
 ## What good looks like
