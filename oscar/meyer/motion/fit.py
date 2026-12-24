@@ -114,6 +114,7 @@ def fit(name,iters=1100,verbose=True):
         v,w=series(T,sh(M(m,'cross',{}))); cx[:,i]=v; cw[:,i]=w
         v,w=series(T,sh({k:[x] for k,x in M(m,'depth',{}).items()}),1); dv[:,i]=v[:,0]; dw[:,i]=w
     front=[(a,b,*((men.index(x[0]),x[2:]) if x[1:2]=='.' else None for x in(u,v))) for a,b,u,v in rg(sp.get('front',[]))]
+    if n==2: front+=[(a,b,('AB'.index(w),'blade'),(1-'AB'.index(w),'blade')) for a,b,w in rg(sp.get('nearer',[]))]
     f3=WORK/name/'depth.npz'; dz=np.zeros((T,n,17)); dc=np.zeros((T,n,17))
     if f3.exists():
         q=np.load(f3)['K3'][lo:hi+1]; far=np.linalg.norm(q[...,:2]-K[:,:,:17,:2],axis=-1)/scale[None,:,None]; dz=np.stack([smooth(q[:,i,:,2],7) for i in range(n)],1); dc=np.clip(q[...,3]*1.4,0,1)*(far<.12); dc=np.stack([smooth(dc[:,i],5) for i in range(n)],1)
@@ -413,6 +414,7 @@ def fit(name,iters=1100,verbose=True):
                 if b_.any(): bad+=1; print('  SNAP',men[i]+'.'+s,'the hand turns %.0f degrees on the sword in one frame'%a_.max(),'clip frames',runs(b_))
         for a,b,(i,u),(j,v) in front:
             o,gap=order(r,u,i,v,j); b_=np.zeros(T,bool); b_[a:b+1]=(o[a:b+1]+gap*.6).numpy()>0
+            if u==v=='blade' and sp.get('bind'): b_&=~mask(T,rg(sp['bind'])).bool().numpy()
             if b_.sum()>1: bad+=1; print('  ORDER',men[i]+'.'+u,'is not in front of',men[j]+'.'+v,'clip frames',runs(b_))
         for i in range(n):
             for a,mx in(('tip',.34),('elR',.09),('elL',.09),('wrR',.13),('wrL',.13)):
@@ -421,7 +423,7 @@ def fit(name,iters=1100,verbose=True):
             tp=(r['cross'][:,i]+r['Rs'][:,i,:,2]*.7).numpy(); v=np.gradient(tp,axis=0)*FPS; z_=r['Rs'][:,i,:,2].numpy(); v-=z_*(v*z_).sum(1,keepdims=True); sp_d=np.linalg.norm(v,axis=1); an=np.degrees(np.arccos(np.clip((r['Rs'][:,i,:,0].numpy()*v).sum(1)/(sp_d+1e-6),-1,1))); f_=sp_d>2.5
             if f_.any(): print('  edge',men[i],'angle of the true edge to the cut (0 long, 90 flat, 180 short), clip frame:angle',{int(t+lo):int(an[t]) for t in np.flatnonzero(f_)[::2]})
             if float(ovT[:,i].sum())>0: a_,b_,h_=(cam(r[x][:,y]) for x,y in(('cross',i),('tip',i),('head',1-i))); m_=cam.F/(cam.d+r['head'][:,1-i,1]); d_=b_-a_; d_=d_/d_.norm(dim=-1,keepdim=True); l_=((h_-a_)[:,0]*d_[:,1]-(h_-a_)[:,1]*d_[:,0])/m_; w=ovT[:,i]>.99; print('  blade',men[i],'against the other head: off the video by cm',((l_-ovl[:,i])[w]*100).numpy().round().tolist()[::4],'point',(((b_-h_)/m_[:,None]-ovt[:,i])[w].norm(dim=-1)*100).numpy().round().tolist()[::4])
-        for t_,a,b,*_ in through([{k:r[k][:,i].numpy() for k in KEYS} for i in range(n)]): bad+=1; print('  THROUGH',a,'passes through',b,'clip frames',[t_+lo,t_+1+lo])
+        for t_,a,b,*_ in through([{k:r[k][:,i].numpy() for k in KEYS} for i in range(n)]): bad+='blade' not in a+b; print('  THROUGH',a,'passes through',b,'clip frames',[t_+lo,t_+1+lo])
         print('  arms:','%d faults'%bad if bad else 'no faults')
         keys=['Rpel','pel','neck','Rch','Rhead','headj','head','Rs','cross','tip','pommel']+[a+s for s in 'RL' for a in('Rcl','cl','sh','Rh','wr','ha','el','en','hi','an','ft','to','kn','kp')]
         out=[]

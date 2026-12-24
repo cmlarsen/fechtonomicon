@@ -4,6 +4,7 @@ import numpy as np, mujoco as mj
 from scipy.interpolate import CubicSpline,PchipInterpolator
 from scipy.spatial.transform import Rotation as Ro,RotationSpline,Slerp
 from clash import *
+from nearer import apply
 WORK=Path(os.environ.get('OSCAR_WORK',CACHE/'work')); DT=1/9600; SLOW=10; FPS=30; OUT=120
 KP,KD,KR,KRD=3500.,150.,170.,7.5
 STEEL=7850.; YOUNG=2.6e11
@@ -99,7 +100,7 @@ def mat(y,n,p):
     y=unit(y); x=unit(np.cross(-n,y)); m=np.eye(4); m[:3,0],m[:3,1],m[:3,2],m[:3,3]=x,y,np.cross(x,y),p; return m
 def frames_all(q):
     T=len(q['cross']); keys=[k for k in q if k[:3] not in('rel','off')and k[:2]!='zz']; F=[frames({k:list(q[k][t]) if k=='lf' else q[k][t] for k in keys}) for t in range(T)]; return {b:np.array([f[b] for f in F]) for b in BONES}
-def impacts(touch,quiet=.06,window=.012):
+def impacts(touch,quiet=.1,window=.012,least=.15):
     """an impact starts where a contact begins after a pause; its strength is the impulse of the first hundredth of a second"""
     out=[]
     own=lambda x:x[4][0]==x[5][0]
@@ -110,10 +111,11 @@ def impacts(touch,quiet=.06,window=.012):
             if t-last>quiet and t>quiet:
                 W=[x for x in L[k:k+int(window/DT)+5] if x[0]<t+window]; J=sum(x[2] for x in W)*DT; top=max(W,key=lambda x:x[2]); pos=sum(x[2]*x[3] for x in W)/sum(x[2] for x in W); out.append(dict(t=round(t,4),kind=key,impulse=round(J,3),peak=round(top[2]),at=np.round(pos,4).tolist(),parts=[top[4].split('blade')[0]+('blade' if 'blade' in top[4] else ''),top[5].split('blade')[0]+('blade' if 'blade' in top[5] else '')]))
             last=L[k][0]; k+=1
-    return sorted(out,key=lambda e:e['t'])
+    return sorted([e for e in out if e['impulse']>=least],key=lambda e:e['t'])
 def run(name):
     t0=time.time(); J=json.load(open(WORK/name/'motion.json')); lo=J['trim'][0]; men=J['men']
     if len(men)<2: return print(name,'one man, nothing to simulate')
+    spec=json.load(open(HERE/'specs'/f'{name}.json')); men=apply(men,spec,lo)
     rec,touch,src=simulate(men); t=np.arange(len(rec[0]))/OUT; out=[]; print(f'{name}: {len(t)} poses, {time.time()-t0:.0f}s')
     for i in(0,1):
         o=src[i](t); P=rec[i][:,:3]; R=Ro.from_quat(rec[i][:,[4,5,6,3]]).as_matrix(); c0,t0_=o['cross'].copy(),o['tip'].copy(); o=sword(o,P,R); d=np.linalg.norm(P-c0,axis=1)*100; e=np.linalg.norm(o['tip']-t0_,axis=1)*100; bend=np.cumsum(rec[i][:,7:],1); over=max(float((np.linalg.norm(o['wr'+a]-o['sh'+a],axis=1)-(UARM+FARM)*.9995).max()) for a in 'RL')

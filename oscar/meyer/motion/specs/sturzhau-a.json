@@ -1,4 +1,5 @@
-{"clip": "11-sturzhau/10-montage-a.mp4",
+{"nearer": [[31, 68, "B"]],
+ "clip": "11-sturzhau/10-montage-a.mp4",
  "side": "left",
  "trim": [4, 68],
  "note": "The take-* clips of this strike show one man alone, so this is the partner montage from the same folder. Inferred: A's points 28-33 (motion blur). Marks of cross and point between the read frames in still phases follow the tracked wrist. Arms, nearer to the camera first: A 4-22 head between the arms, right arm nearer; 24-27 right upper arm in front of face; 27-32 right arm in front of left; 33-68 right arm in front of chin, left forearm below and beyond. B left arm in front of right. Crossguard 19-28 read inside the blur, about 15 px either way. Direction of the true edge read from the visible length of the crossguard. The long edge leads: the crossguard fits it, and with the short edge the elbows were 9-11 cm off instead of 1-3. A's wrists 18-31 and elbows 18-26 are placed by hand in the blur. smooth .7: with .75 and the short edge the left arm went wrong. scale: B from limb lengths; A chosen between the tracker and the limb lengths, because the full value (337) made his arms jump. A's guard blade leans about .7 m towards the camera, which the video does not show. A's left wrist bends 60 degrees at 20-21, in the blur.",
