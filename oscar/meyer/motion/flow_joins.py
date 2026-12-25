@@ -1,14 +1,14 @@
 """flow_joins.py : tests every pair of moves that meet in a guard, played the way the page plays them (guards/run.js), with human.py.
-The end of the first move overlaps the beginning of the second by 0.3 s; where a body cannot do that the overlap is made shorter. Result: work/flow/tight.json (only the pairs that need less than 0.3 s)."""
+The end of the first move overlaps the beginning of the second by 0.3 s; where a body cannot do that, or where the sword would never reach the guard (NEAR), the overlap is made shorter. Result: work/flow/tight.json (only the pairs that need less than 0.3 s)."""
 import subprocess
 from flow import *
-STEPS=(.3,.22,.15,.08,0.)
+STEPS=(.3,.25,.2,.15,.1,.05,0.); NEAR=(20,9)     # blade within degrees and hilt within cm of the guard, at the moment it is passed
 def run(ids,over,fps=60):
     jobs=[dict(ids=i,join=True,tight={'>'.join(i):over}) for i in ids]
     r=subprocess.run(['node',str(HERE/'guards'/'run.js'),str(FLOW/'page.json'),str(fps)],input=json.dumps(jobs),capture_output=True,text=True)
     if r.returncode: raise RuntimeError(r.stderr[-800:])
     o=[]
-    for l in r.stdout.splitlines(): m=json.loads(l); o.append((m['name'],test(dict(name=m['name'],trim=[0,len(m['men'][0])-1],fps=fps,men=m['men']),deep=12)[0]))
+    for l in r.stdout.splitlines(): m=json.loads(l); f=[f"SKIPS   the guard by {m['near'][0]} degrees and {m['near'][1]} cm"] if m['near'][0]>NEAR[0] or m['near'][1]>NEAR[1] else []; o.append((m['name'],f or test(dict(name=m['name'],trim=[0,len(m['men'][0])-1],fps=fps,men=m['men']),deep=12)[0]))
     return o
 def settle(ids):
     out={}; left=ids; first={}

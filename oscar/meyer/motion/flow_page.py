@@ -14,13 +14,17 @@ def called(k,a,b,p):
     if k=='cut': return 'Zornhau' if a=='Zornhut' and b in('Langort','Wechsel') else 'Oberhau'
     if k=='rise': return 'Unterhau' if a=='Nebenhut' else 'Strike up, short edge'
     return 'Thrust' if k=='thrust' else 'Change'
+def leads(p,M):
+    """the edge that goes first in the fast part of a stroke, 0 where the blade comes too flat to say so"""
+    if p['kind'] not in('cut','rise'): return 0
+    e=EDGE.get(p['from'],1) if p['kind']=='rise' else 1; g=lambda k:np.array([r[k] for r in M],float); c=g('cross')+g('Rs')[...,2]*.7; v=np.diff(c,axis=0); s=np.linalg.norm(v,axis=1); q=(v*(g('Rs')[1:,:,0]+g('Rs')[:-1,:,0])/2).sum(1)/np.maximum(s,1e-4)*e; return e if q[s>.7*s.max()].mean()>.75 else 0
 def moves():
     o={}; S=stations()
     for f in sorted(FLOW.glob('*-*.json')):
         x=json.load(open(f)); a,b=x['name'].split('-')[:2]
         if x['faults_text'] or x['key']!=stamp(S[a],S[b]): continue
         p=x['plan']; M=x['men'][0]
-        o[x['name']]={'from':p['from'],'to':p['to'],'kind':p['kind'],'name':called(p['kind'],p['from'],p['to'],p),'step':p['step'],'go':p['go'],'stay':p['stay'],'through':p['through'],'hit':p.get('hit'),'length':p['T'],'shift':p['shift'],'edge':EDGE.get(p['from'],1) if p['kind']=='rise' else 1 if p['kind']=='cut' else 0,'data':pack(M)}
+        o[x['name']]={'from':p['from'],'to':p['to'],'kind':p['kind'],'name':called(p['kind'],p['from'],p['to'],p),'step':p['step'],'go':p['go'],'stay':p['stay'],'through':p['through'],'hit':p.get('hit'),'length':p['T'],'shift':p['shift'],'edge':leads(p,M),'data':pack(M)}
     return o
 def routes(m):
     """a guard that no direct move reaches: the shortest way through one other guard, Meyer's middle guard first"""
@@ -28,7 +32,7 @@ def routes(m):
     for a in SETS:
         for b in SETS:
             if a==b or f'{a}-{b}' in m or f'{a}-{b}-back' in m: continue
-            L=[(m[x]['length']+m[y]['length']-(LINES.get((a,b))==g)*.5+.2*(m[x]['step']!='none')*(m[y]['step']!='none'),[x,y]) for g in SETS for x in(f'{a}-{g}',f'{a}-{g}-back') for y in(f'{g}-{b}',f'{g}-{b}-back') if x in m and y in m]
+            L=[(m[x]['length']+m[y]['length']-(LINES.get((a,b))==g)*9+.2*(m[x]['step']!='none')*(m[y]['step']!='none'),[x,y]) for g in SETS for x in(f'{a}-{g}',f'{a}-{g}-back') for y in(f'{g}-{b}',f'{g}-{b}-back') if x in m and y in m]
             if L: o[f'{a}-{b}']=min(L)[1]
     return o
 if __name__=='__main__':

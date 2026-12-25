@@ -12,8 +12,8 @@ Marks: **[M]** measured here, **[T]** Meyer's text (1570, read in Garber's trans
 |---|---|---|
 | 31 two-man motions from film, with colliding swords (`fit.py`, `limbs.py`, `physics.py`) | done, 0 body faults | minutes each |
 | 13 guards of Meyer, one man, eased until every joint is possible (`flow.py stations`) | done, right-handed, drawn side only | seconds, once |
-| One move from guard to guard (`flow.py A-B`) | 205 of 220 without a fault | plan 0.01 s, search 0.4 s a way and 2.2 s for a full one, solve 11 s; 30 to 120 s with all the ways tried |
-| Joining solved moves so that they run into each other (`guards/pose.js`) | done | 0.01 ms a pose in JavaScript |
+| One move from guard to guard (`flow.py A-B`) | 206 of 220 without a fault, also at 60 and 120 poses a second; the other 11 pairs go through one more guard | plan 0.01 s, search 0.4 s a way and 2.2 s for a full one, solve 11 s; 30 to 120 s with all the ways tried |
+| Joining solved moves so that they run into each other (`guards/pose.js`), tested pair by pair (`flow_joins.py`) | done, all 3,295 joins possible and through their guard | 0.01 ms a pose in JavaScript |
 | Check of a body (`human.py`) | done | 0.3 s for 40 poses |
 | Leaving a move in the middle for another guard, no solver (`guards/live.js`, tested by `flow_live.py`) | first version | a few hundredths of a ms a pose; the choice between moves needs a fast check, which is missing |
 | An opponent who acts, distance, contact made on purpose | missing; only the 31 film motions have a second man | |
@@ -46,12 +46,14 @@ Playing back is about a million times cheaper than solving. So the way to a live
 5. **Hips rise as the feet pass.** Without that, a man who goes from one deep guard to another walks bow-legged.
 6. **Feet that pass each other are the most frequent last fault** (10 to 20 mm). Solving again with 8 mm more clearance fixes nearly all of them (`flow.py fix`).
 7. **Solve with more clearance and tighter limits than the check demands.** Descent stops exactly at a limit, and between two frames the body is a little beyond it.
-8. **Crossed arms are the hard case.** All 15 unsolved moves touch Schrankhut, Schluessel or Nebenhut: forearm turn or left wrist at its limit. The grip has to change on the way (handshake to thumb, left hand turning on the pommel), and the solver only blends it evenly. A route through a middle guard works where the direct way fails, as Meyer's lines suggest.
+8. **Crossed arms are the hard case.** Nearly all unsolved moves touch Schrankhut, Schluessel or Nebenhut: forearm turn or left wrist at its limit. The grip has to change on the way (handshake to thumb, left hand turning on the pommel), and the solver only blends it evenly. A route through a middle guard works where the direct way fails, as Meyer's lines suggest.
 9. **A drawn guard can be impossible.** The Schluessel needed 150 degrees of forearm turn. Ease a copy, never the file: `edits/` belongs to the user.
 10. **Check all joints, in all frames, between frames as well, with a program**, then look close up at hands and arms. Every check that covered only part of the body missed a fault the user then saw.
 
 11. **A check has blind spots where a joint is undefined.** With the arm almost straight nobody can say where the elbow points, so forearm turn was not measured there. The solver found the hole: it straightened the arm, flipped the elbow half round in a frame or two and bent it again (up to 109 degrees a frame at the Schrankhut). `elbow_swing` in `human.py` now carries the direction of the elbow along the arm and limits its speed also while the arm is straight. The 31 film motions stay below 29 degrees a frame. **A solver will use every hole in the check, so test its results with something it was not told about**, here the same move at 60 poses a second.
 12. **Look at how near a guard sits to the limits, not only whether it passes.** Two crossed-arm guards passed with two joints at their limit, and most moves from there failed. Trying all directions of the elbow gave the Nebenhut a relaxed arm (forearm 60 instead of 82 degrees, elbow 70 instead of 19).
+    **When every move out of a guard fails the same way, the guard is wrong, not the moves.** The arm of the Schrankhut was wound the wrong way round: same hand, same picture, but shoulder and forearm at opposite limits, so every move had to turn the forearm through 180 degrees to unwind it. The other winding looks the same from outside (elbow 8 cm lower) and is free. Test a new guard by its moves to its neighbours on Meyer's lines.
+    A locked elbow hides an overloaded shoulder in the numbers. Keep about 15 degrees of bend.
 
 ### Swords and contact (from the two-man motions)
 13. **Collisions are solved in time, not pose by pose.** Hands that hold the sword like springs and swords of solid steel (`physics.py`) give believable binds; pushing blades apart frame by frame lets them change sides.
@@ -61,12 +63,14 @@ Playing back is about a million times cheaper than solving. So the way to a live
 17. **One flat picture never settles depth.** Which blade is in front has to be read from the film or the text and written down.
 
 ### Joining moves
-18. **Overlap moves at the guard**: end of the first · (guard pose)⁻¹ · start of the second, for 0.3 s. Both moves start and end at rest in the same pose, so this needs no search and never jumps. This is what makes the man pass a guard without stopping.
-19. **Joins need their own test.** Two possible moves can give an impossible overlap. `flow_joins.py` tests every pair and shortens the overlap where it must.
-20. **A man can leave a move in the middle without a solver, if he may choose among stored moves** [M]. The new move starts at once, and the difference in pose and speed dies away in 0.3 s (`leave` in `guards/live.js`). One given continuation is clean in 112 of 240 random cases. With free choice among all stored moves to the wanted guard, a clean way existed in 46 of 48 cases without the three crossed-arm guards, and in 33 of 40 with them (`flow_live.py`). Most of the rest had one fault only.
+18. **Overlap moves at the guard**: end of the first · (guard pose)⁻¹ · start of the second, for up to 0.3 s. Both moves start and end at rest in the same pose, so this needs no search and never jumps. This is what makes the man pass a guard without stopping.
+19. **Joins need their own test, for two things.** Two possible moves can give an impossible overlap. And a long overlap skips the guard: with 0.3 s the blade came no nearer than 70 degrees to the Change between an Oberhau and a thrust. `flow_joins.py` takes the longest overlap at which the body is possible and the sword comes within 20 degrees and 9 cm of the guard.
+    - **Flow is not the same as smooth.** The first moves looked fine and had low jerk, but reached each guard at 240 degrees a second and stopped dead in one frame, because nothing charged for speed at the ends. Pad a move with standing still before and after when its smoothness is measured, and let the planned path itself start and end at rest. Then 0.15 to 0.2 s of overlap passes the guard and the man is never still.
+    - Look at speeds over time, not only at pictures. No contact sheet showed this fault.
+20. **A man can leave a move in the middle without a solver, if he may choose among stored moves** [M]. The new move starts at once, and the difference in pose and speed dies away in 0.3 s (`leave` in `guards/live.js`). One given continuation is clean in 112 of 240 random cases. With free choice among all stored moves to the wanted guard, a clean way existed in 74 of 80 cases, and in 30 of 31 where no crossed-arm guard was involved (`flow_live.py 80`). With the first set of moves, which braked badly and had a wrongly wound guard, it was 33 of 40: **better stored moves make the live engine better**. About one stored move in six is clean, so the chooser must be able to test ten to twenty.
     - 0.3 s is better than 0.5 s (112 against 78 of 240): the longer the two moves are mixed, the further the pose strays from both.
     - Commonest faults: limbs through each other, then the foot in the air that has to land too far away, then the wrists.
-    - Not measured yet: whether a standing foot slides, whether the blade still leads with its edge, and how such a change looks.
+    - Not measured yet for such a change: whether a standing foot slides, whether the blade still leads with its edge, and how such a change looks.
 
 ### The tools
 21. Results carry a hash of the solver text and the guards they came from. Changing one line above `# ---- running` in `flow.py` makes all results invalid, so keep run options below it, and do not edit above it during a run.
@@ -89,7 +93,7 @@ What exists is written for one purpose each. These are the parts to pull out, in
 
 | Step | Done when |
 |---|---|
-| A. Guards in flow: 13 guards, all moves and joins tested, page to chain them | in work |
+| A. Guards in flow: 13 guards, all moves and joins tested, page to chain them | done 2026-12-25 |
 | B. Both sides: the mirrored guards and the moves between left and right | every guard of Meyer on both sides, same checks |
 | C. Moves as data and the guard graph (2, 3) | `plan` holds no names of guards |
 | D. The strokes of the 31 films as moves in the same graph | Zwerch, Krump, Schiel and the rest start and end in guards |
@@ -103,4 +107,5 @@ Next for E: port the check to JavaScript as capsules, compare its verdicts with 
 ## 6. Log
 - 2026-12-25: file started. Guard moves solved: 182 of 220 at first, 205 after the pass with more clearance.
 - 2026-12-25: elbow swing added to `human.py` after the solver used the blind spot of the straight arm; Nebenhut and other guards eased again; all moves solved again.
+- 2026-12-25: speed at the ends of a move now costs effort, the planned sword path starts and ends at rest, joins must reach their guard; all moves solved a third time, 206 of 220.
 - 2026-12-25: first test of leaving a move in the middle (finding 20). It worked better than expected and settles the direction: stored moves plus a chooser.

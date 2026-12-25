@@ -11,7 +11,7 @@ if __name__=='__main__':
     N=int(sys.argv[1]) if len(sys.argv)>1 else 48; random.seed(2); m=json.load(open(FLOW/'page.json'))['moves']; J=[]
     for i in range(N):
         a=random.choice(list(m)); t=random.uniform(.15,.9)*m[a]['length']; to=random.choice([g for g in SETS if g not in(m[a]['to'],m[a]['from'])]); J+=[dict(ids=[a,b],at=t,within=.3,i=i,to=to) for b in m if m[b]['to']==to]
-    with ProcessPoolExecutor(4,mp_context=mp.get_context('spawn')) as P: R=[x for y in P.map(go,[J[i:i+12] for i in range(0,len(J),12)]) for x in y]
+    with ProcessPoolExecutor(10,mp_context=mp.get_context('spawn')) as P: R=[x for y in P.map(go,[J[i:i+12] for i in range(0,len(J),12)]) for x in y]
     B=[min((len(f),k) for k,(j,f) in enumerate(R) if j['i']==i) for i in range(N)]; easy=[i for i in range(N) if not any(h in R[B[i][1]][0]['ids'][0]+R[B[i][1]][0]['to'] for h in HARD)]
     print(f'{len(R)} ways tried, {sum(not f for _,f in R)} without a fault. Situations with a clean way: {sum(not b[0] for b in B)} of {N}; without {", ".join(HARD)}: {sum(not B[i][0] for i in easy)} of {len(easy)}')
     for n,k in B:

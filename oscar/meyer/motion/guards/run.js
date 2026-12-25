@@ -11,5 +11,10 @@ for (const j of jobs) {
   }
   const c = P.chain({ ...flow, tight: j.tight ?? flow.tight }, flow.moves[j.ids[0]].from, j.ids), a = j.join ? c.clips[1].start - 0.35 : 0, b = j.join ? c.clips[0].end + 0.35 : c.length + 0.1, men = [];
   for (let t = a; t <= b; t += 1 / +step) { const r = P.skeleton(P.numbers(c, t, flow.fps)); men.push(Object.fromEntries(KEEP.map((k) => [k, round(r[k])]))); }
-  console.log(JSON.stringify({ name: j.ids.join('>'), men: [men], from: a }));
+  let near = [0, 0];
+  if (j.join) {
+    const rest = P.skeleton(P.sample(P.decode(flow.guards[c.clips[1].m.from]), 0, flow.fps)), hilt = (r) => P.K.sub(r.cross, r.pel), off = men.map((r) => [(Math.acos(Math.min(1, P.K.dot(P.K.col(r.Rs, 2), P.K.col(rest.Rs, 2)))) * 180) / Math.PI, P.K.len(P.K.sub(hilt(r), hilt(rest))) * 100]);
+    near = off.reduce((x, y) => (y[0] / 2 + y[1] < x[0] / 2 + x[1] ? y : x)).map(Math.round);
+  }
+  console.log(JSON.stringify({ name: j.ids.join('>'), men: [men], from: a, near }));
 }
