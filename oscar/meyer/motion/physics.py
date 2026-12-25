@@ -6,7 +6,7 @@ from scipy.spatial.transform import Rotation as Ro,RotationSpline,Slerp
 from clash import *
 from nearer import apply
 WORK=Path(os.environ.get('OSCAR_WORK',CACHE/'work')); DT=1/9600; SLOW=10; FPS=30; OUT=120
-KP,KD,KR,KRD=3500.,150.,170.,7.5
+KP,KD,KR,KRD=3500.,150.,170.,7.5; FIRM=3.
 STEEL=7850.; YOUNG=2.6e11
 ROT=['Rpel','Rch','Rhead','Rs','RclR','RclL','RhR','RhL']; UNIT=['enR','enL','ftR','ftL','kpR','kpL']
 unit=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
@@ -54,7 +54,8 @@ def xml():
             chain+=f'<body name="{m}.b{k}" pos="0 0 {a-(edge[k-1] if k>1 else 0):.5f}">{inert}<joint name="{m}.j{k}" type="hinge" axis="1 0 0" stiffness="{stiff:.2f}" damping="{stiff*.0011:.4f}"/>{boxes}'; close+='</body>'
         hilt=.42; body+=f'<body name="{m}.feder"><freejoint name="{m}.free"/><inertial pos="0 0 -.10" mass="{hilt+strong[0]:.4f}" diaginertia=".0075 .0085 .0022"/>{hilt_xml(m)}{strong[1]}{hands}{chain}{close}</body>'; w+=body
     return f'<mujoco><option timestep="{DT}" gravity="0 0 0" integrator="implicitfast" cone="elliptic" impratio="3" iterations="30"/><size njmax="800" nconmax="200"/><default>{d}</default><asset>{assets()}</asset><worldbody>{w}</worldbody></mujoco>'
-def simulate(men,settle=.5,log=None,hold=None):
+def simulate(men,settle=.5,log=None,hold=None,firm=None):
+    """firm: (0 or 1, seconds): from then on this man's hands let the sword come to rest instead of springing back"""
     M=mj.MjModel.from_xml_string(xml()); D=mj.MjData(M); src=[Dense(m) for m in men]; end=src[0].end; N=int(round((end+settle)/DT)); coarse=np.arange(0,N//SLOW+2)*SLOW*DT-settle; Q=[s(coarse) for s in src]; base=[{k:v.copy() for k,v in q.items()} for q in Q]
     fine=np.arange(N+1)*DT-settle; tc=np.clip(fine,0,end); ref=[]
     for s in src:
@@ -80,7 +81,7 @@ def simulate(men,settle=.5,log=None,hold=None):
             b,q,v,_,_=ids[i]; P,V,A,R,W,AL=(x[k] for x in ref[i]); p=D.qpos[q:q+3]; Rn=D.xmat[b].reshape(3,3); vel=D.qvel[v:v+3]; w=Rn@D.qvel[v+3:v+6]
             e=.5*(np.cross(Rn[:,0],R[:,0])+np.cross(Rn[:,1],R[:,1])+np.cross(Rn[:,2],R[:,2]))
             com=D.subtree_com[b]; r=com-p; f=mass[i]*(A+np.cross(AL,r)+np.cross(W,np.cross(W,r))); I=inertia(M,D,tree[i],com)
-            force=f+KP*(P-p)+KD*(V-vel); tq=I@AL+np.cross(W,I@W)+np.cross(r,f)+KR*e+KRD*(W-w)
+            force=f+KP*(P-p)+KD*(V-vel); tq=I@AL+np.cross(W,I@W)+np.cross(r,f)+KR*e+KRD*(FIRM if firm and firm[0]==i and k*DT-settle>=firm[1] else 1)*(W-w)
             D.xfrc_applied[b,:3]=force; D.xfrc_applied[b,3:]=tq+np.cross(p-D.xipos[b],force)
         mj.mj_step2(M,D); tot={}
         for j in range(D.ncon):
@@ -124,7 +125,7 @@ def run(name):
     t0=time.time(); J=json.load(open(WORK/name/'motion.json')); lo=J['trim'][0]; men=J['men']
     if len(men)<2: return print(name,'one man, nothing to simulate')
     spec=json.load(open(HERE/'specs'/f'{name}.json')); men=apply(men,spec,lo)
-    rec,touch,src=simulate(men); t=np.arange(len(rec[0]))/OUT; out=[]; print(f'{name}: {len(t)} poses, {time.time()-t0:.0f}s')
+    firm=spec.get('land'); rec,touch,src=simulate(men,firm=firm and ('AB'.index(firm['by']),(firm['at']-lo-1)/FPS)); t=np.arange(len(rec[0]))/OUT; out=[]; print(f'{name}: {len(t)} poses, {time.time()-t0:.0f}s')
     for i in(0,1):
         o=src[i](t); P=rec[i][:,:3]; R=Ro.from_quat(rec[i][:,[4,5,6,3]]).as_matrix(); c0,t0_=o['cross'].copy(),o['tip'].copy(); o=sword(o,P,R); d=np.linalg.norm(P-c0,axis=1)*100; e=np.linalg.norm(o['tip']-t0_,axis=1)*100; bend=np.cumsum(rec[i][:,7:],1); over=max(float((np.linalg.norm(o['wr'+a]-o['sh'+a],axis=1)-(UARM+FARM)*.9995).max()) for a in 'RL')
         k=e.argmax(); print(f"   {'AB'[i]}: hilt moved {d.mean():.1f} cm, most {d.max():.1f} at clip {t[d.argmax()]*FPS+lo:.0f}; point {e.mean():.1f}, most {e.max():.1f} at clip {t[k]*FPS+lo:.0f}; blade bends up to {np.degrees(np.abs(bend[:,-1]).max()):.0f} deg; arm short by {max(over,0)*1000:.0f} mm")
