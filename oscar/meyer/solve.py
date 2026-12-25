@@ -113,7 +113,7 @@ def resid(p,g,full=False):
         fl,dv,pr,al=wristangles(r,s,sg)
         t(fl,.8); t(hinge(abs(fl)-rad(40)),10); t(dv-rad(8),.8); t(hinge(dv-rad(36))+hinge(-rad(18)-dv),12); t(pr,.5); t(hinge(abs(pr)-rad(80)),6); t(hinge(.3-al),8)
         bl=s=='L' and g.get('Lz')
-        turn=(g['h'+s]=='pommel' and not g.get('fixL'))     # this hand may turn freely round the handle
+        turn=(g['h'+s] in('pommel','loose') and not g.get('fixL'))     # this hand may turn freely round the handle
         if turn: t(2*np.sin(q['phi'][i]/2),.8)
         elif bl: t(np.sin(q['phi'][i]),8)      # the flat lies in the palm, either edge up
         elif g['h'+s]=='thumb': t(q['phi'][i],8); t(hinge(abs(q['phi'][i])-rad(6)),20)      # the thumb lies on the flat
