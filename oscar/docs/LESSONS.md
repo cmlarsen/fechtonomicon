@@ -97,11 +97,14 @@ What went wrong, why, and what now prevents it. Numbers are from the December 20
 |---|---|
 | Pflug | head a little upright |
 | Langort | lead foot undecided between plate and text |
-| F_SerpentinoSoprano | stance about 30 cm longer than drawn: the drawn knee bends and the drawn distance of the feet do not fit one body |
-| F_Sagittaria | body less side-on than drawn |
-| FP_FaceThrust | point 2 cm inside the throat |
-| FP_VillanoThrust | point lands a little short; player's point close to his own back foot |
-| MA_Zwerch | men 45 cm closer than drawn, so the blades cross nearer A's hilt (.27 of the blade, drawn .52) |
+| F_SerpentinoSoprano | stance a little wider than drawn |
+| F_Sagittaria | the drawn arm lies along the blade, which a closed hand cannot do: the sword stands farther in front of the chest than drawn and the crossguard is tilted about 50 degrees |
+| F_CodaLonga | rear knee more bent than drawn |
+| FP_VillanoThrust | the attacker's hands reach 6 cm less far than drawn: the drawn reach overstretches the right arm |
+| MA_Zwerch | men closer than drawn, because the drawn blade is longer than the feder: the blades cross at .24 of A's blade, drawn .52. The edge is not named in the text; long edge, as for a cut to his right side |
+| MA_HangingCatch | right elbow 7 cm inside the drawn one |
+| Zornhut | blade points more away from the viewer than drawn (66 cm seen, 91 drawn) |
+| Einhorn | pommel behind the crown instead of beside it: the drawn handle is longer than the feder's |
 | MA_Windthauw, MA_PrellhauwDouble, FP_VillanoCover | men 20-30 cm closer than drawn |
 
 - **Loose grip = wrong hand, not wrong angles.** Fitting capsule fingers round a handle left the palm up to 4 mm and the thumb side 7 to 12 mm off it. A real hand mesh, fitted on its skin with the palm, web, heel and ball of the thumb as contact zones, closed it (palm 0 to 0.8 mm). Take an existing CC0 asset before modelling anatomy by hand. Cross-sections along the handle show the gaps that renders hide.
@@ -111,5 +114,8 @@ What went wrong, why, and what now prevents it. Numbers are from the December 20
 - **The grip decides the roll of the blade.** Zwerch out of the circle had its crossguard upright although the picture draws it slanting. With the thumb on the flat it fell into the drawn direction by itself.
 - Straight wrists can cost more than they give: in Donna destra they pushed the hilt 2 cm into the shoulder, so the right wrist stays bent there.
 - **A good outline can hide a broken arm.** The first Nebenhut matched every point of the plate, and was still impossible: the right arm was wound the wrong way (elbow in front of the arm, shoulder turned 72 degrees, 14 possible), the hips were 9 cm too low, the back crooked. Our reviews looked at outlines, hands and overlaps, so it passed; the user saw it on the turned model. Test every still pose with the joint limits of `motion/human.py` (`shoulder_turn` first) and look at it from the side and from behind. `elback`, `square` and a smaller scale `s` repaired it.
-- **The same test on all 75 still men (25 December 2026): 13 more have a `shoulder_turn` above 20 degrees, where 14 is possible.** Not repaired: MA_Schielhauw_B 126, M3_Krumphau_A 104, M3_Fehlen_B 80, Schrankhut 73 (edited by the user, leave it), M3_Fehlen_A 57, M3_Schnitt_A 48, F_Donna22v 40, M3_Winden_B 36 (left), MA_Windthauw_A 36, FP_VillanoCover_A 25 (left), M3_Unterhau_B 24, MA_PrellhauwSingle_A 24, FP_VillanoThrust_B 23.
+- **The same test on all 75 still men (25 December 2026): 38 failed, 13 of them with a wound arm.** All repaired with `repair.py` (arms, trunk, legs, sword and both men together, inside the joint limits) except Schrankhut and Schluessel, which the user posed by hand; the set `offers` holds repaired versions beside them.
+- **Clean numbers are not yet the right pose.** After the repair every joint was possible, and a look beside each plate still found long edges the wrong way up (MA_Schielhauw_B, MA_Windthauw_B), an elbow measured in mid-sleeve (Zornhut), flat rear feet that are drawn on the ball, a blade behind an arm instead of in front of it (FP_VillanoThrust). Run `motion/still.py` first, then look at plate and render side by side: forearms first, then which side of each hand shows, then the edge.
+- **On macOS worker processes start fresh.** Settings read in `__main__` never reach them: `repair.py` solved half-sword poses with the wrong turn of the left hand until `flips.json` was read at the top of the file.
+- **Name the target after the text, not after the drawing.** The thrust to the face was aimed at the middle of the neck, because the drawn blade vanishes there, and stood 2 cm inside the throat. Fiore writes face: `facef` in `solvepairs.py`.
 - **A photo taken from above makes the man crouch.** The camera here is level. In Nebenhut2 the fit sank the hips 14 cm; `hipz` sets their height from the man's build.

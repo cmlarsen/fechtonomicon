@@ -50,6 +50,14 @@ Then put the feet under the body, always as the last step of solving:
 
 `solve.py` and `solvepairs.py` know nothing about balance. Running either again undoes this step, so run `feet.py` again after them.
 
+Then make the body possible and check it:
+
+    $PY repair.py set:NAME [POSE or PLAY ...] [try]    # joints inside limits.py, balance, arms clear of each other; `try` writes nothing
+    cd motion; ../$PY still.py [NAME or POSE ...]      # every joint, limbs through the body, weight, and in plays blades through the other man
+    ../$PY still_look.py OUT POSE ...                  # four sides in one picture, to look at beside the plate
+
+`repair.py` stays near the pose it starts from, so mend a wrong reading of the picture first (landmarks and fields, `solve.py`). It replaces `feet.py` for the poses it solves.
+
 ## 6. Build fast and look
     $BL -b --factory-startup -P build.py -- set:NAME fast hands [POSE ...]
     $BL -b --factory-startup -P build.py -- set:NAME pairs fast              # two-man scenes

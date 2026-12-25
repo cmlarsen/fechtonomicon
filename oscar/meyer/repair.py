@@ -1,6 +1,6 @@
 """Give a solved pose joints a human can have, and stay as near as possible to the approved one. repair.py [set:NAME] [pose or play ...] [try]
 Arms, trunk, legs, sword and (in a play) both men are solved together: the picture and the contacts as in solve.py and solvepairs.py, the feet under the body as in feet.py, and every joint inside limits.py.
-The old pose pulls back, firmly in the plane of the picture, weakly in depth, which the picture does not show. The arms start from several swings of the elbow, because an elbow on the wrong side does not come back by itself.
+The old pose pulls back, firmly in the plane of the picture, weakly in depth, which the picture does not show. The arms start from several swings of the elbow, because an elbow on the wrong side does not come back by itself. A pose that fails after a nudge of a quarter of a degree sits on the seam of an angle and is taken last.
 Runs after all other solvers and replaces feet.py for these poses. Without names: every pose with a joint past its limit. try: print only, write nothing."""
 import sys; TRY='try' in sys.argv; sys.argv=[a for a in sys.argv if a!='try']+['warm']
 import solve as S, feet as F, balance as B, limits as L, numpy as np, json, os
@@ -40,7 +40,8 @@ def job(a):
     x+=rng.normal(0,1,len(x))*(.004 if j else 0)
     try: r=least_squares(cost,x,args=(names,base,pair),loss='soft_l1',f_scale=1.5,max_nfev=70 if pair else 150)
     except Exception as e: return names,None,1e9,j,repr(e)
-    return names,r.x,r.cost,j,''
+    k=len(names); edge=any(faults(body(r.x[i*full:(i+1)*full]+rng.normal(0,1,full)*.004,G[n])[0]) for i,n in enumerate(names) for _ in range(12)) and not any(faults(body(r.x[i*full:(i+1)*full],G[n])[0]) for i,n in enumerate(names))
+    return names,r.x,r.cost+1000*edge,j,''
 if __name__=='__main__':
     from multiprocessing import Pool
     H=S.H; G=S.G; f=H+'/params_pairs.json'; f=f if os.path.exists(f) else H+'/params.json'; D=json.load(open(f)); PJ=json.load(open(H+'/pairs.json')) if os.path.exists(H+'/pairs.json') else {}

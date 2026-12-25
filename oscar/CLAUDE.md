@@ -45,7 +45,9 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
       set_*.py, sets_common.py  the later sets: meyer2, meyer_action, meyer3, fiore, fiore_plays, modern (guards as fencers of today show them)
       solve.py                  one figure: landmarks -> pose
       solvepairs.py             two men together: contacts, distance, no overlap
-      feet.py                   last step: the feet under the body, balance from side to side
+      feet.py                   the feet under the body, balance from side to side
+      repair.py, limits.py      last step: every joint possible, both men of a play solved together; motion/still.py checks, motion/still_look.py shows four sides
+      set_offers.py             repaired versions of the two guards the user posed by hand, for them to choose
       editor/                   pose editor for the user: server.py, index.html, app.js, kin.js (the skeleton in JavaScript), make_rig.py, test.py
       edits.py, edits/          poses changed by hand there: the solvers leave them alone
       variants.py, variants/    variations made there; set_variants.py turns them into the set `variants`
@@ -76,7 +78,7 @@ This overwrites that pose's final renders with quick ones; see steps 6 and 9 of 
 
 ## State on 2026-12-25
 - **Nebenhut was broken (the user's note) and is posed again after the plate; `Nebenhut2` in the new set `modern` is the upright form after a photo the user sent.** Both are in the guard page. The photo and the plate stay out of git and off every page. The public review page and the app's card (`assets/figure/poses/Nebenhut.json`) still show the old pose. The cards need one run of `scripts/figure/build_data.py` over meshes of all sets: the rig has changed since they were made, so a single card cannot be replaced.
-- 13 more still men have an arm wound like the old Nebenhut's: list in `docs/LESSONS.md`. Waiting for the user.
+- **All still poses were repaired and compared with their plates** (`repair.py`, `limits.py`, `motion/still.py`; findings in `docs/LESSONS.md`). Only the user's own Schrankhut and Schluessel still ask for impossible joints; the set `offers` holds a repaired version of each and the user has not chosen yet. Keep theirs until they do.
 
 ## State on 2026-12-17
 - **Pose editor (`meyer/editor/`), asked for by the user:** they move the body joints themselves in the browser. Poses they saved are in `meyer/edits/ID.json`; **never solve or re-foot those**, the solvers skip them. Look there before any work on a pose: `ls meyer/edits meyer/variants`. Variations (other interpretations, the other side, left-handed) are poses of their own in `meyer/variants/`, set `variants`. When the user says a pose is done, follow WORKFLOW.md, "Poses changed by the user in the editor".
