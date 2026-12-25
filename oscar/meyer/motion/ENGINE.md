@@ -12,7 +12,7 @@ Marks: **[M]** measured here, **[T]** Meyer's text (1570, read in Garber's trans
 |---|---|---|
 | 31 two-man motions from film, with colliding swords (`fit.py`, `limbs.py`, `physics.py`) | done, 0 body faults | minutes each |
 | 13 guards of Meyer, one man, eased until every joint is possible (`flow.py stations`) | done, right-handed, drawn side only | seconds, once |
-| One move from guard to guard (`flow.py A-B`) | 210 of 220 without a fault, also at 60 and 120 poses a second and for the outside judge; 8 pairs go through one more guard | plan 0.01 s, search 0.4 s a way and 2.2 s for a full one, solve 11 s; 45 s with a few ways tried, up to 5 minutes with all |
+| One move from guard to guard (`flow.py A-B`) | 244 of 255 without a fault, also at 60 and 120 poses a second and for the outside judge; the pairs without a move go through one more guard | plan 0.01 s, search 0.4 s a way and 2.2 s for a full one, solve 11 s; 45 s with a few ways tried, up to 5 minutes with all |
 | Joining solved moves so that they run into each other (`guards/pose.js`), tested pair by pair (`flow_joins.py`) | done, all 3,417 joins possible, through their guard, and carried by the feet | 0.01 ms a pose in JavaScript |
 | Check of a body (`human.py`) | done | 0.3 s for 40 poses |
 | Outside judge: floor, weight and muscles by Newton's laws (`verify.py`), and fresh agents who see only pictures | done, required for moves, joins and page; films only reported | about 0.1 s a move |
@@ -89,6 +89,7 @@ Playing back is about a million times cheaper than solving. So the way to a live
     - The way that keeps the point on him existed all along (hands further out, `WAYS` with .14) and was never tried, since the coarse search ranked it low.
     - The brief that worked: say what the sheet shows and what is intended (deep stances, crossed arms), ask for the picture number, how sure, how bad, and forbid other files. Say that there may be none or many faults.
     - Third round (Schielhau, Gluetzhau after the new edges, two planted faults): the four are possible; the leg through a leg was found, **the reversed elbow was missed again**, this time on a nearly straight arm. Plant elbow faults on a bent arm, and never take a judge's silence about arms as proof.
+    - Fourth round (nine moves with the new Nebenhut, three planted faults): it found the fall and the leg without support, called the reversed elbow on a bent arm doubtful and named the right moments, and passed all six real moves. Elbow faults on bent arms are visible to a picture judge.
 29. **The judge on the filmed motions**: 44 of 61 men pass. These are real men, so what it flags there is the fit from one flat picture: weight a few cm off (median 2.9, worst 11.4), or a foot that slides 9 to 20 cm. Not repaired yet. Its two findings about technique were repaired on the user's decision, after Meyer and against the film (angle to the true edge: 0 true edge, 90 flat, 180 short edge):
     - **Schielhau a and b** came with the flat first. Now the short edge meets B's blade (144 and 138 degrees, was 80 and 77) and then the head (171). Meyer: "turn your short edge against their strike and hit equally with them".
     - **Gluetzhau a and b** landed with the flat. Now the flat glances down B's blade (75 and 69) and the short edge hits the head (176 and 173, was 113 and 75). Meyer: "the short edge hits the head". Prellhau lands with the flat and should: "with the outward, inverted flat".
@@ -99,6 +100,10 @@ Playing back is about a million times cheaper than solving. So the way to a live
     - The turn may change during a stroke: 40 degrees for the flat at the bind, 9 at the head (Gluetzhau a).
 33. **A parry with the short edge leaves the hands more open than one with the flat, in this model.** Schielhau: the head is closed in both versions, the chest in b. B still reaches the hands after 0.12 to 0.21 s, and in a the chest and arm after 0.19 to 0.26 s (9 of 12 and 6 of 12 blows; before 12 and 3). Meyer lets nobody stand there: the next action has to come within that time [I]. This gives the engine a clock for how long a position is safe.
 34. **A preview on the fit does not predict `lock`.** The hands sit differently once the bodies are solved. Search on the solved men instead (`hold.py`), then solve again with the best hold.
+
+### Guards
+35. **A broken guard makes broken moves.** The first Nebenhut had the right arm wound the wrong way round (`shoulder_turn` 72 degrees, 14 possible). `flow.py stations` eased that to the nearest possible pose, so every check on the moves passed, and the guard still looked wrong. Look at `moved` in the output of `stations`: the old Nebenhut had to move 121 mm, the new one 13 mm, the upright one 21 mm [M]. Schluessel (146) and Schrankhut (81), both posed by the user in the editor, are the next ones to look at; the other guards move less than 5 cm.
+36. **One guard may have several forms.** Nebenhut (deep, after the plate) and Nebenhut2 (upright, after a photo of a fencer of today) are two stations with the same strokes. For the engine a guard is a family of poses; the chooser takes the form nearest to where the body is [I].
 
 ### The tools
 30. Results carry a hash of the solver text and the guards they came from. Changing one line above `# ---- running` in `flow.py` makes all results invalid, so keep run options below it, and do not edit above it during a run.
@@ -141,3 +146,4 @@ Next for E: port the check to JavaScript as capsules, compare its verdicts with 
 - 2026-12-25: outside judge added at the user's wish (`verify.py`, and fresh agents who see only pictures). It failed 179 of 206 moves. Weight, pace, foot lift and smooth changes added to the solver, all moves solved a fourth time. Page, joins and solver now ask the judge.
 - 2026-12-25: 210 of 220 moves pass everything; `flow_live.py 80` with these moves: 71 of 80 (32 of 34 without crossed-arm guards), judged by `human.py` only.
 - 2026-12-25: Schielhau and Gluetzhau after Meyer's edges (findings 29, 32 to 34); `hold.py` added.
+- 2026-12-25: Nebenhut posed again and Nebenhut2 added (findings 35, 36); 68 moves solved, 244 of 255 pass, all 1,473 joins with the two forms and 150 of 150 random chains; `flow_live.py 80`: 78 of 80 (71 before).
