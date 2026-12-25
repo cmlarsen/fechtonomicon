@@ -57,3 +57,6 @@ R(G,'Zornhut',px='elL 390 182;elR 160 255;wrR 225 118',near='L',aw=2,armL=3,hy=.
 R(G,'Ochs',hw=3,aw=2,armL=3,elhi=('L',-.13))
 R(G,'Alber',near='L',tauL=18,wst=dict(R=1.5))
 R(G,'Wechsel',aw=4,hw=3,hy=-.30,hyw=9,tipy=-.8,front=.32)
+R(G,'Ochs',side=16)
+R(G,'Wechsel',side=14)
+R(G,'Alber',side=2,hipz=0.658)
