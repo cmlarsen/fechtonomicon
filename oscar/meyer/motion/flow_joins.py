@@ -1,0 +1,32 @@
+"""flow_joins.py : tests every pair of moves that meet in a guard, played the way the page plays them (guards/run.js), with human.py.
+The end of the first move overlaps the beginning of the second by 0.3 s; where a body cannot do that the overlap is made shorter. Result: work/flow/tight.json (only the pairs that need less than 0.3 s)."""
+import subprocess
+from flow import *
+STEPS=(.3,.22,.15,.08,0.)
+def run(ids,over,fps=60):
+    jobs=[dict(ids=i,join=True,tight={'>'.join(i):over}) for i in ids]
+    r=subprocess.run(['node',str(HERE/'guards'/'run.js'),str(FLOW/'page.json'),str(fps)],input=json.dumps(jobs),capture_output=True,text=True)
+    if r.returncode: raise RuntimeError(r.stderr[-800:])
+    o=[]
+    for l in r.stdout.splitlines(): m=json.loads(l); o.append((m['name'],test(dict(name=m['name'],trim=[0,len(m['men'][0])-1],fps=fps,men=m['men']),deep=12)[0]))
+    return o
+def settle(ids):
+    out={}; left=ids; first={}
+    for over in STEPS:
+        bad=[]
+        for (n,f),i in zip(run(left,over),left):
+            if f: bad.append(i); first.setdefault(n,f)
+            else: out[n]=over
+        left=bad
+        if not left: break
+    return out,first,['>'.join(i) for i in left]
+if __name__=='__main__':
+    m=json.load(open(FLOW/'page.json'))['moves']; L=[[a,b] for a in m for b in m if m[a]['to']==m[b]['from']]; av=sys.argv[1:]
+    if av: L=[x for x in L if any(a in '>'.join(x) for a in av)]
+    parts=[L[i:i+12] for i in range(0,len(L),12)]; tight={}; first={}; no=[]
+    with ProcessPoolExecutor(10,mp_context=mp.get_context('spawn')) as P:
+        for i,(o,f,x) in enumerate(P.map(settle,parts)): tight.update(o); first.update(f); no+=x; i%25 or print(i,'of',len(parts),flush=True)
+    f=FLOW/'tight.json'; old=json.load(open(f)) if av and f.exists() else {}; old={k:v for k,v in old.items() if k not in tight}
+    json.dump({**old,**{k:v for k,v in tight.items() if v<STEPS[0]},**{k:0. for k in no}},open(f,'w'),indent=0,sort_keys=True)
+    print(len(L),'joins:',{s:sum(v==s for v in tight.values()) for s in STEPS},'; faults even without overlap:',no); json.dump(first,open(FLOW/'joins.json','w'),indent=0)
+    k={}; [k.setdefault(' '.join(x.split()[:2 if x[0]!='T' else 4]).strip(),[]).append(n) for n,f_ in first.items() for x in f_]; print('\n'.join(f'{len(v):5d} {a}  e.g. {v[0]}' for a,v in sorted(k.items(),key=lambda x:-len(x[1]))[:25]))

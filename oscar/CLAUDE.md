@@ -52,7 +52,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
       build.py                  Blender: meshes, rig, IK, grips, checks, renders, .blend
       handrig.py, hand_source.json   the hand: mesh, joints, skin (MakeHuman, CC0)
       gripfit.py, grip_hands.json    the fitted grips; gripuse.py: which pose uses which
-      motion/                   two-man motions fitted to video, one spec per clip, swords simulated as solid steel (physics.py): read motion/README.md; terms.json: which motion shows which app term
+      motion/                   two-man motions fitted to video, one spec per clip, swords simulated as solid steel (physics.py): read motion/README.md; terms.json: which motion shows which app term. **motion/ENGINE.md: the goal of a live fencing engine, what we learned on the way; add to it whenever you work on motion**
       hand_build.py             both hands alone on the sword, Oscar_hand.blend
       backup_v2/hold.json       the poses before the new hands; `hold` keeps stances near them
       final.sh                  full-quality render of every set

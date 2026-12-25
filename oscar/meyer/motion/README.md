@@ -7,6 +7,8 @@ A clip of a strike goes in, an animated Oscar comes out. `fit.py` solves the men
 The clips are cut by `../video/cut.py` from `../video/clips.txt` into `~/Desktop/Meyer Class clips`. The footage belongs to Hammaborg (Björn Rüther): it stays out of this public repo. Working files are in `~/Library/Caches/oscar-motion/work/NAME/` (`OSCAR_WORK` overrides).
 Python: `uv venv --python 3.12 ../../.venv` with `../../requirements.txt` and `opencv-python-headless rtmlib onnxruntime torch mujoco`.
 
+**The goal behind all this is an engine that makes moves live, with an opponent. What we learned and what is missing is in `ENGINE.md`: add to it in every session.**
+
 ## Who is A, and what a blow must do
 - **A is the attacker, the man whose strike lands: tan, always on the left.** In both Oberhau takes that is the man with the Unterhau. The spec keeps the side of the video (`side`); `left.py` turns both men and the impacts half round for the film, the model and the page where the video has A on the right. `look`, `arms`, `over` and `close` stay as filmed, so that they can be laid beside the video. On the page the video of such a take shows the other side.
 - **A blow lands on first arrival**, on the head or on the arm the piece names, also where the men in the film pull it or lay the blade on afterwards (`land`).
@@ -136,3 +138,18 @@ A guard held still must give the same pose in all its frames. If it wanders, the
 ## Export
 
 `./export.sh NAME ...` (three at a time, 1 to 3 minutes each; the simulation runs first where it is missing or older than the fit or the spec) writes to `~/Desktop/Oscar motions/`: `NAME.mp4` (film, 60 frames a second, with the sound of the impacts from `sound.py`, synthesized), `NAME.blend` (full rig, every frame keyed, impacts as timeline markers), `NAME.glb` (light model with the motion, plain colours, since glTF cannot carry the procedural ones), and `data/` for the page. `./page.sh` rebuilds the page alone. `./artifact.sh DIR` makes a copy without the footage. Open `index.html` there by double click: 3D view, scrubber with a mark for every impact, slow motion at impacts, sound, and the video in step. That folder contains third-party footage: keep it out of git and off public pages.
+
+## Guards in flow
+
+One man goes from guard to guard: cuts, thrusts and plain changes between Meyer's thirteen guards, chained in the browser. There is no film behind these moves. The guards are the posed ones, the way of moving comes from Meyer's text, timing and order of the body from the filmed motions (numbers and chapters in `ENGINE.md`), the path in between is worked out by the solver and is **inferred**.
+
+| Command | Makes |
+|---|---|
+| `flow.py stations` | the thirteen guards turned to one opponent and eased until every joint is possible, with a list of what moved. `edits/` is only read |
+| `flow.py A-B[-back] ...` | one move, 30 to 120 s. `all`: every pair, about 20 minutes with ten processes |
+| `flow.py fix` | solves the moves that still have faults again, from more ways and with more room between the limbs. `fix2`: even more room |
+| `guards/page.sh [OUT]` | the page, to `~/Desktop/Oscar motions/guards/`. Only moves with 0 faults go on it; a pair without a direct move gets a way through one other guard |
+| `flow_joins.py [TEXT]` | tests every pair of moves that meet in a guard as the page plays them, and shortens the overlap where a body cannot do it (`tight.json`). Run it after new moves, then build the page again |
+| `flow_live.py [N]` | the first piece of the live engine: a man in the middle of a random move must go to a random guard, without a solver. Prints how often a stored move does it cleanly |
+
+Python is `../../.venv/bin/python -W ignore`. Results: `~/Library/Caches/oscar-motion/work/flow/`. `guards/pose.js` holds the skeleton and the joining of moves, for the page and for `guards/run.js`, which plays a chain in node so that `human.py` can test it. Moves know which solver text made them: after a change above `# ---- running` in `flow.py` everything has to be solved again.
