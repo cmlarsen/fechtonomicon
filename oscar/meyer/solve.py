@@ -125,7 +125,7 @@ def resid(p,g,full=False):
         if ws: t(fl,ws); t(dv-rad(4),ws); t(hinge(abs(fl)-rad(18)),15); t(pr,ws*.3)
         on=s in g.get('toe',''); lf=q['lf'][i]     # heel off the floor, foot bent at the ball
         if on: t(lf-rad(g.get('lift',38)),5); t(hinge(rad(15)-lf)+hinge(lf-rad(66)),20)
-        else: t(lf,60)
+        else: t(lf+rad(g.get('heelup',18))*(s in g.get('heel','')),60)
         t(q['eth'][i],.25); t(q['kth'][i],2.5); t(hinge(abs(q['kth'][i])-.6),10)
         # foot turn-out relative to the pelvis
         pf=r['Rpel']@-Y; a=np.arctan2(pf[0],-pf[1]); d=sg*(q['fy'][i]-a); fo=g.get('foot',{}).get(s); t(d-rad(12 if on else 25),.3 if fo is not None else 3 if on else 1.8); t(hinge(d-rad(75))+hinge(-rad(12)-d),10)
