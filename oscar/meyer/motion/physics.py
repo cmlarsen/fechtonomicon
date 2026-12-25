@@ -7,7 +7,7 @@ from clash import *
 from nearer import apply
 WORK=Path(os.environ.get('OSCAR_WORK',CACHE/'work')); DT=1/9600; SLOW=10; FPS=30; OUT=120
 KP,KD,KR,KRD=3500.,150.,170.,7.5; FIRM=3.
-STEEL=7850.; YOUNG=2.6e11
+STEEL=7850.; YOUNG=3.9e11
 ROT=['Rpel','Rch','Rhead','Rs','RclR','RclL','RhR','RhL']; UNIT=['enR','enL','ftR','ftL','kpR','kpL']
 unit=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
 def section(a,b):

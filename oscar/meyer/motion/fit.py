@@ -290,6 +290,8 @@ def fit(name,iters=1100,verbose=True):
             if sp.get('bind'):
                 w=mask(T,rg(sp['bind'])); u_=r['tip'][:,0]-r['cross'][:,0]; v_=r['tip'][:,1]-r['cross'][:,1]; w0=r['cross'][:,0]-r['cross'][:,1]; a_,b_,c_,d_,e_=(u_*u_).sum(-1),(u_*v_).sum(-1),(v_*v_).sum(-1),(u_*w0).sum(-1),(v_*w0).sum(-1); den=(a_*c_-b_*b_).clamp(1e-3)
                 s_=((b_*e_-c_*d_)/den).clamp(-.03,1.); t_=((a_*e_-b_*d_)/den).clamp(-.03,1.); gap=(w0+u_*s_[:,None]-v_*t_[:,None]).pow(2).sum(-1).add(1e-8).sqrt(); add('contact',rho((gap-.010)/.02)*w,sp.get('bindw',5)); [add('contact',(rho((s_-pa)/.05)+rho((t_-pb)/.05))[a:b+1],2.) for a,b,pa,pb in rg(sp.get('bindat',[]))]; r['gap']=gap; r['at']=torch.stack([s_,t_],-1)
+            for a,b,m in rg(sp.get('above',[])):
+                i=men.index(m); d_,in_,_=crossing(r,(i,'blade'),(1-i,'blade')); u_,v_=(r['tip'][:,x]-r['cross'][:,x] for x in(i,1-i)); up=torch.sign(torch.linalg.cross(u_,v_)[:,2]).detach(); add('order',pos(.012-d_*up)[a:b+1],12.); add('order',pos(.012-d_*up)[a:b+1]**2,60.)
             for h in sp.get('hit',[]):
                 i=men.index(h.get('by','A')); j=1-i; w=mask(T,rg([h['f']])); bd=(BA,BB)[i]; on=h['on']
                 if on=='head': e=ell(bd,r['head'][:,j],r['Rhead'][:,j],(.092,.112,.142)).min(-1).values; add('contact',rho((e-1)/.12)*w,4); r['hit']=e
