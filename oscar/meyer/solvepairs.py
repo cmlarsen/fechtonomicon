@@ -3,7 +3,7 @@ solvepairs.py set:NAME  (after solve.py set:NAME). Writes the refined poses plus
 import solve as S, numpy as np, json, sys
 from solve import *
 # besides the bind, what A's sword reaches on B: joint, distance of the sword axis from the joint, 'tip' or 'blade'
-HIT={'FP_FaceThrust':('neckm',.058,'tip'),'FP_VillanoThrust':('chestf',.008,'tip'),'MA_ZwerchCaught':('head',.25,'tip'),
+HIT={'FP_FaceThrust':('neckm',.078,'tip'),'FP_VillanoThrust':('chestf',.008,'tip'),'MA_ZwerchCaught':('head',.25,'tip'),
  'MA_Schielhauw':('head',.118,'tip'),'MA_PrellhauwDouble':('head',.108,'blade'),'MA_PrellhauwSingle':('head',.108,'blade'),'MA_Zwerch':('neckm',.062,'blade'),'MA_Windthauw':('headup',.05,'tip'),
  'M3_Winden':('head',.105,'blade'),'M3_Kurzhau':('head',.108,'blade')}
 BEYOND=('MA_PrellhauwDouble','MA_PrellhauwSingle','MA_Zwerch','M3_Kurzhau','M3_Winden')   # the blade reaches past what it hits

@@ -8,6 +8,9 @@ import solvepairs as Q
 from solve import *
 KEEP=[(k,14,4) for k in('pel','neck','head','shR','shL','anR','anL','toR','toL','cross','tip')]+[('knR',10,2),('knL',10,2),('elR',5,.5),('elL',5,.5),('wrR',10,3),('wrL',10,3)]
 full=sum(N.values()); pad=lambda p:np.r_[np.asarray(p,float),np.zeros(full-len(p))]; pos=lambda x:max(0.,x)
+FL=json.load(open(S.H+'/flips.json')) if os.path.exists(S.H+'/flips.json') else {}
+for n in FL:
+    if n in S.G and S.G[n].get('Lz') and S.G[n].get('flip') is None: S.G[n]['flip']=FL[n]
 def body(p,g):
     r,q=fk(p,g); Rh,_,_=headrot(g,r); r['Rhead']=Rh; r['headj']=r['neck']+unit(r['Rch']@Z+Rh@Z)*(HEADJ-NECK); r['head']=r['headj']+Rh@Z*(HEADC-HEADJ); r['lf']=q['lf']; return r,q
 def faults(r): return {k:round(x) for k,x in L.angles(r).items() if k.split('.')[0] in L.LIMIT and not L.LIMIT[k.split('.')[0]][0]-.5<=x<=L.LIMIT[k.split('.')[0]][1]+.5}
@@ -40,9 +43,7 @@ def job(a):
     return names,r.x,r.cost,j,''
 if __name__=='__main__':
     from multiprocessing import Pool
-    H=S.H; G=S.G; f=H+'/params_pairs.json'; f=f if os.path.exists(f) else H+'/params.json'; D=json.load(open(f)); PJ=json.load(open(H+'/pairs.json')) if os.path.exists(H+'/pairs.json') else {}; FL=json.load(open(H+'/flips.json')) if os.path.exists(H+'/flips.json') else {}
-    for n in FL:
-        if n in G and G[n].get('Lz'): G[n]['flip']=FL[n]
+    H=S.H; G=S.G; f=H+'/params_pairs.json'; f=f if os.path.exists(f) else H+'/params.json'; D=json.load(open(f)); PJ=json.load(open(H+'/pairs.json')) if os.path.exists(H+'/pairs.json') else {}
     men=[((p+'_A',p+'_B'),PJ[p]) for p in PJ]+[((n,),None) for n in G if n in D and not(n[-2:] in('_A','_B') and n[:-2] in PJ)]; J=[]
     for names,off in men:
         if any(n in S.HELD for n in names): continue

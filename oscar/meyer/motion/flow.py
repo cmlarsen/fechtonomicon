@@ -329,5 +329,5 @@ if __name__=='__main__':
         json.dump({**old,**{n:dict(pose=o,moved=mv_,faults=f) for n,o,f,mv_,*_ in R}},open(FLOW/'stations.json','w')); [print(f'{n:11s} {len(f)} faults, read back within {back} mm, moved mm: '+', '.join(f'{k} {v}' for k,v in mv_.items() if v>3)+f'\n     {jt}\n     ways {wy}'+say(f)) for n,o,f,mv_,back,wy,jt in R]
     L=ids() if {'all','fix','fix2','point'}&set(av) else [x for x in av if '-' in x and not x.startswith('-')]
     if L:
-        with ProcessPoolExecutor(min(10,len(L)),mp_context=ctx) as P:
+        with ProcessPoolExecutor(min(int(os.environ.get('POOL',10)),len(L)),mp_context=ctx) as P:
             for r in as_completed([P.submit(job,x,1 if 'fix' in av else 2 if 'fix2' in av else 0,'point' in av) for x in L]): id,f,c,s,way=r.result(); print(f'{id:24s} {s:4.0f}s way {way} {len(f)} faults, '+', '.join(f'{k} {v:.0f}' for k,v in c.items() if v>=1)+say(f),flush=True)
