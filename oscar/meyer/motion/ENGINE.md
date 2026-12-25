@@ -12,9 +12,10 @@ Marks: **[M]** measured here, **[T]** Meyer's text (1570, read in Garber's trans
 |---|---|---|
 | 31 two-man motions from film, with colliding swords (`fit.py`, `limbs.py`, `physics.py`) | done, 0 body faults | minutes each |
 | 13 guards of Meyer, one man, eased until every joint is possible (`flow.py stations`) | done, right-handed, drawn side only | seconds, once |
-| One move from guard to guard (`flow.py A-B`) | 206 of 220 without a fault, also at 60 and 120 poses a second; the other 11 pairs go through one more guard | plan 0.01 s, search 0.4 s a way and 2.2 s for a full one, solve 11 s; 30 to 120 s with all the ways tried |
-| Joining solved moves so that they run into each other (`guards/pose.js`), tested pair by pair (`flow_joins.py`) | done, all 3,295 joins possible and through their guard | 0.01 ms a pose in JavaScript |
+| One move from guard to guard (`flow.py A-B`) | 210 of 220 without a fault, also at 60 and 120 poses a second and for the outside judge; 8 pairs go through one more guard | plan 0.01 s, search 0.4 s a way and 2.2 s for a full one, solve 11 s; 45 s with a few ways tried, up to 5 minutes with all |
+| Joining solved moves so that they run into each other (`guards/pose.js`), tested pair by pair (`flow_joins.py`) | done, all 3,417 joins possible, through their guard, and carried by the feet | 0.01 ms a pose in JavaScript |
 | Check of a body (`human.py`) | done | 0.3 s for 40 poses |
+| Outside judge: floor, weight and muscles by Newton's laws (`verify.py`), and fresh agents who see only pictures | done, required for moves, joins and page; films only reported | about 0.1 s a move |
 | Leaving a move in the middle for another guard, no solver (`guards/live.js`, tested by `flow_live.py`) | first version | a few hundredths of a ms a pose; the choice between moves needs a fast check, which is missing |
 | An opponent who acts, distance, contact made on purpose | missing; only the 31 film motions have a second man | |
 
@@ -72,9 +73,28 @@ Playing back is about a million times cheaper than solving. So the way to a live
     - Commonest faults: limbs through each other, then the foot in the air that has to land too far away, then the wrists.
     - Not measured yet for such a change: whether a standing foot slides, whether the blade still leads with its edge, and how such a change looks.
 
+### Forces: what the outside judge taught (`verify.py`)
+23. **A pose that is balanced does not make a movement that is possible.** All 206 moves passed every joint check, and by Newton's laws only 27 of them could have been done [M]. The hips glided evenly from guard to guard, whichever foot was on the floor: at 1.8 m/s, against 1.0 m/s for the filmed men, with the weight up to 23 cm from where it had to be and 357 Nm in the hip (median; filmed men 199).
+    - The weight has to be planned, like the sword: push off from the rear foot, pass over the standing foot, brake on the new one. `carried` in `flow.py` solves that for the whole path at once (the point where the push of the floor acts must lie under a foot that stands on it). This is the robot builder's zero moment point.
+    - **The step sets the time, not the wish.** `pace` takes the shortest time in which the feet can carry the weight. The median move grew to 1.4 s. A foot flies .20 s plus .30 s a metre, needs about .3 s of push before it lifts and .25 s to brake after it lands.
+    - After this change: balance 0.5 cm (was 8.9), hip 180 Nm.
+24. **1 mm of jitter is a fault.** At 30 poses a second it is 3.6 m/s^2, a third of the weight of the body. Nobody sees it on a picture. The solver now moves only smooth changes (`even`), which also made it twice as fast and brought all other costs down. Do this in every solver.
+25. **Lift the foot before it travels.** Height and way on the same curve drag the sole for 6 cm at each end. And say that a flying foot stays 3 cm up, or the solver lets it scrape to win reach.
+26. **Joins need the forces too.** A man brakes and pushes off long before and after the guard, so the judge has to see both moves whole. Of 3,400 joins about 780 needed a shorter overlap for grip or balance.
+27. **Limits come from published data and from the filmed men, and every limit is tested with planted faults.** The first version missed a slowly sliding foot, a tremble of 4 mm and a blade turned flat. The present one finds 152 of 156.
+    - Body: 80 kg, de Leva's table for men. Strength: mean and two deviations of young men for ankle, knee and hip (Anderson and others 2007: 0.095, 0.163, 0.161 of body weight times height); elbow and wrist from older men (Vidt and others 2012), because no table for young men was found. Shoulder, back, grip and shaking are our own numbers [I], set above what the filmed men need.
+    - The 30 degrees that the point of a thrust may stray are our own choice [I].
+    - One floor force is shared between two feet by a rule, not measured; two legs that push against each other are not seen.
+28. **Fresh eyes see other things than numbers.** Two rounds, 16 good sheets and 7 planted faults among them (a man who falls, a reversed elbow, a blade in the belly, a leg through a leg). The stronger judge found 6 of 7, a smaller model 3 of 4 in the first round. Neither called a good move impossible with certainty, but the smaller one had doubts about a hilt behind the neck that a close look cleared. Both missed the reversed elbow once: **arms stay the weak spot of picture judges, so `human.py` and the close views remain necessary.** What they added is about fencing: **the point swings 60 to 70 degrees off the opponent between two guards that threaten him.** No number asked for that. `stray` in `flow.py` does now, and `flow.py point` brought 26 moves back to him (every way between Plow and Ox: 0 degrees more than in the guards, was 37). Left: the thrust from the Ox, 26 degrees, where the crossed forearms open; and the ways into the Hanging Point.
+    - The way that keeps the point on him existed all along (hands further out, `WAYS` with .14) and was never tried, since the coarse search ranked it low.
+    - The brief that worked: say what the sheet shows and what is intended (deep stances, crossed arms), ask for the picture number, how sure, how bad, and forbid other files. Say that there may be none or many faults.
+29. **The judge on the filmed motions**: 42 of 61 men pass. These are real men, so what it flags there is the fit from one flat picture: weight a few cm off (median 2.9, worst 11.4), or a foot that slides 9 to 20 cm. Not repaired yet. Two things are about the technique:
+    - **Schielhau a and b** arrive with the flat first: the blade travels sideways and only faces the head with its short edge when it is there. Meyer: "turn your short edge against their strike and hit equally with them".
+    - **Gluetzhau a and b** land with the flat (110 and 78 degrees). Meyer: "the short edge hits the head". The crossguard in the film was read the way it is posed, so film and text disagree. Prellhau lands with the flat and should: "with the outward, inverted flat".
+
 ### The tools
-21. Results carry a hash of the solver text and the guards they came from. Changing one line above `# ---- running` in `flow.py` makes all results invalid, so keep run options below it, and do not edit above it during a run.
-22. The skeleton exists twice, in Python and in JavaScript. They agree within 1 mm; test that after every change (`guards/run.js`).
+30. Results carry a hash of the solver text and the guards they came from. Changing one line above `# ---- running` in `flow.py` makes all results invalid, so keep run options below it, and do not edit above it during a run.
+31. The skeleton exists twice, in Python and in JavaScript. They agree within 1 mm; test that after every change (`guards/run.js`).
 
 ## 4. The abstractions to build
 
@@ -84,10 +104,11 @@ What exists is written for one purpose each. These are the parts to pull out, in
 2. **Move as data**: from, to, line (guards passed), kind, leading edge, step, key times, target. Today this sits in `LINES`, `EDGE`, `PASS` and in the branches of `plan`. It should be one JSON file that a fencer can read and correct.
 3. **Guard graph**: guards are nodes, solved moves are edges with length, step and threat. A direct move that has no solution becomes a route. Openings, reach and which guards a stroke threatens hang on the nodes.
 4. **Start from anywhere**: `leave` exists (finding 20). Missing is the **chooser**: given pose, speed and wish, rank the stored moves by how near their beginning is, check the best few, take the first clean one. For that the check of `human.py` (0.3 s for 40 poses) must run in JavaScript in well under a frame for one candidate: joint limits as they are, bodies as capsules like `parts` and `gap` in `flow.py`. This gives feints, breaking off a stroke, and answers in the middle of a move.
-5. **Correction per frame at run time**: a few steps on one pose for reach, joint limits, clearance and feet on the floor. In Python one evaluation of all limits takes 2.4 ms a pose; the skeleton in JavaScript takes 0.01 ms, so there is room for it [I].
-6. **Aim**: bend a stroke in space and time so that its point or edge arrives at a target that moves. Position of the feet, length of the step and the last 0.3 s of the hilt path are the free quantities [I].
-7. **Two men**: distance and line between them, who is in the Before; each man's state is input to the other's choice. Binds with the simulated swords of `physics.py`; MuJoCo also runs in the browser [I, not tried here].
-8. **Plays**: a play is a small tree: opening move, what the other does, the answer. Meyer's pieces (`stucke`) are the content. `lock.py` decides whether a branch leaves the man open.
+5. **Weight as a state of its own** (findings 23 and 26): where the weight is, how fast it goes, which foot carries it. It decides which moves can start now, and how soon. Leaving a move in the middle (`leave`) does not look at it yet, so test `flow_live.py` with `verify.one` next.
+6. **Correction per frame at run time**: a few steps on one pose for reach, joint limits, clearance and feet on the floor. In Python one evaluation of all limits takes 2.4 ms a pose; the skeleton in JavaScript takes 0.01 ms, so there is room for it [I].
+7. **Aim**: bend a stroke in space and time so that its point or edge arrives at a target that moves. Position of the feet, length of the step and the last 0.3 s of the hilt path are the free quantities [I].
+8. **Two men**: distance and line between them, who is in the Before; each man's state is input to the other's choice. Binds with the simulated swords of `physics.py`; MuJoCo also runs in the browser [I, not tried here].
+9. **Plays**: a play is a small tree: opening move, what the other does, the answer. Meyer's pieces (`stucke`) are the content. `lock.py` decides whether a branch leaves the man open.
 
 ## 5. Steps, each one useful by itself
 
@@ -97,10 +118,10 @@ What exists is written for one purpose each. These are the parts to pull out, in
 | B. Both sides: the mirrored guards and the moves between left and right | every guard of Meyer on both sides, same checks |
 | C. Moves as data and the guard graph (2, 3) | `plan` holds no names of guards |
 | D. The strokes of the 31 films as moves in the same graph | Zwerch, Krump, Schiel and the rest start and end in guards |
-| E. Start from anywhere (1, 4) and correction (5) | break off at 1,000 random moments: 0 faults in `human.test` |
-| F. A target that moves (6), one man against a pell | the edge lands within 2 cm, together with the foot |
-| G. Second man, distance, binds (7) | the 31 filmed plays come out of the engine without their film, judged by `clash`, `edges`, `lock` |
-| H. Plays and choices (8) | Meyer's pieces run from their text |
+| E. Start from anywhere (1, 4), with the weight (5), and correction (6) | break off at 1,000 random moments: 0 faults in `human.test` |
+| F. A target that moves (7), one man against a pell | the edge lands within 2 cm, together with the foot |
+| G. Second man, distance, binds (8) | the 31 filmed plays come out of the engine without their film, judged by `clash`, `edges`, `lock` |
+| H. Plays and choices (9) | Meyer's pieces run from their text |
 
 Next for E: port the check to JavaScript as capsules, compare its verdicts with `human.py`, then write the chooser. Questions to settle by a test: how many descent steps does a solved move need after a small change of start pose? Is a small network trained on the solved moves steadier than correction per frame? Which clearance can be tested in JavaScript 60 times a second for two men?
 
@@ -109,3 +130,5 @@ Next for E: port the check to JavaScript as capsules, compare its verdicts with 
 - 2026-12-25: elbow swing added to `human.py` after the solver used the blind spot of the straight arm; Nebenhut and other guards eased again; all moves solved again.
 - 2026-12-25: speed at the ends of a move now costs effort, the planned sword path starts and ends at rest, joins must reach their guard; all moves solved a third time, 206 of 220.
 - 2026-12-25: first test of leaving a move in the middle (finding 20). It worked better than expected and settles the direction: stored moves plus a chooser.
+- 2026-12-25: outside judge added at the user's wish (`verify.py`, and fresh agents who see only pictures). It failed 179 of 206 moves. Weight, pace, foot lift and smooth changes added to the solver, all moves solved a fourth time. Page, joins and solver now ask the judge.
+- 2026-12-25: 210 of 220 moves pass everything; `flow_live.py 80` with these moves: 71 of 80 (32 of 34 without crossed-arm guards), judged by `human.py` only.

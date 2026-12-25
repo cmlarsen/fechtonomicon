@@ -77,7 +77,8 @@ def possible(q,add,quick=False,arm=''):
         for s in arm or 'RL':
             for x in('fore','hand','arm'):
                 for l in 'RL': v=gap(h[x+s],h['thigh'+l],RT[x],RT['thigh']); add('through',(v/.006)**2)
-            for y in('thigh','shin','foot'): v=gap(h['blade'],h[y+s],RT['blade'],RT[y]+.004); add('through',(v/.006)**2+v/.006)
+            for y in('thigh','shin','foot'):
+                for x in('blade','guard'): v=gap(h[x],h[y+s],RT[x],RT[y]+.004); add('through',(v/.006)**2+v/.006)
         for x in[a_+s_ for a_ in('fore','arm') for s_ in arm or 'RL']: v=gap(h['blade'][:,12:],h[x],RT['blade'][12:],RT[x[:-1]]); add('through',(v/.006)**2+v/.006)
     for b_,R_,p_ in(('chest',q['Rch'],q['Jsp'][2]),('ribs',q['Rsp'][1],q['Jsp'][1]),('waist',q['Rsp'][0],q['Jsp'][0]),('pelvis',q['Rpel'],q['pel']),('head',q['Rhead'],q['headj']),('neck',q['Rch'],q['neck'])):
         v=pos(.016-inside(torch.cat([P['blade'],P['guard']],1),b_,R_,p_)); add('through',(v/.006)**2+v/.006)
@@ -86,8 +87,11 @@ def possible(q,add,quick=False,arm=''):
     for s in arm or 'RL': add('reach',(pos((q['wr'+s]-q['sh'+s]).norm(dim=-1)-.985*(UARM+FARM))/.004)**2); add('reach',(q['kov'+s]/.003)**2+(pos((q['an'+s]-q['hi'+s]).norm(dim=-1)-.992*(THIGH+SHIN))/.004)**2)
     lat=q['Rpel'][...,0].detach(); add('sides',(pos(.12-dot(q['knL']-q['knR'],lat))/.03)**2); add('sides',(pos(.02-dot(q['anL']-q['anR'],lat))/.04)**2,.6); return a
 LR=dict(pel=.004,pt=.008,s0=.006,s1=.006,s2=.006,hd=.006,clR=.006,clL=.006,sw=.005,sr=.012,roll=.012,tiltR=.005,tiltL=.006,eth=.02,kth=.012,foot=.005,fy=.012,lf=.008,air=.004)
+def even(T,w=1.6):
+    """changes are spread over neighbouring frames, so that none can jump alone: 1 mm of jitter in the hips is already half the weight of the body"""
+    i=torch.arange(T)[:,None]; K=sum(torch.exp(-((i-j)/w)**2/2) for j in(i.T,-i.T,2*(T-1)-i.T)); return K/K.sum(1,True)
 def descend(b,cost,T,iters,d0=None,mask=1.):
-    d={k:(d0[k].clone() if d0 else torch.zeros(T,n)).requires_grad_(True) for k,n in VEC.items()}; opt=torch.optim.Adam([dict(params=[v],lr=LR[k],base=LR[k]) for k,v in d.items()]); hold=lambda:{k:v*mask for k,v in d.items()}
+    d={k:(d0[k].clone() if d0 else torch.zeros(T,n)).requires_grad_(True) for k,n in VEC.items()}; opt=torch.optim.Adam([dict(params=[v],lr=LR[k],base=LR[k]) for k,v in d.items()]); S=even(T) if T>8 else torch.eye(T); hold=lambda:{k:(S@v)*mask for k,v in d.items()}
     for it in range(iters):
         f=it/iters; firm=1+5*max(0,f-.5)*2
         for g in opt.param_groups: g['lr']=g['base']*min(1,(it+1)/25)*(.5+.5*math.cos(math.pi*f))+1e-5
@@ -148,7 +152,30 @@ def blade(ks,tn,spin):
 def soft(t,T,w=.26):
     """the same time, but starting and ending at rest"""
     h=lambda s:2*s**2-s**3; return np.where(t<w,w*h(np.clip(t/w,0,1)),np.where(t>T-w,T-w*h(np.clip((T-t)/w,0,1)),t))
-def plan(a,b,A,B,back=False,way=0,spin=0,out=0.,plain=False):
+def floor_point(q):
+    """where the push of the floor has to act, frame by frame, for the body to move as it does (the zero moment point), from the weights of its parts and the sword"""
+    held=lambda x:torch.cat([x[:1]]*2+[x]+[x[-1:]]*2); W=[(w,(q[a]+q[b])/2) for a,b,w in PARTS]; k=sum(w for w,_ in W); W=[(w/k*80,x) for w,x in W]+[(1.45,q['cross']+q['Rs'][...,2]*.07)]; top=bot=0
+    for w,x in W: y=held(x); a=((y[2:]-2*y[1:-1]+y[:-2])*FPS**2)[1:-1]; g=(9.81+a[:,2:]); top=top+w*(g*x[:,:2]-a[:,:2]*x[:,2:]); bot=bot+w*g
+    return top/bot
+CORNER=[(i,j) for i in range(8) for j in range(i)]
+def standing(q,air):
+    """eight corners a frame of the area under the feet that are on the floor, 3 cm to each side of the middle of a foot; and whether any is"""
+    P=[]; on=[]
+    for j,s in enumerate('RL'):
+        f=q['ft'+s]; e=torch.stack([-f[...,1],f[...,0]],-1)*.03; heel=(q['an'+s]-f*.045)[...,:2]; ball=q['ball'+s][...,:2]; toe=(q['ball'+s]+f*.05)[...,:2]; d=air[j]<.008; flat=d&(q['lf'][...,j]<rad(9)); h=torch.where(flat[:,None],heel,ball); P+=[toe+e,toe-e,h+e,h-e]; on+=[d]*4
+    P=torch.stack(P,1); on=torch.stack(on,1); first=on.float().argmax(1); P=torch.where(on[...,None],P,P[torch.arange(len(P)),first][:,None]); return P.detach(),on.any(1)
+def under(P,x):
+    """the point of that area nearest to x"""
+    a,b=P[:,[c[0] for c in CORNER]],P[:,[c[1] for c in CORNER]]; e=b-a; L=(e*e).sum(-1); n=torch.stack([-e[...,1],e[...,0]],-1); sd=(n[:,:,None]*(P[:,None]-a[:,:,None])).sum(-1); sx=(n*(x[:,None]-a)).sum(-1); out=((L>1e-7)&(((sd.amin(-1)>-1e-6)&(sx<0))|((sd.amax(-1)<1e-6)&(sx>0)))).any(1); k=(((x[:,None]-a)*e).sum(-1)/L.clamp(1e-7)).clamp(0,1); y=a+e*k[...,None]; i=((y-x[:,None])**2).sum(-1).argmin(1); return torch.where(out[:,None],y[torch.arange(len(x)),i],x)
+def carried(q,air):
+    """how the whole body has to shift on its way so that the standing foot can carry it: he pushes off, passes over the foot, brakes on the new one. Starts and ends at rest. Returns the shift and what is still missing, in m"""
+    with torch.no_grad():
+        P,on=standing(q,air); z=floor_point(q); h=sum(w*(q[a]+q[b])[...,2]/2 for a,b,w in PARTS)/sum(w for *_,w in PARTS); n=len(z);
+        up=torch.zeros(n,n); i=torch.arange(n); up[i,i]=-2.; up[i[1:],i[1:]-1]=1.; up[i[:-1],i[:-1]+1]=1.; up*=FPS**2; J3=torch.diff(torch.cat([torch.zeros(2,n),torch.eye(n),torch.zeros(2,n)]),n=3,dim=0); M=torch.eye(n)-h[:,None]/9.81*up; w=on.float()*3; pin=torch.zeros(n); pin[[0,1,-2,-1]]=1e4
+        K=torch.linalg.solve(torch.eye(n)*.004+torch.diag(pin)+J3.T@J3*60+(M.T*w)@M,(M.T*w)); d=torch.zeros(n,2)
+        for _ in range(250): d=K@(under(P,z+M@d)-z)
+        left=(under(P,z+M@d)-z-M@d).norm(dim=-1)*on; return d,left
+def plan(a,b,A,B,back=False,way=0,spin=0,out=0.,plain=False,slow=1.):
     """when and where: times in seconds, the way of the feet, and the guard in between that the sword passes. The weight travels all the way, the chest is ahead of the sword, the foot lands with the stroke (Meyer, chapter 7)"""
     k='change' if plain else kind(a,b); la,lb=lead(A),lead(B); PA,PB=pull(A),pull(B); step=la!=lb; m=dict(kind=k,**{'from':a,'to':b},through=None if plain else LINES.get((a,b)),step=('back' if back else 'pass') if step else 'gather' if k!='change' else 'none',lead=[la,lb]); far=float(torch.arccos((PA['Rs'][:,2]*PB['Rs'][:,2]).sum().clamp(-1,1)))
     stay=(la if not back else 'RL'[la=='R']) if step else 'RL'[la=='R']; go='RL'[stay=='R']; adv=V(.28,0) if m['step']=='gather' else V(0.,0); shift=PA['ball'+stay]-PB['ball'+stay]+adv; mv2=torch.cat([shift,V(0.)]); keys=[]; end=PB['pel']+mv2
@@ -164,27 +191,31 @@ def plan(a,b,A,B,back=False,way=0,spin=0,out=0.,plain=False):
     else:
         T=(.95 if step else .75)+.2*max(0,far-1.4); foot=(.14,T-.14); body=(0.,T-.05)
         if m['through']: T=max(T,1.1); foot=(.2,T-.2); body=(0.,T-.05); keys.append((T*.55,[.50,-.10,.10],turned((.80,-.05,-.55),(.60,.05,.80)).numpy()))
-    n=round(T*FPS)+1; t=torch.arange(n)/FPS; T=(n-1)/FPS; tn=t.numpy().astype(float); m.update(T=T,n=n,foot=list(foot),stay=stay,go=go,shift=shift.tolist()); s=ramp(t,*body); early=ramp(t,body[0],body[1]-.08)
+    walk=float((PB['ball'+go]+shift-PA['ball'+go]).norm()); air=.20+.30*walk; end_=foot[1]; tail=.26 if b=='Langort' and k!='change' else .12 if step or m['step']=='gather' else 0.
+    if k=='change': c=(foot[0]+foot[1])/2; T=max(T,air+(.56 if walk>.5 else .40)); c=T/2 if walk>.03 else c; foot=(c-air/2,c+air/2) if walk>.03 else foot; body=(0.,T-.05); tail=0.
+    else: foot=(end_-air,end_); late=max(0.,.30-foot[0]); T+=late+tail; foot=tuple(x+late for x in foot); body=(0.,T-.05); keys=[(x+late,c,r_) for x,c,r_ in keys]; m.update({x:m[x]+late for x in('hit','line') if x in m}); m.update({'sweep':[x+late for x in m['sweep']]} if 'sweep' in m else {})
+    T*=slow; foot=tuple(x*slow for x in foot); body=tuple(x*slow for x in body); tail*=slow; keys=[(x*slow,c,r_) for x,c,r_ in keys]; m.update({x:m[x]*slow for x in('hit','line') if x in m}); m.update({'sweep':[x*slow for x in m['sweep']]} if 'sweep' in m else {}); m['slow']=slow
+    n=round(T*FPS)+1; t=torch.arange(n)/FPS; T=(n-1)/FPS; tn=t.numpy().astype(float); Ts=T-round(tail*FPS)/FPS*.8; Ts=round(Ts*FPS)/FPS; tn=np.minimum(tn,Ts); m.update(T=T,n=n,foot=list(foot),stay=stay,go=go,shift=shift.tolist()); s=ramp(t,*body); early=ramp(t,body[0],body[1]-.08)
     lin=lambda x,y,w:x+(y-x)*w[:,None] if x.dim() else x+(y-x)*w; o={}; o['yaw']=lin(T_(PA['yaw']),T_(PB['yaw']),s)
     for x in('Rp','S0','S1','S2','RclR','RclL','GR','GL'): o[x]=slerp(PA[x],PB[x],early if x[0]=='S' else s)
     o['Rhead']=slerp(PA['Rhead'],PB['Rhead'],s); o['pel']=lin(PA['pel'],end,s)
-    if step: u=ramp(t,*foot); o['pel']=o['pel']+Z*(4*u*(1-u)*max(0,.68-float(PA['pel'][2]+end[2])/2)*.85)[:,None]
+    if step: x=((t-max(0,foot[0]-.30))/(min(T,foot[1]+.25)-max(0,foot[0]-.30))).clamp(0,1); o['pel']=o['pel']+Z*(.5*(1-torch.cos(2*math.pi*x))*max(0,.72-float(PA['pel'][2]+end[2])/2)*.85)[:,None]
     R=rz(o['yaw']+math.pi/2)@o['Rp']; mid=o['pel']; prev=0
     for j,z in enumerate(J): mid=mid+R[...,2]*(z-prev); prev=z; R=R@o[f'S{j}']
     mid=(mid+R[...,2]*(SHO[2]-J[2])).numpy().astype(float); f=-R[...,1].numpy().astype(float); turn_=np.unwrap(np.arctan2(f[:,1],f[:,0]))*(1 if way<len(PASS) else 0); Q=np.stack([np.stack([np.cos(turn_),-np.sin(turn_),0*turn_],-1),np.stack([np.sin(turn_),np.cos(turn_),0*turn_],-1),np.stack([0*turn_,0*turn_,0*turn_+1],-1)],1)
-    ks=[(0.,PA['cross'].numpy()-mid[0],PA['Rs'].numpy()),*[(x,np.array(c),r) for x,c,r in keys],(T,(PB['cross']+mv2).numpy()-mid[-1],PB['Rs'].numpy())]
-    for z in PASS[way%len(PASS)]: ks.append(((m['sweep'][0]+.08 if k in('cut','rise') else T*.45 if not keys else keys[0][0]*.5),None,np.array(z)))
-    ks=[(x,None if c is None else np.asarray(c,float)@Q[int(round(x*FPS))],Q[int(round(x*FPS))].T@np.asarray(r_,float)) for x,c,r_ in sorted(ks,key=lambda x:x[0])]; Rs_,turn=blade(ks,soft(tn,T) if len(ks)>2 else tn,spin); o['Rs']=T_(Q)@Rs_; m['turn']=turn; ks=[x for x in ks if x[1] is not None]; tk=np.array([x[0] for x in ks]); w=ramp(t,0,T); rel=np.array([x[1] for x in ks]); ln=np.linalg.norm(rel,axis=1); dr=rel/ln[:,None]
+    ks=[(0.,PA['cross'].numpy()-mid[0],PA['Rs'].numpy()),*[(x,np.array(c),r) for x,c,r in keys],(Ts,(PB['cross']+mv2).numpy()-mid[-1],PB['Rs'].numpy())]
+    for z in PASS[way%len(PASS)]: ks.append(((m['sweep'][0]+.08 if k in('cut','rise') else Ts*.45 if not keys else keys[0][0]*.5),None,np.array(z)))
+    ks=[(x,None if c is None else np.asarray(c,float)@Q[int(round(x*FPS))],Q[int(round(x*FPS))].T@np.asarray(r_,float)) for x,c,r_ in sorted(ks,key=lambda x:x[0])]; Rs_,turn=blade(ks,soft(tn,Ts) if len(ks)>2 else tn,spin); o['Rs']=T_(Q)@Rs_; m['turn']=turn; ks=[x for x in ks if x[1] is not None]; tk=np.array([x[0] for x in ks]); w=ramp(t,0,Ts); rel=np.array([x[1] for x in ks]); ln=np.linalg.norm(rel,axis=1); dr=rel/ln[:,None]
     if len(ks)==2: g=w.numpy().astype(float); an=math.acos(np.clip(dr[0]@dr[1],-1,1)); u=(np.sin((1-g)*an)[:,None]*dr[0]+np.sin(g*an)[:,None]*dr[1])/max(math.sin(an),1e-6) if an>.02 else dr[0]+(dr[1]-dr[0])*g[:,None]; l=ln[0]+(ln[1]-ln[0])*g
-    else: u=nrm(PchipInterpolator(tk,dr)(soft(tn,T))); l=PchipInterpolator(tk,ln)(soft(tn,T))
+    else: u=nrm(PchipInterpolator(tk,dr)(soft(tn,Ts))); l=PchipInterpolator(tk,ln)(soft(tn,Ts))
     u=np.einsum('tij,tj->ti',Q,u)
-    x=np.clip(tn/T,0,1); o['cross']=T_(mid+u*np.minimum(l+out*(16*(x*(1-x))**2),np.maximum(l,.66))[:,None])
+    x=np.clip(tn/Ts,0,1); o['cross']=T_(mid+u*np.minimum(l+out*(16*(x*(1-x))**2),np.maximum(l,.66))[:,None])
     for j,x in enumerate('RL'):
         for y in('off','ha'): o[y+x]=lin(PA[y+x],PB[y+x],s)
         o['kth'+x]=PA['kth'+x]+wrap(float(PB['kth'+x]-PA['kth'+x]))*s; o['eth'+x]=0*t
-        u=ramp(t,*foot) if x==go else ramp(t,foot[0]+.22,foot[1]+.18) if m['step']=='gather' else ramp(t,foot[0]-.05,foot[1]); e=PB['ball'+x]+shift; o['fy'+x]=lin(PA['fy'+x],PB['fy'+x],u); o['ball'+x]=lin(PA['ball'+x],e,u); far_=float((e-PA['ball'+x]).norm()); arc=(4*u*(1-u)); o['air'+x]=lin(PA['air'+x],PB['air'+x],u)+arc*(min(.055,.2*far_) if far_>.03 else 0)
+        u=ramp(t,*foot) if x==go else ramp(t,foot[0]+.22,foot[1]+.18) if m['step']=='gather' else ramp(t,foot[0]-.05,foot[1]); e=PB['ball'+x]+shift; o['fy'+x]=lin(PA['fy'+x],PB['fy'+x],u); o['ball'+x]=lin(PA['ball'+x],e,u); far_=float((e-PA['ball'+x]).norm()); v0,v1=[f+c for f,c in zip(foot if x==go or m['step']!='gather' else (foot[0]+.22,foot[1]+.18),(-.05,.05))]; arc=ramp(t,v0,v0+.20)*(1-ramp(t,v1-.20,v1)); o['air'+x]=lin(PA['air'+x],PB['air'+x],u)+arc*(min(.055,.2*far_) if far_>.03 else 0)
         o.setdefault('_lf',[]).append(lin(PA['lf'][j],PB['lf'][j],u)+torch.sin(math.pi*u)*(1-u)*rad(34)*min(1,far_/.6))
-    o['lf']=torch.stack(o.pop('_lf'),-1); q=push(o,{x:torch.zeros(n,y) for x,y in VEC.items()})
+    o['lf']=torch.stack(o.pop('_lf'),-1); still={x:torch.zeros(n,y) for x,y in VEC.items()}; q=push(o,still); air=[o['airR'],o['airL']]; go_,left=carried(q,air); go_=torch.cat([go_,0*go_[:,:1]],-1); o['pel']=o['pel']+go_; o['cross']=o['cross']+go_; m['weight']=[round(float(go_.norm(dim=-1).max()),3),round(float(left.max()),3)]; q=push(o,still)
     for x in 'RL':
         loc=lambda v:(v[...,None,:]@q['Rch'])[...,0,:]; u=loc(unit(q['wr'+x]-q['sh'+x])).double(); e=loc(q['en'+x]).double()
         def ends(P): C,S_=T_(P['Rch']),T_(P['sh'+x]); v=unit(T_(P['wr'+x])-S_); h=unit(T_(P['el'+x])-S_); h=h-v*(h*v).sum(); return unit((unit(h) if h.norm()>.02 else T_(P['en'+x]))@C).double()
@@ -192,6 +223,13 @@ def plan(a,b,A,B,back=False,way=0,spin=0,out=0.,plain=False):
         for i in range(1,n): k=torch.linalg.cross(u[i-1],u[i]); c=(u[i-1]*u[i]).sum(); v=N[-1]; v=v+torch.linalg.cross(k,v)+torch.linalg.cross(k,torch.linalg.cross(k,v))/(1+c); v=v-u[i]*(v*u[i]).sum(); N.append(v/v.norm())
         z=ends(B); d=math.atan2(float((z*torch.linalg.cross(u[-1],N[-1])).sum()),float((z*N[-1]).sum())); o['ref'+x]=torch.stack(N).float(); o['eth'+x]=d*s
     return m,o,t
+def pace(a,b,A,B,back,plain):
+    """the shortest time in which the feet can carry his weight through the move"""
+    L=[]
+    for slow in(1.,1.08,1.16,1.25,1.35,1.5):
+        w=plan(a,b,A,B,back,plain=plain,slow=slow)[0]['weight'][1]; L.append((w,slow))
+        if w<.03: return slow
+    return min(L)[1]
 def search(base,n,ROLL=(-75,-50,-25,0,25,50,75),L=(-50,0,50)):
     """the cheapest way for the turn of the grip, the elbows and the left hand along a path of the sword: every choice in every frame, then the smoothest way through them"""
     zero=lambda:{x:torch.zeros(n,y) for x,y in VEC.items()}; Rs=base['Rs']; K={s:np.array([(e,r) for e in range(-180,180,20) for r in((0,) if s=='R' else L)],float) for s in 'RL'}; C={}; E={}; H={}
@@ -222,14 +260,16 @@ def move(a,b,A,B,m,base,t,d0,iters=420):
     aim=ramp(t,m['line'],m['line']+.15)*(t<m['hit']+.02) if m['kind']=='thrust' else None
     def cost(q,d,add):      # held: he stands still before and after, so starting and braking cost effort too
         possible(q,add); held=lambda x:torch.cat([x[:1]]*3+[x]+[x[-1:]]*3); dd=lambda x:(x:=held(x))[2:]-2*x[1:-1]+x[:-2]; d3=lambda x:(x:=held(x))[3:]-3*x[2:-1]+3*x[1:-2]-x[:-3]
-        add('smooth',(d3(q['cross'])/.008)**2); add('smooth',(d3(q['tip'])/.022)**2); add('smooth',(dd(q['pel'])/.004)**2); add('smooth',(dd(q['neck'])/.005)**2)
+        add('smooth',(d3(q['cross'])/.008)**2); add('smooth',(d3(q['tip'])/.022)**2); add('smooth',(dd(q['pel'])/.004)**2); add('smooth',(d3(q['pel'])/.002)**2,.5); add('smooth',(dd(q['neck'])/.005)**2)
         for x,w in(('cross',.010),('tip',.025),('elR',.015),('elL',.015),('pel',.012)): add('ends',(torch.stack([q[x][1]-q[x][0],q[x][-1]-q[x][-2]])/w)**2)
         for x,w in(('elR',.010),('elL',.010),('knR',.009),('knL',.009),('anR',.012),('anL',.012)): add('smooth',(dd(q[x])/w)**2,.6)
         for x,w in(('roll',.02),('tiltR',.012),('tiltL',.02),('eth',.05),('kth',.03),('clR',.012),('clL',.012),('fy',.03),('lf',.03),('hd',.012)): add('smooth',(dd(d[x])/w)**2,.5)
         for x,w in(('pel',.05),('pt',rad(10)),('s0',rad(9)),('s1',rad(9)),('s2',rad(9)),('hd',rad(9)),('clR',rad(9)),('clL',rad(9)),('roll',rad(40)),('tiltR',rad(5)),('tiltL',rad(16)),('eth',rad(40)),('kth',rad(18)),('fy',rad(14)),('lf',rad(12)),('air',.02),('foot',.08)): add('like',(d[x]/w)**2,.35)
         add('sword',rho(d['sw']/.07),1.2); add('sword',rho(d['sr']/rad(14)),1.)
-        for j,s in enumerate('RL'): z=planted[s][:,None]; add('stand',(d['foot'][:,2*j:2*j+2]/.002)**2*z); add('stand',(d['air'][:,j]/.002)**2*z[:,0]); add('stand',(pos(-(base['air'+s]+d['air'][:,j]))/.002)**2)
-        both=planted['R']*planted['L']; add('balance',(pos(sway(q)-.03)/.025)**2*(.12+.6*both))
+        for j,s in enumerate('RL'): z=planted[s][:,None]; add('stand',(d['foot'][:,2*j:2*j+2]/.002)**2*z,2.); add('stand',(d['air'][:,j]/.002)**2*z[:,0]); add('stand',(pos(-(base['air'+s]+d['air'][:,j]))/.002)**2); add('lift',(pos(base['air'+s].clamp(max=.030)-base['air'+s]-d['air'][:,j])/.004)**2*(base['air'+s]>.012))
+        both=planted['R']*planted['L']; add('balance',(pos(sway(q)-.03)/.025)**2*(.02+.6*both)); P,on=standing(q,[base['air'+s]+d['air'][:,j].detach() for j,s in enumerate('RL')]); z=floor_point(q); add('carried',rho((z-under(P,z.detach())).norm(dim=-1)/.02)*on,1.)
+        A=[base['air'+s]+d['air'][:,j].detach()<.008 for j,s in enumerate('RL')]
+        for j,s in enumerate('RL'): one=A[j]&~A[1-j]; add('load',(pos((q['kn'+s][...,:2]-z).norm(dim=-1)-.30)/.03)**2*one)
         v=(q['cross']+q['Rs'][...,2]*.7); v=(v[1:]-v[:-1])*FPS; e=(q['Rs'][1:]+q['Rs'][:-1])/2; sp=(v*v).sum(-1).add(1e-4).sqrt(); far=q['tip'][...,2]
         if m['kind'] in('cut','rise'): sg=EDGE[m['from']] if m['kind']=='rise' else 1; w=ramp(t[1:],m['sweep'][0]-.08,m['sweep'][0]+.05)*(sp.detach()/3).clamp(0,1); add('edge',(pos(.93-sg*(v*e[...,0]).sum(-1)/sp)/.12)**2*w,2.)
         if m['kind']=='thrust': z=e[...,2]; tv=(q['tip'][1:]-q['tip'][:-1])*FPS; ts=(tv*tv).sum(-1).add(1e-3).sqrt(); add('line',(pos(.965-(tv*z).sum(-1)/ts)/.05)**2*aim[1:]*(ts.detach()/1.).clamp(0,1),1.)
@@ -239,37 +279,45 @@ MARK='# ---- '+'running'; SOLVER=hashlib.md5(''.join((x:=(HERE/'flow.py').read_t
 # ---- running
 stamp=lambda A,B:hashlib.md5((json.dumps([A,B])+SOLVER).encode()).hexdigest()
 def played(id,m,M):
-    """the faults of the move as the page plays it, 60 poses a second: an almost straight arm can turn over between two poses that are both possible"""
-    import subprocess,tempfile; from flow_page import pack
+    """the faults of the move as the page plays it, 60 poses a second: an almost straight arm can turn over between two poses that are both possible. Then the outside judge: could muscles and the floor do it (verify.py)"""
+    import subprocess,tempfile,verify; from flow_page import pack
     with tempfile.NamedTemporaryFile('w',suffix='.json') as f:
         json.dump(dict(fps=FPS,guards={m['from']:dict(data=pack([M[0],M[0]]))},moves={id:{'from':m['from'],'to':m['to'],'length':m['T'],'shift':m['shift'],'data':pack(M)}}),f); f.flush(); r=subprocess.run(['node',str(HERE/'guards'/'run.js'),f.name,'60'],input=json.dumps([dict(ids=[id])]),capture_output=True,text=True)
     if r.returncode: raise RuntimeError(r.stderr[-800:])
-    x=json.loads(r.stdout)['men']; return test(dict(name=id,trim=[0,len(x[0])-1],fps=60,men=x),deep=12)[0]
-def job(id,wide=0):
+    y=json.loads(r.stdout); x=y['men']; return test(dict(name=id,trim=[0,len(x[0])-1],fps=60,men=x),deep=12)[0]+['FORCES  '+f for f in verify.faults(verify.one(x[0],60,(),True,[y['start']+m['hit']] if m['kind'] in('cut','rise') else [],m['kind']=='thrust'))]
+POINT=('Ochs','Pflug','Langort','Einhorn','Schluessel','Hangetort','Alber','Eisenport')      # guards whose point is on the opponent or right below him
+def stray(a,b,M):
+    """between two guards that threaten with the point: how many degrees further it leaves the opponent on the way than in either of them"""
+    if a not in POINT or b not in POINT: return 0.
+    o=np.degrees(np.arccos(np.clip([x['Rs'][0][2] for x in M],-1,1))); return max(0.,float(o.max()-max(o[0],o[-1])))
+def job(id,wide=0,point=False):
     """wide: a move that still has faults is solved again from more ways, with the parts of the body kept further apart"""
     a,b,*o=id.split('-'); S=stations(); A,B=S[a],S[b]; key=stamp(A,B); f=FLOW/f'{id}.json'; t0=time.time(); old=None
     if f.exists() and (x:=json.load(open(f))).get('key')==key:
-        if not x['faults_text'] or not wide: return id,x['faults_text'],x['cost'],0,x['way']
+        if not x['faults_text'] and not x.get('judged'): x['faults_text']=played(id,x['plan'],x['men'][0]); x['judged']=True; json.dump(x,open(f,'w'))
+        far=stray(a,b,x['men'][0]) if not x['faults_text'] else 0.
+        if not(point and far>15) and (not x['faults_text'] or not wide): return id,x['faults_text'],x['cost'],0,x['way']
         old=x
     for k in SIZE: RT[k]=SIZE[k]+wide*(.008 if k in('foot','shin') else .004)
     back='back' in o; tries=[]; first=[]; many=4+2*wide
     for plain in(False,True):
         if plain and (kind(a,b)=='change' and (a,b) not in LINES or kind(a,b) in('cut','thrust')): break
-        L=[]; seen=[]
+        L=[]; seen=[]; slow=pace(a,b,A,B,back,plain)
         for w,r,out in WAYS:
-            if out and [w,r] not in [x[1][:2] for x in sorted(L,key=lambda x:x[0])[:2]]: continue
-            m,base,t=plan(a,b,A,B,back,w,r,out,plain)
-            if m['turn']>math.radians(300) or not out and any(float((base['Rs']-x).abs().max())<.25 for x in seen): continue
+            near=a in POINT and b in POINT and w in(0,4)
+            if out and not near and [w,r] not in [x[1][:2] for x in sorted(L,key=lambda x:x[0])[:2]]: continue
+            m,base,t=plan(a,b,A,B,back,w,r,out,plain,slow)
+            if m['turn']>math.radians(300) or not out and not near and any(float((base['Rs']-x).abs().max())<.25 for x in seen): continue
             if not out: seen.append(base['Rs'])
             half={x:v[::2] for x,v in base.items()}; _,c=search(half,len(half['pel']),(-50,0,50),(0,)); z=base['Rs'][:,:,2]; L.append((2*c+8*float(torch.arccos((z[1:]*z[:-1]).sum(-1).clamp(-1,1)).sum())+6*m['turn']+15*(out>0),[w,r,out],m,base,t))
-        L.sort(key=lambda x:x[0]); first+=[[x[1],round(x[0])] for x in L]; L=sorted([(search(x[3],x[2]['n']),x) for x in L[:many]],key=lambda y:y[0][1]+y[1][0]*.1)
-        for (d0,c0),(_,w,m,base,t) in L[:many-1]:
-            m,M,E=move(a,b,A,B,m,base,t,d0); f_=test(dict(name=id,trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0]; f_=f_ or played(id,m,M); tries.append((len(f_)*300+sum(E.values()),w,m,M,E,f_))
+        L.sort(key=lambda x:x[0]); first+=[[x[1],round(x[0])] for x in L]; L=sorted([(search(x[3],x[2]['n']),x) for j,x in enumerate(L) if j<many or a in POINT and b in POINT and x[1][0] in(0,4)],key=lambda y:y[0][1]+y[1][0]*.1); is_=lambda y:a in POINT and b in POINT and y[1][1][0] in(0,4); near=[y for y in L if is_(y)]; L=near+[y for y in L[:many-1] if not is_(y)]
+        for (d0,c0),(_,w,m,base,t) in L if near else L[:many-1]:
+            m,M,E=move(a,b,A,B,m,base,t,d0); f_=test(dict(name=id,trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0]; f_=f_ or played(id,m,M); tries.append((len(f_)*1000+sum(E.values())+15*stray(a,b,M),w,m,M,E,f_))
             if not f_ and tries[-1][0]<GOOD: break
         if any(not x[5] for x in tries): break
     c,way,m,M,E,f_=min(tries,key=lambda x:x[0])
-    if old and 0<len(old['faults_text'])<len(f_): return id,old['faults_text'],old['cost'],time.time()-t0,old['way']
-    json.dump(dict(key=key,name=id,way=way,plan=m,cost={k:round(v,1) for k,v in E.items()},tried=[[x[1],round(x[0])] for x in tries],first=first,faults_text=f_,fps=FPS,trim=[0,len(M)-1],men=[M]),open(f,'w')); return id,f_,json.load(open(f))['cost'],time.time()-t0,way
+    if old and (0<len(old['faults_text'])<len(f_) or not old['faults_text'] and (f_ or stray(a,b,M)>stray(a,b,old['men'][0])-5)): return id,old['faults_text'],old['cost'],time.time()-t0,old['way']
+    json.dump(dict(key=key,judged=not f_,name=id,way=way,plan=m,cost={k:round(v,1) for k,v in E.items()},tried=[[x[1],round(x[0])] for x in tries],first=first,faults_text=f_,fps=FPS,trim=[0,len(M)-1],men=[M]),open(f,'w')); return id,f_,json.load(open(f))['cost'],time.time()-t0,way
 GOOD=500; SIZE=dict(RT)
 def ids():
     S=stations(); return [f'{a}-{b}{x}' for a in SETS for b in SETS if a!=b for x in(('','-back') if kind(a,b)=='change' and lead(S[a])!=lead(S[b]) else ('',))]
@@ -278,7 +326,7 @@ if __name__=='__main__':
     if 'stations' in av:
         with ProcessPoolExecutor(8,mp_context=ctx) as P: N=[x for x in av if x in SETS] or list(SETS); R=list(P.map(ease,N)); old=json.load(open(FLOW/'stations.json')) if len(N)<len(SETS) else {}
         json.dump({**old,**{n:dict(pose=o,moved=mv_,faults=f) for n,o,f,mv_,*_ in R}},open(FLOW/'stations.json','w')); [print(f'{n:11s} {len(f)} faults, read back within {back} mm, moved mm: '+', '.join(f'{k} {v}' for k,v in mv_.items() if v>3)+f'\n     {jt}\n     ways {wy}'+say(f)) for n,o,f,mv_,back,wy,jt in R]
-    L=ids() if 'all' in av or 'fix' in av or 'fix2' in av else [x for x in av if '-' in x and not x.startswith('-')]
+    L=ids() if {'all','fix','fix2','point'}&set(av) else [x for x in av if '-' in x and not x.startswith('-')]
     if L:
         with ProcessPoolExecutor(min(10,len(L)),mp_context=ctx) as P:
-            for r in as_completed([P.submit(job,x,1 if 'fix' in av else 2 if 'fix2' in av else 0) for x in L]): id,f,c,s,way=r.result(); print(f'{id:24s} {s:4.0f}s way {way} {len(f)} faults, '+', '.join(f'{k} {v:.0f}' for k,v in c.items() if v>=1)+say(f),flush=True)
+            for r in as_completed([P.submit(job,x,1 if 'fix' in av else 2 if 'fix2' in av else 0,'point' in av) for x in L]): id,f,c,s,way=r.result(); print(f'{id:24s} {s:4.0f}s way {way} {len(f)} faults, '+', '.join(f'{k} {v:.0f}' for k,v in c.items() if v>=1)+say(f),flush=True)

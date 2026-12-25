@@ -1,15 +1,18 @@
-"""flow_joins.py : tests every pair of moves that meet in a guard, played the way the page plays them (guards/run.js), with human.py.
+"""flow_joins.py : tests every pair of moves that meet in a guard, played the way the page plays them (guards/run.js), with human.py and by the outside judge (verify.py).
 The end of the first move overlaps the beginning of the second by 0.3 s; where a body cannot do that, or where the sword would never reach the guard (NEAR), the overlap is made shorter. Result: work/flow/tight.json (only the pairs that need less than 0.3 s)."""
-import subprocess
+import subprocess,verify
 from flow import *
 STEPS=(.3,.25,.2,.15,.1,.05,0.); NEAR=(20,9)     # blade within degrees and hilt within cm of the guard, at the moment it is passed
-def run(ids,over,fps=60):
-    jobs=[dict(ids=i,join=True,tight={'>'.join(i):over}) for i in ids]
+def play(jobs,fps):
     r=subprocess.run(['node',str(HERE/'guards'/'run.js'),str(FLOW/'page.json'),str(fps)],input=json.dumps(jobs),capture_output=True,text=True)
     if r.returncode: raise RuntimeError(r.stderr[-800:])
-    o=[]
-    for l in r.stdout.splitlines(): m=json.loads(l); f=[f"SKIPS   the guard by {m['near'][0]} degrees and {m['near'][1]} cm"] if m['near'][0]>NEAR[0] or m['near'][1]>NEAR[1] else []; o.append((m['name'],f or test(dict(name=m['name'],trim=[0,len(m['men'][0])-1],fps=fps,men=m['men']),deep=12)[0]))
-    return o
+    return map(json.loads,r.stdout.splitlines())
+def run(ids,over,fps=60):
+    """human.py looks at the join alone, the judge at both moves as a whole, since a man brakes and pushes off long before and after the guard"""
+    o={}; key={'>'.join(i):i for i in ids}; tight=lambda i:{'>'.join(i):over}
+    for m in play([dict(ids=i,join=True,tight=tight(i)) for i in ids],fps): o[m['name']]=[f"SKIPS   the guard by {m['near'][0]} degrees and {m['near'][1]} cm"] if m['near'][0]>NEAR[0] or m['near'][1]>NEAR[1] else test(dict(name=m['name'],trim=[0,len(m['men'][0])-1],fps=fps,men=m['men']),deep=12)[0]
+    for m in play([dict(ids=key[n],tight=tight(key[n])) for n,f in o.items() if not f],fps): o[m['name']]=['FORCES  '+x for x in verify.faults(verify.one(m['men'][0],fps,(),True,[]))]
+    return list(o.items())
 def settle(ids):
     out={}; left=ids; first={}
     for over in STEPS:

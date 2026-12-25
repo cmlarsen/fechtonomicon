@@ -22,7 +22,7 @@ def moves():
     o={}; S=stations()
     for f in sorted(FLOW.glob('*-*.json')):
         x=json.load(open(f)); a,b=x['name'].split('-')[:2]
-        if x['faults_text'] or x['key']!=stamp(S[a],S[b]): continue
+        if x['faults_text'] or not x.get('judged') or x['key']!=stamp(S[a],S[b]): continue
         p=x['plan']; M=x['men'][0]
         o[x['name']]={'from':p['from'],'to':p['to'],'kind':p['kind'],'name':called(p['kind'],p['from'],p['to'],p),'step':p['step'],'go':p['go'],'stay':p['stay'],'through':p['through'],'hit':p.get('hit'),'length':p['T'],'shift':p['shift'],'edge':leads(p,M),'data':pack(M)}
     return o

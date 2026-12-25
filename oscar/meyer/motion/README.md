@@ -139,6 +139,23 @@ A guard held still must give the same pose in all its frames. If it wanders, the
 
 `./export.sh NAME ...` (three at a time, 1 to 3 minutes each; the simulation runs first where it is missing or older than the fit or the spec) writes to `~/Desktop/Oscar motions/`: `NAME.mp4` (film, 60 frames a second, with the sound of the impacts from `sound.py`, synthesized), `NAME.blend` (full rig, every frame keyed, impacts as timeline markers), `NAME.glb` (light model with the motion, plain colours, since glTF cannot carry the procedural ones), and `data/` for the page. `./page.sh` rebuilds the page alone. `./artifact.sh DIR` makes a copy without the footage. Open `index.html` there by double click: 3D view, scrubber with a mark for every impact, slow motion at impacts, sound, and the video in step. That folder contains third-party footage: keep it out of git and off public pages.
 
+## The outside judge
+
+`human.py` shares its joint limits with the solvers, so a solver that has found a hole in them is told that all is well. Two judges therefore share nothing with them:
+
+**`verify.py`, by Newton's laws.** It reads only where the joints and the sword are. From the weights of the parts of the body it works out what the floor, the joints and the hands would have to do, and compares that with what a strong man can do.
+
+| Command | Does |
+|---|---|
+| `verify.py moves` | every guard move as the page plays it, 5 s. `flow.py` keeps no move that fails here, `flow_joins.py` no join, and the page takes only judged moves |
+| `verify.py chains 400` | random chains of five moves, 15 s |
+| `verify.py films` | the men of the filmed motions, 5 s. **Run it after every new or changed motion** and read the list; it does not stop `export.sh` |
+| `verify.py plant` | puts 13 known faults into good moves and prints how many the judge finds. **Run it after every change to the judge** |
+
+What it measures: standing foot slides or sinks, no foot on the floor, balance (how many cm his weight would have to be elsewhere for the floor to carry him), friction, push of the floor and shaking in it, moments in ankle, knee, hip, back, shoulder, elbow and wrist, force of each hand on the hilt, bones that change length, limbs or sword in the own body, a stroke that arrives with the flat, a thrust whose point leaves the opponent. The limits stand in `MAX`; where they come from is in `ENGINE.md`, section 3.
+
+**Fresh eyes.** A separate agent gets contact sheets with neutral names and nothing else: no names of moves, no word about what was checked or found. Put two or three sheets with a planted fault among them and score the judge on those first. Brief and results: `ENGINE.md`, finding 28.
+
 ## Guards in flow
 
 One man goes from guard to guard: cuts, thrusts and plain changes between Meyer's thirteen guards, chained in the browser. There is no film behind these moves. The guards are the posed ones, the way of moving comes from Meyer's text, timing and order of the body from the filmed motions (numbers and chapters in `ENGINE.md`), the path in between is worked out by the solver and is **inferred**.
@@ -146,10 +163,11 @@ One man goes from guard to guard: cuts, thrusts and plain changes between Meyer'
 | Command | Makes |
 |---|---|
 | `flow.py stations` | the thirteen guards turned to one opponent and eased until every joint is possible, with a list of what moved. `edits/` is only read |
-| `flow.py A-B[-back] ...` | one move, 30 to 120 s. `all`: every pair, about 20 minutes with ten processes |
+| `flow.py A-B[-back] ...` | one move, 30 to 120 s. `all`: every pair, about 25 minutes with ten processes |
+| `flow.py point` | solves the moves between two threatening guards again whose point strays from the opponent, and keeps the better one |
 | `flow.py fix` | solves the moves that still have faults again, from more ways and with more room between the limbs. `fix2`: even more room |
-| `guards/page.sh [OUT]` | the page, to `~/Desktop/Oscar motions/guards/`. Only moves with 0 faults go on it; a pair without a direct move gets a way through one other guard |
-| `flow_joins.py [TEXT]` | tests every pair of moves that meet in a guard as the page plays them, and shortens the overlap where a body cannot do it (`tight.json`). Run it after new moves, then build the page again |
+| `guards/page.sh [OUT]` | the page, to `~/Desktop/Oscar motions/guards/`. Only moves with 0 faults, also from the outside judge, go on it; a pair without a direct move gets a way through one other guard |
+| `flow_joins.py [TEXT]` | tests every pair of moves that meet in a guard as the page plays them, with `human.py` and `verify.py`, about 10 minutes, and shortens the overlap where a body cannot do it (`tight.json`). Run it after new moves, then build the page again |
 | `flow_live.py [N]` | the first piece of the live engine: a man in the middle of a random move must go to a random guard, without a solver. Prints how often a stored move does it cleanly |
 
 Python is `../../.venv/bin/python -W ignore`. Results: `~/Library/Caches/oscar-motion/work/flow/`. `guards/pose.js` holds the skeleton and the joining of moves, for the page and for `guards/run.js`, which plays a chain in node so that `human.py` can test it. Moves know which solver text made them: after a change above `# ---- running` in `flow.py` everything has to be solved again.

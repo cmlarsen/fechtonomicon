@@ -16,5 +16,5 @@ for (const j of jobs) {
     const rest = P.skeleton(P.sample(P.decode(flow.guards[c.clips[1].m.from]), 0, flow.fps)), hilt = (r) => P.K.sub(r.cross, r.pel), off = men.map((r) => [(Math.acos(Math.min(1, P.K.dot(P.K.col(r.Rs, 2), P.K.col(rest.Rs, 2)))) * 180) / Math.PI, P.K.len(P.K.sub(hilt(r), hilt(rest))) * 100]);
     near = off.reduce((x, y) => (y[0] / 2 + y[1] < x[0] / 2 + x[1] ? y : x)).map(Math.round);
   }
-  console.log(JSON.stringify({ name: j.ids.join('>'), men: [men], from: a, near }));
+  console.log(JSON.stringify({ name: j.ids.join('>'), men: [men], from: a, start: c.clips[0].start, near }));
 }
