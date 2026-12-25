@@ -53,3 +53,7 @@ R(G,'Alber',yaw=(-85,-85),hy=0,tipy=0,cline=14,stance=.18,inline=None,show='--',
 R(G,'Wechsel',tauL=47,back=.35,stance=.08,show='-B',**dict(HANDS,wst=dict(R=1.5)))      # the left hand comes over the pommel from above
 R(G,'Nebenhut',stance=.12,show='--',**HANDS)
 R(G,'Nebenhut',s=118,yaw=(0,0),square=12,elback='R',foot={'R':-65,'L':8},straight='L',hy=-.12,tipy=0,armL=.6)
+R(G,'Zornhut',px='elL 390 182;elR 160 255;wrR 225 118',near='L',aw=2,armL=3,hy=.06,tipy=.48,tw=14,hw=3)
+R(G,'Ochs',hw=3,aw=2,armL=3,elhi=('L',-.13))
+R(G,'Alber',near='L',tauL=18,wst=dict(R=1.5))
+R(G,'Wechsel',aw=4,hw=3,hy=-.30,hyw=9,tipy=-.8,front=.32)
