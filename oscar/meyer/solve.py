@@ -198,6 +198,10 @@ def resid(p,g,full=False):
     if g.get('square'):
         w_=g['square']; pf=r['Rpel']@-Y; wr_=lambda a:np.arctan2(np.sin(a),np.cos(a)); t(wr_(np.arctan2(cy[0],-cy[1])-rad(g['yaw'][1])),w_); t(wr_(np.arctan2(pf[0],-pf[1])-rad(g['yaw'][0])),w_); t((r['shL']-r['shR'])[2],w_); t(r['Rch'][2,0],w_*.3); out+=list(q['sp']*w_/3)
     if g.get('hipz'): t(P[2]-g['hipz'],40)
+    if g.get('side'): sb_=(r['Rpel'].T@r['Rch'])[0,2]; t(hinge(abs(np.arcsin(np.clip(sb_,-1,1)))-rad(g['side'])),60)
+    if g.get('offthigh'):
+        for s in 'RL':
+            for pt,m in [(r['haR'],0)]+[(r['cross']+ex*e_,.052) for e_ in(-.13,-.09,.09,.13)]: t(hinge(g['offthigh']-m-segd(r['hi'+s],r['kn'+s],pt,pt+Z*1e-4)),200)
     for s in g.get('elback',''):
         u_=unit(r['wr'+s]-r['sh'+s]); h_=r['el'+s]-r['sh'+s]; h_=unit(h_-u_*(h_@u_)); t(hinge(.8-(h_@r['Rch'][:,1])),20)
     if g.get('straight'): s_=g['straight']; t(hinge(.80-np.linalg.norm(r['hi'+s_]-r['an'+s_])),40)
