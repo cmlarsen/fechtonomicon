@@ -42,7 +42,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
     meyer/                      the working pipeline, for BOTH masters (the name is historical)
       body.py                   dimensions, shared by solver and builder
       guards.py                 first eight guards: landmarks and constraints
-      set_*.py, sets_common.py  the later sets: meyer2, meyer_action, meyer3, fiore, fiore_plays
+      set_*.py, sets_common.py  the later sets: meyer2, meyer_action, meyer3, fiore, fiore_plays, modern (guards as fencers of today show them)
       solve.py                  one figure: landmarks -> pose
       solvepairs.py             two men together: contacts, distance, no overlap
       feet.py                   last step: the feet under the body, balance from side to side
@@ -73,6 +73,10 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
     $PY tile.py sets/fiore/renders /tmp/look.png 5 480 480 F_Finestra F_Finestra_a F_Finestra_b F_Finestra_back F_Finestra_hands
 
 This overwrites that pose's final renders with quick ones; see steps 6 and 9 of the workflow. Tested from this folder on 2026-12-15.
+
+## State on 2026-12-25
+- **Nebenhut was broken (the user's note) and is posed again after the plate; `Nebenhut2` in the new set `modern` is the upright form after a photo the user sent.** Both are in the guard page. The photo and the plate stay out of git and off every page. The public review page and the app's card (`assets/figure/poses/Nebenhut.json`) still show the old pose. The cards need one run of `scripts/figure/build_data.py` over meshes of all sets: the rig has changed since they were made, so a single card cannot be replaced.
+- 13 more still men have an arm wound like the old Nebenhut's: list in `docs/LESSONS.md`. Waiting for the user.
 
 ## State on 2026-12-17
 - **Pose editor (`meyer/editor/`), asked for by the user:** they move the body joints themselves in the browser. Poses they saved are in `meyer/edits/ID.json`; **never solve or re-foot those**, the solvers skip them. Look there before any work on a pose: `ls meyer/edits meyer/variants`. Variations (other interpretations, the other side, left-handed) are poses of their own in `meyer/variants/`, set `variants`. When the user says a pose is done, follow WORKFLOW.md, "Poses changed by the user in the editor".

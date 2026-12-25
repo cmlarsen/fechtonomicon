@@ -166,10 +166,24 @@ function build(keep) {
   clear.onclick = () => { ids = []; start = ''; pick(); };
   edit.append(undo, clear);
   nav.append(edit);
-  $('#marks').replaceChildren(...[[0, start], ...line.clips.map((c) => [c.end / line.length, c.m.to])].map(([x, g]) => { const s = el('span', guardName(g)); s.style.left = `${100 * x}%`; return s; }));
+  $('#marks').replaceChildren(...[[0, start], ...line.clips.map((c) => [c.end / line.length, c.m.to])].map(([x, g]) => { const s = el('span', guardName(g)); s.dataset.at = 100 * x; return s; }));
+  spread();
   offer();
   haunt();
   try { localStorage.setItem('oscar-guards', JSON.stringify({ start, ids })); } catch {}
+}
+
+function spread() {
+  const box = $('#marks'), all = [...box.children], width = box.parentElement.clientWidth, rows = [];
+  all.forEach((s) => {
+    const half = s.offsetWidth / 2, at = Math.max(half, Math.min(width - half, (parseFloat(s.dataset.at) * width) / 100));
+    let row = rows.findIndex((end) => end + 8 < at - half);
+    if (row < 0) row = rows.push(0) - 1;
+    rows[row] = at + half;
+    s.style.left = `${at}px`;
+    s.style.top = `${24 + row * 17}px`;
+  });
+  box.parentElement.style.paddingBottom = `${rows.length * 17 + 3}px`;
 }
 
 function offer() {
@@ -285,6 +299,7 @@ function tick() {
     camera.updateProjectionMatrix();
     distance = Math.max(5.2, 6.4 / camera.aspect);
     view();
+    spread();
   }
   if (playing) {
     if (time >= line.length) { rest += d; if (rest > 1.2) { rest = 0; time = 0; } } else { rest = 0; time = Math.min(line.length, time + d * +$('#speed').value); }

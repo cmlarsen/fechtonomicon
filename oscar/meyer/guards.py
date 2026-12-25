@@ -52,3 +52,4 @@ R(G,'Pflug',edge=(0,-.7,-.7),ew=14,stance=.10,**HANDS)                     # cro
 R(G,'Alber',yaw=(-85,-85),hy=0,tipy=0,cline=14,stance=.18,inline=None,show='--',**HANDS)  # sword on the centre line, feet a shoulder apart
 R(G,'Wechsel',tauL=47,back=.35,stance=.08,show='-B',**dict(HANDS,wst=dict(R=1.5)))      # the left hand comes over the pommel from above
 R(G,'Nebenhut',stance=.12,show='--',**HANDS)
+R(G,'Nebenhut',s=118,yaw=(0,0),square=12,elback='R',foot={'R':-65,'L':8},straight='L',hy=-.12,tipy=0,armL=.6)

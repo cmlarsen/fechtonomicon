@@ -52,6 +52,9 @@ Keys added after the user's review (most come in through `HANDS` in `sets_common
 | `turn='R'` | no longer read |
 | `toe='R'/'L'`, `lift` | this foot stands on its ball, heel raised by `lift` degrees (default 38). Fiore's rear feet want about 50 |
 | `foot={'R':deg}` | direction of the foot, 0 = toward the viewer, +90 = picture right |
+| `square=w` | straight back, level shoulders, chest and pelvis turned exactly as `yaw` says, weight (12 in Nebenhut) |
+| `elback='R'` | this elbow points to his back, as on a hanging arm. Without it the solver may wind the arm the other way round: same outline from the front, impossible shoulder |
+| `hipz` | height of the hips in metres, for photos whose camera looks down and makes the man crouch |
 | `stance` | least sideways distance of the feet, metres: stops feet on one line or crossed |
 | `cline` | sword in the vertical plane through the middle of the body, weight |
 | `between` | sword runs between the forearms |

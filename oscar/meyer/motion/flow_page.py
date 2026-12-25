@@ -4,7 +4,7 @@ import base64,sys
 from flow import *
 sys.path.insert(0,str(MEY/'editor'))
 QUATS=['Rpel','S0','S1','S2','Rhead','Rs','clR','clL','GR','GL']; VECS=['pel','cross','offR','offL','enR','enL','kpR','kpL','anR','anL','ftR','ftL','lf']
-ENGLISH=dict(Ochs='Ox',Pflug='Plow',Tag='Day',Alber='Fool',Zornhut='Wrath guard',Langort='Longpoint',Wechsel='Change',Nebenhut='Side guard',Schrankhut='Crossed guard',Hangetort='Hanging point',Schluessel='Key',Einhorn='Unicorn',Eisenport='Iron gate'); GERMAN=dict(Schluessel='Schlüssel')
+ENGLISH=dict(Ochs='Ox',Pflug='Plow',Tag='Day',Alber='Fool',Zornhut='Wrath guard',Langort='Longpoint',Wechsel='Change',Nebenhut='Side guard',Nebenhut2='Side guard, modern',Schrankhut='Crossed guard',Hangetort='Hanging point',Schluessel='Key',Einhorn='Unicorn',Eisenport='Iron gate'); GERMAN=dict(Schluessel='Schlüssel',Nebenhut2='Nebenhut, upright')
 def pack(M):
     g=lambda k:np.array([r[k] for r in M],float); tr=lambda A,B:np.einsum('tji,tjk->tik',A,B); ty=lambda A,v:np.einsum('tji,tj->ti',A,v); S=[np.array([r['Rsp'][j] for r in M],float) for j in range(3)]; P,C,Rs=g('Rpel'),g('Rch'),g('Rs')
     R=dict(Rpel=P,S0=tr(P,S[0]),S1=tr(S[0],S[1]),S2=tr(S[1],S[2]),Rhead=g('Rhead'),Rs=Rs,clR=tr(C,g('RclR')),clL=tr(C,g('RclL')),GR=tr(Rs,g('RhR')),GL=tr(Rs,g('RhL'))); z=lambda k:np.c_[g(k)[:,:2],0*P[:,0,0]]
@@ -12,7 +12,7 @@ def pack(M):
     a=np.concatenate([Ro.from_matrix(R[k]).as_quat()*32767 for k in QUATS]+[V[k]*5000 for k in VECS],1); return base64.b64encode(np.round(a).astype('<i2').tobytes()).decode()
 def called(k,a,b,p):
     if k=='cut': return 'Zornhau' if a=='Zornhut' and b in('Langort','Wechsel') else 'Oberhau'
-    if k=='rise': return 'Unterhau' if a=='Nebenhut' else 'Strike up, short edge'
+    if k=='rise': return 'Unterhau' if a[:8]=='Nebenhut' else 'Strike up, short edge'
     return 'Thrust' if k=='thrust' else 'Change'
 def leads(p,M):
     """the edge that goes first in the fast part of a stroke, 0 where the blade comes too flat to say so"""

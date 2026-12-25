@@ -2,7 +2,7 @@
 Every stored move that ends in that guard is tried: guards/live.js leaves the running move with its pose and speed and lets the difference die away in 0.3 s. No solver runs. human.py judges at 60 poses a second. Prints how many of the N situations have a way without a fault."""
 import random,subprocess
 from flow import *
-HARD=('Schrankhut','Nebenhut','Schluessel')
+HARD=('Schrankhut','Nebenhut','Nebenhut2','Schluessel')
 def go(J):
     r=subprocess.run(['node',str(HERE/'guards'/'run.js'),str(FLOW/'page.json'),'60'],input=json.dumps(J),capture_output=True,text=True)
     if r.returncode: raise RuntimeError(r.stderr[-800:])

@@ -12,8 +12,8 @@ from human import *
 from fit import rz,rv,seg,unit,cross,mv,V,D,X,Y,Z
 from limbs import inside,gap,pos,rad,rotdiff
 FLOW=WORK/'flow'; HERE=Path(__file__).resolve().parent; MEY=HERE.parent; FPS=30
-SETS=dict(Ochs='',Pflug='',Tag='',Alber='',Zornhut='',Langort='',Wechsel='',Nebenhut='',Schrankhut='meyer2',Hangetort='meyer2',Schluessel='meyer2',Einhorn='meyer2',Eisenport='meyer3')
-HIGH=('Tag','Zornhut'); LOW=('Pflug','Alber','Wechsel','Nebenhut','Schrankhut','Eisenport')
+SETS=dict(Ochs='',Pflug='',Tag='',Alber='',Zornhut='',Langort='',Wechsel='',Nebenhut='',Nebenhut2='modern',Schrankhut='meyer2',Hangetort='meyer2',Schluessel='meyer2',Einhorn='meyer2',Eisenport='meyer3')
+HIGH=('Tag','Zornhut'); LOW=('Pflug','Alber','Wechsel','Nebenhut','Nebenhut2','Schrankhut','Eisenport')
 np_=lambda x:np.asarray(x,float); T_=lambda x:torch.tensor(np.asarray(x),dtype=D); wrap=lambda a:(a+math.pi)%(2*math.pi)-math.pi
 def drawn(n):
     """the pose as it was made from the picture, turned so that the opponent stands at +X and the middle between the feet is the origin"""
@@ -122,10 +122,11 @@ def ease(n):
 LINES={('Tag','Alber'):'Langort',('Tag','Wechsel'):'Langort',('Zornhut','Wechsel'):'Langort',('Zornhut','Alber'):'Langort',('Zornhut','Nebenhut'):'Langort',('Tag','Nebenhut'):'Langort',('Tag','Pflug'):'Langort',('Zornhut','Pflug'):'Langort',('Tag','Eisenport'):'Langort',('Zornhut','Eisenport'):'Langort',('Tag','Schrankhut'):'Langort',('Zornhut','Schrankhut'):'Langort',
  ('Wechsel','Zornhut'):'Langort',('Wechsel','Tag'):'Langort',('Nebenhut','Einhorn'):'Langort',('Nebenhut','Tag'):'Langort',('Alber','Tag'):'Langort',
  ('Schrankhut','Einhorn'):'Hangetort',('Eisenport','Einhorn'):'Hangetort',('Wechsel','Ochs'):'Hangetort',('Nebenhut','Ochs'):'Hangetort',('Schrankhut','Ochs'):'Hangetort',('Alber','Ochs'):'Hangetort'}
-EDGE={'Wechsel':-1,'Alber':-1,'Nebenhut':1}      # which edge goes first when a low guard strikes up: long +1, short -1
+LINES.update({tuple(x.replace('Nebenhut','Nebenhut2') for x in k):v for k,v in LINES.items()})
+EDGE={'Wechsel':-1,'Alber':-1,'Nebenhut':1,'Nebenhut2':1}      # which edge goes first when a low guard strikes up: long +1, short -1
 def kind(a,b):
     if a in HIGH and b in LOW+('Langort',): return 'cut'
-    if a in EDGE and b in('Tag','Zornhut','Einhorn') and (a,b) in LINES or (a,b)==('Nebenhut','Langort'): return 'rise'
+    if a in EDGE and b in('Tag','Zornhut','Einhorn') and (a,b) in LINES or a[:8]=='Nebenhut' and b=='Langort': return 'rise'
     return 'thrust' if b=='Langort' else 'change'
 def lead(p): return 'R' if p['anR'][0]>p['anL'][0] else 'L'
 def ramp(t,a,b): x=((t-a)/(b-a)).clamp(0,1); return x**3*(10-15*x+6*x*x)
@@ -182,8 +183,8 @@ def plan(a,b,A,B,back=False,way=0,spin=0,out=0.,plain=False,slow=1.):
     if k in('cut','rise'):
         T,hit=(1.05,.90) if b=='Langort' else (1.3,.80) if k=='cut' else (1.4,.80); m['hit']=hit; foot=(hit-.64,hit+.02); m['sweep']=[hit-.40,T-.12]; body=(0.,max(hit+.10,T-.18))
         if b!='Langort':
-            if k=='cut': side=dict(Wechsel=.55,Pflug=.35,Eisenport=.35,Schrankhut=-.25,Alber=0.,Nebenhut=-.35)[b]; keys.append((hit,[.60,.12*side,.02],turned((.93,-.10*side,.30),(.25,side,-.85)).numpy()))
-            else: side=-.45 if a=='Nebenhut' else .5 if a=='Wechsel' else 0.; e=EDGE[a]; keys.append((hit,[.57,.14*side,-.06],turned((.93,.05*side,.22),(e*.25,-e*side,e*.85) if e>0 else (-.25,side,-.85)).numpy()))
+            if k=='cut': side=dict(Wechsel=.55,Pflug=.35,Eisenport=.35,Schrankhut=-.25,Alber=0.,Nebenhut=-.35,Nebenhut2=-.35)[b]; keys.append((hit,[.60,.12*side,.02],turned((.93,-.10*side,.30),(.25,side,-.85)).numpy()))
+            else: side=-.45 if a[:8]=='Nebenhut' else .5 if a=='Wechsel' else 0.; e=EDGE[a]; keys.append((hit,[.57,.14*side,-.06],turned((.93,.05*side,.22),(e*.25,-e*side,e*.85) if e>0 else (-.25,side,-.85)).numpy()))
     elif k=='thrust':
         T=1.0; body=(0.,.95); foot=(.24,.90); m['line']=.45
         if PA['Rs'][0,2]<.6: T=1.25; body=(0.,1.18); foot=(.50,1.14); m['line']=.60; keys.append((.58,[.36,.15 if PA['cross'][1]>0 else -.12,-.42],turned((.95,.02,.24),(.25,.45,-.85)).numpy()))
