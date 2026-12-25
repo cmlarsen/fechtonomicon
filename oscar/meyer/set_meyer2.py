@@ -33,3 +33,5 @@ from sets_common import R as RV,HANDS
 RV(G,'Schrankhut',elhi=('R',.15),stance=.08,**HANDS)
 RV(G,'Hangetort',stance=.08,**HANDS)
 RV(G,'Schluessel',rest=None,bicep='L',show='--',tipy=-.40,tw=14,hy=-.32,**HANDS)
+RV(G,'Hangetort',aw=2.5)
+RV(G,'Einhorn',hw=3.5)
