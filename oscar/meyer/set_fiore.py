@@ -81,3 +81,14 @@ R(G,'F_CodaLonga',yaw=(44,12),foot={'R':54}); R(G,'F_Donna22v',yaw=(38,13),foot=
 R(G,'F_DonnaDestra',guardclear=True,wst=dict(L=1))      # a straight right wrist pushes the hilt into the shoulder
 # feet.py: the rear leg is drawn nearly straight, so the man rises more and the rear foot may go further back than in the first fit
 R(G,'F_SerpentinoSoprano',feetx=24,feetup=6)
+R(G,'F_PortaDiFerro',toe='R',lift=50)
+R(G,'F_BreveSerpentina F_VeraCroce F_Sagittaria',toe='R',lift=42)
+R(G,'F_Finestra F_HalfSword',toe='L',lift=35)
+R(G,'F_DonnaSinistra',toe='R',lift=25,px='elL 628 305',armL=2)
+R(G,'F_DonnaDestra',cross=(.8,0,-.6),crw=24)
+R(G,'F_CodaLonga F_Donna22v F_PortaDiFerro',straight='R')
+R(G,'F_Bicorno',px='elL 562 482',aw=2.5)
+R(G,'F_DonnaContraDente',px='elL 235 428',yaw=(0,-30)); G['F_DonnaContraDente']['px'].pop('elR')
+R(G,'F_SerpentinoSoprano',straight='R')
+R(G,'F_Sagittaria',crw=16)
+for n in('F_HalfSword','F_BreveSerpentina','F_SerpentinoSoprano','F_Sagittaria','F_CroceBastarda'): G[n]['flip']=True
