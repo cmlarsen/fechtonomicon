@@ -5,6 +5,7 @@ from scipy.interpolate import CubicSpline,PchipInterpolator
 from scipy.spatial.transform import Rotation as Ro,RotationSpline,Slerp
 from clash import *
 from nearer import apply
+from limbs import solve
 WORK=Path(os.environ.get('OSCAR_WORK',CACHE/'work')); DT=1/9600; SLOW=10; FPS=30; OUT=120
 KP,KD,KR,KRD=3500.,150.,170.,7.5; FIRM=3.
 STEEL=7850.; YOUNG=3.9e11
@@ -123,8 +124,8 @@ def snaps(men,lo):
     return o
 def run(name):
     t0=time.time(); J=json.load(open(WORK/name/'motion.json')); lo=J['trim'][0]; men=J['men']
-    if len(men)<2: return print(name,'one man, nothing to simulate')
-    spec=json.load(open(HERE/'specs'/f'{name}.json')); men=apply(men,spec,lo)
+    spec=json.load(open(HERE/'specs'/f'{name}.json')); men=solve(name,apply(men,spec,lo),spec,lo)
+    if len(men)<2: json.dump(dict(J,men=[rows(Dense(m)(np.arange((len(m)-1)*OUT//FPS+1)/OUT),m) for m in men],fps=OUT),open(WORK/name/'physics.json','w')); return print(name,'one man, nothing to simulate')
     firm=spec.get('land'); rec,touch,src=simulate(men,firm=firm and ('AB'.index(firm['by']),(firm['at']-lo-1)/FPS)); t=np.arange(len(rec[0]))/OUT; out=[]; print(f'{name}: {len(t)} poses, {time.time()-t0:.0f}s')
     for i in(0,1):
         o=src[i](t); P=rec[i][:,:3]; R=Ro.from_quat(rec[i][:,[4,5,6,3]]).as_matrix(); c0,t0_=o['cross'].copy(),o['tip'].copy(); o=sword(o,P,R); d=np.linalg.norm(P-c0,axis=1)*100; e=np.linalg.norm(o['tip']-t0_,axis=1)*100; bend=np.cumsum(rec[i][:,7:],1); over=max(float((np.linalg.norm(o['wr'+a]-o['sh'+a],axis=1)-(UARM+FARM)*.9995).max()) for a in 'RL')

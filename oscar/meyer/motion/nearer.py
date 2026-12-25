@@ -74,17 +74,35 @@ def still(men,spec,lo):
             for k in BODY+['elR','elL']: r[k]=np.array(r[k],float)+q
             r['Jsp']=[(np.array(j,float)+q).tolist() for j in r['Jsp']]
     return men
+def stop(men,spec,lo):
+    """spec key `stop`: {"B":[F0,F1]}: this man's blow is stopped. From F0 to F1 his sword comes to rest: it keeps the direction it has at F0 and goes along with his body"""
+    for who,(a,b) in spec.get('stop',{}).items():
+        m=men['AB'.index(who)]; k=a-lo; P0,N0=np.array(m[k]['cross'],float),np.array(m[k]['neck'],float); R0=Ro.from_matrix(m[k]['Rs'])
+        for j in range(k+1,len(m)):
+            x=min(1,(j-k)/(b-a)); w=x*x*(3-2*x); R=Ro.from_matrix(m[j]['Rs']); carry(m[j],np.array(m[j]['cross'],float)*(1-w)+(P0+np.array(m[j]['neck'],float)-N0)*w,(R*Ro.from_rotvec((R.inv()*R0).as_rotvec()*w)).as_matrix())
+    return men
+def roll(men,spec,lo):
+    """spec key `roll`: {"A":[[frame,degrees],...]}: the sword turns in the hands about its own length (thumb grip), so that the right edge arrives; the hands stay"""
+    for who,L in spec.get('roll',{}).items():
+        L=np.array(sorted(L),float); m=men['AB'.index(who)]; t=np.arange(len(m))+lo; a=PchipInterpolator(L[:,0],L[:,1])(np.clip(t,L[0,0],L[-1,0]))
+        for r,x in zip(m,a): r['Rs']=np.array(r['Rs'],float)@Ro.from_euler('z',x,degrees=True).as_matrix()
+    return men
 SKULL=np.array([.075,.095,.125])
+def flesh(o,on):
+    """middle, axes and half lengths of what is hit, over time: head, armR, armL (upper arm), foreR, foreL"""
+    if on=='head': return np.array([r['head'] for r in o],float),np.array([r['Rhead'] for r in o],float),SKULL
+    s=on[-1]; a,b=(('sh','el') if on[:3]=='arm' else ('el','wr')); A,B,n=(np.array([r[k+s] for r in o],float) for k in(a,b,'en')); z=B-A; L=np.linalg.norm(z,axis=1,keepdims=True); z=z/L; x=np.cross(n,z); x=x/np.linalg.norm(x,axis=1,keepdims=True); return (A+B)/2,np.stack([x,np.cross(z,x),z],2),np.array([.042,.042,L.mean()*.62])
 def land(men,spec,lo):
-    """spec key `land`: {"by":"A","from":F0,"at":F1,"like":[a,b],"place":.90,"speed":.02,"press":.006,"slide":.04}: the blow lands once and stays. From F0 on the sword leaves the fit, comes down on the other man's head from outside, `speed` metres a frame, never nearer than that times the frames left, and meets it at F1. It lies there as it does in the fit in frames a-b, or on `spot` (metres from the middle of the head: left, back, up; `place`: metres from the cross to where it touches), and stays on that spot of the head; the hilt rests where it is on average in frames a-b (`hilt`: moved by x,y,z metres, to close the line better); if the head still moves, the blade slides along itself by at most `slide`; `press` is how deep the hands aim below the surface"""
+    """spec key `land`: {"by":"A","from":F0,"at":F1,"like":[a,b],"place":.90,"speed":.02,"press":.006,"slide":.04}: the blow lands once and stays. From F0 on the sword leaves the fit, comes down on the other man's head from outside, `speed` metres a frame, never nearer than that times the frames left, and meets it at F1. It lies there as it does in the fit in frames a-b, or on `spot` (metres from the middle of the head: left, back, up; `place`: metres from the cross to where it touches), and stays on that spot of the head; the hilt rests where it is on average in frames a-b (`hilt`: moved by x,y,z metres, to close the line better); if the head still moves, the blade slides along itself by at most `slide`; `press` is how deep the hands aim below the surface. `on`: head, or armR, armL (upper arm), foreR, foreL. `follow`: 1 = the hilt goes on along its path in the fit (moved by `hilt`) and the blade slides over the spot, for a blow that lands while the man is still stepping. `to`: [F2,F3] = the blow is over at F2 and the sword is back on its path in the fit at F3"""
     L=spec.get('land')
     if not L: return men,np.zeros(len(men[0]))
     turn=lambda a,b: (lambda v:Ro.from_rotvec(v/max(np.linalg.norm(v),1e-9)*np.arctan2(np.linalg.norm(v),a@b)))(np.cross(a,b)); one=lambda v:v/np.linalg.norm(v); ease=lambda x:x*x*(3-2*x)
-    i='AB'.index(L['by']); m,o=men[i],men[1-i]; F0,F1=L['from'],L['at']; t=np.arange(len(m))+lo; a,b=L['like']; ref=np.flatnonzero((t>=a)&(t<=b)); P=np.array([r['cross'] for r in m],float); R=Ro.from_matrix([r['Rs'] for r in m]); H=np.array([r['head'] for r in o],float); Q=np.array([r['Rhead'] for r in o],float)
-    k0=ref[len(ref)//2]; R0=R[ref].mean(); z=R0.apply([0,0,1.]); c0=H[k0]+(P[ref]-H[ref]).mean(0); u=np.linspace(.5,.985,400)*BLADE; q=(c0+z*u[:,None]-H[k0])@Q[k0]; g=np.linalg.norm(q/SKULL,axis=1); k=g.argmin(); place=L.get('place',u[k]); n=one(q[k]/SKULL**2); spot=q[k]/g[k]+n*(.012-L.get('press',.006)); hilt=c0+z*(u[k]-place)-P[ref].mean(0)
-    if 'spot' in L: q=np.array(L['spot'],float); q=q/np.linalg.norm(q/SKULL); n=one(q/SKULL**2); spot=q+n*(.012-L.get('press',.006)); hilt=np.zeros(3)
-    rest=np.repeat((P[ref].mean(0)+hilt+L.get('hilt',[0,0,0]))[None],len(m),0); E=H+np.einsum('tij,j->ti',Q,spot); j0,j1=F0-lo,F1-lo; T=j1-j0
-    slide=L.get('slide',.04); span=lambda j:place+slide*np.tanh((np.linalg.norm(E[j]-rest[j])-place)/slide); s1=span(j1); f=P+R.apply([0,0,1.])*s1-H; v0=(f[j0+1]-f[j0-1])/2*T; v1=-(Q[j1]@n)*L.get('speed',.02)*T; e1=E[j1]-H[j1]
+    i='AB'.index(L['by']); m,o=men[i],men[1-i]; F0,F1=L['from'],L['at']; t=np.arange(len(m))+lo; a,b=L['like']; ref=np.flatnonzero((t>=a)&(t<=b)); P=np.array([r['cross'] for r in m],float); R=Ro.from_matrix([r['Rs'] for r in m]); H,Q,SIZE=flesh(o,L.get('on','head'))
+    k0=ref[len(ref)//2]; R0=R[ref].mean(); z=R0.apply([0,0,1.]); c0=H[k0]+(P[ref]-H[ref]).mean(0); u=np.linspace(.5,.985,400)*BLADE; q=(c0+z*u[:,None]-H[k0])@Q[k0]; g=np.linalg.norm(q/SIZE,axis=1); k=g.argmin(); place=L.get('place',u[k]); n=one(q[k]/SIZE**2); spot=q[k]/g[k]+n*(.012-L.get('press',.006)); hilt=c0+z*(u[k]-place)-P[ref].mean(0)
+    if 'spot' in L: q=np.array(L['spot'],float); q=q/np.linalg.norm(q/SIZE); n=one(q/SIZE**2); spot=q+n*(.012-L.get('press',.006)); hilt=np.zeros(3)
+    rest=np.repeat((P[ref].mean(0)+hilt+L.get('hilt',[0,0,0]))[None],len(m),0); E=H+np.einsum('tij,j->ti',Q,spot); j0,j1=F0-lo,F1-lo; T=j1-j0; free=L.get('follow'); j2,j3=(x-lo for x in L.get('to',[t[-1]+9,t[-1]+10]))
+    if free: rest=np.array([P[max(min(j,j1),j-2):j+3].mean(0) for j in range(len(m))])+L.get('hilt',[0,0,0])
+    slide=L.get('slide',.04); span=lambda j:min(np.linalg.norm(E[j]-rest[j]),.94) if free else place+slide*np.tanh((np.linalg.norm(E[j]-rest[j])-place)/slide); s1=span(j1); f=P+R.apply([0,0,1.])*s1-H; v0=(f[j0+1]-f[j0-1])/2*T; v1=-(Q[j1]@n)*L.get('speed',.02)*T; e1=E[j1]-H[j1]
     need=np.zeros(len(m)); N=np.einsum('tij,j->ti',Q,n)+[0,0,1]; N=N/np.linalg.norm(N,axis=1,keepdims=True); v=L.get('speed',.02); u=np.linspace(.5,.985,120)*BLADE
     def pose(j,up=0.):
         x=min((j-j0)/T,1.); w=ease(x)
@@ -98,12 +116,18 @@ def land(men,spec,lo):
         return c,M
     for j in range(j0+1,j1):
         for _ in range(12):
-            c,M=pose(j,need[j]); q=(c+M[:,2]*u[:,None]-H[j])@Q[j]; gap=((np.linalg.norm(q/SKULL,axis=1)-1)*np.linalg.norm(q,axis=1)/np.linalg.norm(q/SKULL,axis=1)).min(); need[j]+=max(0,v*(j1-j)+.012-gap)
+            c,M=pose(j,need[j]); q=(c+M[:,2]*u[:,None]-H[j])@Q[j]; gap=((np.linalg.norm(q/SIZE,axis=1)-1)*np.linalg.norm(q,axis=1)/np.linalg.norm(q/SIZE,axis=1)).min(); need[j]+=max(0,v*(j1-j)+.012-gap)
     need=np.maximum(need,0); need=np.where((np.arange(len(m))>j0)&(np.arange(len(m))<j1),soft(need,5),0)
-    for j in range(j0+1,len(m)): carry(m[j],*hold(j))
-    return men,ease(np.clip((t-F0)/T,0,1))
+    back=1-ease(np.clip((np.arange(len(m))-j2)/(j3-j2),0,1))
+    for j in range(j0+1,min(len(m),j3)):
+        c,M=hold(j)
+        if back[j]<1: A=Ro.from_matrix(M); c=P[j]+(c-P[j])*back[j]; M=(R[j]*Ro.from_rotvec((R[j].inv()*A).as_rotvec()*back[j])).as_matrix()
+        carry(m[j],c,M)
+    return men,ease(np.clip((t-F0)/T,0,1))*back
 def apply(men,spec,lo,log=print):
-    men,lies=land(calm(still(guide(men,spec,lo),spec,lo),spec,lo),spec,lo); by=(spec.get('land') or {}).get('by','A')
+    return roll(order(men,spec,lo,log),spec,lo)
+def order(men,spec,lo,log=print):
+    men,lies=land(stop(calm(still(guide(men,spec,lo),spec,lo),spec,lo),spec,lo),spec,lo); by=(spec.get('land') or {}).get('by','A')
     if not spec.get('nearer'): return men
     d,at,on,bind=shifts(men,spec,lo,lies); T=len(d); s=rate(d,on,bind); share=soft(lies,3)/2; X=np.array([a if a else (np.nan,np.nan) for a in at],float)
     if not on.any(): return men

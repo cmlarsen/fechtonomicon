@@ -2,10 +2,16 @@
 
 A clip of a strike goes in, an animated Oscar comes out. `fit.py` solves the men and their swords, `physics.py` then lets the swords collide. Nothing is animated by hand, except where a spec has a `guide`: there the path of the sword was corrected by hand against the film.
 
-    clip -> track.py (joints, blades in the picture) -> specs/NAME.json (what the picture hides) -> fit.py (3D, all frames, both men) -> physics.py (two swords of solid steel) -> look -> correct the spec -> out
+    clip -> track.py (joints, blades in the picture) -> specs/NAME.json (what the picture hides) -> fit.py (3D, all frames, both men) -> limbs.py (bodies that a human can have) -> physics.py (two swords of solid steel) -> look -> correct the spec -> out
 
 The clips are cut by `../video/cut.py` from `../video/clips.txt` into `~/Desktop/Meyer Class clips`. The footage belongs to Hammaborg (Björn Rüther): it stays out of this public repo. Working files are in `~/Library/Caches/oscar-motion/work/NAME/` (`OSCAR_WORK` overrides).
 Python: `uv venv --python 3.12 ../../.venv` with `../../requirements.txt` and `opencv-python-headless rtmlib onnxruntime torch mujoco`.
+
+## Who is A, and what a blow must do
+- **A is the attacker, the man whose strike lands: tan, always on the left.** In both Oberhau takes that is the man with the Unterhau. The spec keeps the side of the video (`side`); `left.py` turns both men and the impacts half round for the film, the model and the page where the video has A on the right. `look`, `arms`, `over` and `close` stay as filmed, so that they can be laid beside the video. On the page the video of such a take shows the other side.
+- **A blow lands on first arrival**, on the head or on the arm the piece names, also where the men in the film pull it or lay the blade on afterwards (`land`).
+- **It lands with the edge the text names**: `edges.py`, and `roll` where the fit has the flat.
+- **A's sword stops B's blade** at the same time: `lock`, and `stop` where B's blade runs on.
 
 ## Commands (from this folder)
 | Command | Makes |
@@ -18,12 +24,15 @@ Python: `uv venv --python 3.12 ../../.venv` with `../../requirements.txt` and `o
 | `./m arms NAME 0,7,14,20` | `arms.jpg`: each man close up, the video, then Oscar from the camera, from his two sides, from behind and from above. **Read every row before calling a motion done.** Frames count from the start of `trim` |
 | `./m lean NAME ...` | how far each man's centre of mass is from the line between his feet; a guard, a bind or an end pose should stay under about 12 cm |
 | `./m wr NAME` | wrist angles over time |
-| `./m physics NAME` | the simulation, about 30 s: `physics.json`, 120 poses a second, bend of the blades, impacts. Reports how far hilt and point left the fit, every impact, and `SNAP` |
+| `./m human NAME or FILE.json ... [all]` | **can a human body do this?** Every joint of both men in every pose: range and speed, length of the bones, limbs through limbs, trunk or the other man, balance. `all` prints the range that each joint uses. Must say 0 faults |
+| `./m limbs NAME ...` | solves the bodies again so that `human` has no faults, about a minute; `physics` does this by itself and keeps the answer in `limbs.json` |
+| `./m physics NAME` | the simulation, about 30 s after `limbs`: `physics.json`, 120 poses a second, bend of the blades, impacts. Reports how far hilt and point left the fit, every impact, and `SNAP` |
 | `./all.sh physics [NAME ...]`, `./all.sh clash [NAME ...]` | the same for many or all motions, ten at a time; `clash` tests the result: do blades change sides, what overlaps, how deep, how long |
 | `./m close NAME 40,44,50` | `close.jpg`: the crossing of the blades close up, the video beside five views. Frames count from the start of `trim` |
 | `./m over NAME 40,41,42 [r=.7]` | `over.jpg`: the simulated swords and arms drawn over the film, beside it the difference to the empty background, where a blurred blade still shows. The quickest way to see whether a contact is where the film has it. Clip frames |
 | `./m strip NAME 40,41,42 [r=.5]` | the video alone, close on the crossing: read here which blade is in front. Clip frames |
 | `./m lock NAME [from=F] [to=F] [step=5]` | does the technique keep the other man from hitting back? From each of these frames B leaves the film and strikes by the shortest way at A's head, chest and hands, while A goes on. `steel` = A's sword stops it, `HIT` = it lands, `far` = out of reach. Strict: B may do anything, also in a pause that the film only makes to show the position |
+| `./m edges NAME ...` | which edge of A meets B at every impact and at the end: 0 = true edge, 90 = flat, 180 = false edge; the place on the blade, and the gaps to head and blade |
 | `./m order NAME [fit]` | which blade is nearer the camera in the motion, and where they cross |
 | `./take.sh NAME ...` | takes a new fit from `try/` (made with `OSCAR_WORK=…/try ./m fit NAME`) into `work/`. Refuses anything but blade faults |
 
@@ -47,6 +56,8 @@ Frames are clip frames (30 per second). A man is `A` (does the strike; tan) or `
 | `A.cut` | [[f0,f1,"long" or "short" or "flat"]]: which edge leads while the blade swings. From Meyer's text, not from the picture |
 | `A.edge` | [[f0,f1,[x,y,z]]]: direction of the true edge; x right, y away from the camera, z up |
 | `A.yaw` | {"frame":deg}: only if the turn of the body is wrong: 0 = chest to the camera, 90 = facing right, -90 = left, 180 = back to the camera |
+| `A.turn` | {"frame":deg}: which way the pelvis points, for `limbs`, only if it takes the wrong way round. 0 = facing the camera, counted against the clock from above |
+| `A.chest` | {"frame":deg}: turns the chest by so much away from the fit, for `limbs`, plus = against the clock from above. Where the fit has a shoulder too near the hilt and the hand cannot reach the pommel without breaking the wrist (Blendhau 61r a, B) |
 | `A.feetfree` | [[f0,f1]]: the feet may stand in line or crossed here; otherwise the left foot stays at least 10 cm to the left of the right one, seen along the line to the opponent |
 | `A.looseL` | [[f0,f1]]: the left hand may open here and lie back along the hilt, fingers past the pommel (grip `loose` in `gripfit.py`), and its wrist may bend further. Only where the video shows the open hand; elsewhere it stays the closed pommel grip |
 | `A.bow` | [[f0,f1,deg]]: how far down the face may point here, below level; 12 elsewhere. Only where the video shows a man looking down or bowing his head |
@@ -64,7 +75,9 @@ Frames are clip frames (30 per second). A man is `A` (does the strike; tan) or `
 | `above` | [[f0,f1,"A"]]: this man's blade passes over the other's where the two cross. Needed where a blade goes across the top, as in the Krumphau: `nearer` says nothing about up and down, and the fit then puts the blade underneath |
 | `guide` | {"A":[[frame,dx,dy,dz,hx,hy,hz]]}: moves the point by dx,dy,dz metres (x right, y away from the camera, z up) while the sword turns about its cross; hx,hy,hz, optional, move the whole sword. For fast swings the fit cannot follow. Write it over several frames and use `calm` with it, or the arms snap |
 | `calm` | {"A":[[f0,f1,width]]}: evens out the path of the sword; width in frames, about 1 in a swing, 3 in a hold |
-| `land` | {"by":"A","from":F0,"at":F1,"like":[a,b],"spot":[left,back,up],"place":.88,"speed":.02,"press":.02,"slide":.04,"hilt":[x,y,z]}: the blow on the head lands once and stays there. The fit leaves a blade hovering and wandering over the head after a hit. From F0 the sword leaves the fit, comes down from outside, `speed` metres a frame, and rests from F1 on. The hilt rests where the film has it on average in frames a-b; `spot` is measured from the middle of the head, `place` from the crossguard, `hilt` moves the resting hilt. **Run `lock` afterwards**: a hilt that rests too low, or a large `press` with it, opens the line to B |
+| `land` | {"by":"A","from":F0,"at":F1,"like":[a,b],"spot":[left,back,up],"place":.88,"speed":.02,"press":.02,"slide":.04,"hilt":[x,y,z]}: the blow on the head lands once and stays there. The fit leaves a blade hovering and wandering over the head after a hit. From F0 the sword leaves the fit, comes down from outside, `speed` metres a frame, and rests from F1 on. The hilt rests where the film has it on average in frames a-b; `spot` is measured from the middle of the head, `place` from the crossguard, `hilt` moves the resting hilt. **Run `lock` afterwards**: a hilt that rests too low, or a large `press` with it, opens the line to B. More keys: `on` (head; armR, armL = upper arm; foreR, foreL); `follow` 1 = the hilt goes on along its path in the film and the blade slides over the spot, for a blow that lands while A still steps; `to` [F2,F3] = the blow is over at F2 and the sword is back on the fit at F3. Begin 5 to 10 frames before the hit: earlier, in the middle of the swing, the arms snap |
+| `roll` | {"A":[[frame,degrees],...]}: the sword turns in the hands about its own length, as with the thumb on the blade; the hands stay. Used where the crossguard in the film leaves the edge open and the fit hits with the flat (Zwerchhau 60 degrees, Schielhau -35) |
+| `stop` | {"B":[F0,F1]}: this man's blow is stopped. His sword keeps the direction it has at F0, comes to rest until F1 and then goes along with his body |
 | `still` | {"B":[F0,F1,F2,dy]}: from F1 on this man stands where he stands on average in F1-F2, for a hold in which the fit lets him glide. dy, optional: metres deeper, for a blow that falls short because the two stand too far apart in depth |
 | `smooth` | 1; larger = calmer; 0.4 where a fast turn lags behind the video |
 | `azimuth` | camera angle of the film, -18; choose the side that shows the action |
@@ -84,10 +97,20 @@ The fit knows points and lines, so blades could pass through each other. `physic
 - `depth` marks count only where the next one is at most 12 frames away. Set one every 8 frames, also in a guard that does not move.
 - `clash.py` needs `shapes.json` in the cache: `blender -b --factory-startup -P shapes.py`, again after a change to the body or the sword.
 - An impact counts from .15 N s, after .1 s without contact. Sparks, sound and marks on the page are drawn from that list; the sparks are there to show the moment and are larger than life.
-- **Check every body hit against the film with `over`.** A hit the film does not show means a blade goes round the wrong side of an arm: Krumphau b first struck a hand that the film's blade passes behind.
-- **Read the line `point ..., most N at clip F` of each man.** Over 10 cm in a hold means the sword is caught on the wrong side of a guard or a hand: in Zornhau b B's blade stayed on top of A's guard while the film's blade slides off it. Compare with `over`, then free it with `guide`.
+- **Check every body hit against the film with `over`.** A hit that neither the film nor the text of the piece has means a blade goes round the wrong side of an arm: Krumphau b first struck a hand that the film's blade passes behind.
+- **Read the line `point ..., most N at clip F` of each man.** Over 10 cm in a hold means the sword is caught on the wrong side of a guard or a hand: compare with `over`, then free it with `guide`. In Zornhau b this is wanted: B's blade stays at A's guard (`stop`), although it slides off in the film.
 - Both figures are 1.80 m, the men in the film are not (`camera.rel` in `motion.json`). Where the blades touch in space, `over` can therefore draw one of them 10 to 24 cm off the film. Contact wins; do not correct that with `guide`.
 - Good: `clash` says `blades change sides at clip frames []`, no `SNAP`, and nothing deeper than about 1 cm in a body. Then look at `close` and `arms` in the frames around every impact, one by one: a sword can be right and the arms wrong.
+
+## The whole body
+
+The fit finds poses that match the picture one by one, and a flat picture leaves two answers for the hips and for every foot that passes the other. In Zwerchhau b A's pelvis jumped from one answer to the other, 129 degrees in one frame, and his right leg went through his left one. The check of that time looked at arms and swords only. So:
+
+- **`human.py` checks all joints, none left out**: hips (bend, out, turn), knees, turn of the shin, ankles, toes, waist, spine, neck, collarbones, shoulders, elbows, forearms, wrists. The ranges (`LIMIT`) are those of a healthy adult, the speeds (`SPEED`, degrees per clip frame) those of a fast fencer. `RANGE` = no joint bends so far, `FAST` = it snaps, `THROUGH` = solid parts stand more than 15 mm in each other, also between two frames, `BONE` = a bone changes its length, `FALLS` = the man stands still with his weight more than 11 cm beside his feet.
+- **`limbs.py` solves the bodies again**, all frames together. The swords keep their places wherever they can touch something; far from the other man they may give a few centimetres. Which way the hips turn is the cheapest smooth path through both answers of the film, and a foot that passes goes round the other leg on the side the film allows.
+- The other hand holds the pommel loosely and may turn round it and tilt; the hand at the crossguard may not.
+- **If a wrist or forearm fault stays, the hilt is too near the shoulder.** Compare the distance from shoulder to hand with the film, then give the hands room with `guide` (hx, hy, hz) or turn the shoulders with `chest`. Do not widen the limits.
+- A man who is short in the film is drawn at full size and with a full-size sword, so he bends his knees more than the man in the film does.
 
 ## Arms
 
@@ -101,10 +124,11 @@ The shoulder girdle rises with the arm (up to about 28 degrees overhead), and ra
 A guard held still must give the same pose in all its frames. If it wanders, the blade is badly marked: give `tip`, `cross` and `depth` at least every 10 frames, also while nothing moves.
 
 ## What good looks like
+0. **`human` says 0 faults for both men**, and from the front, the side and above the feet step round each other as in the video.
 0. `arms: no faults`, and every row of `arms.jpg` shows the arm position of the video: which arm is in front, the height of elbow and hand, and a pose you could take yourself.
 1. Joints and blades lie on the video in every frame (`./m sheet NAME 6 fit`). Mean joint error 2-5 cm.
 2. **The blade of A is right through the whole swing**: which side it passes, in front of or behind the body, toward or away from the camera. This is where fits fail. Mark the point every 3-6 frames while it moves.
-3. The bind is where the video shows it, the hit lands where the video shows it, no blade goes through a body.
+3. The bind is where the video shows it, the blow lands on first arrival on the part the piece names, with the right edge, no blade goes through a body.
 4. From every side it looks like a man who can stand there: weight between the feet, knees and elbows bend the right way, both hands on the hilt, wrists at most about 45 degrees.
 5. The edge is what Meyer says, and the picture does not contradict it.
 6. No jumps, no sliding feet.

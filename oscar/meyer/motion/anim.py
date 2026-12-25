@@ -4,7 +4,8 @@ look: stills of chosen frames from four sides; film: MP4; blend: Oscar_NAME.blen
 import bmesh,bpy,json,math,os,sys,time
 import numpy as np
 from mathutils import Matrix,Vector
-HERE=os.path.dirname(os.path.abspath(__file__)); MEY=os.path.dirname(HERE); sys.path.insert(0,MEY); sys.dont_write_bytecode=True
+HERE=os.path.dirname(os.path.abspath(__file__)); MEY=os.path.dirname(HERE); sys.path[:0]=[MEY,HERE]; sys.dont_write_bytecode=True
+from left import left
 ARG=sys.argv[sys.argv.index('--')+1:]; OPT={'arms','look','close','film','blend','glb','fit'}&set(ARG); NAMES=[a for a in ARG if a not in OPT and ':' not in a]; FR=next(([int(x) for x in a[7:].split(',')] for a in ARG if a.startswith('frames:')),None)
 WORKD=os.environ.get('OSCAR_WORK',os.path.expanduser('~/Library/Caches/oscar-motion/work'))
 OUTD=next((a[4:] for a in ARG if a.startswith('out:')),WORKD)
@@ -124,7 +125,7 @@ def sparks(mo):
         for k in range(round(18*size) if steel else 0):
             d=rng.normal(size=3); d[2]=abs(d[2])*.8; d/=np.linalg.norm(d); v=d*rng.uniform(1.2,3.2)*size; life=rng.uniform(.12,.26); put(streak,[(t0-1,p,(0,0)),*((t0+x*life*f,p+v*x*life+np.array([0,0,-4.9])*(x*life)**2,(.10*(1-x),.055*(1-x*.8))) for x in(0,.33,.66)),(t0+life*f,p+v*life,(0,0))],Vector(v).to_track_quat('Z','Y'))
 for name in NAMES:
-    t0=time.time(); W=os.path.join(WORKD,name); O=os.path.join(OUTD,name); os.makedirs(O,exist_ok=True); src_=W+('/physics.json' if 'fit' not in OPT and os.path.exists(W+'/physics.json') else '/motion.json'); mo=json.load(open(src_)); STEP=mo['fps']/30; men=mo['men']; T=len(men[0])
+    t0=time.time(); W=os.path.join(WORKD,name); O=os.path.join(OUTD,name); os.makedirs(O,exist_ok=True); src_=W+('/physics.json' if 'fit' not in OPT and os.path.exists(W+'/physics.json') else '/motion.json'); mo=json.load(open(src_)); mo=left(mo) if OPT&{'film','blend','glb'} else mo; STEP=mo['fps']/30; men=mo['men']; T=len(men[0])
     for i,rg in enumerate(RIGS):
         on=i<len(men); [setattr(o,'hide_render',not on) or setattr(o,'hide_viewport',not on) for o in(cB.objects if i else [])]
         if on:
