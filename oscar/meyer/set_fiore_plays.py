@@ -39,3 +39,8 @@ R(G,'FP_FaceThrust_A FP_CrossMid_A FP_LegSlip_A FP_CutBehind_B',toe='R',lift=48,
 R(G,'FP_FaceThrust_B FP_CrossMid_B FP_VillanoCover_B FP_LegSlip_B',toe='L',lift=45,stance=.08,show='--',**HANDS)
 R(G,'FP_VillanoCover_A FP_CutBehind_A',stance=.08,**HANDS)
 R(G,'FP_LegSlip_A',px='knL 405 590;anL 338 838;toL 440 872')      # the front foot drawn back, as the text says, so that the cut at the leg misses
+R(G,'FP_CrossPoint_A FP_VillanoThrust_A FP_VillanoThrust_B',toe='R',lift=45)
+R(G,'FP_CrossPoint_B',toe='L',lift=22)
+R(G,'FP_VillanoCover_A',straight='L')
+R(G,'FP_VillanoThrust_A',tipy=.14,px='wrR 598 427;wrL 504 440;cross 652 434;tip 1032 379')
+R(G,'FP_VillanoThrust_B',yaw=(8,-45),elback='R',hy=-.14,tipy=-.24,hyw=10)
