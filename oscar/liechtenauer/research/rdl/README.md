@@ -62,7 +62,7 @@ Verdicts are the research files'. None has been tried in the solver.
 ## Rules for the app
 
 - **No sword touches the ground**, in any tradition (the owner's decision, 26 December 2026). R, D and L say "on the ground" for Alber, D and L for Schrankhut; the text may say so, the figure keeps the point just clear.
-- Name the master on each variant. "Liechtenauer" alone is right only for the verse. The cards say "Pseudo-Danzig" for the Danzig gloss, because its author is not known.
+- Name the master on each variant. "Liechtenauer" alone is right only for the verse. The cards say "Danzig" on the tab (the owner's choice) and "Pseudo-Peter von Danzig" in the credit line, because the author is not known.
 - Where R, D and L differ, show D and note the others (`TEXTS.md`, section 5).
 - Stance width, knees and weight, and the feet in the windings, Duplieren, Mutieren, Abnehmen and Durchwechseln, are not in the glosses. What we show there is ours and must be marked so.
 - English is always our own. German: short quotes with credit. For the whole verse, use a transcription that is free to copy (`TEXTS.md`, section 6).
@@ -70,7 +70,7 @@ Verdicts are the research files'. None has been tried in the solver.
 
 ## Card corrections found
 
-Made in the app on 26 December 2026: `krieg`, `ochs`, `winden`, `krumphau`, `schielhau`, `stich`, `alber`, `berlaufen`, `duplieren`, `abnehmen`, `ansetzen`, `weich`. The 27 readings from Danzig are now labelled "Pseudo-Danzig", and `nachreisen`, `indes`, `f_hlen` and `krieg` have a reading from Danzig. The label also settles most of the last row below. Readings for Ringeck and Lew where they differ, and the cards in PLAYS 5.2, are still to be written.
+Made in the app on 26 December 2026: `krieg`, `ochs`, `winden`, `krumphau`, `schielhau`, `stich`, `alber`, `berlaufen`, `duplieren`, `abnehmen`, `ansetzen`, `weich`. The 27 readings from Danzig are now labelled "Danzig", and `nachreisen`, `indes`, `f_hlen` and `krieg` have a reading from Danzig. The label also settles most of the last row below. Readings for Ringeck and Lew where they differ, and the cards in PLAYS 5.2, are still to be written.
 
 | Card | Correction | Where |
 |---|---|---|
