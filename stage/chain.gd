@@ -50,6 +50,9 @@ func hits() -> PackedFloat32Array:
 			out.append((link.start + link.track.hit) / length)
 	return out
 
+func lands(from: float, to: float) -> bool:
+	return links.any(func(link: Dictionary) -> bool: return link.act != "" and not link.lead and link.track.hit > 0.0 and from < link.start + link.track.hit and link.start + link.track.hit <= to)
+
 func pan(t: float) -> Vector3:
 	var out := Vector3.ZERO
 	for link in links:

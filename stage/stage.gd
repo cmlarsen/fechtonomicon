@@ -348,6 +348,7 @@ func enter(to: String) -> void:
 	for i in tabs.size():
 		skin_button(tabs[i], ["guards", "cuts", "steps", "duel", "spar"][i] == mode, 22, false)
 	you.visible = not duel
+	you.only_cuts = guards
 	them.visible = mode == "cuts"
 	you.clear_trail()
 	them.clear_trail()
@@ -786,7 +787,10 @@ func step_change(delta: float) -> void:
 		return
 	var pace := rate * CHANGE_PACE * (HURRY if waiting >= 0 else 1.0)
 	tempo = move_toward(tempo, heading * pace, TURNAROUND * delta)
+	var before := now()
 	walk(along + tempo * delta / move.length)
+	if mode == "guards" and move.chain.lands(before, now()):
+		Input.vibrate_handheld(35, 0.9)
 	if heading > 0 and along >= 1.0 or heading < 0 and along <= 0.0:
 		if mode == "steps":
 			lay_step()
@@ -847,6 +851,7 @@ func stretch() -> float:
 			var body: Vector3 = turned.inverse() * (s[2] - at)
 			var wide := maxf(absf(tip.x) + 0.06, absf(body.x) + 0.3)
 			out = maxf(out, (wide / (tan(deg_to_rad(view.fov / 2.0)) * 0.462) + (tip.z if absf(tip.x) + 0.06 >= wide else body.z)) / view.far)
+			out = maxf(out, (tip.y / (tan(deg_to_rad(view.fov / 2.0)) * 0.97) + tip.z) / view.far)
 	return minf(out, 1.3)
 
 func aim() -> Vector3:
@@ -873,7 +878,7 @@ func _process(delta: float) -> void:
 		line = lerp_angle(line, spar.across(), 1.0 - exp(-2.5 * delta))
 	else:
 		advance(delta)
-	you.draw_trail(delta)
+	you.draw_trail(delta, absf(tempo) / CHANGE_PACE if you.only_cuts and playing else 1.0)
 	if them.visible:
 		them.draw_trail(delta)
 	move_camera(delta)
