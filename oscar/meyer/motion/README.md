@@ -166,7 +166,8 @@ One man goes from guard to guard: cuts, thrusts and plain changes between Meyer'
 | `flow.py stations` | the thirteen guards turned to one opponent and eased until every joint is possible, with a list of what moved. `edits/` is only read |
 | `flow.py A-B[-back] ...` | one move, 30 to 120 s. `all`: every pair, about 25 minutes with ten processes |
 | `flow.py point` | solves the moves between two threatening guards again whose point strays from the opponent, and keeps the better one |
-| `flow.py fix` | solves the moves that still have faults again, from more ways and with more room between the limbs. `fix2`: even more room |
+| `flow.py fix` | solves the moves that still have faults again, from more ways and with more room between the limbs. `fix2`, `fix3` ...: two more ways and 4 mm more room each time |
+| `move_look.py OUT A-B C-D+fall ...` | moves as numbered sheets of 8 moments from two sides for a fresh judge, with planted faults (`+elbow`, `+shoulder`, `+fall`, `+knee`). `key.json` stays with you |
 | `guards/page.sh [OUT]` | the page, to `~/Desktop/Oscar motions/guards/`. Only moves with 0 faults, also from the outside judge, go on it; a pair without a direct move gets a way through one other guard |
 | `flow_joins.py [TEXT]` | tests every pair of moves that meet in a guard as the page plays them, with `human.py` and `verify.py`, about 10 minutes, and shortens the overlap where a body cannot do it (`tight.json`). Run it after new moves, then build the page again |
 | `flow_live.py [N]` | the first piece of the live engine: a man in the middle of a random move must go to a random guard, without a solver. Prints how often a stored move does it cleanly |
