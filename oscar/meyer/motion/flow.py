@@ -1,6 +1,7 @@
 """flow.py [stations] [A-B[-back] ...] [all] : moves Oscar from one guard to another.
 stations [GUARD ...]: the thirteen guards turned to one opponent (he stands at +X) and eased until every joint is possible (work/flow/stations.json).
 A-B: one move, solved as a whole: the sword goes the way its kind asks for, the feet step, and every joint keeps to human.py. -back: the same change with a step backwards.
+via [A-B ...]: the moves that no direct way solves (or the named ones), begun from a clean route through a third guard and melted into one move.
 all: every pair, in parallel. A move that exists and whose inputs did not change is not solved again. Results: work/flow/A-B.json, 30 poses a second, starting and ending exactly in the two guards."""
 import hashlib,json,math,os,sys,time
 from concurrent.futures import ProcessPoolExecutor,as_completed
@@ -12,12 +13,12 @@ from human import *
 from fit import rz,rv,seg,unit,cross,mv,V,D,X,Y,Z
 from limbs import inside,gap,pos,rad,rotdiff
 FLOW=WORK/'flow'; HERE=Path(__file__).resolve().parent; MEY=HERE.parent; FPS=30
-SETS=dict(Ochs='',Pflug='',Tag='',Alber='',Zornhut='',Langort='',Wechsel='',Nebenhut='',Nebenhut2='modern',Schrankhut='meyer2',Hangetort='meyer2',Schluessel='meyer2',Einhorn='meyer2',Eisenport='meyer3')
+SETS=dict(Ochs='',Pflug='',Tag='',Alber='',Zornhut='',Langort='',Wechsel='',Nebenhut='',Nebenhut2='modern',Schrankhut='offers',Hangetort='meyer2',Schluessel='meyer2',Einhorn='meyer2',Eisenport='meyer3')
 HIGH=('Tag','Zornhut'); LOW=('Pflug','Alber','Wechsel','Nebenhut','Nebenhut2','Schrankhut','Eisenport')
 np_=lambda x:np.asarray(x,float); T_=lambda x:torch.tensor(np.asarray(x),dtype=D); wrap=lambda a:(a+math.pi)%(2*math.pi)-math.pi
 def drawn(n):
     """the pose as it was made from the picture, turned so that the opponent stands at +X and the middle between the feet is the origin"""
-    s=SETS[n]; k='M3_Eisenport' if n=='Eisenport' else n; p=json.load(open(MEY/(f'sets/{s}/poses.json' if s else 'poses.json')))[k]; sys.path.insert(0,str(MEY)); G=__import__(f'set_{s}' if s else 'guards').G[k]; R=np.diag([-1.,-1,1]) if G['opp']<0 else np.eye(3); mid=(np_(p['anR'])+np_(p['anL']))/2*[1,1,0]; o={}
+    s=SETS[n]; k=dict(Eisenport='M3_Eisenport',Schrankhut='Schrankhut_r').get(n,n); p=json.load(open(MEY/(f'sets/{s}/poses.json' if s else 'poses.json')))[k]; sys.path.insert(0,str(MEY)); G=__import__(f'set_{s}' if s else 'guards').G[k]; R=np.diag([-1.,-1,1]) if G['opp']<0 else np.eye(3); mid=(np_(p['anR'])+np_(p['anL']))/2*[1,1,0]; o={}
     for k in TENSORS: x=np_(p[k]); o[k]=(x if k=='lf' else R@x if x.shape==(3,3) or k[:2] in('en','ft','kp') else R@(x-mid)).tolist()
     o['Rsp']=[(R@np_(x)).tolist() for x in p['Rsp']]; o['Jsp']=[(R@(np_(x)-mid)).tolist() for x in p['Jsp']]; o.update(hR=p['hR'],hL=p['hL'],tau=p['tau'],phi=p['phi'],ov=[0,0]); return o
 # ---- a pose as numbers that can be mixed, and back
@@ -319,6 +320,44 @@ def job(id,wide=0,point=False):
     c,way,m,M,E,f_=min(tries,key=lambda x:x[0])
     if old and (0<len(old['faults_text'])<len(f_) or not old['faults_text'] and (f_ or stray(a,b,M)>stray(a,b,old['men'][0])-5)): return id,old['faults_text'],old['cost'],time.time()-t0,old['way']
     json.dump(dict(key=key,judged=not f_,name=id,way=way,plan=m,cost={k:round(v,1) for k,v in E.items()},tried=[[x[1],round(x[0])] for x in tries],first=first,faults_text=f_,fps=FPS,trim=[0,len(M)-1],men=[M]),open(f,'w')); return id,f_,json.load(open(f))['cost'],time.time()-t0,way
+def detours(a,b,back,mv):
+    """the clean routes a - g - b with one step at most, in the direction asked for; a stroke has to begin as the same stroke"""
+    o=[]; same=lead(stations()[a])==lead(stations()[b])
+    for g in SETS:
+        for x in(f'{a}-{g}',f'{a}-{g}-back'):
+            for y in(f'{g}-{b}',f'{g}-{b}-back'):
+                if x not in mv or y not in mv or kind(a,b) in('cut','rise') and mv[x]['kind']!=kind(a,b) or kind(a,b)=='thrust' and mv[y]['kind']!='thrust': continue
+                st=[z for z in(mv[x]['step'],mv[y]['step']) if z!='none']
+                if len(st)<2 and (same and st in([],['gather']) or not same and st==['back' if back else 'pass']): o.append((mv[x]['length']+mv[y]['length'],g,x,y))
+    return sorted(o)
+def passed(M,G):
+    """how near the sword comes to a guard on its way: degrees of the blade, cm of the hilt from the hips"""
+    return min(((math.degrees(math.acos(np.clip(np_(p['Rs'])[:,2]@np_(G['Rs'])[:,2],-1,1))),100*float(np.linalg.norm(np_(p['cross'])-np_(p['pel'])-np_(G['cross'])+np_(G['pel'])))) for p in M),key=lambda z:z[0]/2+z[1])
+def wound(M):
+    """how many degrees the blade turns in all beyond the straight way between the two guards"""
+    z=np.array([p['Rs'] for p in M],float)[:,:,2]; o=lambda c:np.degrees(np.arccos(np.clip(c,-1,1))); return float(o((z[1:]*z[:-1]).sum(1)).sum()-o(z[0]@z[-1]))
+def melt(id,g,x,y,over):
+    """the route x, y as the page would play it, with this overlap in seconds, is the start for the solver, which smooths it as one move. The hands, elbows and grip are already on a possible way, which no search along one sweep of the sword had found"""
+    import subprocess; t0=time.time(); page=FLOW/'routes.json'; mv=json.load(open(page))['moves']; a,b,*k=id.split('-'); S=stations(); A,B=S[a],S[b]; r=subprocess.run(['node',str(HERE/'guards'/'run.js'),str(page),str(FPS)],input=json.dumps([dict(ids=[x,y],tight={f'{x}>{y}':over})]),capture_output=True,text=True)
+    if r.returncode: raise RuntimeError(r.stderr[-800:])
+    j=json.loads(r.stdout); n=round((mv[x]['length']+mv[y]['length']-over)*FPS)+1; i=round(j['start']*FPS); M=j['men'][0][i:i+n]; t=torch.arange(n)/FPS; shift=np_(mv[x]['shift'])[:2]+np_(mv[y]['shift'])[:2]; P=[pull(p) for p in M]; P[0]=pull(A); e=pull(B)
+    for z in('pel','cross'): e[z]=e[z]+T_([*shift,0])
+    for s in 'RL': e['ball'+s]=e['ball'+s]+T_(shift)
+    P[-1]=e; base={z:torch.stack([T_(p[z]) for p in P]).float() for z in P[0]}; two=[json.load(open(FLOW/f'{z}.json'))['plan'] for z in(x,y)]; late=mv[x]['length']-over; w=int(two[0]['step']=='none' and two[1]['step']!='none'); q=two[w]
+    m={'kind':kind(a,b),'from':a,'to':b,'through':None,'via':g,'step':q['step'],'lead':[lead(A),lead(B)],'T':(n-1)/FPS,'n':n,'foot':[z+w*late for z in q['foot']],'stay':q['stay'],'go':q['go'],'shift':shift.tolist()}
+    if m['kind'] in('cut','rise'): m.update(hit=two[0]['hit'],sweep=two[0]['sweep'])
+    if m['kind']=='thrust': m.update(hit=two[1]['hit']+late,line=two[1]['line']+late)
+    m,M,E=move(a,b,A,B,m,base,t,None); f_=test(dict(name=id,trim=[0,n-1],fps=FPS,men=[M]),deep=9)[0]; f_=f_ or played(id,m,M); line=LINES.get((a,b)); near={z:passed(M,S[z]) for z in {g,line}-{None}}; m['through']=next((z for z in(line,g) if z and near[z][0]<20 and near[z][1]<30),None); m['near']={z:[round(v) for v in x_] for z,x_ in near.items()}
+    return id,len(f_)*1000+sum(E.values())+15*stray(a,b,M)+100*m['T']+.5*wound(M)+(10*max(0,near[line][0]-10) if line and m['kind']!='change' else 0),['via',g,over],m,M,E,f_,time.time()-t0
+def via(P,L):
+    """every named move from its shortest routes, three overlaps each (a stroke must have landed before the overlap begins); the best is kept if it is better than what was there"""
+    from flow_page import moves,pack; S=stations(); mv=moves(); json.dump(dict(fps=FPS,guards={k:dict(data=pack([p,p])) for k,p in S.items()},moves=mv,tight={}),open(FLOW/'routes.json','w')); L=L or [x for x in ids() if x not in mv]; R={x:[] for x in L}
+    for q in as_completed([P.submit(melt,x,*w[1:],o) for x in L for w in detours(*x.split('-')[:2],x.endswith('-back'),mv)[:7] for o in(.3,.5,.7) if kind(*x.split('-')[:2]) not in('cut','rise') or mv[w[2]]['length']-o>=mv[w[2]]['hit']+.1]): r=q.result(); R[r[0]].append(r[1:])
+    for id,W in R.items():
+        if not W: print(f'{id:24s} no clean route'); continue
+        c,way,m,M,E,f_,s=min(W,key=lambda x:x[0]); f=FLOW/f'{id}.json'; old=json.load(open(f)) if f.exists() else None; a,b=id.split('-')[:2]; key=stamp(S[a],S[b]); cost={k:round(v,1) for k,v in E.items()}
+        if not(old and old['key']==key and len(old['faults_text'])<=len(f_)): json.dump(dict(key=key,judged=not f_,name=id,way=way,plan=m,cost=cost,tried=[[x[1],round(x[0])] for x in W],faults_text=f_,fps=FPS,trim=[0,len(M)-1],men=[M]),open(f,'w'))
+        yield id,f_,cost,s,way
 GOOD=500; SIZE=dict(RT)
 def ids():
     S=stations(); return [f'{a}-{b}{x}' for a in SETS for b in SETS if a!=b for x in(('','-back') if kind(a,b)=='change' and lead(S[a])!=lead(S[b]) else ('',))]
@@ -327,8 +366,12 @@ if __name__=='__main__':
     if 'stations' in av:
         with ProcessPoolExecutor(8,mp_context=ctx) as P: N=[x for x in av if x in SETS] or list(SETS); R=list(P.map(ease,N)); old=json.load(open(FLOW/'stations.json')) if len(N)<len(SETS) else {}
         json.dump({**old,**{n:dict(pose=o,moved=mv_,faults=f) for n,o,f,mv_,*_ in R}},open(FLOW/'stations.json','w')); [print(f'{n:11s} {len(f)} faults, read back within {back} mm, moved mm: '+', '.join(f'{k} {v}' for k,v in mv_.items() if v>3)+f'\n     {jt}\n     ways {wy}'+say(f)) for n,o,f,mv_,back,wy,jt in R]
+    show=lambda r:print(f'{r[0]:24s} {r[3]:4.0f}s way {r[4]} {len(r[1])} faults, '+', '.join(f'{k} {v:.0f}' for k,v in r[2].items() if v>=1)+say(r[1]),flush=True)
     WIDE=max([int(x[3:] or 1) for x in av if x[:3]=='fix'],default=0)
     L=ids() if {'all','fix','point'}&{x.rstrip('0123456789') for x in av} else [x for x in av if '-' in x and not x.startswith('-')]
-    if L:
+    if 'via' in av:
+        with ProcessPoolExecutor(int(os.environ.get('POOL',10)),mp_context=ctx) as P:
+            for r in via(P,L): show(r)
+    elif L:
         with ProcessPoolExecutor(min(int(os.environ.get('POOL',10)),len(L)),mp_context=ctx) as P:
-            for r in as_completed([P.submit(job,x,WIDE,'point' in av) for x in L]): id,f,c,s,way=r.result(); print(f'{id:24s} {s:4.0f}s way {way} {len(f)} faults, '+', '.join(f'{k} {v:.0f}' for k,v in c.items() if v>=1)+say(f),flush=True)
+            for r in as_completed([P.submit(job,x,WIDE,'point' in av) for x in L]): show(r.result())

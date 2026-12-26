@@ -1,6 +1,7 @@
 """flow_joins.py : tests every pair of moves that meet in a guard, played the way the page plays them (guards/run.js), with human.py and by the outside judge (verify.py).
-The end of the first move overlaps the beginning of the second by 0.3 s; where a body cannot do that, or where the sword would never reach the guard (NEAR), the overlap is made shorter. Result: work/flow/tight.json (only the pairs that need less than 0.3 s)."""
-import subprocess,verify
+The end of the first move overlaps the beginning of the second by 0.3 s; where a body cannot do that, or where the sword would never reach the guard (NEAR), the overlap is made shorter. Result: work/flow/tight.json (only the pairs that need less than 0.3 s).
+flow_joins.py chains [N]: N random chains of four moves, played as a whole with the overlaps of the page (build the page data first)."""
+import random,subprocess,verify
 from flow import *
 STEPS=(.3,.25,.2,.15,.1,.05,0.); NEAR=(20,9)     # blade within degrees and hilt within cm of the guard, at the moment it is passed
 def play(jobs,fps):
@@ -23,7 +24,18 @@ def settle(ids):
         left=bad
         if not left: break
     return out,first,['>'.join(i) for i in left]
+def whole(L):
+    return [(m['name'],test(dict(name='chain',trim=[0,len(m['men'][0])-1],fps=60,men=m['men']),deep=12)[0] or ['FORCES  '+x for x in verify.faults(verify.one(m['men'][0],60,(),True,[]))]) for m in play([dict(ids=i) for i in L],60)]
+def chains(N):
+    random.seed(7); m=json.load(open(FLOW/'page.json'))['moves']; L=[]
+    while len(L)<N:
+        w=[random.choice(list(m))]
+        while len(w)<4: w.append(random.choice([k for k in m if m[k]['from']==m[w[-1]]['to']]))
+        L.append(w)
+    with ProcessPoolExecutor(10,mp_context=mp.get_context('spawn')) as P: R=[x for y in P.map(whole,[L[i:i+5] for i in range(0,N,5)]) for x in y]
+    print(sum(not f for _,f in R),'of',N,'chains without a fault',len({x for w in L for x in w}),'different moves in them'); [print('  ',n,f[:2]) for n,f in R if f]
 if __name__=='__main__':
+    if sys.argv[1:2]==['chains']: chains(int(sys.argv[2]) if len(sys.argv)>2 else 150); sys.exit()
     m=json.load(open(FLOW/'page.json'))['moves']; L=[[a,b] for a in m for b in m if m[a]['to']==m[b]['from']]; av=sys.argv[1:]
     if av: L=[x for x in L if any(a in '>'.join(x) for a in av)]
     parts=[L[i:i+12] for i in range(0,len(L),12)]; tight={}; first={}; no=[]
