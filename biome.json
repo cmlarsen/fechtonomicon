@@ -18,7 +18,8 @@
       "!**/coverage",
       "!**/oscar",
       "!**/*.jsbundle",
-      "!**/.metro-health-check*"
+      "!**/.metro-health-check*",
+      "!**/assets/figure"
     ]
   },
   "formatter": {

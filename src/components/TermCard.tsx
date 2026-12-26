@@ -7,6 +7,7 @@ import { rgba } from '../utils/colorUtils';
 import { LinkedText } from './LinkedText';
 import { Pager } from './Pager';
 import { SectionDivider } from './SectionDivider';
+import { TermFigure } from './TermFigure';
 import { VideoSection } from './VideoEmbed';
 
 interface TermCardProps {
@@ -57,6 +58,7 @@ export const TermCard = memo<TermCardProps>(
           bounces={true}
         >
           <View style={styles.content}>
+            <TermFigure card={card} />
             <View style={styles.header}>
               <View style={styles.titleContainer}>
                 <Text selectable style={styles.originalTerm}>
