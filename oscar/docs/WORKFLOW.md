@@ -1,7 +1,7 @@
 # Workflow
 
 Run everything from `oscar/meyer/`. `PY=../.venv/bin/python`, `BL=/Applications/Blender.app/Contents/MacOS/Blender`
-(5.3.1 was used). The shell is zsh: an unquoted `$VAR` is not split into words, and there is no `timeout` command.
+(5.1.2 on 25 December 2026, 5.3.1 before). The shell is zsh: an unquoted `$VAR` is not split into words, and there is no `timeout` command.
 
     picture -> landmarks + constraints -> solve.py -> (solvepairs.py) -> build.py -> look, judge, fix -> make_qa.py -> user's notes
 

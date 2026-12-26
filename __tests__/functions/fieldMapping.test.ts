@@ -1,4 +1,4 @@
-import { resolveFieldKey, updateCardField } from '../../netlify/lib/fieldMapping';
+import { getCardField, resolveFieldKey, updateCardField } from '../../netlify/lib/fieldMapping';
 
 describe('fieldMapping', () => {
   describe('resolveFieldKey', () => {
@@ -75,6 +75,48 @@ describe('fieldMapping', () => {
       expect(() => updateCardField(makeData(), 'does.not.exist', 'Description', 'x')).toThrow(
         /not found/
       );
+    });
+  });
+
+  describe('interpretations', () => {
+    const id = 'meyer1570.long.pflug';
+    const makeData = () => ({
+      records: [
+        {
+          id,
+          briefDescription: 'Main.',
+          interpretations: [
+            { id: 'older', briefDescription: 'Older.' },
+            { id: 'modern', briefDescription: 'Modern.' },
+          ],
+        },
+      ],
+    });
+
+    it('updates only the chosen interpretation', () => {
+      const data = makeData();
+      const result = updateCardField(data, id, 'Description', 'Fixed.', 'modern');
+      expect(result.records[0]).toEqual({
+        id,
+        briefDescription: 'Main.',
+        interpretations: [
+          { id: 'older', briefDescription: 'Older.' },
+          { id: 'modern', briefDescription: 'Fixed.' },
+        ],
+      });
+      expect(data).toEqual(makeData());
+    });
+
+    it('throws for an unknown interpretation', () => {
+      expect(() => updateCardField(makeData(), id, 'Description', 'x', 'nope')).toThrow(
+        /Interpretation nope not found/
+      );
+    });
+
+    it('reads the current text of a card or an interpretation', () => {
+      expect(getCardField(makeData(), id, 'Description')).toBe('Main.');
+      expect(getCardField(makeData(), id, 'Description', 'older')).toBe('Older.');
+      expect(getCardField(makeData(), id, 'Application')).toBeUndefined();
     });
   });
 });
