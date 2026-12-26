@@ -37,7 +37,7 @@ Run from `oscar/meyer/motion/` with `../../.venv/bin/python -W ignore`. The syst
 | Source video, a screen recording of about 40 minutes, 9.1 GB | the user's Desktop, a file of that size and length (not compared with the clips) | only from the user. Third-party footage: never in git, never on a page |
 | 211 clips, 1.5 GB | `~/Desktop/Meyer Class clips` | section 3, from the video |
 | Tracks, fits, simulations | `~/Library/Caches/oscar-motion/work/NAME/` | section 4, from clip and spec |
-| The 255 solved moves, stations, joins | `~/Library/Caches/oscar-motion/work/flow/` | **`flow_store.py restore`, 4 seconds**, from `motion/solved/flow.jsonl`, which is in git; or section 5, hours of computing |
+| The 462 solved moves (255 of the drawn side, 207 with the other side), stations, joins | `~/Library/Caches/oscar-motion/work/flow/` | **`flow_store.py restore`, 4 seconds**, from `motion/solved/flow.jsonl`, which is in git; or section 5, hours of computing |
 | Films, models, pages | `~/Desktop/Oscar motions` | `export.sh`, `page.sh`, `guards/page.sh` |
 | Plates and scans | nowhere on this machine as of 25 December 2026, except `meyer/refs/1.jpg` | links in the two `research/CATALOGUE.md` |
 
@@ -96,6 +96,8 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
     $P flow_store.py save                        # when all is well: into git with it
 
 - Expected: 255 of 255 moves, 0 joins with a fault, 150 of 150 chains, about 75 of 80 in `flow_live.py`. In the end 243 moves were solved directly and 12 by `via`.
+- **A work folder from before 26 December 2026** holds the 255 moves with the old stamp, because `flow.py` now knows the other side. Move the folder away and run `flow_store.py restore`, or give the moves the new stamp with `restamp.py`.
+- The other side (`GUARD_other`): `other_side.py`, `lefty.py`, `still.py other`, `flow.py stations NAME_other ...`, then `flow.py fix3` and `via` as above. Changes between the two sides need legs that `ids()` does not list, so name them: `flow.py Pflug-Ochs_other`. Expected: 149 of 156, and 26 of 26 between a guard and its twin (`motion/ENGINE.md`, findings 44 to 49).
 - A run can be stopped and started again: finished moves are kept as long as solver text and guards are the same.
 - `fix` and `point` always look at all moves, also when you name some. `flow.py A-B` solves one, `flow.py via A-B` one from routes.
 - `POOL=5` limits the processes. Look at `uptime` first: other sessions work on this machine.

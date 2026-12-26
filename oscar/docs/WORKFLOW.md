@@ -65,7 +65,7 @@ Then make the body possible and check it:
 
 `_other` means the side that Meyer did not draw. Do not read it as "left": his drawn Wechsel is already the left one. A mirror image of a right-handed man is a left-handed man, so `other_side.py` mirrors only the body and then searches the arms again with the right hand at the cross, from 50 starts each. Where the mirrored sword does not fit the text, give its place in `PLACE` in `set_other.py`: `cross`, `way` (where the blade points) and `edge` as (towards the opponent, to his left, up), in metres from the hips. Compare the result with what the text says about foot, hilt, point and edge.
 
-Fields for this in `solve.py`: `clear` keeps forearms and hands off the chest, `elow` keeps an elbow so far below the shoulder, `level` keeps the shoulders level within so many metres.
+Fields for this in `solve.py`: `clear` keeps forearms and hands off the chest, `elow` keeps an elbow so far below the shoulder, `level` keeps the shoulders level within so many metres, `sight` keeps the upper arms so far away from the line from the head to the opponent, `ext` is how far an arm or leg may stretch (1 = straight; .94 leaves about 40 degrees at the elbow).
 
 ## 6. Build fast and look
     $BL -b --factory-startup -P build.py -- set:NAME fast hands [POSE ...]

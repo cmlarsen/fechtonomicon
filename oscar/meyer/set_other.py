@@ -29,7 +29,7 @@ PLACE=dict(
  Zornhut_other=dict(cross=(-.36,.13,1.25),way=(-.50,-.70,-.50),edge=(-.30,-.40,.86)),
  Tag_other=dict(cross=(-.10,-.06,1.68),way=(-.90,.02,.42),edge=(.42,.0,.90),pull=40),
  Schrankhut_other=dict(cross=(.55,.30,.74),way=(.66,.50,-.56),edge=(-.35,-.10,-.93)),
- Hangetort_other=dict(cross=(.55,-.20,1.42),way=(.78,.26,-.57),edge=(.55,-.15,.8)),
+ Hangetort_other=dict(cross=(.46,-.14,1.42),way=(.78,.26,-.57),edge=(.55,-.15,.8)),
 )
 def world(n,v): s=np.sign(G[n]['opp']); return [v[0]*s,v[1]*s,v[2]]
 for n,o in PLACE.items():
@@ -43,5 +43,7 @@ R(G,'Tag_other',yaw=(-60,-70),sight=.15)
 R(G,'Ochs_other',yaw=(-40,-45),front=.05)
 R(G,'Zornhut_other',behind=None,front=-.1,clear=.005)
 R(G,'Wechsel_other',front=.02,ew=26,tw=5,clear=.012,elow=dict(L=.10),level=.14)
+R(G,'Hangetort_other',ext=.94)
+R(G,'Nebenhut_other',ext=.95)
 R(G,'Schrankhut_other',front=.05,elow=dict(L=.06,R=.06),clear=.01)
 R(G,'Nebenhut2_other',elow=dict(L=.16),clear=.005,level=.06)
