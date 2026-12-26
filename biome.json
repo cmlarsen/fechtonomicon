@@ -19,6 +19,7 @@
       "!**/oscar",
       "!**/*.jsbundle",
       "!**/.metro-health-check*",
+      "!research",
       "!**/assets/figure"
     ]
   },

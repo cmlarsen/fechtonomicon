@@ -11,6 +11,7 @@ interface LinkedTextProps {
   style?: TextStyle;
   card?: Term;
   fieldName?: string;
+  interpretationId?: string;
   disableEdit?: boolean;
   ignoreWords?: string[];
 }
@@ -22,6 +23,7 @@ export const LinkedText: React.FC<LinkedTextProps> = ({
   style,
   card,
   fieldName,
+  interpretationId,
   disableEdit = false,
   ignoreWords = [],
 }) => {
@@ -29,7 +31,7 @@ export const LinkedText: React.FC<LinkedTextProps> = ({
 
   const handleEdit = () => {
     if (!card || !fieldName || disableEdit) return;
-    openModal(card, fieldName, text);
+    openModal(card, fieldName, text, interpretationId);
   };
   const termMap = useMemo(() => {
     const map = new Map<string, string>();

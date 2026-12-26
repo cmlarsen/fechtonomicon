@@ -37,15 +37,53 @@ export const resolveFieldKey = (fieldName: string): string | null => {
   return FIELD_KEY_BY_NAME.get(fieldName) ?? null;
 };
 
+const findInterpretationIndex = (
+  record: Record<string, unknown>,
+  interpretationId: string
+): number => {
+  const { interpretations } = record;
+  const index = Array.isArray(interpretations)
+    ? interpretations.findIndex((item) => item.id === interpretationId)
+    : -1;
+  if (index === -1) {
+    throw new Error(`Interpretation ${interpretationId} not found on card ${record.id}`);
+  }
+  return index;
+};
+
 /**
- * Returns a copy of `data` with the target card's canonical field updated.
- * Throws when the field name is unknown or the card cannot be found.
+ * Returns the text currently stored for a field, or undefined when the card has
+ * none. Pass `interpretationId` to read one of the card's alternative readings.
+ */
+export const getCardField = (
+  data: { records: Array<Record<string, unknown>> },
+  cardId: string,
+  fieldName: string,
+  interpretationId?: string
+): unknown => {
+  const record = data.records.find(({ id }) => id === cardId);
+  const fieldKey = resolveFieldKey(fieldName);
+  if (!record || !fieldKey) {
+    return undefined;
+  }
+  if (!interpretationId) {
+    return record[fieldKey];
+  }
+  const index = findInterpretationIndex(record, interpretationId);
+  return (record.interpretations as Array<Record<string, unknown>>)[index][fieldKey];
+};
+
+/**
+ * Returns a copy of `data` with the target card's canonical field updated, or
+ * the field of one of its alternative readings when `interpretationId` is given.
+ * Throws when the field name is unknown or the target cannot be found.
  */
 export const updateCardField = (
   data: { records: Array<Record<string, unknown>> },
   cardId: string,
   fieldName: string,
-  newValue: string
+  newValue: string,
+  interpretationId?: string
 ): { records: Array<Record<string, unknown>> } => {
   const fieldKey = resolveFieldKey(fieldName);
   if (!fieldKey) {
@@ -57,11 +95,16 @@ export const updateCardField = (
     throw new Error(`Card with ID ${cardId} not found`);
   }
 
+  const record = data.records[cardIndex];
   const updatedRecords = [...data.records];
-  updatedRecords[cardIndex] = {
-    ...updatedRecords[cardIndex],
-    [fieldKey]: newValue,
-  };
+  if (interpretationId) {
+    const index = findInterpretationIndex(record, interpretationId);
+    const interpretations = [...(record.interpretations as Array<Record<string, unknown>>)];
+    interpretations[index] = { ...interpretations[index], [fieldKey]: newValue };
+    updatedRecords[cardIndex] = { ...record, interpretations };
+  } else {
+    updatedRecords[cardIndex] = { ...record, [fieldKey]: newValue };
+  }
 
   return {
     ...data,
