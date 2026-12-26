@@ -157,6 +157,8 @@ func stretch(limb: Array, goal: Transform3D) -> void:
 	skeleton.set_bone_global_pose(limb[0], top)
 	skeleton.set_bone_global_pose(limb[1], mid)
 	skeleton.set_bone_global_pose(limb[2], Transform3D(goal.basis, tip))
+	for bone: int in limb:
+		skeleton.set_bone_pose_scale(bone, Vector3.ONE)
 
 func bone_turn(q: PackedFloat32Array, k: int) -> Quaternion:
 	return Quaternion(q[k], q[k + 1], q[k + 2], q[k + 3]).normalized()
