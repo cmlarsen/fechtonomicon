@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Oscar pose review</title>
+<meta name="claude:search" content="A review sheet for a poseable lay figure with a longsword, set in guards and plays from Joachim Meyer and Fiore dei Liberi. Each row shows the historical picture beside the 3D render, with other views, a 3D view to turn, known doubts, a verdict and a notes box that saves as you type. Notes can be copied or downloaded. Also: pose QA, side-by-side comparison, HEMA guard checklist.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a1a);--ink:light-dark(#122020,#eaf1ef);--dim:light-dark(#4d5f5e,#9fb3b0);--band:light-dark(#0e4a49,#0a3534);--gold:#f3bd1d;--line:light-dark(#cfd9d7,#25403e);--soft:light-dark(#eef4f2,#132827);--pic:#d9cfbb;--bad:light-dark(#b3261e,#ff8a7d);--ok:light-dark(#1b6b4a,#79d6a8);--fix:light-dark(#8a5a00,#f3bd1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding:0 16px}
+header{background:var(--band);color:#fff}
+header .w{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:28px;align-items:center;padding-block:26px}
+h1{font:600 clamp(38px,6vw,56px)/1 "Grenze Gotisch",serif;margin:0 0 12px}
+header p{margin:0 0 10px;max-width:56ch}
+header .duo{display:grid;grid-template-columns:1fr 1fr;gap:6px}header img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--pic)}
+nav{position:sticky;top:0;z-index:5;background:var(--gold);color:#122020}
+nav .w{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-block:8px}
+nav b{margin-right:auto}
+button,select,textarea{font:inherit;font-size:16px;color:inherit}
+button,select{min-height:44px;padding:0 14px;border:1.5px solid currentColor;background:transparent;border-radius:4px;cursor:pointer}
+nav select{background:#fff;color:#122020}nav .go{background:#0e4a49;color:#fff;border-color:#0e4a49;font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}nav :focus-visible{outline-color:#0e4a49}
+h2{font:600 36px/1.05 "Grenze Gotisch",serif;margin:44px 0 4px}h2+p{margin:0 0 6px;color:var(--dim);max-width:70ch}
+article{border-top:3px solid var(--ink);margin-top:22px;padding:12px 0 22px}
+h3{font-size:25px;line-height:1.15;margin:0;font-weight:800}h3 span{font-weight:400;color:var(--dim);font-size:19px}
+.meta{margin:2px 0 10px;color:var(--dim)}.meta a{color:inherit}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+figure{margin:0}figure>button{display:block;width:100%;padding:0;border:0;border-radius:0;background:var(--pic)}
+figure img{width:100%;height:clamp(230px,40vw,500px);object-fit:contain;display:block}
+figcaption{font-size:15px;color:var(--dim);padding-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:50px}
+.v button{min-height:44px;padding:0 11px;font-size:15px;border-color:var(--line);color:var(--ink)}.v button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 26px;margin-top:8px}.txt p{margin:0 0 8px;max-width:66ch}
+.txt q{font-style:italic}
+.old{border-left:4px solid var(--gold);padding:4px 12px;white-space:pre-line;overflow-wrap:anywhere}.chg{border:1.5px solid var(--ok);padding:10px 12px}.key{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0;list-style:none;margin:12px 0 0}.key i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px}.doubt{background:var(--soft);padding:10px 12px}
+fieldset{border:0;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:700;padding:0 0 4px}
+label.r{display:inline-flex;align-items:center;min-height:44px;border:1.5px solid var(--line);border-radius:4px;padding:0 14px;cursor:pointer}
+label.r input{accent-color:var(--band);width:18px;height:18px;margin:0 8px 0 0}
+label.r:has(:checked){border-color:var(--ink);font-weight:700}
+textarea{width:100%;min-height:96px;padding:10px;border:1.5px solid var(--dim);border-radius:4px;background:var(--bg);resize:vertical;display:block}
+.st{font-size:15px;color:var(--dim);min-height:24px}
+.stage{position:relative;background:var(--pic);height:clamp(300px,40vw,500px);touch-action:none}.stage canvas{display:block;width:100%;height:100%;cursor:grab}.stage canvas:active{cursor:grabbing}
+.stage p{position:absolute;left:10px;right:10px;bottom:6px;margin:0;font-size:15px;color:#3a2f1c;pointer-events:none}.stage div{position:absolute;top:8px;left:8px;display:flex;flex-wrap:wrap;gap:6px}.stage div button{min-height:44px;padding:0 11px;font-size:15px;background:#fffc;color:#122020;border-color:#0003}.stage div button[aria-pressed=true]{background:#122020;color:#fff}.stage .eye{top:auto;bottom:34px}.stage .eye[hidden]{display:none}
+figure>button[hidden]{display:none}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;margin:0;padding:0;background:#0c1a1a;color:#fff;overflow:auto}dialog img{display:block;margin:auto;max-width:100%;max-height:calc(100dvh - 60px)}dialog.big img{max-width:none;max-height:none}
+dialog div{position:sticky;top:0;left:0;display:flex;gap:8px;padding:8px;background:#0c1a1a;align-items:center}dialog button{color:#fff}dialog span{margin-right:auto}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:520px;background:#122020;color:#fff;padding:12px 16px;border-radius:4px;z-index:9}#msg:empty{display:none}
+#out{width:100%;height:45vh;margin-top:12px}
+footer{background:var(--band);color:#fff;margin-top:40px}footer .w{padding-block:26px}footer li{margin-bottom:6px;max-width:80ch}footer h2{margin-top:0}
+@media(max-width:720px){header .w{grid-template-columns:1fr}.txt{grid-template-columns:1fr}nav b{width:100%;font-size:15px}nav .w{gap:4px 6px;padding-block:6px}nav select{flex:1 1 0;padding:0 6px}nav button{padding:0 10px}}
+@media(max-width:520px){.pics{grid-template-columns:1fr}figure img{height:auto;max-height:78vw}figcaption{min-height:0}}
+</style></head><body>
+<header><div class="w"><div><h1>Oscar pose review</h1>
+<p><strong id="count"></strong> Each has the historical picture on the left and Oscar on the right, from the same side.</p>
+<p><strong>Second round.</strong> Verdicts start empty; what you wrote the first time is shown beside each pose. Mark each one and write what is wrong. Notes save as you type. When you are done, tell Claude to read your notes, or use Copy notes and paste them into the chat.</p>
+<ul class="key"><li><i style="background:#2aa343"></i>right hand and foot</li><li><i style="background:#3f7be0"></i>left hand and foot</li><li><i style="background:#e02020;border-radius:2px;height:4px;vertical-align:4px"></i>true edge</li><li><i style="background:#2a1c14;outline:1px solid #fff8"></i>front of the face</li></ul>
+<p>Press <strong>3D</strong> under a render to turn the figure yourself. <strong>Eyes</strong> in the 3D view shows the guard as the fencer sees it; drag to look around.</p></div>
+<div class="duo"><img src="HERO_S" alt="Source picture"><img src="HERO_R" alt="Render of the same pose"></div></div></header>
+<nav><div class="w"><b id="prog" aria-live="polite"></b>
+<select id="sec" aria-label="Go to section"></select>
+<select id="flt" aria-label="Show"><option value="all">Show all</option><option value="open">Not reviewed yet</option><option value="noted">With notes or fixes</option></select>
+<button id="dl" hidden>Download</button><button id="cp" class="go">Copy notes</button></div></nav>
+<main class="w" id="main"></main>
+<footer><div class="w"><h2>Left out, and why</h2><ul id="left"></ul></div></footer>
+<dialog id="zoom"><div><span id="zt"></span><button id="zs">Full size</button><button id="zc">Close</button></div><img id="zi" alt=""></dialog>
+<div id="msg" role="status"></div>
+<script type="application/json" id="data">DATA</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const V=[['good','Good'],['fix','Small fix'],['wrong','Wrong'],['drop','Leave out']],LBL=Object.fromEntries(V);
+const all=D.groups.flatMap(g=>g.items),S={},KEY='oscar-qa-2',NOTES='qa2',EARLIER='qa';let db=null,ready=false;
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in o)S[k]=o[k]}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+$('count').textContent=D.headline;
+$('main').innerHTML=D.groups.map((g,i)=>`<section id="s${i}"><h2>${E(g.name)}</h2><p>${E(g.intro)}</p>${g.items.map(p=>`<article id="p-${p.id}" data-id="${p.id}"><h3>${E(p.name)} <span>${E(p.en)}</span></h3><p class="meta">${p.link?`<a href="${E(p.link)}" target="_blank" rel="noopener">${E(p.source)}</a>`:E(p.source)}</p>
+<div class="pics"><figure><button data-z aria-label="Enlarge source"><img loading="lazy" src="${p.src}" alt="${E(p.name)}, source picture"></button><figcaption>Source</figcaption></figure>
+<figure><button data-z aria-label="Enlarge render"><img loading="lazy" src="${p.views[0][1]}" alt="${E(p.name)}, Oscar"></button><figcaption class="v">${p.views.map((v,j)=>`<button data-v="${v[1]}" aria-pressed="${!j}">${E(v[0])}</button>`).join('')}${p.three?`<button data-3d="${p.id}" aria-pressed="false">3D</button>`:''}</figcaption></figure></div>
+<div class="txt"><div><p class="old" id="o-${p.id}" hidden></p>${p.chg?`<p class="chg"><strong>Changed:</strong> ${E(p.chg)}</p>`:''}<p>${E(p.text)}</p>${p.quote?`<p><q lang="${p.lang}">${E(p.quote)}</q></p>`:''}${p.doubt?`<p class="doubt"><strong>My doubts:</strong> ${E(p.doubt)}</p>`:''}</div>
+<div><fieldset><legend>Your verdict</legend>${V.map(v=>`<label class="r"><input type="radio" name="v-${p.id}" value="${v[0]}">${v[1]}</label>`).join('')}</fieldset><label for="n-${p.id}"><strong>Notes</strong></label><textarea id="n-${p.id}" placeholder="What should change?"></textarea><div class="st" id="t-${p.id}"></div></div></div></article>`).join('')}</section>`).join('');
+$('left').innerHTML=D.left.map(x=>`<li>${E(x)}</li>`).join('');
+$('sec').innerHTML='<option value="">Go to section</option>'+D.groups.map((g,i)=>`<option value="s${i}">${E(g.name)}</option>`).join('');
+$('sec').onchange=e=>{const s=e.target.value;if(s)$(s).scrollIntoView();e.target.value=''};
+const has=s=>s&&(s.verdict||(s.note||'').trim());
+const early=(id,s)=>{const o=$('o-'+id),n=(s.note||'').trim(),l=LBL[s.verdict];if(!o||!has(s))return;o.innerHTML=`<strong>Your earlier ${n?'note':'verdict'}${n&&l?' ('+E(l)+')':''}:</strong> ${E(n||l)}`;o.hidden=false};
+const prog=()=>{$('prog').textContent=all.filter(p=>has(S[p.id])).length+' of '+all.length+' reviewed'};
+const paint=id=>{const s=S[id]||{},t=$('n-'+id);if(document.activeElement!==t&&t.value!==(s.note||''))t.value=s.note||'';document.querySelectorAll(`[name="v-${id}"]`).forEach(r=>r.checked=r.value===s.verdict)};
+const filt=()=>{const f=$('flt').value;document.querySelectorAll('article').forEach(a=>{const s=S[a.dataset.id];a.hidden=f==='open'?!!has(s):f==='noted'?!(s&&((s.note||'').trim()||(s.verdict&&s.verdict!=='good'))):false})};
+$('flt').onchange=filt;
+const tm={},busy={},st=(id,m)=>$('t-'+id).textContent=m;
+async function push(id){if(!db||!ready)return;if(busy[id]){busy[id]=2;return}busy[id]=1;const sent=JSON.stringify(S[id]);
+ try{await db.doc(NOTES+'/'+id).set(JSON.parse(sent));if(JSON.stringify(S[id])===sent){S[id].saved=1;keep();st(id,'Saved')}}catch(e){st(id,'Kept in this browser only. Use Copy notes to be safe.')}
+ const again=busy[id]===2;busy[id]=0;if(again)push(id)}
+function change(id,f){S[id]={verdict:'',note:'',...S[id],...f,at:new Date().toISOString()};delete S[id].saved;keep();prog();st(id,db&&ready?'Saving…':'Kept in this browser');clearTimeout(tm[id]);tm[id]=setTimeout(()=>push(id),700)}
+$('main').addEventListener('input',e=>{const a=e.target.closest('article');if(!a)return;const id=a.dataset.id;if(e.target.matches('textarea'))change(id,{note:e.target.value});else if(e.target.type==='radio')change(id,{verdict:e.target.value})});
+// the four extra views of a pose travel in one file, views/<pose>.json; opened from disk the single pictures are used
+const packs={};async function show(img,src){img.dataset.want=src;const m=src.match(/^img\/(.+)_([lrkh])\.jpg$/);let u=src;
+ if(m){try{const P=await(packs[m[1]]??=fetch('views/'+m[1]+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}));u=P[m[2]]||src}catch{delete packs[m[1]]}}
+ if(img.dataset.want===src)img.src=u}
+$('main').addEventListener('click',e=>{const v=e.target.closest('[data-v]'),z=e.target.closest('[data-z]');
+ const t3=e.target.closest('[data-3d]');if(t3){open3(t3);return}
+ if(v){const f=v.closest('figure');if(stage&&f.contains(stage))close3();show(f.querySelector('img'),v.dataset.v);f.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b===v))}
+ if(z){const i=z.querySelector('img');$('zi').src=i.src;$('zi').alt=$('zt').textContent=i.alt;$('zoom').className='';$('zoom').showModal()}});
+$('zc').onclick=()=>$('zoom').close();$('zs').onclick=()=>$('zoom').classList.toggle('big');
+// 3D: one shared light mesh (3d/model.json) and, per pose, only where its points are (3d/<pose>.json). One canvas, moved to the pose that is open.
+let stage=null,R3=null;const bytes=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)}),get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+const TINT=[[.80,.65,.48],[.23,.17,.13],[.66,.67,.70],[.20,.20,.22],[.33,.15,.10],[.90,.04,.04],[.12,.58,.20],[.12,.34,.85]],TINTB=[[.43,.53,.65],...TINT.slice(1)];
+async function setup3(){await js('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');await js('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
+ const T=THREE,m=await get('3d/model.json'),r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));const s=new T.Scene(),c=new T.PerspectiveCamera(28,1,.05,40),o=new T.OrbitControls(c,r.domElement);
+ s.add(new T.HemisphereLight(0xffffff,0x9a8a70,.75));const k=new T.DirectionalLight(0xffffff,.6);k.position.set(-2,4,3);s.add(k);const g=new T.GridHelper(6,24,0x8d7f64,0xb9ad95);s.add(g);
+ // only through the eyes: a floor with a horizon, and a soft light from the viewer
+ const fl=new T.Mesh(new T.CircleGeometry(30,64).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xc4b592})),lp=new T.PointLight(0xffffff,.2);fl.position.y=-.004;fl.visible=lp.visible=false;s.add(fl);c.add(lp);s.add(c);
+ const K=bytes(m.k,Uint8Array),F=bytes(m.f,Uint8Array),col=P=>{const a=new Float32Array(m.n*3);for(let i=0;i<m.n;i++){const d=K[i]?1:1-.80*F[i]/255;for(let j=0;j<3;j++)a[i*3+j]=P[K[i]][j]*d}return new T.BufferAttribute(a,3)};
+ const ix=new T.BufferAttribute(bytes(m.i,Uint16Array),1),mt=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),men=[col(TINT),col(TINTB)].map(q=>{const G=new T.BufferGeometry();G.setIndex(ix);G.setAttribute('color',q);const M=new T.Mesh(G,mt);s.add(M);return M});
+ // the same triangles without the head, for looking out of it: every part joined to the dark face
+ const I0=ix.array,up=Int32Array.from({length:m.n},(_,i)=>i),root=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i};for(let i=0;i<I0.length;i+=3){up[root(I0[i+1])]=root(I0[i]);up[root(I0[i+2])]=root(I0[i])}
+ const hd=new Set();for(let i=0;i<m.n;i++)if(F[i])hd.add(root(i));const keep3=[];for(let i=0;i<I0.length;i+=3)if(!hd.has(root(I0[i])))keep3.push(I0[i],I0[i+1],I0[i+2]);const noHead=new T.BufferAttribute(new Uint16Array(keep3),1);
+ const grip=[];for(let i=0;i<m.n;i++)if(K[i]===4)grip.push(i);
+ // look(): the camera sits in the eyes. Drag turns the head and eyes; the neck carries 60% of the turn, so the eye point moves as it would.
+ const q4=(y,p)=>new T.Quaternion().setFromEuler(new T.Euler(p,y,0,'YXZ')),L={on:false,yaw:0,pitch:0,ptr:new Map()};
+ const aim=()=>{L.yaw=Math.max(L.y0-2.1,Math.min(L.y0+2.1,L.yaw));L.pitch=Math.max(-1.5,Math.min(1.4,L.pitch));const a=q4(L.yaw,L.pitch),d=new T.Quaternion().slerp(a.clone().multiply(q4(L.y0,L.p0).invert()),.6);c.quaternion.copy(a);c.position.copy(L.off).applyQuaternion(d).add(L.neck);draw()};
+ const lens=(f,n)=>{c.fov=f;c.near=n;c.updateProjectionMatrix()},ang=v=>[Math.atan2(-v.x,-v.z),Math.atan2(v.y,Math.hypot(v.x,v.z))];
+ const look={start(i,E){const v=a=>new T.Vector3(a[0],a[2],-a[1]);L.on=fl.visible=lp.visible=true;o.enabled=false;men.forEach((M,j)=>M.geometry.setIndex(j===i?noHead:ix));L.neck=v(E[0]);L.eye=v(E[1]);L.off=L.eye.clone().sub(L.neck);[L.y0,L.p0]=ang(v(E[2]));L.man=i;lens(78,.012);look.ahead()},
+  ahead(){L.yaw=L.y0;L.pitch=L.p0;aim()},hands(){const P=men[L.man].geometry.attributes.position,t=new T.Vector3(),w=new T.Vector3();for(const i of grip)t.add(w.fromBufferAttribute(P,i));t.divideScalar(grip.length);for(let n=0;n<6;n++){const[y,p]=ang(w.copy(t).sub(c.position));L.yaw=L.y0+Math.atan2(Math.sin(y-L.y0),Math.cos(y-L.y0));L.pitch=p;aim()}},
+  stop(){if(!L.on)return;L.on=fl.visible=lp.visible=false;L.ptr.clear();o.enabled=true;men.forEach(M=>M.geometry.setIndex(ix));lens(28,.05)}};
+ const el=r.domElement,zoom=k=>{lens(Math.max(25,Math.min(100,c.fov*k)),.012);draw()};el.tabIndex=0;el.setAttribute('aria-label','3D view. Through the eyes, the arrow keys look around.');
+ el.addEventListener('pointerdown',e=>{if(!L.on)return;L.ptr.set(e.pointerId,[e.clientX,e.clientY]);try{el.setPointerCapture(e.pointerId)}catch{}});
+ el.addEventListener('pointermove',e=>{const a=L.ptr.get(e.pointerId);if(!L.on||!a)return;const b=[e.clientX,e.clientY];if(L.ptr.size===1){const k=c.fov*Math.PI/180/el.clientHeight;L.yaw+=(b[0]-a[0])*k;L.pitch+=(b[1]-a[1])*k;aim()}else{const z=[...L.ptr].find(x=>x[0]!==e.pointerId)[1],d=p=>Math.hypot(p[0]-z[0],p[1]-z[1]);zoom(Math.max(1,d(a))/Math.max(1,d(b)))}L.ptr.set(e.pointerId,b)});
+ for(const n of['pointerup','pointercancel'])el.addEventListener(n,e=>L.ptr.delete(e.pointerId));el.addEventListener('wheel',e=>{if(L.on){e.preventDefault();zoom(Math.exp(e.deltaY*.0012))}},{passive:false});
+ el.addEventListener('keydown',e=>{const k={ArrowLeft:[.08,0],ArrowRight:[-.08,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(!L.on||!k)return;e.preventDefault();L.yaw+=k[0];L.pitch+=k[1];aim()});
+ const draw=()=>r.render(s,c);o.addEventListener('change',draw);const ro=new ResizeObserver(()=>{const e=stage;if(!e||!e.clientWidth)return;r.setSize(e.clientWidth,e.clientHeight,false);c.aspect=e.clientWidth/e.clientHeight;c.updateProjectionMatrix();draw()});return{T,r,c,o,men,draw,ro,look,n:m.n}}
+function close3(){if(!stage)return;const f=stage.closest('figure');stage.remove();stage=null;f.querySelector('[data-z]').hidden=false;f.querySelector('[data-3d]').setAttribute('aria-pressed','false')}
+let last3='Whole';async function open3(b){const id=b.dataset['3d'],f=b.closest('figure');if(stage&&f.contains(stage))return;close3();const e=stage=document.createElement('div');e.className='stage';e.innerHTML='<p role="status">Loading the 3D view…</p>';f.querySelector('[data-z]').hidden=true;f.prepend(e);f.querySelectorAll('.v button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ try{R3??=setup3();const[q,p]=await Promise.all([R3,get('3d/'+id+'.json')]);if(stage!==e)return;const{T,c,o}=q,box=new T.Box3();
+  q.men.forEach((M,i)=>{M.visible=!!p.men[i];if(!p.men[i])return;const a=bytes(p.men[i],Int16Array),v=new Float32Array(a.length);for(let j=0;j<a.length;j+=3){v[j]=a[j]/1e4;v[j+1]=a[j+2]/1e4;v[j+2]=-a[j+1]/1e4}M.geometry.setAttribute('position',new T.BufferAttribute(v,3));M.geometry.computeVertexNormals();M.geometry.computeBoundingBox();M.geometry.computeBoundingSphere();box.union(M.geometry.boundingBox)});
+  const mid=box.getCenter(new T.Vector3()),S3=box.getSize(new T.Vector3()),h=new T.Vector3(p.hilt[0],p.hilt[2],-p.hilt[1]);e.prepend(q.r.domElement);q.ro.disconnect();q.ro.observe(e);
+  const go=(t,d,x,y,z)=>{q.look.stop();o.target.copy(t);c.position.copy(t).add(new T.Vector3(x,y,z).normalize().multiplyScalar(d));o.update();q.draw()},all3=()=>{const as=e.clientWidth/e.clientHeight,tn=Math.tan(14*Math.PI/180);return Math.max(S3.y/2/tn,S3.x/2/tn/as)*1.12+S3.z/2};
+  q.look.stop();const EY=all.find(p=>p.id===id).eyes||[],tip=e.querySelector('p'),B=document.createElement('div'),B2=document.createElement('div');B2.className='eye';B2.hidden=true;
+  const btn=(to,n,fn)=>{const x=document.createElement('button');x.textContent=n;x.onclick=fn;to.append(x);return x},set=(n,eye)=>{last3=n;B2.hidden=!eye;for(const x of B.children)x.setAttribute('aria-pressed',x.textContent===n);tip.textContent=eye?'Drag to look around, scroll or pinch to widen or narrow the view.':'Drag to turn, scroll or pinch to zoom, right-drag or two fingers to move.'};
+  btn(B2,'Look ahead',q.look.ahead);btn(B2,'Look at the hands',q.look.hands);[['Whole',()=>go(mid,all3(),0,.18,1)],['Hands',()=>go(h,1.15,0,.18,1)],['Feet',()=>go(new T.Vector3(mid.x,.08,mid.z),Math.min(all3(),3.4),0,.35,1)],['Above',()=>go(mid,all3(),0,1,.001)]].forEach(([n,fn])=>btn(B,n,()=>{fn();set(n)}));EY.forEach((E,i)=>{const n=EY.length<2?'Eyes':i?'Blue man\'s eyes':'Tan man\'s eyes';btn(B,n,()=>{q.look.start(i,E);set(n,1)})});
+  e.append(B,B2);([...B.children].find(x=>x.textContent===last3)||(/eyes/i.test(last3)&&B.children[4])||B.firstChild).click()}
+ catch(x){R3=null;if(stage===e)e.querySelector('p').textContent='The 3D view could not load. It needs the hosted page, a connection and WebGL.'}}
+let mt;const say=m=>{$('msg').textContent=m;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',5000)};
+const text=()=>{const L=['# Oscar pose review, notes',''];for(const g of D.groups)for(const p of g.items){const s=S[p.id];if(has(s))L.push(`## ${p.name} [${p.id}]`,`Verdict: ${LBL[s.verdict]||'none'}`,(s.note||'').trim(),'')}L.push(`Not reviewed: ${all.filter(p=>!has(S[p.id])).map(p=>p.id).join(', ')||'none'}`);return L.join('\n')};
+$('cp').onclick=async()=>{const t=text();try{await navigator.clipboard.writeText(t);say('Notes copied. Paste them into the chat with Claude.')}catch{let o=$('out');if(!o){o=document.createElement('textarea');o.id='out';o.readOnly=true;o.setAttribute('aria-label','Your notes');$('main').prepend(o)}o.value=t;o.scrollIntoView();o.focus();o.select();say('Copying was blocked. The notes are in the box: copy them from there.')}};
+all.forEach(p=>paint(p.id));prog();
+(async()=>{const c=window.claude;if(!c)return;
+ c.use('downloads').then(d=>{if(!d)return;$('dl').hidden=false;$('dl').onclick=async()=>{try{await d.save({filename:'oscar-pose-notes.md',data:text()})}catch{say('Nothing was downloaded. Copy notes works too.')}}}).catch(()=>{});
+ db=await c.use('db').catch(()=>null);if(!db)return;
+ db.collection(EARLIER).onSnapshot(q=>{for(const d of q.docs)early(d.id,d.data())},()=>{});
+ db.collection(NOTES).onSnapshot(q=>{for(const d of q.docs){const r=d.data(),l=S[d.id];if(!$('n-'+d.id))continue;if(l&&!l.saved&&(l.at||'')>(r.at||''))continue;if(busy[d.id])continue;S[d.id]={...r,saved:1};paint(d.id);st(d.id,'Saved')}
+  if(!ready&&!(q.metadata&&q.metadata.fromCache)){ready=true;for(const k in S)if(!S[k].saved&&has(S[k])&&$('n-'+k))push(k)}keep();prog()},()=>say('Saving online is not available. Notes stay in this browser: use Copy notes.'))})();
+}</script></body></html>

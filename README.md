@@ -195,6 +195,11 @@ fechtonomicon/
 └── package.json
 ```
 
+### Oscar, the posed figure (`oscar/`)
+
+A separate Blender and Python project, not part of the app bundle: a lay figure posed in Meyer's and Fiore's longsword positions.
+Start with [`oscar/CLAUDE.md`](oscar/CLAUDE.md). Its scans, renders and Blender files are git-ignored and exist only locally.
+
 ## Development
 
 ### Running Tests

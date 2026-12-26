@@ -16,6 +16,7 @@
       "!**/build",
       "!**/web-build",
       "!**/coverage",
+      "!**/oscar",
       "!**/*.jsbundle",
       "!**/.metro-health-check*"
     ]
