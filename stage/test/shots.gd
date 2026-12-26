@@ -1,0 +1,32 @@
+extends Node
+func _ready() -> void:
+	var stage: Node3D = load("res://stage.tscn").instantiate()
+	add_child(stage)
+	var jobs: Array = JSON.parse_string(OS.get_environment("JOBS"))
+	for j in jobs:
+		stage.side = int(j.get("side", 0)) if j.mode == "guards" else stage.side
+		if bool(j.get("lefty", false)) != stage.lefty: stage.change_hands(); stage.cover.hide()
+		stage.enter(j.mode)
+		if j.has("yaw"): stage.yaw = j.yaw
+		if j.has("pitch"): stage.pitch = j.pitch
+		if j.mode == "guards":
+			var ids: Array = stage.data.guards.map(func(g: Dictionary) -> String: return g.id)
+			var from: int = ids.find(j.from); var to: int = ids.find(j.get("to", j.from))
+			from += 13 * stage.side; to += 13 * stage.side
+			stage.settle(from); stage.dial.value = to % 13; stage.dial.goal = to % 13; stage.entitle(stage.data.guards[to % 13])
+			if from != to:
+				stage.begin(from, to); stage.play(false)
+				for k in 12: stage.walk(j.u - (11 - k) * 0.025); stage.you.draw_trail(0.025)
+		else:
+			stage.dial.value = j.at; stage.dial.goal = j.at; stage.cut_dial = j.at; stage.open_cut(int(j.at)); stage.play(false)
+			for k in 14: stage.seek(j.t - (13 - k) * 0.022); stage.you.draw_trail(0.022); stage.them.draw_trail(0.022)
+		stage.dial.queue_redraw()
+		if j.mode == "cuts": stage.entitle(stage.cut_list[int(j.at)])
+		if j.get("bare", false): stage.title.get_parent().visible = false
+		for k in int(j.get("run", 4)): await get_tree().process_frame
+		stage.focus = stage.aim(); stage.fit = stage.room_needed()
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [OS.get_environment("OUT"), j.name])
+	print("fps ", Engine.get_frames_per_second())
+	get_tree().quit()
