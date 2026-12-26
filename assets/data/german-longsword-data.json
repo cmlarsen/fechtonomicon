@@ -19,7 +19,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "A guard with the left foot forward and the sword held either on the right shoulder or high over the head with outstretched arms.",
           "fullDescription": "Stand with your left foot forward. Hold your sword on your right shoulder, or with outstretched arms high over your head. The gloss accepts both positions as the same guard, where Meyer keeps only the one overhead.",
@@ -135,12 +135,12 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "A low guard with the right foot forward, the arms outstretched and the point on the ground.",
           "fullDescription": "Stand with your right foot forward and hold your sword with outstretched arms in front of you, the point on the ground and the short edge turned up. Meyer describes nearly the same position with the left foot forward.",
-          "briefApplication": "Invite an attack from above, then work from underneath their blade.",
-          "fullApplication": "If they fall on your sword before you can come up, stay below and heave upward with the short edge. If they press down hard, slash off their blade and cut back in above on the other side.\n\nThe Scheitelhau breaks this guard: it reaches the head from above while your point is still on the ground.",
+          "briefApplication": "When they fall on your sword, work from underneath their blade.",
+          "fullApplication": "If they fall on your sword before you can come up, stay below and heave upward with the short edge. If they press down hard, slash off their blade and cut back in above on the other side.\n\nThe Scheitelhau breaks this guard with a strong cut from above down to the head.",
           "sources": [
             {
               "title": "Pseudo-Peter von Danzig gloss of the longsword (English)",
@@ -218,12 +218,12 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "A high thrusting guard with the hilt before the head, the thumb under the sword and the point hanging in toward the face.",
           "fullDescription": "On the right, stand with your left foot forward and hold the sword near your right side with the hilt before your head, so that your thumb is under the sword and the point hangs in against their face. On the left, put your right foot forward and mirror it.\n\nThe two sides of Ochs are the two upper hangings. Each gives two windings, so half of the eight windings come from here.",
           "briefApplication": "Wind against an incoming cut and thrust to the face.",
-          "fullApplication": "From the right Ochs, if they cut from above on their right side, wind to your left with the short edge on their sword, staying in Ochs, and thrust to the face. If they force that thrust aside, stay on the sword, wind back to your right and thrust again.\n\nThe Krumphau breaks this guard by striking over the hands.",
+          "fullApplication": "From the right Ochs, if they cut from above on their right side, wind to your left into the left Ochs, with the short edge on their sword, and thrust to the face. If they force that thrust aside, stay on the sword, wind back to your right and thrust again.\n\nThe Krumphau breaks this guard by striking over the hands.",
           "sources": [
             {
               "title": "Pseudo-Peter von Danzig gloss of the longsword (English)",
@@ -301,7 +301,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "A low thrusting guard with the pommel down by the hip and the point toward the opponent's face.",
           "fullDescription": "On the right, stand with your left foot forward and hold the sword with crossed hands, the pommel down near your right hip, the short edge up and the point toward their face. On the left, stand with your right foot forward, the pommel at your left hip and the long edge up.\n\nCompared with Meyer, the opposite foot leads and the hilt sits at the hip instead of the forward knee. The two sides of Pflug are the two lower hangings, which give four of the eight windings.",
@@ -394,7 +394,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "The extended point held against the face or chest, praised as the noblest and best ward with the sword.",
           "fullDescription": "Set your left foot forward and hold the point long, with outstretched arms, against their face or chest before the swords bind. The gloss teaches this stance together with the Sprechfenster, and says that whoever fences correctly from it can force the other to be struck.",
@@ -615,7 +615,7 @@
       "fullDescription": "The name means 'speaking window.' The gloss gives it two forms. In the first, every cut you make ends with the long point shooting at the face or chest. When they bind against it, stay strong on their sword with your long edge and wait to see what they do. In the second, you hold the long point against them before the swords touch.\n\nMeyer's 1570 longsword has a guard with a similar name, the Brechfenster, but it is a different position.",
       "fullApplication": "If they pull back from the sword, follow with the point to the opening. If they strike around to the other side, bind strongly above against that cut, at the head. If they do neither, work with Duplieren or whatever fits the pressure you feel.",
       "briefApplication": "Stay on the sword, see what the opponent intends and answer it.",
-      "interpretationLabel": "Liechtenauer",
+      "interpretationLabel": "Pseudo-Danzig",
       "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
       "interpretations": [
         {
@@ -937,7 +937,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "A low guard with the point near the ground at one side, used to draw a cut and answer it with the Krumphau.",
           "fullDescription": "On the right, stand with your left foot forward and hold the point on the ground near your right side, long edge up. On the left, stand with your right foot forward and hold the sword near your left side with crossed hands, short edge up.\n\nThe sword sits beside the body on either side. Meyer's version has crossed hands and the point on the ground in front of you.",
@@ -1070,7 +1070,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "A plain slanting cut that meets any cut from above and follows with a thrust to the face.",
           "fullDescription": "When they cut at your head from their right side, cut with force from your own right side onto their sword, without parrying first. The gloss calls it nothing more than a simple peasant strike, yet it breaks all cuts from above with the point.",
@@ -1187,11 +1187,11 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "A long-edge strike with crossed arms over the hands, which breaks Ochs.",
-          "fullDescription": "Stand with your left foot forward and the sword on your right shoulder. When they stand in the left Ochs, spring well out to your right with the right foot and strike with the long edge and crossed arms over their hands. You can also start from the Schrankhut on either side.\n\nIt is one of the four displacements, and the gloss says it also breaks cuts from above and below.",
-          "briefApplication": "Break Ochs by striking over the hands, or strike the flat and wind to a thrust.",
+          "fullDescription": "Stand with your left foot forward and the sword on your right shoulder. When they stand in the left Ochs, spring well out to your right with the right foot and strike with the long edge and crossed arms over their hands. You can also start from the Schrankhut on either side. From the right, the step and the edge are the same. From the left, spring with the left foot well out to their right side and strike over the hands with the short edge.\n\nIt is one of the four displacements, and the gloss says it also breaks cuts from above and below.",
+          "briefApplication": "Break Ochs by striking over the hands, or strike against their blade and wind to a thrust.",
           "fullApplication": "Cut strongly with crossed arms against their cut from above. As the swords clash, wind the short edge onto their sword and thrust to the face, or cut from the sword to the head or body.\n\nYou can also feint it: act as if you will bind with the Krumphau, change through under the sword instead and thrust on the other side. Every Krumphau from the right leaves your left side open, so stay on their sword if they try to strike there.",
           "sources": [
             {
@@ -1288,7 +1288,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "A short-edge cut to the head with the hilt before your own head. It breaks Vom Tag and every cut from above.",
           "fullDescription": "Stand with your left foot forward and the sword on your right shoulder. Spring well to your right with the right foot and, as you spring, turn the hilt before your head so that your thumb comes under. Strike with the short edge at the left side of their head.",
@@ -1389,7 +1389,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "A long cut from above to the head that breaks Alber and, with its turn, threatens the chest.",
           "fullDescription": "When they stand in Alber, set your left foot forward with the sword on your right shoulder. Spring in and cut strongly down from above with the long edge to the head. It is one of the four displacements.",
@@ -1472,9 +1472,9 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
-          "briefDescription": "A short-edge cut with the sword turned over, which breaks Pflug and takes the opening from a cut or thrust.",
+          "briefDescription": "A short-edge cut with the sword turned over, which breaks Pflug and forces its way in on someone who cuts or thrusts.",
           "fullDescription": "Stand with your left foot forward and the sword on your right shoulder. When they cut at your head, turn your sword and cut long against it with the short edge, over their sword with outstretched arms, to the head. It is one of the four displacements.",
           "briefApplication": "Break Pflug or Langort, and shoot the point in behind the cut.",
           "fullApplication": "Against Pflug, cut long from above with the Schielhau as they thrust from below, and shoot your point long to the chest so that they cannot reach you.\n\nAgainst Langort, look at the point as if you will strike it, then cut with the short edge onto the sword and shoot your point to the neck. Or look at the head and strike the hands instead.\n\nIf they try to change through under your cut, shoot the point long so they cannot.",
@@ -1486,10 +1486,10 @@
               "author": "Translated by Cory Winslow"
             },
             {
-              "title": "Talhoffer Fechtbuch (Cod.icon. 394a), fol. 19v — Schielhau",
-              "url": "https://wiktenauer.com/wiki/Talhoffer_Fechtbuch_%28Cod.icon._394a%29",
+              "title": "Glasgow Fechtbuch (MS E.1939.65.341), fol. 5v — Schielhau",
+              "url": "https://wiktenauer.com/wiki/File:MS_E.1939.65.341_005v.jpg",
               "type": "manuscript",
-              "author": "Hans Talhoffer"
+              "author": "Sigmund ain Ringeck's gloss, 1508"
             },
             {
               "title": "The Mastercuts: What They Are and What They Aren't",
@@ -1941,12 +1941,12 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "Turning your sword against the opponent's in the bind to bring your point to an opening. Each winding offers a cut, a thrust or a slice.",
           "fullDescription": "There are four hangings: Ochs on both sides above and Pflug on both sides below. Two windings come from each, which makes eight. Each can end in a cut, a thrust or a slice, which makes twenty-four plays in all.",
           "briefApplication": "Feel whether they are soft or hard, then wind to the nearest opening.",
-          "fullApplication": "From the right Ochs, wind your short edge against a cut coming from their right side, staying in Ochs, and thrust to the face. If they force it aside, stay on the sword, wind back to the other side and thrust again. Step with each winding.\n\nThe gloss warns that anyone who winds without feeling the pressure will be hit while winding. Choose the cut, thrust or slice that fits the position.",
+          "fullApplication": "From the right Ochs, wind left into the left Ochs, with your short edge against a cut coming from their right side, and thrust to the face. If they force it aside, stay on the sword, wind back to the other side and thrust again. Step with each winding.\n\nThe gloss warns that anyone who winds without feeling the pressure will be hit while winding. Choose the cut, thrust or slice that fits the position.",
           "sources": [
             {
               "title": "Pseudo-Peter von Danzig gloss of the longsword (English)",
@@ -2130,7 +2130,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "Winding against a thrust or cut so that your point hits as theirs is turned aside.",
           "fullDescription": "Stand in Pflug on your right side, left foot forward, and leave your left side open. When they thrust there, wind your short edge against it toward your left, step in with the right foot and thrust to the face or chest at the same time. The verse says your point hits and theirs breaks.",
@@ -2212,7 +2212,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "Letting your point slip under the opponent's sword before they bind, then thrusting to the other side.",
           "fullDescription": "Cut strongly from above. If they cut at your sword and not at your body, let the point go through underneath before they bind, and thrust to the chest on the other side. From Langort, sink the point under any cut aimed at your sword and thrust on the other side.",
@@ -2300,9 +2300,9 @@
       "englishTerm": "Taking-off",
       "briefDescription": "Lifting off above the opponent's sword when they press yours aside, then cutting to the other side of the head.",
       "fullDescription": "After your Zornhau, shoot the long point at the face or chest. If they notice it and parry strongly, pressing your sword aside, wrench your sword up along their blade and off over the top. Cut down on the other side, still against their blade, at the head. The gloss calls this taking off above.",
-      "fullApplication": "Their own pressure opens the line: the harder they push your point away, the less they can guard the other side. Stay close to the blade as you go over so they have no time to follow.\n\nTo counter it, bind strongly above on their sword with the long edge, in toward the head.",
+      "fullApplication": "To counter it, bind strongly above on their sword with the long edge, in toward the head.",
       "briefApplication": "Use it when they press your sword strongly to the side.",
-      "interpretationLabel": "Liechtenauer",
+      "interpretationLabel": "Pseudo-Danzig",
       "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
       "interpretations": [
         {
@@ -2375,7 +2375,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "Pulling your sword back before or during a bind, then thrusting on the other side.",
           "fullDescription": "Cut strongly from above. If they drive forward to parry or cut at your sword, pull it back toward you before they bind, and thrust on the other side.\n\nMeyer's version differs: it returns to the side it came from, with a short-edge cut.",
@@ -2458,12 +2458,12 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "Striking behind the opponent's blade when they hold strongly in the bind.",
           "fullDescription": "When your cut from the right is parried strongly, raise your arms, push the pommel under your right arm with your left hand and strike with the long edge, arms crossed, behind their blade to the head. When you cut from the left, raise your arms and strike behind the blade with the short edge.\n\nMeyer finishes the same action from the right with the short edge instead.",
           "briefApplication": "Use it against strong pressure.",
-          "fullApplication": "The verse says to double above and mutate below. Double against someone strong on the sword, because their firm blade can't come back in time. Against someone soft, use Mutieren instead.\n\nIt also answers a slice on your arm after a Zwerchhau: strike behind the blade to the mouth.",
+          "fullApplication": "The verse says to double above and mutate below. Double against someone strong on the sword. Against someone soft, use Mutieren instead.\n\nIt also answers a slice on your arm after a Zwerchhau: strike behind the blade to the mouth.",
           "sources": [
             {
               "title": "Pseudo-Peter von Danzig gloss of the longsword (English)",
@@ -2556,7 +2556,7 @@
       "fullDescription": "Cut strongly from your right shoulder at the head. If they parry and are soft on the sword, wind your short edge onto their sword toward your left, raise your arms, bring your blade over the top of theirs and thrust to the lower opening.\n\nFrom the left side, raise your arms, hang the point over their sword and thrust low.",
       "fullApplication": "The verse pairs it with Duplieren: double above, mutate below. Feel the bind first. If they are soft you can ride over their sword to the low opening. If they are strong, double behind the blade instead.\n\nThe gloss says both plays can follow from any cut.",
       "briefApplication": "Use it against soft pressure.",
-      "interpretationLabel": "Liechtenauer",
+      "interpretationLabel": "Pseudo-Danzig",
       "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
       "interpretations": [
         {
@@ -2668,7 +2668,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "Working from underneath when the opponent binds strongly or falls on your sword from above.",
           "fullDescription": "You are cutting up from below or standing in Alber, and they fall on your sword before you come up. Stay below on their sword and heave upward firmly with the short edge.\n\nMeyer quotes the same verse, to slice off the hard ones, but teaches catching long cuts on your long edge and slicing them away to both sides.",
@@ -2759,7 +2759,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "A cut with the hands turned over, used to bind, threaten the face and force a way in to wrestle.",
           "fullDescription": "The gloss calls the Verkehrer the half-cut or turned hand. Step in with the left foot forward, cutting with the long edge inverted from your right side. As soon as you bind, hang the point in above and thrust at the face.\n\nIn Meyer the turned hands stay in the bind and press their blade or arm down.",
@@ -3136,7 +3136,7 @@
       "fullApplication": "Understand the thrust primarily as a threat in Meyer's 1570 longsword rather than as a finishing blow. Because the sportive Fechtschule was fought with the blunt feder and Meyer states that thrusting with the sword had been abolished among the Germans of his day, his longsword handwork resolves chiefly into cuts and slices rather than thrusts. Where the point does come to bear it is as a menace that provokes a reaction you then exploit with cutting handwork: the Sturzhau, for instance, drops the point over the opponent's guard into Ochs so it threatens the face in the onset, drawing a defense you answer with a cut. This is a deliberate departure from the older Liechtenauer sword, where winding in the bind typically ended in a thrust from Ochs or Pflug. If you study Meyer's complete system, the true thrust—driven straight with the body behind the point, threatening and finishing from maximum extension—belongs to his Rapier, where the point is the primary weapon. In the longsword, use the point to threaten and open lines, but expect to conclude with a cut or a slice, and do not build your longsword game around the thrust as the Liechtenauer glosses do. Keep the point online and the hands structured so that, when a thrust or a thrusting feint is warranted (in earnest combat, or with the rapier), it stays true.",
       "definition": "A straight thrust with the point; in Meyer's 1570 longsword the thrust is largely set aside, as he states that thrusting with the sword had been abolished among the Germans of his day.",
       "briefDescription": "A straight thrust with the point; in Meyer's 1570 longsword the thrust is largely set aside, as he states that thrusting with the sword had been abolished among the Germans of his day.",
-      "fullDescription": "A thrust drives the point in a straight line into the opening by extending the arms and stepping so the body follows the point, keeping the blade on the line between the hands and the target; it is faster than a cut because it travels the shortest path. In the older Liechtenauer longsword the thrust was a principal action, delivered from Ochs to the face, from Pflug or Langort to the chest, and as the conclusion of many winding actions in the bind. Meyer, however, teaches the 1570 longsword as a cutting weapon for the Fechtschule: he writes that thrusting with the sword 'has been abolished for us Germans,' and accordingly his longsword handwork resolves into cuts and slices rather than thrusts. The thrust survives fully in Meyer's Rapier section, to which he expressly defers the Ochs-and-Pflug thrusts; in the longsword the point lingers chiefly as a threat—for example the Sturzhau plunges the point down into Ochs toward the face without completing a thrust—though an occasional old-fashioned thrust is still retained for earnest combat. Practice the true thrust with structured, aligned hands so the point does not wander offline, but understand that in Meyer's sword it is shown chiefly as a menace that shapes the opponent's reaction rather than as a delivered blow.",
+      "fullDescription": "A thrust drives the point in a straight line into the opening by extending the arms and stepping so the body follows the point, keeping the blade on the line between the hands and the target; it is faster than a cut because it travels the shortest path. In the older Liechtenauer longsword the thrust was a principal action, delivered from Ochs, Pflug or Langort to the face or chest, and as the conclusion of many winding actions in the bind. Meyer, however, teaches the 1570 longsword as a cutting weapon for the Fechtschule: he writes that thrusting with the sword 'has been abolished for us Germans,' and accordingly his longsword handwork resolves into cuts and slices rather than thrusts. The thrust survives fully in Meyer's Rapier section, to which he expressly defers the Ochs-and-Pflug thrusts; in the longsword the point lingers chiefly as a threat—for example the Sturzhau plunges the point down into Ochs toward the face without completing a thrust—though an occasional old-fashioned thrust is still retained for earnest combat. Practice the true thrust with structured, aligned hands so the point does not wander offline, but understand that in Meyer's sword it is shown chiefly as a menace that shapes the opponent's reaction rather than as a delivered blow.",
       "briefApplication": "In Meyer's 1570 longsword, use the point chiefly to threaten and open lines rather than to finish, since he sets the thrust aside for the sword and reserves its full treatment for his Rapier.",
       "sources": [
         {
@@ -3194,7 +3194,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "Four slices against the arms: two from above and two from below.",
           "fullDescription": "The two upper slices answer an opponent who strikes around out of the bind, with the Zwerchhau or otherwise. Fall over both arms from above with the long edge and press them away.\n\nThe two lower slices answer an opponent who runs in with high arms. Turn your sword so that your thumb comes below, set the edge under their hands below the pommel and press upward.",
@@ -3294,7 +3294,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "Breaking the four guards with four cuts, instead of parrying.",
           "fullDescription": "Four cuts break the four guards: the Krumphau breaks Ochs, the Zwerchhau breaks Vom Tag, the Schielhau breaks Pflug and the Scheitelhau breaks Alber. The gloss calls these the four displacements.\n\nIt warns against parrying as common fencers do, with the point high or out to the side, because they give up the threat and are often struck.",
@@ -3384,6 +3384,27 @@
       "briefDescription": "Exploit their miss/recovery by striking in the Nach.",
       "fullDescription": "Nachreisen (traveling after, chasing, following after) is the technique of attacking your opponent during their preparation, miss, or recovery—essentially, pursuing them with your attack as they expose themselves through their own actions. The concept has several applications: (1) Attacking into their preparation when they lift their sword or chamber an attack, hitting them before they can complete their action; (2) Attacking after they miss, striking them while their blade has passed by and they're momentarily unable to defend; (3) Attacking when they withdraw or change guards without proper coverage, catching them in the transition. Execute Nachreisen by maintaining awareness of your opponent's actions and immediately exploiting any moment where they create openings. When you see them begin to lift for a strike, strike into that lifting motion before they can complete their attack—your attack arrives first because you're already in motion while they're still preparing. When their attack misses (because you've voided or they've misjudged distance), immediately strike to their now-open line while their sword is out of position. When they pull back or change guards, follow after with strikes or thrusts to the openings this creates. Your timing must be precise: Nachreisen works in the moment (Indes) between their commitment and their recovery. Step forward as you strike, closing distance to ensure your attack reaches them. The technique requires good distance judgment and the patience to wait for—or create—these moments rather than attacking prematurely.",
       "briefApplication": "Use Nachreisen to exploit your opponent's tactical errors and transitional vulnerabilities, turning their actions against them.",
+      "interpretationLabel": "General",
+      "attribution": "General definition, drawing on Meyer (1570) and the older Liechtenauer glosses",
+      "interpretations": [
+        {
+          "id": "liechtenauer-danzig",
+          "label": "Pseudo-Danzig",
+          "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
+          "briefDescription": "Following the opponent's sword: hitting them when they miss or open themselves, before their sword comes back up.",
+          "fullDescription": "Stand with your left foot forward in Vom Tag and watch what they do. If they cut long from above, don't let the cut reach you. While their sword is still going down toward the ground, spring in with your right foot and cut them above at the head, before the sword comes up again.\n\nThe gloss says to follow from every cut and every guard, on both sides, as soon as they overswing or open themselves. Take care that you don't do the same while following.",
+          "briefApplication": "Let a long cut fall short, then hit before their sword comes back up.",
+          "fullApplication": "If they come up and bind from below, stay strong on their sword. If they lift your sword high, spring with your left foot behind their right and strike with the Zwerchhau or another blow at the right side of the head. Then work at once to the left side with Duplieren or something else, depending on whether they are soft or hard.\n\nThe gloss adds the slice. When they miss, cut at the opening. As soon as they come up and the swords meet, slice at the neck, or drop the long edge on their arms and slice firmly.",
+          "sources": [
+            {
+              "title": "Pseudo-Peter von Danzig gloss of the longsword (English)",
+              "url": "https://wiktenauer.com/wiki/Pseudo-Peter_von_Danzig/Cory_Winslow_2016",
+              "type": "text",
+              "author": "Translated by Cory Winslow"
+            }
+          ]
+        }
+      ],
       "sources": [
         {
           "title": "Meyer 1570, ch. 5: Counteractions and handwork (English)",
@@ -3434,9 +3455,9 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
-          "briefDescription": "Beating a low attack by attacking above, because the upper line reaches further.",
+          "briefDescription": "Beating a low attack by attacking above.",
           "fullDescription": "When they cut at your lower opening, don't parry. Cut strongly in above at the head. If they come with a cut from below, shoot the long point at the face or chest before it rises, so that they can't reach you. The gloss says that all upper attacks of this kind defeat the lower ones.",
           "briefApplication": "Ignore the low attack and hit high first.",
           "fullApplication": "If they come up and bind from below, stay strong on their sword with the long edge and work to the nearest opening, or let them act and catch them as they do.\n\nMeyer answers a low cut differently. He drops the long edge onto it first, then strikes on to the next opening.",
@@ -3524,6 +3545,27 @@
       "briefDescription": "Read pressure in contact to choose the correct follow-up.",
       "fullDescription": "Fühlen (feeling, sensing) is the skill of perceiving your opponent's pressure, intention, and commitment through blade contact in the bind, allowing you to choose the appropriate response. This is a tactile sense, not a mystical concept—when your blades are in contact, you can physically feel whether your opponent is hard (strong, pushing) or soft (weak, yielding) in the bind. Develop Fühlen by maintaining alert awareness when your blades touch: notice the pressure they exert, whether they're pressing forward, yielding backward, or maintaining neutral pressure. Your hands and arms should act as sensors, gathering information through the blade contact. The feeling should be instantaneous—as soon as you establish contact, you should register their pressure state. Based on what you feel, choose your response: if hard (strong pressure), use techniques that yield around or exploit their strength (Zucken, Durchwechseln, or Duplieren—doubling behind their firm blade); if soft (weak pressure), use techniques that press through their weakness (winding to thrust, Mutieren, from the older tradition—winding over to thrust to the lower opening, or direct cuts or thrusts through the bind). Fühlen is not about measuring exact force but about recognizing tactical states: are they committed and pressing (hard), or passive and not controlling (soft)? This information tells you which techniques will work. The skill develops through practice—initially, you must consciously think about what you feel, but with experience, Fühlen becomes automatic and you respond instinctively to pressure states. Fühlen works in conjunction with Indes (acting in the instant)—you feel the pressure and immediately respond based on that information.",
       "briefApplication": "Use Fühlen as your primary sensory tool for decision-making in the bind (Krieg phase).",
+      "interpretationLabel": "General",
+      "attribution": "General definition, drawing on Meyer (1570) and the older Liechtenauer glosses",
+      "interpretations": [
+        {
+          "id": "liechtenauer-danzig",
+          "label": "Pseudo-Danzig",
+          "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
+          "briefDescription": "Sensing, as soon as the swords meet, whether the opponent has bound soft or hard.",
+          "fullDescription": "When the swords clash, feel at once whether they are soft or hard on the sword. In that same moment, work to suit what you felt. The gloss says that feeling and the word Indes are one thing, and that neither can be without the other.\n\nIt calls the two the greatest and best art of the sword. A master who doesn't know them is no master but a buffalo of the sword.",
+          "briefApplication": "Feel first, then work at once to suit soft or hard.",
+          "fullApplication": "The plays of the gloss show the answers. After your Zornhau, thrust to the face or chest if they are soft. If they press your point strongly aside, take off above with Abnehmen. If they stay strong on the sword, stay strong too and wind.\n\nWhen a cut from above is parried, use Duplieren if they are strong and Mutieren if they are soft.",
+          "sources": [
+            {
+              "title": "Pseudo-Peter von Danzig gloss of the longsword (English)",
+              "url": "https://wiktenauer.com/wiki/Pseudo-Peter_von_Danzig/Cory_Winslow_2016",
+              "type": "text",
+              "author": "Translated by Cory Winslow"
+            }
+          ]
+        }
+      ],
       "sources": [
         {
           "title": "Meyer 1570, ch. 5: Counteractions and handwork (English)",
@@ -3577,7 +3619,7 @@
       "briefDescription": "Ducking through under the opponent's raised arms when they run in, then throwing them.",
       "fullDescription": "When they run in with arms high to overpower you from above, raise your own arms. Hold your sword by the pommel over your head with the left hand and let the blade hang down your back. Run your head through under the arms toward their right side.",
       "briefApplication": "Use it against opponents who like to run in with high arms.",
-      "interpretationLabel": "Liechtenauer",
+      "interpretationLabel": "Pseudo-Danzig",
       "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
       "interpretations": [
         {
@@ -3635,12 +3677,12 @@
       "weapon": "longsword",
       "originalTerm": "Ansetzen",
       "englishTerm": "Setting On",
-      "fullApplication": "Do the same against cuts from below: thrust before they come up. If they notice and parry, stay on the sword and work quickly to the nearest opening.\n\nTiming matters more than force. The thrust works because their attack hasn't started yet.",
+      "fullApplication": "Do the same against cuts from below: thrust before they come up. If they notice and parry, stay on the sword and work quickly to the nearest opening.",
       "definition": "Immediate face/chest thrust at the first opening.",
       "briefDescription": "Shooting the long point into the nearest opening before the opponent's attack arrives.",
       "fullDescription": "Stand in Ochs or Pflug. Watch for the moment they lift the sword to cut, or pull it back to thrust. Come first and shoot the long point into the nearest opening. There are four settings-on, one for each opening, and the gloss reserves them for serious fighting.",
       "briefApplication": "Thrust while they are still preparing.",
-      "interpretationLabel": "Liechtenauer",
+      "interpretationLabel": "Pseudo-Danzig",
       "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
       "interpretations": [
         {
@@ -3968,6 +4010,23 @@
       "attribution": "General definition, drawing on Meyer (1570) and the older Liechtenauer glosses",
       "interpretations": [
         {
+          "id": "liechtenauer-danzig",
+          "label": "Pseudo-Danzig",
+          "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
+          "briefDescription": "Acting on the sword in the same moment that you feel whether the opponent is soft or hard.",
+          "fullDescription": "As soon as you have felt soft or hard in the bind, think of the word Indes. It means that you work quickly on the sword in that same moment, so they are hit before they notice.\n\nYou feel with Indes, and you work with Indes. That is why the gloss calls Indes and feeling one thing. It also calls Indes a sharp word and the key to the art.",
+          "briefApplication": "Feel soft or hard, and act in that same moment.",
+          "fullApplication": "The gloss lists what Indes can do: Duplieren, Mutieren, Durchwechseln, Durchlaufen, the slice, wrestling, taking the sword, and whatever your heart desires.\n\nBefore you wind, wait until you have felt the bind. Only then work with the windings, always to the nearest opening.",
+          "sources": [
+            {
+              "title": "Pseudo-Peter von Danzig gloss of the longsword (English)",
+              "url": "https://wiktenauer.com/wiki/Pseudo-Peter_von_Danzig/Cory_Winslow_2016",
+              "type": "text",
+              "author": "Translated by Cory Winslow"
+            }
+          ]
+        },
+        {
           "id": "daniel-pope",
           "label": "Daniel Pope",
           "attribution": "Daniel Pope, Scholar Victoria (modern instructor)",
@@ -4068,10 +4127,10 @@
       "weapon": "longsword",
       "originalTerm": "Weich",
       "englishTerm": "Soft/Weak",
-      "fullApplication": "Use recognition of weich (soft/weak pressure) as your tactical cue for choosing direct, pressing techniques that exploit your opponent's lack of control. When you feel your opponent yielding or exerting little pressure in the bind, immediately employ techniques that press through their weakness with direct attacks. The principle of weich teaching is to recognize and exploit passivity: when they're not controlling your blade, press your attacks through their weak defense. When you feel weich in the bind (through Fühlen), immediately recognize this as a cue for specific technique choices: Wind to thrust directly—their soft resistance means you can bring your point online and thrust through without their blade stopping you. Execute Mutieren, from the older tradition—wind over their soft/passive blade and thrust to lower openings while trapping their weapon with your crossguard; this works because their lack of pressure allows you to dominate and trap their blade. Press through with direct cuts—if they're not controlling your blade, your cuts can reach them without being effectively stopped. Execute direct thrusts from the bind—simply extend through their weak defense. The key is that weich gives you permission to be aggressive and direct: they're not stopping you, so press through. Practice recognizing weich through blade contact: establish binds with training partners, have them vary pressure, and practice immediately identifying soft/yielding pressure and responding with pressing techniques. The key tactical lesson is that passivity and weakness should be exploited immediately—don't hesitate when they're not controlling, but press your attacks through decisively. Weich as a concept teaches you to recognize opportunity: when they're not pressing or controlling, this is your moment to attack directly and decisively. The opposite state, hart (hard/strong), calls for opposite responses: when they're strong, yield; when they're weich, press. Together, weich and hart give you a complete pressure-reading system. Practice this principle extensively: soft/weak pressure = press through; hard/strong pressure = yield around. Let this become automatic. The concept connects to tactical opportunism: when you feel an opponent's weakness or passivity, exploit it immediately and decisively with direct attacks. Don't overthink or hesitate when you feel weich—press through. The historical sources emphasize: 'if soft, press through; if hard, yield'—this simple principle governs all binding work. Weich is a green light for direct offense: feel it, press through immediately. Practice until this becomes automatic: feel soft pressure, instantly wind to thrust or press through with cuts. The response should be immediate (Indes) based on what you feel (Fühlen)—no thought between perception and action. Remember that weich is an opportunity: your opponent has failed to control your blade or is passively yielding, giving you the chance to press direct attacks that exploit this weakness. Master the recognition and response to weich, and you become efficient at capitalizing on your opponent's passivity, pressing attacks through whenever they fail to control effectively. This transforms any moment of their weakness into your opportunity to strike decisively.",
+      "fullApplication": "Use recognition of weich (soft/weak pressure) as your tactical cue for choosing direct, pressing techniques that exploit your opponent's lack of control. When you feel your opponent yielding or exerting little pressure in the bind, immediately employ techniques that press through their weakness with direct attacks. The principle of weich teaching is to recognize and exploit passivity: when they're not controlling your blade, press your attacks through their weak defense. When you feel weich in the bind (through Fühlen), immediately recognize this as a cue for specific technique choices: Wind to thrust directly—their soft resistance means you can bring your point online and thrust through without their blade stopping you. Execute Mutieren, from the older tradition—wind over their soft blade and thrust to the lower opening. Press through with direct cuts—if they're not controlling your blade, your cuts can reach them without being effectively stopped. Execute direct thrusts from the bind—simply extend through their weak defense. The key is that weich gives you permission to be aggressive and direct: they're not stopping you, so press through. Practice recognizing weich through blade contact: establish binds with training partners, have them vary pressure, and practice immediately identifying soft/yielding pressure and responding with pressing techniques. The key tactical lesson is that passivity and weakness should be exploited immediately—don't hesitate when they're not controlling, but press your attacks through decisively. Weich as a concept teaches you to recognize opportunity: when they're not pressing or controlling, this is your moment to attack directly and decisively. The opposite state, hart (hard/strong), calls for opposite responses: when they're strong, yield; when they're weich, press. Together, weich and hart give you a complete pressure-reading system. Practice this principle extensively: soft/weak pressure = press through; hard/strong pressure = yield around. Let this become automatic. The concept connects to tactical opportunism: when you feel an opponent's weakness or passivity, exploit it immediately and decisively with direct attacks. Don't overthink or hesitate when you feel weich—press through. The historical sources emphasize: 'if soft, press through; if hard, yield'—this simple principle governs all binding work. Weich is a green light for direct offense: feel it, press through immediately. Practice until this becomes automatic: feel soft pressure, instantly wind to thrust or press through with cuts. The response should be immediate (Indes) based on what you feel (Fühlen)—no thought between perception and action. Remember that weich is an opportunity: your opponent has failed to control your blade or is passively yielding, giving you the chance to press direct attacks that exploit this weakness. Master the recognition and response to weich, and you become efficient at capitalizing on your opponent's passivity, pressing attacks through whenever they fail to control effectively. This transforms any moment of their weakness into your opportunity to strike decisively.",
       "definition": "Weak bind pressure: cue for direct thrust/cut through.",
       "briefDescription": "Weak bind pressure: cue for direct thrust/cut through.",
-      "fullDescription": "Weich (soft, weak) describes your opponent's state in the bind when they are exerting little or no pressure against your blade, yielding rather than pushing, or failing to control your sword. This is a tactical state you perceive through Fühlen (feeling) when your blades are in contact. When your opponent is weich in the bind, they are not committing force, not controlling your blade effectively, or passively yielding to your pressure. You can feel this through your blade: their pressure is light or absent, they're not pushing back against you, their blade yields when you press. Weich is not about absolute lack of force but about tactical passivity: they are not actively controlling or pressing. Recognize weich through blade contact: when you feel little resistance or yielding when you press, that's weich. The appropriate response to weich is to press through with direct attacks—thrusts, cuts, or winding actions that exploit their lack of control. Use techniques that capitalize on their weakness: wind to thrust directly through their soft resistance, execute Mutieren from the older tradition (winding over to thrust low while trapping their passive blade), press through with cuts, or simply thrust through their weak defense. The principle is 'strong against weak, weak against strong'—when they're weak (weich), you should be strong (pressing, attacking directly), exploiting their passivity with committed offensive actions.",
+      "fullDescription": "Weich (soft, weak) describes your opponent's state in the bind when they are exerting little or no pressure against your blade, yielding rather than pushing, or failing to control your sword. This is a tactical state you perceive through Fühlen (feeling) when your blades are in contact. When your opponent is weich in the bind, they are not committing force, not controlling your blade effectively, or passively yielding to your pressure. You can feel this through your blade: their pressure is light or absent, they're not pushing back against you, their blade yields when you press. Weich is not about absolute lack of force but about tactical passivity: they are not actively controlling or pressing. Recognize weich through blade contact: when you feel little resistance or yielding when you press, that's weich. The appropriate response to weich is to press through with direct attacks—thrusts, cuts, or winding actions that exploit their lack of control. Use techniques that capitalize on their weakness: wind to thrust directly through their soft resistance, execute Mutieren from the older tradition (winding over their sword to thrust low), press through with cuts, or simply thrust through their weak defense. The principle is 'strong against weak, weak against strong'—when they're weak (weich), you should be strong (pressing, attacking directly), exploiting their passivity with committed offensive actions.",
       "briefApplication": "Use recognition of weich (soft/weak pressure) as your tactical cue for choosing direct, pressing techniques that exploit your opponent's lack of control.",
       "sources": [
         {
@@ -4310,9 +4369,30 @@
       "originalTerm": "Krieg",
       "englishTerm": "War",
       "briefDescription": "The winding exchange in the bind, where each fencer answers the other's actions blade-to-blade.",
-      "fullDescription": "The Krieg (War) is Meyer's term for the close winding-work that unfolds once the blades are bound. Meyer names it directly: winding, slicing, wrenching out, and reversing in the bind 'is called the War, through which one to the other always counters the opponent's techniques.' In the Krieg the two fencers remain on the sword and exchange counters back and forth—if one wards off a technique, that very act opens the way to the next, so the work chains from one action to another ('thus you both make War'). The Krieg is not a separate phase but the core of the Middle/Handwork (das Mittel / Handarbeit): after you bind—for instance when the opponent binds Crooked on your sword—you do not pull away at once, but remain, feel (Fühlen) what work is needed, and carry out the Krieg with winding and the related handwork. It is governed by Indes and Fühlen: you feel the opponent's pressure and, in the instant, choose the winding, slice, or reversal that answers it.",
+      "fullDescription": "The Krieg (War) is the close winding-work that unfolds once the blades are bound. The word is older than Meyer: it stands in Liechtenauer's verse and in the early glosses. Meyer names it directly: winding, slicing, wrenching out, and reversing in the bind 'is called the War, through which one to the other always counters the opponent's techniques.' In the Krieg the two fencers remain on the sword and exchange counters back and forth—if one wards off a technique, that very act opens the way to the next, so the work chains from one action to another ('thus you both make War'). The Krieg is not a separate phase but the core of the Middle/Handwork (das Mittel / Handarbeit): after you bind—for instance when the opponent binds Crooked on your sword—you do not pull away at once, but remain, feel (Fühlen) what work is needed, and carry out the Krieg with winding and the related handwork. It is governed by Indes and Fühlen: you feel the opponent's pressure and, in the instant, choose the winding, slice, or reversal that answers it.",
       "briefApplication": "When you bind, remain on the sword, feel the pressure, and work winding, slicing, and reversing back and forth until an opening appears.",
       "fullApplication": "Enter the Krieg whenever a bind forms, rather than immediately breaking away. Meyer's instruction against a Crooked bind is representative: 'remain rightly on the sword, carry out the Krieg with winding, slicing, and what's more.' Stay on the blade, feel (Fühlen) whether the opponent is hard or soft, and answer Indes—wind to a new opening, slice, wrench out, or reverse; when the opponent counters that, let his reaction open the next line so your work follows one action from another. The Krieg rewards sensitivity and continuous work over force: because each counter creates the occasion for the next technique, the fencer who feels and acts in the instant keeps control of the bind. Do not overextend or fly wildly from opening to opening—Meyer warns that once you leave the bind carelessly you surrender its control; instead remain, work the War methodically, and break off only when you have found your opening or must withdraw. Tie the Krieg to the four openings: each winding and reversal should be aimed at an exposed quarter, converting the pressure you feel into an attack on whichever opening the opponent leaves.",
+      "interpretationLabel": "Meyer 1570",
+      "attribution": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570)",
+      "interpretations": [
+        {
+          "id": "liechtenauer-danzig",
+          "label": "Pseudo-Danzig",
+          "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
+          "briefDescription": "The windings, and the work that comes out of them with the point to the four openings.",
+          "fullDescription": "Cut in with the Zornhau. When they parry, raise your arms and wind the point in at the upper opening on their left. If they set that thrust aside, stay in the winding with the hilt before your head and let the point sink to the lower opening on their left.\n\nIf they follow your sword, seek the lower opening on their right. If they follow again, go up on your left side and hang the point in at the upper opening on their right.",
+          "briefApplication": "Stay on their sword and send the point to the next opening.",
+          "fullApplication": "Don't hurry into the Krieg. When the swords clash, first feel whether they are soft or hard, then wind to the nearest opening.\n\nEach winding holds three plays: a cut, a thrust and a slice. Choose the one that fits, so that you don't cut when you should thrust, or slice when you should cut.",
+          "sources": [
+            {
+              "title": "Pseudo-Peter von Danzig gloss of the longsword (English)",
+              "url": "https://wiktenauer.com/wiki/Pseudo-Peter_von_Danzig/Cory_Winslow_2016",
+              "type": "text",
+              "author": "Translated by Cory Winslow"
+            }
+          ]
+        }
+      ],
       "sources": [
         {
           "title": "Meyer 1570, commentary on the verses (English)",
@@ -4547,7 +4627,7 @@
       "interpretations": [
         {
           "id": "liechtenauer-danzig",
-          "label": "Liechtenauer",
+          "label": "Pseudo-Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
           "briefDescription": "Two ways to take the sword: seizing the handle as they run in, or both blades in the bind.",
           "fullDescription": "First way: when they run in, turn your left hand over, reach over their right arm, seize the handle between their hands and press it toward your left side.\n\nSecond way: when they parry or bind, grip both blades in the middle with your left hand and hold them tightly together. Drive your pommel through from below and over both their hands, then press upward toward your right.",

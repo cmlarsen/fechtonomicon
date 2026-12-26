@@ -67,7 +67,7 @@ When sources or modern teachers disagree about a term, keep one card and add the
   "interpretations": [
     {
       "id": "liechtenauer-danzig",
-      "label": "Liechtenauer",
+      "label": "Pseudo-Danzig",
       "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
       "briefDescription": "Another reading...",
       "sources": []
