@@ -57,7 +57,7 @@ Keys added after the user's review (most come in through `HANDS` in `sets_common
 | `hipz` | height of the hips in metres, for photos whose camera looks down and makes the man crouch |
 | `side` | the trunk bends sideways at most this many degrees against the pelvis |
 | `offthigh` | right hand and crossguard stay this far (metres) from the axes of the thighs |
-| `hands=(..,'loose')` | the left hand lies open on the pommel and may turn freely round the handle (Schluessel_r) |
+| `hands=(..,'loose')` | the left hand lies open on the pommel and may turn freely round the handle (Schluessel) |
 | `stance` | least sideways distance of the feet, metres: stops feet on one line or crossed |
 | `cline` | sword in the vertical plane through the middle of the body, weight |
 | `between` | sword runs between the forearms |

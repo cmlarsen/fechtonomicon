@@ -47,9 +47,8 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
       solvepairs.py             two men together: contacts, distance, no overlap
       feet.py                   the feet under the body, balance from side to side
       repair.py, limits.py      last step: every joint possible, both men of a play solved together; motion/still.py checks, motion/still_look.py shows four sides
-      set_offers.py             repaired versions of the two guards the user posed by hand, for them to choose
       editor/                   pose editor for the user: server.py, index.html, app.js, kin.js (the skeleton in JavaScript), make_rig.py, test.py
-      edits.py, edits/          poses changed by hand there: the solvers leave them alone
+      edits.py, edits/          poses changed by hand there: the solvers leave them alone; edits/replaced/ keeps the user's own Schrankhut and Schluessel, no longer used
       variants.py, variants/    variations made there; set_variants.py turns them into the set `variants`
       build.py                  Blender: meshes, rig, IK, grips, checks, renders, .blend
       handrig.py, hand_source.json   the hand: mesh, joints, skin (MakeHuman, CC0)
@@ -77,8 +76,9 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
 This overwrites that pose's final renders with quick ones; see steps 6 and 9 of the workflow. Tested from this folder on 2026-12-15.
 
 ## State on 2026-12-25
-- **Nebenhut was broken (the user's note) and is posed again after the plate; `Nebenhut2` in the new set `modern` is the upright form after a photo the user sent.** Both are in the guard page. The photo and the plate stay out of git and off every page. The public review page and the app's card (`assets/figure/poses/Nebenhut.json`) still show the old pose. The cards need one run of `scripts/figure/build_data.py` over meshes of all sets: the rig has changed since they were made, so a single card cannot be replaced.
-- **All still poses were repaired and compared with their plates** (`repair.py`, `limits.py`, `motion/still.py`; findings in `docs/LESSONS.md`). The user's own Schrankhut and Schluessel still ask for impossible joints; the set `offers` holds a repaired version of each. **The user chose the repaired Schrankhut for the guard moves**: `motion/flow.py` reads it from `offers`. Their own stays in `edits/`, and the still sets, the review page and the app card still show it. For the Schluessel they have not chosen: keep theirs.
+- **Nebenhut was broken (the user's note) and is posed again after the plate; `Nebenhut2` in the new set `modern` is the upright form after a photo the user sent.** Both are in the guard page. The photo and the plate stay out of git and off every page. The public review page still shows the old pose; it belongs to another account.
+- **All still poses were repaired and compared with their plates** (`repair.py`, `limits.py`, `motion/still.py`; findings in `docs/LESSONS.md`). **The user chose the repaired Schrankhut and Schluessel everywhere** ("Yes use all repaired versions"): both are in the set `meyer2`, in the guard moves and on the app cards. Their own poses asked for impossible joints and lie in `edits/replaced/`: keep them, use them nowhere. The point of the Schrankhut hangs 27 cm above the floor, near the user's own height for it (25 cm); Meyer's text and plate F put it on the ground. Asked, not answered.
+- **All 35 app cards (`assets/figure/`) were built again from the repaired poses.** `scripts/figure/build_data.py oscar` needs `qa/3d` of every set (`build.py -- set:NAME norender nohit nosave mesh3d`). A single card cannot be replaced when the rig has changed.
 
 ## State on 2026-12-17
 - **Pose editor (`meyer/editor/`), asked for by the user:** they move the body joints themselves in the browser. Poses they saved are in `meyer/edits/ID.json`; **never solve or re-foot those**, the solvers skip them. Look there before any work on a pose: `ls meyer/edits meyer/variants`. Variations (other interpretations, the other side, left-handed) are poses of their own in `meyer/variants/`, set `variants`. When the user says a pose is done, follow WORKFLOW.md, "Poses changed by the user in the editor".

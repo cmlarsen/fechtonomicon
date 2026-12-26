@@ -13,12 +13,12 @@ from human import *
 from fit import rz,rv,seg,unit,cross,mv,V,D,X,Y,Z
 from limbs import inside,gap,pos,rad,rotdiff
 FLOW=WORK/'flow'; HERE=Path(__file__).resolve().parent; MEY=HERE.parent; FPS=30
-SETS=dict(Ochs='',Pflug='',Tag='',Alber='',Zornhut='',Langort='',Wechsel='',Nebenhut='',Nebenhut2='modern',Schrankhut='offers',Hangetort='meyer2',Schluessel='meyer2',Einhorn='meyer2',Eisenport='meyer3')
+SETS=dict(Ochs='',Pflug='',Tag='',Alber='',Zornhut='',Langort='',Wechsel='',Nebenhut='',Nebenhut2='modern',Schrankhut='meyer2',Hangetort='meyer2',Schluessel='meyer2',Einhorn='meyer2',Eisenport='meyer3')
 HIGH=('Tag','Zornhut'); LOW=('Pflug','Alber','Wechsel','Nebenhut','Nebenhut2','Schrankhut','Eisenport')
 np_=lambda x:np.asarray(x,float); T_=lambda x:torch.tensor(np.asarray(x),dtype=D); wrap=lambda a:(a+math.pi)%(2*math.pi)-math.pi
 def drawn(n):
     """the pose as it was made from the picture, turned so that the opponent stands at +X and the middle between the feet is the origin"""
-    s=SETS[n]; k=dict(Eisenport='M3_Eisenport',Schrankhut='Schrankhut_r').get(n,n); p=json.load(open(MEY/(f'sets/{s}/poses.json' if s else 'poses.json')))[k]; sys.path.insert(0,str(MEY)); G=__import__(f'set_{s}' if s else 'guards').G[k]; R=np.diag([-1.,-1,1]) if G['opp']<0 else np.eye(3); mid=(np_(p['anR'])+np_(p['anL']))/2*[1,1,0]; o={}
+    s=SETS[n]; k='M3_Eisenport' if n=='Eisenport' else n; p=json.load(open(MEY/(f'sets/{s}/poses.json' if s else 'poses.json')))[k]; sys.path.insert(0,str(MEY)); G=__import__(f'set_{s}' if s else 'guards').G[k]; R=np.diag([-1.,-1,1]) if G['opp']<0 else np.eye(3); mid=(np_(p['anR'])+np_(p['anL']))/2*[1,1,0]; o={}
     for k in TENSORS: x=np_(p[k]); o[k]=(x if k=='lf' else R@x if x.shape==(3,3) or k[:2] in('en','ft','kp') else R@(x-mid)).tolist()
     o['Rsp']=[(R@np_(x)).tolist() for x in p['Rsp']]; o['Jsp']=[(R@(np_(x)-mid)).tolist() for x in p['Jsp']]; o.update(hR=p['hR'],hL=p['hL'],tau=p['tau'],phi=p['phi'],ov=[0,0]); return o
 # ---- a pose as numbers that can be mixed, and back

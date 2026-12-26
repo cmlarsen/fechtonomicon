@@ -1,4 +1,7 @@
-"""Second set: the remaining longsword guards of Meyer 1570, ch. 3. Same fields as guards.py; img is a file in sets/meyer2/refs."""
+"""Second set: the remaining longsword guards of Meyer 1570, ch. 3. Same fields as guards.py; img is a file in sets/meyer2/refs.
+Schrankhut and Schluessel are the repaired versions, chosen by the user on 25 December 2026. The poses they had made by hand in the editor are kept in edits/replaced/.
+Schrankhut: its landmarks, sword and edge were read off the user's own pose, so that only what a body cannot do is changed.
+Schluessel: after plate D. The left hand lies open along the hilt, as drawn: with a closed fist on the pommel no wrist lets the blade rest on the left arm, which Meyer asks for."""
 R='sets/meyer2/refs/'
 G={
 'Schrankhut':dict(img=R+'Schrankhut.jpg',k=1,s=1200,opp=1,yaw=(25,35),lead='L',show='--',cross=(.8,0,.5),ground=True,
@@ -36,3 +39,6 @@ RV(G,'Schluessel',rest=None,bicep='L',show='--',tipy=-.40,tw=14,hy=-.32,**HANDS)
 RV(G,'Hangetort',aw=2.5)
 RV(G,'Einhorn',hw=3.5)
 RV(G,'Einhorn',px='head 840 258;cross 650 149;tip 20 30;pommel 897 185;wrR 730 180',hy=.25,hyw=16,tipy=.2,tw=16,hw=9)
+for k in('ground','cross','aw','hw','lean','elhi'): G['Schrankhut'].pop(k,None)
+G['Schrankhut'].update(px=P('head 773.1 71.1;shR 747.4 207.0;shL 792.0 272.5;elR 920.1 202.8;wrR 1061.7 302.0;elL 807.3 320.7;wrL 977.5 261.4;cross 1139.8 348.6;tip 1518.9 746.3;pel 575.4 558.9;knR 283.6 737.4;anR 97.1 951.0;toR 73.3 1005.2;knL 908.0 688.3;anL 811.4 925.9;toL 914.3 967.8'),tipy=0.5208,tw=10,hy=0.0360,hyw=10,edge=(0.8294, -0.4425, 0.3411),ew=8)
+RV(G,'Schluessel',px='elR 223 291',hands=('handshake','loose'),near='L',hy=-.12,hyw=6,tipy=-.25,tw=6,ew=12)

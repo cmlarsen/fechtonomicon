@@ -163,7 +163,7 @@ One man goes from guard to guard: cuts, thrusts and plain changes between Meyer'
 
 | Command | Makes |
 |---|---|
-| `flow.py stations` | the thirteen guards turned to one opponent and eased until every joint is possible, with a list of what moved. `edits/` is only read |
+| `flow.py stations` | the thirteen guards turned to one opponent and eased until every joint is possible, with a list of what moved. The files of the sets are only read |
 | `flow.py A-B[-back] ...` | one move, 30 to 120 s. `all`: every pair, about 25 minutes with ten processes |
 | `flow.py point` | solves the moves between two threatening guards again whose point strays from the opponent, and keeps the better one |
 | `flow.py fix` | solves the moves that still have faults again, from more ways and with more room between the limbs. `fix2`, `fix3` ...: two more ways and 4 mm more room each time |
