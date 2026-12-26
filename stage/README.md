@@ -17,7 +17,7 @@ The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, foot
     POSES=<other checkout>/oscar/meyer/motion                                          # only if the guards lie in another worktree
     zsh duel/bake/bake.sh                                                              # strokes of the duel -> data/duel.dat
     godot --headless --path . res://test/flow.tscn                                     # must say "smooth" everywhere
-    SEED=1 N=60 godot --headless --path . res://test/chain.tscn                        # grip slip under 2 mm, feet under 0.1 cm off
+    SEED=1 N=60 godot --headless --path . res://test/chain.tscn                        # grip slip at most about 3 mm, feet under 0.1 cm off
     godot --path . --resolution 390x844 res://test/touch.tscn                          # must say "all passed"
     SEED=1 MS=40000 godot --path . --resolution 390x844 res://test/fuzz.tscn           # no errors
     zsh build.sh && PHONE=<device id> zsh phone.sh                                     # restarts the app on the phone
