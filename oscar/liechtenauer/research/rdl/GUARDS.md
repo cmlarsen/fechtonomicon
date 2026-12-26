@@ -333,7 +333,7 @@ Every pose below assumes a right-hander.
 | right | `Wechsel_other`: left foot forward, point 112 cm to the right | long edge from backward to up | cross (.20, -.25, .75), blade (.38, -.49, -.78), long edge (.48, -.62, .62) |
 | left | `Wechsel`: right foot forward, point 101 cm to the left | long edge to below, short edge up; cross the hands | cross (.20, .25, .75), blade (.38, .49, -.78), long edge (-.48, -.62, -.62) |
 
-The point must touch the ground. For our Meyer Schrankhut the point was left off the ground on purpose. That choice should not be carried over: here D, L and the anonymous plays all say "on the ground".
+D, L and the anonymous plays say that the point is on the ground. The owner decided on 26 December 2026 that no sword touches the ground in the app: pose the point low beside the body, just clear of it.
 
 ### 3.10 Nebenhut
 
@@ -438,7 +438,7 @@ All decisions are Inferred.
 | 16 | Sprechfenster: feet | After a cut from the right: right foot forward. Kal's picture (#72) has the left. Choose by the play that leads into it. |
 | 17 | Schrankhut: does the point lie in front, beside or behind | Beside and forward: point out to the side, about level with the front foot. Not behind. |
 | 18 | Right Schrankhut: are the hands crossed? | Not crossed (3.9). |
-| 19 | Schrankhut: point on or off the ground | On the ground. For Meyer's the decision was "off"; ask the owner before carrying it over. |
+| 19 | Schrankhut: point on or off the ground | Decided by the owner: off the ground, just clear of it, as for Meyer's. This holds for Alber too. |
 | 20 | Krone: which way the blade leans | Towards the side the cut comes from, so that the cross catches it. Uncertain; check with the Scheitelhau play. |
 | 21 | Left-hander | Mirror the finished right-handed pose, edges included. |
 

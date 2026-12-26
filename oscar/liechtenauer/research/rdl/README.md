@@ -37,7 +37,7 @@ Verdicts are the research files'. None has been tried in the solver.
 | Vom Tag, overhead | steeper blade | `Tag` |
 | Pflug, left | new arms and sword; test the wrist first | `Pflug` (feet) |
 | Vom Tag, right shoulder | new pose | - |
-| Schrankhut, right and left | new poses, point on the ground beside the body | `Wechsel_other`, `Wechsel` |
+| Schrankhut, right and left | new poses, point low beside the body, just clear of the ground (decided) | `Wechsel_other`, `Wechsel` |
 | Krone | new pose, a parry | - |
 
 **Single actions**
@@ -61,6 +61,7 @@ Verdicts are the research files'. None has been tried in the solver.
 
 ## Rules for the app
 
+- **No sword touches the ground**, in any tradition (the owner's decision, 26 December 2026). R, D and L say "on the ground" for Alber, D and L for Schrankhut; the text may say so, the figure keeps the point just clear.
 - Name the master on each variant. "Liechtenauer" alone is right only for the verse. The readings now labelled "Liechtenauer" follow Danzig, whose real name is not known: "Pseudo-Danzig".
 - Where R, D and L differ, show D and note the others (`TEXTS.md`, section 5).
 - Stance width, knees and weight, and the feet in the windings, Duplieren, Mutieren, Abnehmen and Durchwechseln, are not in the glosses. What we show there is ours and must be marked so.
@@ -74,7 +75,6 @@ Verdicts are the research files'. None has been tried in the solver.
 | `krieg` | not "Meyer's term": it is in the verse and all three glosses | PLAYS 5.1 |
 | `alber` | "invite" and the reach argument are not in the glosses | GUARDS 5 |
 | `ochs`, `winden` | the winding ends in the **other** Ochs, not "staying in Ochs" | GUARDS 5 |
-| `schrankhut` | point **on** the ground, not near it | GUARDS 5 |
 | `krumphau` | short edge from the left Schrankhut; "flat" is only in the verse | CUTS 13 |
 | `schielhau` | "takes the opening" is not in D; its Talhoffer link shows another action | CUTS 13 |
 | `berlaufen`, `stich` | a reason and a neat target rule that D does not give | CUTS 13 |
