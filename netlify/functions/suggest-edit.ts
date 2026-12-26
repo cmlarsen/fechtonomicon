@@ -1,11 +1,12 @@
 import type { Handler } from '@netlify/functions';
 import { Octokit } from '@octokit/rest';
-import { resolveFieldKey, updateCardField } from '../lib/fieldMapping';
+import { getCardField, resolveFieldKey, updateCardField } from '../lib/fieldMapping';
 
 interface EditRequest {
   userId?: string;
   cardId: string;
   fieldName: string;
+  interpretationId?: string;
   originalValue: string;
   correctedValue: string;
   term: string;
@@ -88,7 +89,8 @@ const createPullRequest = async (
   repoOwner: string,
   repoName: string
 ): Promise<{ prUrl: string; prNumber: number }> => {
-  const { userId, cardId, fieldName, originalValue, correctedValue, term } = editRequest;
+  const { userId, cardId, fieldName, interpretationId, originalValue, correctedValue, term } =
+    editRequest;
   const dataFilePath = getDataFilePath(cardId);
   const branchName = `edit-${cardId}-${fieldName}-${Date.now()}`
     .replace(/[^a-z0-9-]/gi, '-')
@@ -130,7 +132,16 @@ const createPullRequest = async (
     throw new Error('Invalid JSON structure in data file');
   }
 
-  const updatedData = updateCardField(dataFile, cardId, fieldName, correctedValue);
+  // An app build with older data sends text that is no longer current. The edit
+  // replaces the whole field, so merging it would undo every correction since.
+  const isOutdated = getCardField(dataFile, cardId, fieldName, interpretationId) !== originalValue;
+  const updatedData = updateCardField(
+    dataFile,
+    cardId,
+    fieldName,
+    correctedValue,
+    interpretationId
+  );
   const updatedContent = JSON.stringify(updatedData, null, 2);
   const updatedContentBase64 = Buffer.from(updatedContent).toString('base64');
 
@@ -146,8 +157,12 @@ const createPullRequest = async (
 
   const prTitle = `Edit suggestion: ${term} - ${fieldName}`;
   const userInfo = userId ? `**User ID:** ${userId}\n\n` : '';
-  const prBody = `${userInfo}**Card:** ${term} (${cardId})
-**Field:** ${fieldName}
+  const outdatedWarning = isOutdated
+    ? '> [!WARNING]\n> This edit was written against older text than the current version. Merging it as is would undo later corrections, so apply the change by hand.\n\n'
+    : '';
+  const interpretationInfo = interpretationId ? `\n**Interpretation:** ${interpretationId}` : '';
+  const prBody = `${outdatedWarning}${userInfo}**Card:** ${term} (${cardId})
+**Field:** ${fieldName}${interpretationInfo}
 
 **Original Value:**
 ${originalValue}

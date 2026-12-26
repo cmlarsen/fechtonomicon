@@ -57,21 +57,55 @@ export interface VideoLink {
   url: string;
 }
 
-export interface Term {
+export type SourceType = 'text' | 'plate' | 'manuscript' | 'article' | 'video';
+
+/** An external reference shown as a tappable link on the card */
+export interface SourceLink {
+  title: string;
+  url: string;
+  type: SourceType;
+  author?: string;
+  note?: string;
+}
+
+/** The text of a card that can differ from one source or master to another */
+export interface TermText {
+  briefDescription: string;
+  fullDescription?: string;
+  briefApplication?: string;
+  fullApplication?: string;
+}
+
+/** An alternative reading of a term, shown as its own tab on the card */
+export interface Interpretation extends TermText {
+  /** Unique within the card; edit suggestions use it to find this reading */
+  id: string;
+  /** Short tab label, e.g. "Liechtenauer" */
+  label: string;
+  /** The text or teacher this reading comes from */
+  attribution: string;
+  /** Set when this source uses a different name for the term */
+  originalTerm?: string;
+  englishTerm?: string;
+  sources?: SourceLink[];
+}
+
+export interface Term extends TermText {
   id: string;
   category: string;
   weapon: string;
   originalTerm: string;
   englishTerm: string;
-  briefDescription: string;
-  fullDescription?: string;
-  briefApplication?: string;
-  fullApplication?: string;
+  /** Tab label and source of the card's own text; required with `interpretations` */
+  interpretationLabel?: string;
+  attribution?: string;
+  interpretations?: Interpretation[];
   related?: string[];
   source_primary?: SourcePrimary;
   citations?: Citation[];
   status?: string;
   videoLinks?: VideoLink[];
+  sources?: SourceLink[];
   // Computed property for backwards compatibility
   discipline?: Discipline;
 }

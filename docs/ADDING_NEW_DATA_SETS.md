@@ -30,6 +30,15 @@ Create a JSON file in `assets/data/` following this structure:
           "title": "Video Title",
           "url": "https://youtube.com/..."
         }
+      ],
+      "sources": [
+        {
+          "title": "Source Title",
+          "url": "https://wiktenauer.com/...",
+          "type": "text|plate|manuscript|article|video",
+          "author": "Author or channel",
+          "note": "Optional context, e.g. Older Liechtenauer tradition"
+        }
       ]
     }
   ]
@@ -40,7 +49,38 @@ Create a JSON file in `assets/data/` following this structure:
 - Each record must have a unique `id` with a consistent prefix (e.g., `vadi.long.`, `fiore.dagger.`, `silver.rapier.`)
 - The `id` prefix will be used to automatically map records to their discipline
 - Required fields: `id`, `originalTerm`, `englishTerm`, `category`, `briefDescription`
-- Optional fields: `fullDescription`, `briefApplication`, `fullApplication`, `videoLinks`, `master`, `weapon`
+- `videoLinks` are embedded as players; `sources` are shown as plain links at the bottom of the card
+- `interpretations` holds other readings of the same term (see below)
+- Optional fields: `fullDescription`, `briefApplication`, `fullApplication`, `videoLinks`, `sources`, `master`, `weapon`
+
+#### Several readings of one term
+
+When sources or modern teachers disagree about a term, keep one card and add the other readings to `interpretations`. The card then shows a tab for each reading:
+
+```json
+{
+  "id": "meyer1570.long.pflug",
+  "originalTerm": "Pflug",
+  "interpretationLabel": "Meyer 1570",
+  "attribution": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570)",
+  "briefDescription": "The main reading...",
+  "interpretations": [
+    {
+      "id": "liechtenauer-danzig",
+      "label": "Liechtenauer",
+      "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
+      "briefDescription": "Another reading...",
+      "sources": []
+    }
+  ]
+}
+```
+
+- The card's own text is the main reading: it is the first tab, and the quiz and the widget use only this text. With `interpretations`, also set `interpretationLabel` and `attribution`
+- Each reading needs `id`, `label`, `attribution`, `briefDescription` and its own `sources`. The other text fields are optional, and an empty one is left out instead of borrowing the main text
+- Set `originalTerm` and `englishTerm` on a reading when that source uses another name, such as Meyer's Umbschlagen on the Abnehmen card
+- Don't change a reading's `id` after release, because edit suggestions use it
+- Only add a modern teacher's reading from something they published, and link it
 
 ### 2. Update the Data Registry
 
