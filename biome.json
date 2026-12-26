@@ -16,9 +16,11 @@
       "!**/build",
       "!**/web-build",
       "!**/coverage",
+      "!**/oscar",
       "!**/*.jsbundle",
       "!**/.metro-health-check*",
-      "!research"
+      "!research",
+      "!**/assets/figure"
     ]
   },
   "formatter": {
