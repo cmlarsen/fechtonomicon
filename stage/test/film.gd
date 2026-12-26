@@ -22,8 +22,8 @@ func _ready() -> void:
 		if g != "": stage.dial.rest_at(int(g)); stage.on_chosen(int(g)); stage.dial.queue_redraw()
 		var k := 0
 		while stage.playing:
-			stage.step_change(1.0 / 60.0); stage.move_camera(1.0 / 60.0); stage.you.draw_trail(1.0 / 60.0); stage.show_acts()
-			if k % 10 == 0:
+			stage.step_change(1.0 / 60.0); stage.move_camera(1.0 / 60.0); stage.you.draw_trail(1.0 / 60.0, stage.tempo / stage.CHANGE_PACE); stage.show_acts()
+			if k % maxi(1, int(OS.get_environment("EVERY")) if OS.has_environment("EVERY") else 10) == 0:
 				await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png("%s/%03d.png" % [OS.get_environment("OUT"), n]); n += 1
 			k += 1

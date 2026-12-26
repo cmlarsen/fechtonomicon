@@ -25,6 +25,8 @@ The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, foot
 
 `acts` in `data/stage.dat` says for every action and every guard which moves to play: one, or first the change into the guard where the action begins. `perform()` adds them to the chain that is running, so a few taps make a sequence; `tight` holds how long two neighbours may overlap (`acts_joins.py`). Another guard picked meanwhile drops what has not begun (`divert()`). While neighbours overlap, `Fencer.hold()` keeps hands on the hilt and feet on the floor. The camera leans towards the blade for a stroke and steps back as far as the whole stroke needs (`survey()`, `stretch()`).
 
+A cut must look different from a change of guard, because it often goes the same way (the Oberhau from the Tag is the change into the Pflug, struck). So all cuts and thrusts are moves of their own with the timing of a strike (`strike.py`): the point waits in the raise, is fastest at the hit and stops within a tenth of a second. They are stored with 60 poses a second instead of 30 (`fps` of a move). In the Guards tab the bright arc is drawn only where the point is faster than `CUT_SPEED`, so a change of guard leaves none; the speed is reckoned at full pace, so the arc stays at 1/2 speed. The phone taps once at the hit (`Chain.lands()`).
+
 The Steps tab plays the moves in `steps` over and over; `stood` carries his place on. A white outline is the next footfall, gold is a foot that stands. `bake/prints.py` draws the soles and the round pictures from the same data.
 
 ## Sides and hands

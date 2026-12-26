@@ -5,6 +5,7 @@ const BODY := preload("res://oscar.glb")
 const LONG_EDGE := Color("ee4630")
 const SHORT_EDGE := Color("ffc52e")
 const TRAIL_SECONDS := 0.32
+const CUT_SPEED := Vector2(5.0, 10.0)
 const JOINTED := [["upper_arm.R", "forearm.R", "hand.R"], ["upper_arm.L", "forearm.L", "hand.L"], ["thigh.R", "shin.R", "foot.R"], ["thigh.L", "shin.L", "foot.L"]]
 
 var skeleton: Skeleton3D
@@ -16,6 +17,7 @@ var feder := -1
 var hips := -1
 var frames_drawn := 0
 var carry: Array = []
+var only_cuts := false
 var limbs: Array = []
 
 func setup(body: Color, joint: Color, ribbon: Color) -> Fencer:
@@ -202,7 +204,7 @@ func clear_trail() -> void:
 	if frames_drawn > 3:
 		trail_mesh.clear_surfaces()
 
-func draw_trail(delta: float) -> void:
+func draw_trail(delta: float, pace := 1.0) -> void:
 	if trail.is_empty() and delta == 0.0:
 		return
 	for t in trail:
@@ -211,7 +213,8 @@ func draw_trail(delta: float) -> void:
 		trail.pop_front()
 	var tip := on_blade(0.955)
 	if trail.is_empty() or tip.distance_to(trail[-1][1]) > 0.004:
-		trail.append([on_blade(0.42), tip, 0.0])
+		var speed := tip.distance_to(trail[-1][1]) / maxf(trail[-1][2] * pace, 0.001) if not trail.is_empty() else 0.0
+		trail.append([on_blade(0.42), tip, 0.0, smoothstep(CUT_SPEED.x, CUT_SPEED.y, speed) if only_cuts else 1.0])
 	if trail.size() < 3:
 		if frames_drawn > 3:
 			trail_mesh.clear_surfaces()
@@ -219,10 +222,16 @@ func draw_trail(delta: float) -> void:
 		return
 	trail_mesh.clear_surfaces()
 	trail_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for t in trail:
-		var fade: float = pow(1.0 - t[2] / TRAIL_SECONDS, 1.6)
-		trail_mesh.surface_set_color(Color(trail_tint, trail_tint.a * fade * 0.12))
-		trail_mesh.surface_add_vertex(t[0])
-		trail_mesh.surface_set_color(Color(trail_tint, trail_tint.a * fade))
-		trail_mesh.surface_add_vertex(t[1])
+	for i in trail.size():
+		var a: Array = trail[maxi(i - 1, 0)]
+		var b: Array = trail[i]
+		var c: Array = trail[mini(i + 1, trail.size() - 1)]
+		var d: Array = trail[mini(i + 2, trail.size() - 1)]
+		for k in (4 if i < trail.size() - 1 else 1):
+			var u := k / 4.0
+			var fade: float = pow(1.0 - lerpf(b[2], c[2], u) / TRAIL_SECONDS, 1.6) * lerpf(b[3], c[3], u)
+			trail_mesh.surface_set_color(Color(trail_tint, trail_tint.a * fade * 0.12))
+			trail_mesh.surface_add_vertex((b[0] as Vector3).cubic_interpolate(c[0], a[0], d[0], u))
+			trail_mesh.surface_set_color(Color(trail_tint, trail_tint.a * fade))
+			trail_mesh.surface_add_vertex((b[1] as Vector3).cubic_interpolate(c[1], a[1], d[1], u))
 	trail_mesh.surface_end()
