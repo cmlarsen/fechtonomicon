@@ -15,7 +15,6 @@ func _ready() -> void:
 	camera.fov = 24.0
 	var n: int = stage.data.guards.size()
 	for i in n * 2:
-		stage.side = i / n
 		stage.settle(i)
 		await shoot(stage.you, 0.0, "t-" + stage.called(i))
 	stage.enter("cuts")

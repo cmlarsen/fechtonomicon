@@ -16,7 +16,6 @@ func _ready() -> void:
 	await measure("guards", 7.0, wander)
 	stage.enter("cuts")
 	for i in [2, 5, 3]:
-		stage.dial.value = i
 		stage.dial.go(i)
 		await measure("cut %d" % i, 2.5, func() -> void: stage.spin = Vector2(0.6, 0))
 		await snap("cut%d" % i)

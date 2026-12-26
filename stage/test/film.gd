@@ -6,7 +6,7 @@ func _ready() -> void:
 	stage.set_process(false)
 	var n := 0
 	for g in OS.get_environment("PICKS").split(","):
-		stage.dial.goal = int(g); stage.dial.value = int(g); stage.on_chosen(int(g)); stage.dial.queue_redraw()
+		stage.dial.rest_at(int(g)); stage.on_chosen(int(g)); stage.dial.queue_redraw()
 		var k := 0
 		while stage.playing:
 			stage.step_change(1.0 / 60.0); stage.move_camera(1.0 / 60.0); stage.you.draw_trail(1.0 / 60.0)

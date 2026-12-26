@@ -17,7 +17,7 @@ func _ready() -> void:
 			tops.clear()
 			var path := tour(n).map(func(i: int) -> int: return i + half * n)
 			run(path, lefty)
-			report("all %d changes in a row, %s side, %s" % [path.size() - 1, ["drawn", "other"][half], "left-handed" if lefty else "right-handed"])
+			report("all %d changes in a row, %s side, %s" % [path.size() - 1, ["right", "left"][half], "left-handed" if lefty else "right-handed"])
 	tops.clear()
 	var turns := []
 	for i in n: turns.append_array([i, i + n, i])

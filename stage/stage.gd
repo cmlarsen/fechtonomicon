@@ -3,6 +3,7 @@ extends Node3D
 const FACING := deg_to_rad(-45.0)
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 4.7, "fov": 40.0, "high": 0.66}
 const CUT_VIEW := {"yaw": -0.64, "left": -0.3, "pitch": 0.11, "far": 4.55, "fov": 49.0, "high": 0.92}
+const DUEL_VIEW := {"yaw": -0.98, "left": -0.98, "pitch": 0.14, "far": 5.2, "fov": 49.0, "high": 0.38}
 const REST_AT_END := 0.8
 const CHANGE_PACE := 1.2
 const HURRY := 1.5
@@ -26,13 +27,13 @@ var tabs: Array[Button] = []
 var slow := Button.new()
 var sides := PanelContainer.new()
 var side_tabs: Array[Button] = []
-var source := Label.new()
 var hand := Button.new()
 var cover := TextureRect.new()
+var bout := Bout.new()
 
 var mode := "guards"
 var guard := 2
-var side := 0
+var tab := 1
 var lefty := false
 var move := {}
 var along := 0.0
@@ -163,20 +164,21 @@ func build_controls() -> void:
 		top = maxf(top, safe.position.y * 390.0 / DisplayServer.window_get_size().x + 4.0)
 	place_control(screen, title, Rect2(20, top, -40, 44), false)
 	place_control(screen, subtitle, Rect2(20, top + 42, -40, 24), false)
-	style(source, plain, 14, Color(1, 1, 1, 0.82))
-	source.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	source.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	place_control(screen, source, Rect2(20, top + 76, -20, 44), false)
 	sides.add_theme_stylebox_override("panel", rounded(Color(1, 1, 1, 0.13), 22, 3))
 	var pair := HBoxContainer.new()
 	pair.add_theme_constant_override("separation", 0)
 	sides.add_child(pair)
 	for i in 2:
 		var tab := make_tab(medium, 14, Vector2(64, 38))
+		tab.text = ["Left", "Right"][i]
 		tab.pressed.connect(take_side.bind(i))
 		pair.add_child(tab)
 		side_tabs.append(tab)
 	screen.add_child(sides)
+	add_child(bout)
+	bout.build(screen, plain, strong)
+	bout.open(false)
+	bout.said.connect(func(head: String, below: String) -> void: title.text = head; subtitle.text = below)
 	sides.position = Vector2(20, top + 76)
 	hand.text = "Left-handed"
 	hand.focus_mode = Control.FOCUS_NONE
@@ -192,7 +194,6 @@ func build_controls() -> void:
 	timeline.grabbed.connect(func(on: bool) -> void: scrubbing = on)
 	place_control(screen, timeline, Rect2(0, -246, 0, 44), true)
 	dial.font = medium
-	dial.passing.connect(on_dial)
 	dial.chosen.connect(on_chosen)
 	dial.pressed_current.connect(on_coin)
 	place_control(screen, dial, Rect2(0, -196, 0, 100), true)
@@ -201,14 +202,14 @@ func build_controls() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 0)
 	pill.add_child(row)
-	for caption in ["Guards", "Cuts"]:
-		var tab := make_tab(medium, 15, Vector2(92, 44))
+	for caption in ["Guards", "Cuts", "Duel"]:
+		var tab := make_tab(medium, 15, Vector2(74, 44))
 		tab.text = caption
 		tab.pressed.connect(enter.bind(caption.to_lower()))
 		row.add_child(tab)
 		tabs.append(tab)
 	screen.add_child(pill)
-	pin(pill, 0.5, Rect2(-96, -80, 192, 52))
+	pin(pill, 0.5, Rect2(-115, -80, 230, 52))
 	slow.text = "½×"
 	slow.focus_mode = Control.FOCUS_NONE
 	slow.add_theme_font_override("font", medium)
@@ -278,15 +279,31 @@ func enter(to: String) -> void:
 	if not dial.coins.is_empty():
 		if mode == "guards":
 			guard_dial = dial.goal
-		else:
+		elif mode == "cuts":
 			cut_dial = dial.goal
 	mode = to
 	var guards := mode == "guards"
-	for i in 2:
-		skin_button(tabs[i], (i == 0) == guards, 22, false)
-	them.visible = not guards
+	var duel := mode == "duel"
+	for i in tabs.size():
+		skin_button(tabs[i], ["guards", "cuts", "duel"][i] == mode, 22, false)
+	you.visible = not duel
+	them.visible = mode == "cuts"
 	you.clear_trail()
 	them.clear_trail()
+	if bout.visible or duel:
+		bout.open(duel)
+		bout.mirror(lefty)
+	dial.visible = not duel
+	timeline.visible = mode == "cuts"
+	slow.visible = mode == "cuts"
+	sides.visible = guards
+	if duel:
+		halt()
+		look(DUEL_VIEW)
+		line = 0.0
+		focus = aim()
+		fit = room_needed()
+		return
 	var coins := faces()
 	var names := PackedStringArray()
 	for item in data.guards if guards else cut_list:
@@ -303,20 +320,17 @@ func enter(to: String) -> void:
 		dial.fill(coins, names, cut_dial)
 		look(CUT_VIEW)
 		open_cut(dial.index())
-	timeline.visible = not guards
-	slow.visible = not guards
-	sides.visible = guards
 	focus = aim()
 	fit = room_needed()
 
 func faces() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
 	for item in data.guards if mode == "guards" else cut_list:
-		out.append(load("res://tex/%s-%s%s.png" % ["t" if mode == "guards" else "c", item.id, "_other" if mode == "guards" and side == 1 else "_lefty" if mode == "cuts" and lefty else ""]))
+		out.append(load("res://tex/t-%s.png" % called(place(out.size())) if mode == "guards" else "res://tex/c-%s%s.png" % [item.id, "_lefty" if lefty else ""]))
 	return out
 
 func place(i: int) -> int:
-	return i + side * data.guards.size()
+	return i + (data.guards.size() if (tab == 0) != lefty else 0)
 
 func look(to: Dictionary) -> void:
 	view = to
@@ -330,30 +344,34 @@ func look(to: Dictionary) -> void:
 func entitle(item: Dictionary) -> void:
 	title.text = item.name
 	subtitle.text = item.en
-	source.text = "Mirror image" if lefty else item.sources[side] if mode == "guards" else ""
-	source.offset_left = 20.0
 	if mode == "guards":
-		var feet: bool = item.sides[0].ends_with("foot")
 		for i in 2:
-			side_tabs[i].text = ["Left", "Right"][i] + (" foot" if feet else "")
-			side_tabs[i].custom_minimum_size.x = 86.0 if feet else 64.0
-			skin_button(side_tabs[i], side_at(item, i) == side, 19, false)
-		sides.reset_size()
-		source.offset_left = 20.0 + (178.0 if feet else 134.0) + 12.0
-
-func side_at(item: Dictionary, i: int) -> int:
-	return 0 if item.sides[0].begins_with("left") == ((i == 0) != lefty) else 1
+			skin_button(side_tabs[i], i == tab, 19, false)
 
 func take_side(i: int) -> void:
-	var item: Dictionary = data.guards[int(dial.goal)]
-	if side_at(item, i) == side:
+	if i == tab:
 		return
-	side = 1 - side
+	tab = i
 	dial.swap(faces())
-	entitle(item)
+	entitle(data.guards[int(dial.goal)])
 	change_to(place(int(dial.goal)))
 
+func turn_bout() -> void:
+	cover.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
+	cover.modulate.a = 1.0
+	cover.visible = true
+	var fade := create_tween()
+	fade.tween_property(cover, "modulate:a", 0.0, 0.3)
+	fade.tween_callback(cover.hide)
+	lefty = not lefty
+	skin_button(hand, lefty, 22, true)
+	bout.mirror(lefty)
+	focus = aim()
+
 func change_hands() -> void:
+	if mode == "duel":
+		turn_bout()
+		return
 	cover.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
 	cover.modulate.a = 1.0
 	cover.visible = true
@@ -370,18 +388,11 @@ func change_hands() -> void:
 	if mode == "guards":
 		yaw = -yaw
 		entitle(data.guards[int(dial.goal)])
-		put_down()
-		if move.is_empty():
-			stood += level(focus - aim())
-			put_down()
-		else:
-			frame_move()
-			var off := level(focus - pan_from.lerp(pan_to, smoothstep(0.0, 1.0, along)))
-			stood += off
-			pan_from += off
-			pan_to += off
-			put_down()
-			walk(along)
+		settle(place(int(dial.goal)))
+		timeline.visible = false
+		slow.visible = false
+		focus = aim()
+		fit = room_needed()
 	else:
 		yaw += (view.left - view.yaw) * (1 if lefty else -1)
 		entitle(cut_list[int(dial.goal)])
@@ -450,10 +461,6 @@ func scrub(u: float) -> void:
 		play(false)
 		walk(u)
 
-func on_dial(i: int) -> void:
-	if dial.held:
-		entitle(data.guards[i] if mode == "guards" else cut_list[i])
-
 func on_chosen(i: int) -> void:
 	if mode == "guards":
 		entitle(data.guards[i])
@@ -481,7 +488,8 @@ func load_move(from: int, to: int) -> Dictionary:
 	return load_file("res://data/moves/%s-%s.dat" % [called(from), called(to)])
 
 func called(at: int) -> String:
-	return data.guards[at % data.guards.size()].id + ("_other" if at >= data.guards.size() else "")
+	var item: Dictionary = data.guards[at % data.guards.size()]
+	return item.id + ("_other" if item.sides[0].begins_with("left") != (at >= data.guards.size()) else "")
 
 func next_stop(from: int, to: int) -> int:
 	var n: int = data.guards.size()
@@ -590,10 +598,14 @@ func settle_here(at: int) -> void:
 func reach() -> float:
 	return clampf(maxf(you.on_blade(0.0).y, you.on_blade(-0.25).y) - 1.55, 0.0, 0.6)
 
+func pair() -> Array:
+	return bout.men() if mode == "duel" else [you, them]
+
 func room_needed() -> float:
 	if mode == "guards":
 		return 1.0 + reach() * 0.42
-	var across := them.centre() - you.centre()
+	var men := pair()
+	var across: Vector3 = men[1].centre() - men[0].centre()
 	across.y = 0
 	var turned := Basis(Vector3.UP, yaw + line)
 	var wide := absf(across.dot(turned.x)) / 2.0 + 0.56
@@ -607,7 +619,7 @@ func aim() -> Vector3:
 		var tip := you.on_blade(0.95) - at
 		at += Vector3(tip.x, 0, tip.z) * 0.18
 	else:
-		at = (you.centre() + them.centre()) / 2.0
+		at = pair()[1].centre().lerp(pair()[0].centre(), bout.lead(lefty) if mode == "duel" else 0.5)
 	at.y = view.high + (reach() * 0.36 if mode == "guards" else 0.0)
 	return at
 
@@ -615,6 +627,8 @@ func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
 	if mode == "guards":
 		step_change(delta)
+	elif mode == "duel":
+		bout.step(delta)
 	else:
 		advance(delta)
 	you.draw_trail(delta)
@@ -645,7 +659,7 @@ func move_camera(delta: float) -> void:
 		yaw -= spin.x * delta
 		pitch = clampf(pitch + spin.y * delta, -0.08, 1.45)
 		spin *= exp(-5.0 * delta)
-	if mode == "cuts":
+	if mode != "guards":
 		focus = focus.lerp(aim(), 1.0 - exp(-7.0 * delta))
 	elif not move.is_empty():
 		focus = pan_from.lerp(pan_to, smoothstep(0.0, 1.0, along))

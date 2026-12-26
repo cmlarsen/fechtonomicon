@@ -1,8 +1,8 @@
 import P from './in/pose.mjs'; import fs from 'fs';
 const d = JSON.parse(fs.readFileSync(new URL('./in/moves.json', import.meta.url)));
 const order = ['Zornhut','Tag','Ochs','Langort','Pflug','Alber','Einhorn','Schluessel','Hangetort','Eisenport','Schrankhut','Nebenhut','Wechsel'];
-const places = [...order, ...order.map((g) => `${g}_other`)];
-const linked = (a, b) => a !== b && (a.endsWith('_other') === b.endsWith('_other') || a.replace('_other', '') === b.replace('_other', ''));
+const places = [...order, ...order.map((g) => `${g}_other`)], left = (g) => d.guards[g].side.startsWith('left');
+const linked = (a, b) => a !== b && (left(a) === left(b) || a.replace('_other', '') === b.replace('_other', ''));
 const round = (x) => Math.round(x * 1e6) / 1e6;
 const flat = (n) => { const B = P.K.frames(P.skeleton(n)); return Object.fromEntries(Object.entries(B).map(([b, v]) => [b, [...v.R.flat(), ...v.p].map(round)])); };
 const rest = {}; let worst = 0; const kinds = { direct: 0, back: 0, routed: [], missing: [] };
