@@ -10,6 +10,7 @@ const SHIN_IN := Vector2(deg_to_rad(-32.0), deg_to_rad(42.0))
 const HIP_WIDE := Vector2(sin(deg_to_rad(-29.0)), sin(deg_to_rad(57.0)))
 const HIP_BACK := deg_to_rad(-28.0)
 const DRAG := 1.4
+const HURRY := 2.4
 const HIP_IN := Vector2(deg_to_rad(-42.0), deg_to_rad(54.0))
 const SHUFFLE := 0.28
 const MOST := deg_to_rad(34.0)
@@ -30,6 +31,7 @@ var anchor := Vector3.ZERO
 var shuffle := {}
 var landing := {}
 var strain := [false, false]
+var stagger := Vector3.ZERO
 
 static func fetch(id: String) -> Dictionary:
 	return FileAccess.open_compressed("res://data/moves/%s.dat" % id, FileAccess.READ, FileAccess.COMPRESSION_ZSTD).get_var()
@@ -38,6 +40,13 @@ static func track(id: String) -> Dictionary:
 	if not tracks.has(id):
 		tracks[id] = fetch(id)
 	return tracks[id]
+
+func parts_of(shape_then: Dictionary) -> Array:
+	var kept := now
+	now = shape_then
+	var out := parts()
+	now = kept
+	return out
 
 func ready_up() -> void:
 	for n in ["hand.R", "hand.L"]:
@@ -62,6 +71,7 @@ func take_guard(guard: String, at: Transform3D) -> void:
 	feet = [Vector3.ZERO, Vector3.ZERO]
 	shuffle = {}
 	landing = {}
+	stagger = Vector3.ZERO
 	put_at(0.0)
 	bend()
 	now = shape()
@@ -114,10 +124,10 @@ func walk() -> void:
 		if left == 0.0:
 			feet[f] -= moved
 		else:
-			feet[f] *= maxf(0.0, 1.0 - (time - was_at) / (left + time - was_at))
+			feet[f] = feet[f].move_toward(feet[f] * maxf(0.0, 1.0 - (time - was_at) / (left + time - was_at)), HURRY / 60.0)
 
 func come_down() -> void:
-	if not landing.is_empty() or not stepping():
+	if not landing.is_empty() or not stepping() or stagger.length() > 0.02:
 		return
 	var here := time
 	var goal := feet.duplicate()
@@ -156,31 +166,45 @@ func tidy(delta: float) -> void:
 		if haste > 0.3:
 			landing = {}
 			return
-		landing.u = minf(1.0, landing.u + delta / 0.3)
-		for f in 2:
-			feet[f] = landing.from[f].lerp(landing.goal[f], smoothstep(0.0, 1.0, landing.u))
-		return
+		if landing.u < 1.0:
+			shuffle = {}
+			landing.u = minf(1.0, landing.u + delta / 0.3)
+			for f in 2:
+				feet[f] = landing.from[f].lerp(landing.goal[f], smoothstep(0.0, 1.0, landing.u))
+			return
 	if shuffle.is_empty():
-		if haste > 0.0 and (time < line.length - 0.1 or stepping()):
+		if haste > 0.0 and stepping():
 			return
 		var f := 0 if feet[0].length() > feet[1].length() else 1
-		if feet[f].length() > LOOSE:
-			shuffle = {"foot": f, "u": 0.0}
+		if stepping():
+			f = 0 if planted(0, time) == 0.0 else 1
+		if feet[f].length() > (LOOSE if time >= line.length - 0.1 or haste == 0.0 else 0.14):
+			shuffle = {"foot": f, "u": 0.0, "long": SHUFFLE + feet[f].length() * 0.4}
 		return
 	var foot: int = shuffle.foot
 	if planted(foot, time) > 0.0:
 		shuffle = {}
 		return
 	var u: float = shuffle.u
-	var next := minf(1.0, u + delta / SHUFFLE)
-	feet[foot] *= (1.0 - smoothstep(0.0, 1.0, next)) / maxf(1e-4, 1.0 - smoothstep(0.0, 1.0, u))
+	var next := minf(1.0, u + delta / shuffle.long)
+	feet[foot] = feet[foot].move_toward(feet[foot] * (1.0 - smoothstep(0.0, 1.0, next)) / maxf(1e-4, 1.0 - smoothstep(0.0, 1.0, u)), HURRY * delta)
 	shuffle.u = next
 	if next >= 1.0:
 		shuffle = {}
 
+func reel(delta: float) -> void:
+	if stagger.length() < 0.001:
+		return
+	var part := stagger * minf(1.0, delta * 9.0)
+	stagger -= part
+	shove(part)
+
 func shove(way: Vector3) -> void:
 	line.place.origin += way
 	for f in 2:
+		if not landing.is_empty():
+			landing.from[f] -= way
+			landing.goal[f] -= way
 		if planted(f, time) == 0.0:
 			feet[f] -= way
 

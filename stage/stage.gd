@@ -874,7 +874,7 @@ func _process(delta: float) -> void:
 	elif mode == "duel":
 		bout.step(delta)
 	elif mode == "spar":
-		spar.step(delta * rate)
+		spar.step(delta, rate)
 		line = lerp_angle(line, spar.across(), 1.0 - exp(-2.5 * delta))
 	else:
 		advance(delta)

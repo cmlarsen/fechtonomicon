@@ -1,7 +1,7 @@
 class_name SparLine
 extends Chain
 
-const STRIKE_PACE := 1.15
+const STRIKE_PACE := 1.2
 const MOVE_PACE := 1.5
 const WINDOW := Vector2(0.3, 0.12)
 

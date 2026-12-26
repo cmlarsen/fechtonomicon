@@ -6,8 +6,13 @@ signal called(who: int, words: Dictionary)
 signal scored(result: Dictionary)
 
 const TOUCH := 0.012
-const APART := 0.8
-const BRAKE := 1.05
+const APART := 0.88
+const BRAKE := 1.2
+const GIVE_WAY := 1.4
+const DRAW_BACK := 1.3
+const FREE := 0.05
+const STAGGER := 0.022
+const HURT := 0.3
 const AFTER := 0.2
 const FEEL := 0.13
 const THINK := 0.05
@@ -26,6 +31,7 @@ var ends_at := INF
 var again_at := INF
 var bind := {}
 var last_clash := -1.0
+var parting := 0.0
 var random := RandomNumberGenerator.new()
 var threads := true
 var lefty := false
@@ -74,19 +80,23 @@ func settle_jobs() -> void:
 func tick(delta: float) -> void:
 	clock += delta
 	collect()
+	var stuck := phase == "part" and clock < parting + 0.9 and draw_back(delta)
 	for i in 2:
 		var man := men[i]
 		man.was = man.now
 		man.was_at = man.time
 		man.ease_back(delta)
 		var goal := 1.0
-		if phase == "held":
+		if phase == "held" or stuck or phase == "fight" and man.landed:
 			goal = 0.0
+		elif phase == "fight" and struck(i):
+			goal = HURT
 		elif bind.has("on") and clock - bind.on < STAY:
 			goal = PRESS
 		man.haste = move_toward(man.haste, goal, delta / 0.16)
 		man.time = minf(man.time + delta * man.haste * man.line.pace(man.time), maxf(man.line.length, man.time))
 		man.walk()
+		man.reel(delta)
 		man.tidy(delta)
 	keep_apart(delta)
 	show_men()
@@ -105,6 +115,7 @@ func tick(delta: float) -> void:
 					man.come_down()
 			if clock >= again_at:
 				phase = "part"
+				parting = clock
 				for i in 2:
 					men[i].think_at = clock + (0.0 if struck(i) else 0.3)
 		"part":
@@ -126,6 +137,21 @@ func tick(delta: float) -> void:
 				for i in 2:
 					men[i].landed = false
 					men[i].think_at = clock + 0.25 + random.randf() * 0.4 + (0.0 if i == first else 0.7)
+
+func draw_back(delta: float) -> bool:
+	var any := false
+	for i in 2:
+		var man := men[i]
+		var other := men[1 - i]
+		for part: Array in other.parts():
+			var c := Geometry3D.get_closest_points_between_segments(man.now.cross, man.now.tip, part[0], part[1])
+			if c[0].distance_to(c[1]) < part[2] + FREE:
+				any = true
+				var way := SparPlan.level(man.centre() - other.centre()).normalized() * DRAW_BACK * delta
+				man.shove(way)
+				other.shove(way * -0.4)
+				break
+	return any
 
 func keep_apart(delta: float) -> void:
 	var d := SparPlan.level(men[1].now.spots["chest"].origin - men[0].now.spots["chest"].origin)
@@ -227,7 +253,7 @@ static func decide(job: Dictionary) -> void:
 		job.got = got
 		return
 	if got.kind == "wait" and ask.gap < 3.25 and ask.gap > 0.9:
-		var blow := SparPlan.attack(ask.line, ask.time, ask.other, ask.at, ask.late, ask.care, rolls[0], ask.clock, ask.shy + rolls[1] * 0.75)
+		var blow := SparPlan.attack(ask.line, ask.time, ask.other, ask.at, ask.late, ask.care, rolls[0], ask.clock, ask.shy + rolls[1] * 0.75, ask.threat)
 		if blow.has("plan"):
 			got = blow
 			got.kind = "attack"
@@ -424,9 +450,12 @@ func strike(i: int) -> void:
 	if speed < 1.5:
 		return
 	man.landed = true
+	man.haste = 0.0
 	man.time = lerpf(man.was_at, man.time, x.u)
 	var hit := {"by": i, "part": x.part, "at": x.at, "time": clock, "act": man.acting().act, "with": edge(man, x.along), "speed": speed, "bind": bind.has("on") or clock - last_clash < AFTERWARDS}
 	hits.append(hit)
+	var blow: Vector3 = SparPlan.level(man.now.cross.lerp(man.now.tip, x.along / Man.BLADE) - man.was.cross.lerp(man.was.tip, x.along / Man.BLADE)).normalized()
+	other.stagger = (blow + SparPlan.level(other.centre() - man.centre()).normalized()).normalized() * minf(speed, 10.0) * STAGGER
 	note("%s hits the %s with the %s at %.0f m/s" % ["AB"[i], x.part, hit.with, speed])
 	touched.emit(x.at, "hit")
 	if ends_at == INF:
@@ -446,23 +475,49 @@ func edge(man: SparMan, along: float) -> String:
 
 func clear_body(man: SparMan, other: SparMan) -> bool:
 	var it := blade(man)
+	var before := other.parts_of(other.was)
+	var after := other.parts()
 	var any := false
-	for k in 3:
+	for k in 4:
 		var most := 0.004
 		var spot := []
-		for part in other.parts():
-			var c := Geometry3D.get_closest_points_between_segments(it.cross, it.tip, part[0], part[1])
-			var deep: float = part[2] - c[0].distance_to(c[1])
-			if deep > most:
-				most = deep
-				spot = [c[0], (c[0] - c[1]).normalized() * deep]
+		for i in after.size():
+			var out := out_of(man, it, before[i], after[i])
+			if not out.is_empty() and out[1].length() > most:
+				most = out[1].length()
+				spot = out
 		if spot.is_empty():
 			break
 		any = true
 		push(man, it, spot[0], spot[1])
-	if any:
-		man.lean_on(around(man, it))
+	if any and not man.lean_on(around(man, it)):
+		man.haste = 0.0
+		if phase != "held":
+			other.shove(SparPlan.level(other.centre() - man.centre()).normalized() * GIVE_WAY * STEP)
 	return any
+
+func out_of(man: SparMan, it: Dictionary, before: Array, after: Array) -> Array:
+	var c := Geometry3D.get_closest_points_between_segments(it.cross, it.tip, after[0], after[1])
+	var away := c[0] - c[1]
+	var wide: float = after[2]
+	if away.length() > wide + 0.7:
+		return []
+	var old := Geometry3D.get_closest_points_between_segments(man.was.cross, man.was.tip, before[0], before[1])
+	var side := old[0] - old[1]
+	var inside := away.length() < wide
+	if not inside and side.dot(away) < 0.0:
+		for s in range(1, 8):
+			var u := s / 8.0
+			var at := Geometry3D.get_closest_points_between_segments((man.was.cross as Vector3).lerp(it.cross, u), (man.was.tip as Vector3).lerp(it.tip, u), (before[0] as Vector3).lerp(after[0], u), (before[1] as Vector3).lerp(after[1], u))
+			if at[0].distance_to(at[1]) < wide * 0.7:
+				inside = true
+				break
+	if not inside or away.length() < 1e-5:
+		return []
+	var way := away.normalized()
+	if side.dot(way) < 0.0:
+		way = -way
+	return [c[0], way * (wide - away.dot(way))]
 
 func finish() -> void:
 	var by := {}

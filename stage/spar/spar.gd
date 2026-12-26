@@ -94,6 +94,8 @@ func build(screen: Control, plain: Font, strong: Font, act_names: Dictionary, gu
 func wake() -> void:
 	if ring.men.is_empty():
 		ring.setup()
+		for man in ring.men:
+			man.only_cuts = true
 		ring.touched.connect(on_touch)
 		ring.called.connect(on_call)
 		ring.scored.connect(on_score)
@@ -146,14 +148,16 @@ func grade_man(i: int) -> void:
 func show_score() -> void:
 	tally.text = "Beige %d    Blue %d%s" % [score[0], score[1], "    Both %d" % score[2] if score[2] > 0 else ""]
 
-func step(delta: float) -> void:
+func step(delta: float, rate := 1.0) -> void:
+	var pace := rate * (SLOW if drag > 0.0 else 1.0)
+	delta *= rate
 	drag = maxf(0.0, drag - delta)
 	left = minf(left + delta * (SLOW if drag > 0.0 else 1.0), STEP * 3.0)
 	while left >= STEP:
 		ring.tick(STEP)
 		left -= STEP
 	for man in ring.men:
-		man.draw_trail(delta)
+		man.draw_trail(delta / rate, pace)
 	if spark.visible:
 		spark_left -= delta
 		spark.scale = Vector3.ONE * (0.5 + 0.7 * clampf(spark_left * 4.0, 0.0, 1.0))

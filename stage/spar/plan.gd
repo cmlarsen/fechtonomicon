@@ -231,7 +231,7 @@ static func answer(me: SparLine, t: float, threats: Array, care: float, roll: fl
 	var got := pick(values, care, roll)
 	return {"plan": plans[got[0]], "line": lines[got[0]], "chance": got[1], "value": values[got[0]], "see": looks[got[0]]}
 
-static func attack(me: SparLine, t: float, you: SparLine, s: float, late: float, care: float, roll: float, begun: float, shy := 0.0) -> Dictionary:
+static func attack(me: SparLine, t: float, you: SparLine, s: float, late: float, care: float, roll: float, begun: float, shy := 0.0, covered := false) -> Dictionary:
 	var other := row(you, s)
 	var good: Array[Dictionary] = []
 	for plan: Dictionary in moves(me.guard, false):
@@ -240,7 +240,7 @@ static func attack(me: SparLine, t: float, you: SparLine, s: float, late: float,
 		var line := carry_out(me, t, plan, other, begun)
 		var mine := row(line, t)
 		var m := meet(mine, other)
-		if m.a < m.b and m.near >= NEAR:
+		if m.a < m.b and m.near >= NEAR and (not covered or m.bind < m.a):
 			good.append({"plan": plan, "line": line, "row": mine, "see": m, "raw": worth(m)})
 	var openings := good.size()
 	if good.is_empty():

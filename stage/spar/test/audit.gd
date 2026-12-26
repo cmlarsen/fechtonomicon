@@ -78,6 +78,16 @@ func run() -> void:
 					var c := Geometry3D.get_closest_points_between_segments(man.now.cross, man.now.tip, p[0], p[1])
 					deep = maxf(deep, p[2] - c[0].distance_to(c[1]))
 				note("blade in the other man cm " + ring.phase, deep * 100, 2.0, ring)
+				if last.size() == 2:
+					var old := man.parts_of(last[1 - i])
+					var new := man.parts_of(other.now)
+					for k in new.size():
+						for u in 8:
+							var w := u / 8.0
+							var c := Geometry3D.get_closest_points_between_segments((last[i].cross as Vector3).lerp(man.now.cross, w), (last[i].tip as Vector3).lerp(man.now.tip, w), (old[k][0] as Vector3).lerp(new[k][0], w), (old[k][1] as Vector3).lerp(new[k][1], w))
+							if c[0].distance_to(c[1]) < new[k][2] * 0.35:
+								note("blade through the middle of a limb " + ring.phase, 1.0, 0.0, ring)
+								break
 				for limb in Man.LIMBS.values():
 					for l2 in Man.LIMBS.values():
 						if i == 0:
