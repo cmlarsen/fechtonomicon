@@ -1,0 +1,8 @@
+#!/bin/zsh
+# m track|fit|zoom|sheet NAME ... , m look NAME frames , m go NAME frames (fit, then look)
+cd "${0:h}"; PY=../../.venv/bin/python; c=$1; shift
+case $c in
+ close) /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P anim.py -- $1 close frames:$2 $3 2>&1 | grep -E "Error|KEYED|line"; $PY close.py $1;;
+ look) ./look.sh $@;; arms) /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P anim.py -- $1 arms frames:$2 2>&1 | grep -E "Error|KEYED"; $PY arms.py $1;; go) $PY -W ignore fit.py $1 && ./look.sh $@;;
+ track) $PY -W ignore track.py $@ 2>&1 | grep -v onnx;; *) $PY -W ignore $c.py $@;;
+esac

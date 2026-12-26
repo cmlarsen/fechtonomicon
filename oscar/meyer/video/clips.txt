@@ -1,0 +1,231 @@
+@ 01 overview Secondary and principal strikes, montage
+overview 0:12.33 3:33.00 All strikes montage
+@ 02 oberhau Oberhau
+montage-a 0:12.33 0:15.87 Oberhau against Unterhau, take 1
+montage-b 0:15.97 0:18.90 Oberhau against Unterhau, take 2
+montage-slowmo 0:19.00 0:26.53 Oberhau against Unterhau, slow motion
+solo 32:04.87 32:11.40 Solo, walking both sides
+@ 03 unterhau Unterhau
+solo 32:11.60 32:20.60 Solo, walking both sides
+@ 04 mittelhau Mittelhau
+montage-a 0:27.73 0:30.47 Take 1
+montage-b 0:30.60 0:33.73 Take 2
+montage-slowmo 0:33.83 0:40.93 Slow motion
+solo 32:20.60 32:28.90 Solo, walking both sides
+@ 05 zornhau Zornhau
+montage-a 0:41.53 0:44.40 Take 1
+montage-b 0:44.53 0:46.43 Take 2
+montage-slowmo 0:46.53 0:53.53 Slow motion
+solo 32:28.90 32:37.03 Solo, walking both sides
+@ 06 zwerch Zwerch (Zwerchhau)
+definition 3:58.00 4:12.43 Text German and English, plate H
+slow-a 4:14.53 4:17.57 Slow, side 1
+slow-b 4:17.70 4:21.80 Slow, side 2
+fast-a 4:23.90 4:26.63 Fast, side 1
+fast-b 4:26.73 4:28.73 Fast, side 2
+slowmo 4:30.97 4:41.90 Slow motion
+montage-a 1:15.70 1:17.33 Montage, take 1
+montage-b 1:17.43 1:19.53 Montage, take 2
+montage-slowmo 1:19.63 1:24.83 Montage, slow motion
+var-wechsel-a 4:46.07 4:50.87 From Wechsel, side 1
+var-wechsel-b 4:50.97 4:55.03 From Wechsel, side 2
+var-wechsel-fast-a 4:55.13 4:57.43 From Wechsel, fast, side 1
+var-wechsel-fast-b 4:57.53 4:59.77 From Wechsel, fast, side 2
+var-wechsel-slowmo 4:59.87 5:05.23 From Wechsel, slow motion
+var-verkehren 5:08.37 5:16.97 Parry with Zwerch, displace with Verkehren
+var-schneiden 5:17.47 5:27.87 Schneiden when the finishing cut is evaded
+plate-I 5:28.00 5:33.53 Plate I, slice to the arms
+var-fehler 5:35.97 5:42.30 A fail from left to right and high to low
+var-oberhau-umschlagen 5:42.80 5:49.40 From Oberhau into Zwerch after contact
+var-double-fehler-prellhau 5:49.80 6:06.27 Double fail with a flat strike
+var-double-fehler-einschiessen 6:06.73 6:27.60 Double fail with a preliminary thrust
+var-cut-mouth 6:27.73 7:05.27 Fail with a false step to cut through the mouth, plate K
+var-abzug 7:05.70 7:11.30 Abzug after the cut to the mouth
+counter-second-zwerch 7:13.90 7:19.40 Hit with a second, horizontal Zwerch
+counter-zwerch 7:19.97 7:33.23 Counter-Zwerch against it, plate L
+counter-second-zwerch-below 7:33.60 7:46.93 Second Zwerch from below
+counter-zwerch-below 7:47.27 8:00.00 Parry and Counter-Zwerch from below, plate N
+error-crossed-arms 8:00.67 8:07.03 Shorter reach with crossed arms
+drill-ox-play 8:07.50 8:18.80 The play from the Ox
+@ 07 krumphau Krumphau
+definition 8:58.50 9:09.40 Text German and English, plate D
+slow-a 9:11.50 9:13.77 Slow, side 1
+slow-b 9:13.87 9:17.07 Slow, side 2
+fast-a 9:19.17 9:21.70 Fast, side 1
+fast-b 9:21.80 9:25.17 Fast, side 2
+slowmo 9:27.27 9:41.03 Slow motion
+montage-a 0:54.30 0:56.33 Montage, take 1
+montage-b 0:56.43 0:59.23 Montage, take 2
+montage-slowmo 0:59.37 1:05.40 Montage, slow motion
+from-nebenhut-a 9:46.57 9:50.20 From Nebenhut, 1
+from-nebenhut-b 9:50.30 9:53.57 From Nebenhut, 2
+from-mittelhut-a 9:53.67 9:56.93 From Mittelhut, 1
+from-mittelhut-b 9:57.03 9:59.70 From Mittelhut, 2
+from-zornhut-a 9:59.80 10:02.97 From Zornhut, 1
+from-zornhut-b 10:03.07 10:05.60 From Zornhut, 2
+from-einhorn 10:05.70 10:08.17 From Einhorn, short edge
+to-blade-a 10:10.27 10:13.47 To the blade, 1
+to-blade-b 10:13.57 10:17.07 To the blade, 2
+to-opening-a 10:17.17 10:20.33 To an opening, 1
+to-opening-b 10:20.43 10:23.50 To an opening, 2
+attack-hands 10:25.60 10:31.10 To the hands, as he raises the sword
+attack-zwerch-safety 10:31.20 10:36.33 Zwerch for safety afterwards
+bind-ueberschraenken 10:38.43 10:42.80 Crossing over
+bind-ausreissen 10:42.90 10:45.63 Wrenching
+bind-schnappen 10:45.73 10:49.77 Snapping
+bind-winden 10:49.87 10:52.47 Winding
+bind-transferieren 10:52.57 10:55.77 Transfer
+durchwinden-knopf 10:57.90 11:12.73 Winding through, caught over with the pommel
+knaufstoss 11:12.83 11:25.30 Pommel strike
+knopf-verfuehren 11:25.40 11:44.40 Deceiving with the pommel
+@ 08 schielhau Schielhau
+definition 12:21.50 12:32.47 Text German and English
+slow-a 12:34.53 12:37.87 Slow, side 1
+slow-b 12:37.97 12:41.03 Slow, side 2
+fast-a 12:43.17 12:45.37 Fast, side 1
+fast-b 12:45.47 12:48.40 Fast, side 2
+slowmo 12:50.63 12:59.40 Slow motion
+montage-a 1:05.97 1:07.73 Montage, take 1
+montage-b 1:07.83 1:10.23 Montage, take 2
+montage-slowmo 1:10.33 1:15.17 Montage, slow motion
+counter-durchwechseln-fast 13:06.87 13:09.57 Changing through, fast
+counter-durchwechseln-slowmo 13:09.80 13:20.67 Changing through, slow motion
+left-schielhau-fast 13:22.87 13:26.20 Left Schielhau against changing through, fast
+left-schielhau-slowmo 13:26.43 13:39.80 Left Schielhau against changing through, slow motion
+vs-pflug-fast 13:42.13 13:45.93 Against Pflug, fast
+vs-pflug-slowmo 13:46.17 13:58.77 Against Pflug, slow motion
+vs-langort-fast 14:00.97 14:06.53 Against Langort, fast
+vs-langort-slowmo 14:06.77 14:29.10 Against Langort, slow motion
+doubling-fast 14:31.27 14:35.10 Doubling, fast
+doubling-slowmo 14:35.33 14:50.70 Doubling, slow motion
+face-fast-a 14:52.87 14:56.60 With the face, fast, 1
+face-fast-b 14:56.77 15:00.00 With the face, fast, 2
+face-slowmo-a 15:00.23 15:15.23 With the face, slow motion, 1
+face-slowmo-b 15:15.73 15:28.70 With the face, slow motion, 2
+@ 09 kniechelhau Kniechelhau
+definition 15:58.00 16:06.00 Text German and English
+slow-a 16:08.03 16:14.77 Slow, 1
+slow-b 16:14.87 16:20.17 Slow, 2
+slow-c 16:20.27 16:26.20 Slow, 3
+slow-d 16:26.33 16:31.87 Slow, 4
+fast-a 16:34.00 16:37.33 Fast, 1
+fast-b 16:37.43 16:41.17 Fast, 2
+slowmo 16:43.27 16:58.50 Slow motion
+montage-a 2:16.53 2:20.40 Montage, take 1
+montage-b 2:20.53 2:24.00 Montage, take 2
+montage-slowmo 2:24.17 2:33.37 Montage, slow motion
+@ 10 blendhau Blendhau
+definition 17:27.00 17:39.00 Text German and English
+14r-slow-a 17:41.27 17:49.73 Folio 14r, slow, 1
+14r-slow-b 17:49.83 17:55.90 Folio 14r, slow, 2
+14r-fast-a 17:58.00 18:02.07 Folio 14r, fast, 1
+14r-fast-b 18:02.17 18:06.37 Folio 14r, fast, 2
+14r-fast-c 18:06.50 18:10.93 Folio 14r, fast, 3
+14r-fast-d 18:11.03 18:14.97 Folio 14r, fast, 4
+14r-slowmo-a 18:17.07 18:33.50 Folio 14r, slow motion, 1
+14r-slowmo-b 18:33.60 18:50.83 Folio 14r, slow motion, 2
+14r-slowmo-c 18:50.97 19:09.00 Folio 14r, slow motion, 3
+14r-slowmo-d 19:09.10 19:25.17 Folio 14r, slow motion, 4
+61r-slow-a 19:27.27 19:31.13 Folio 61r, slow, 1
+61r-slow-b 19:31.23 19:33.93 Folio 61r, slow, 2
+61r-fast-a 19:36.03 19:39.30 Folio 61r, fast, 1
+61r-fast-b 19:39.40 19:42.03 Folio 61r, fast, 2
+61r-slowmo-a 19:44.13 19:57.53 Folio 61r, slow motion, 1
+61r-slowmo-b 19:57.63 20:08.47 Folio 61r, slow motion, 2
+solo-a 20:10.57 20:15.60 Without partner, 1
+solo-b 20:15.70 20:21.30 Without partner, 2
+montage-a 1:46.33 1:49.43 Montage, take 1
+montage-b 1:49.57 1:53.30 Montage, take 2
+montage-slowmo 1:53.40 2:05.50 Montage, slow motion
+@ 11 sturzhau Sturzhau
+definition 20:50.00 21:01.50 Text German and English
+take-a 21:01.80 21:05.97 Take 1
+take-b 21:06.07 21:10.43 Take 2
+take-c 21:10.53 21:14.20 Take 3
+take-d 21:14.33 21:18.70 Take 4
+take-e 21:18.83 21:22.87 Take 5
+take-f 21:22.97 21:27.57 Take 6
+take-g 21:27.67 21:31.80 Take 7
+take-h 21:31.90 21:34.93 Take 8
+montage-a 1:34.87 1:37.27 Montage, take 1
+montage-b 1:37.37 1:40.03 Montage, take 2
+montage-slowmo 1:40.13 1:45.67 Montage, slow motion
+@ 12 wechselhau Wechselhau
+definition 21:58.50 22:10.00 Text German and English
+general-a 22:10.30 22:20.10 Folio 14v, 1
+general-b 22:20.20 22:28.63 Folio 14v, 2
+general-c 22:28.77 22:42.10 Folio 14v, 3
+general-d 22:42.20 22:51.33 Folio 14v, 4
+zornhut-a 22:51.43 23:02.43 Wrath guard advice, false foot forward, 1
+zornhut-b 23:02.53 23:12.00 Wrath guard advice, 2
+zornhut-c 23:12.10 23:26.00 Wrath guard advice, 3
+zornhut-d 23:26.13 23:33.93 Wrath guard advice, 4
+steps-a 23:34.03 23:54.23 With steps, 1
+steps-b 23:54.33 24:02.23 With steps, 2
+steps-c 24:02.37 24:07.97 With steps, 3
+montage-a 1:25.33 1:26.93 Montage, take 1
+montage-b 1:27.03 1:28.87 Montage, take 2
+montage-slowmo 1:28.97 1:34.27 Montage, slow motion
+@ 13 gluetzhau Glützhau
+definition 24:39.50 24:57.30 Text German and English
+slow-a 24:59.13 25:01.83 Slow, side 1
+slow-b 25:01.93 25:04.97 Slow, side 2
+fast-a 25:06.50 25:08.07 Fast, side 1
+fast-b 25:08.17 25:10.30 Fast, side 2
+montage-a 2:06.17 2:07.87 Montage, take 1
+montage-b 2:07.97 2:10.33 Montage, take 2
+montage-slowmo 2:10.43 2:15.77 Montage, slow motion
+@ 14 kronhau Kronhau
+definition 25:43.50 26:01.80 Text German and English
+slow-a 26:03.43 26:07.20 Slow, side 1
+slow-b 26:07.30 26:09.70 Slow, side 2
+fast-a 26:11.20 26:13.03 Fast, side 1
+fast-b 26:13.13 26:14.43 Fast, side 2
+montage-a 2:34.17 2:37.00 Montage, take 1
+montage-b 2:37.10 2:39.73 Montage, take 2
+montage-slowmo 2:39.83 2:47.43 Montage, slow motion
+@ 15 kurzhau Kurzhau
+definition 26:47.50 27:05.90 Text German and English
+slow-a 27:07.53 27:11.53 Slow, 1
+slow-b 27:11.63 27:14.60 Slow, 2
+slow-c 27:14.80 27:17.37 Slow, 3
+fast-a 27:18.90 27:21.03 Fast, 1
+fast-b 27:21.13 27:23.00 Fast, 2
+fast-c 27:23.10 27:25.60 Fast, 3
+fast-d 27:25.70 27:27.10 Fast, 4
+montage-a 2:48.13 2:50.80 Montage, take 1
+montage-b 2:50.90 2:52.80 Montage, take 2
+montage-slowmo 2:52.90 2:58.60 Montage, slow motion
+@ 16 windhau Windhau
+definition 27:59.50 28:17.50 Text German and English
+slow-a 28:19.13 28:24.97 Slow, side 1
+slow-b 28:25.07 28:31.03 Slow, side 2
+fast-a 28:32.53 28:36.53 Fast, side 1
+fast-b 28:36.63 28:40.83 Fast, side 2
+montage-a 2:59.30 3:02.83 Montage, take 1
+montage-b 3:02.93 3:06.70 Montage, take 2
+montage-slowmo 3:06.80 3:18.53 Montage, slow motion
+@ 17 prellhau-single Prellhau, single
+definition 29:13.00 29:31.30 Text German and English
+slow-a 29:32.87 29:39.13 Slow, side 1
+slow-b 29:39.23 29:44.93 Slow, side 2
+fast-a 29:46.40 29:50.80 Fast, side 1
+fast-b 29:50.90 29:54.37 Fast, side 2
+montage-a 3:19.33 3:21.73 Montage, take 1
+montage-b 3:21.83 3:24.10 Montage, take 2
+montage-slowmo 3:24.20 3:32.70 Montage, slow motion
+@ 18 prellhau-double Prellhau, double
+definition 29:54.50 30:13.00 Text German and English
+slow-a 30:14.60 30:21.00 Slow, side 1
+slow-b 30:21.10 30:26.10 Slow, side 2
+fast-a 30:27.60 30:32.23 Fast, side 1
+fast-b 30:32.33 30:36.93 Fast, side 2
+@ 19 haupthaeue-lecture The four principal cuts, spoken lesson
+lesson-intro 31:09.30 32:04.27 Spoken introduction
+lesson-target 32:37.63 35:13.30 Lines on the target sheet
+demo-combination 35:14.57 35:28.50 Solo combination outdoors
+lesson-close 35:29.67 36:13.33 Closing words
+@ 20 schwertdrill Sword drill: Oberhau with short and long edge
+intro 36:53.83 37:35.93 Spoken introduction
+demo 37:36.57 37:56.13 The drill outdoors
+steps 37:56.80 40:26.00 The drill step by step

@@ -3,8 +3,8 @@ solvepairs.py set:NAME  (after solve.py set:NAME). Writes the refined poses plus
 import solve as S, numpy as np, json, sys
 from solve import *
 # besides the bind, what A's sword reaches on B: joint, distance of the sword axis from the joint, 'tip' or 'blade'
-HIT={'FP_FaceThrust':('neckm',.058,'tip'),'FP_VillanoThrust':('chestf',.008,'tip'),'MA_ZwerchCaught':('head',.25,'tip'),
- 'MA_Schielhauw':('head',.118,'tip'),'MA_PrellhauwDouble':('head',.108,'blade'),'MA_PrellhauwSingle':('head',.108,'blade'),'MA_Zwerch':('neckm',.062,'blade'),'MA_Windthauw':('headup',.05,'tip'),
+HIT={'FP_FaceThrust':('facef',.008,'tip'),'FP_VillanoThrust':('chestf',.008,'tip'),'MA_ZwerchCaught':('head',.25,'tip'),
+ 'MA_Schielhauw':('head',.126,'tip'),'MA_PrellhauwDouble':('head',.115,'blade'),'MA_PrellhauwSingle':('head',.108,'blade'),'MA_Zwerch':('neckm',.062,'blade'),'MA_Windthauw':('headup',.05,'tip'),
  'M3_Winden':('head',.105,'blade'),'M3_Kurzhau':('head',.108,'blade')}
 BEYOND=('MA_PrellhauwDouble','MA_PrellhauwSingle','MA_Zwerch','M3_Kurzhau','M3_Winden')   # the blade reaches past what it hits
 # drawn on the viewer's side of: the head, or a forearm
@@ -12,9 +12,9 @@ FRONT={'MA_PrellhauwDouble':('headj','head'),'MA_PrellhauwSingle':('headj','head
 # who is in front where the swords meet, read off the enlarged pictures (user's review): what of B the blade of A meets, +1 A on the viewer's side / -1 A behind,
 # distance of the axes, and where on A's blade and on B's blade or forearm (None = from the landmarks)
 BL_=('cross','tip'); MEET={'MA_Windthauw':(('elR','wrR'),1,.050,.46,.85),'MA_PrellhauwDouble':(BL_,1,.013,.22,.08),'MA_PrellhauwSingle':(BL_,1,.013,.25,.04),'MA_Zwerch':(BL_,-1,.006,.52,.21),
- 'MA_ZwerchCaught':(BL_,-1,.006,.46,.24),'MA_ZwerchCircle':(('elR','wrR'),-1,.052,.33,.58),'FP_FaceThrust':(BL_,1,.022,.51,.05),'FP_CrossMid':(BL_,1,.006,None,None),'FP_VillanoCover':(BL_,-1,.006,None,None),
+ 'MA_ZwerchCaught':(BL_,-1,.006,.46,.24),'MA_ZwerchCircle':(('elR','wrR'),-1,.052,.33,.58),'FP_FaceThrust':(BL_,1,.032,.51,.05),'FP_CrossMid':(BL_,1,.006,None,None),'FP_VillanoCover':(BL_,-1,.006,None,None),
  'M3_Krumphau':(BL_,1,.032,.13,.04),'M3_Unterhau':(BL_,-1,.015,.18,.31),'M3_Schnitt':(('elL','wrL'),1,.050,.19,.88),'M3_Winden':(BL_,1,.015,.25,.28),'M3_Kurzhau':(BL_,1,.026,.32,.04),'M3_Fehlen':(('elL','wrL'),1,.050,.19,.92)}
-STRONG={'M3_Krumphau':(40,40),'M3_Winden':(40,60),'M3_Kurzhau':(12,40),'M3_Schnitt':(25,40),'M3_Fehlen':(40,40)}      # how firmly the meeting points on A and B are held (default 12)
+STRONG={'FP_FaceThrust':(12,80),'M3_Krumphau':(40,40),'M3_Winden':(40,60),'M3_Kurzhau':(12,40),'M3_Schnitt':(25,40),'M3_Fehlen':(40,40)}      # how firmly the meeting points on A and B are held (default 12)
 LEVEL={'M3_Kurzhau':.02,'M3_Winden':-.04}      # blade this far above the middle of the head where it passes
 FARSIDE=('M3_Winden',)      # the blade passes the head on the side away from the viewer
 # B's blade lies in the corner between A's lower crossguard arm and A's blade: place on the arm (metres from the middle), distance of the axes toward A's point, place on B's blade
@@ -41,10 +41,10 @@ def foreign(out,a,b,T,hit):
     for p in P_[:-1] if hit else P_:
         hg(1-ell(p,b['head'],b['Rhead'],np.array([.094,.117,.142])),14); hg(1-ell(p,cc,b['Rch'],np.array([.165,.118,.20])+(.012 if MEET.get(CUR) else 0)),40 if MEET.get(CUR) else 14); hg(1-ell(p,b['neck']+b['Rch']@Z*.04,b['Rch'],np.array([.062,.062,.07])),14); hg(1-ell(p,b['pel']+b['Rpel']@Z*.06,b['Rpel'],np.array([.165,.115,.15])),14)
     for s in 'RL':
-        for x,y,r_ in((b['sh'+s],b['el'+s],.060),(b['el'+s],b['wr'+s],.052),(b['hi'+s],b['kn'+s],.092),(b['kn'+s],b['an'+s],.066),(b['wr'+s],b['ha'+s],.045)): hg(r_-segd(x,y,c,t_),60)
+        for x,y,r_ in((b['sh'+s],b['el'+s],.068),(b['el'+s],b['wr'+s],.052),(b['hi'+s],b['kn'+s],.092),(b['kn'+s],b['an'+s],.066),(b['wr'+s],b['ha'+s],.058)): hg(r_-segd(x,y,c,t_),60)
 def joint(p,pair,G,full=False):
     global CUR; CUR=pair; ga,gb=G[pair+'_A'],G[pair+'_B']; n=(len(p)-3)//2; pa,pb,v=p[:n],p[n:2*n],p[2*n:]
-    oa,ob=resid(pa,ga),resid(pb,gb); a,_,_=resid(pa,ga,True); b,_,_=resid(pb,gb,True); b['neckm']=(b['neck']+b['headj'])/2; b['chestf']=b['C']([0,-.118,.41]); b['headup']=b['head']+Z*.2+Y*-.05; Rz=rz(v[2]); off=np.array([v[0],v[1],0]); toW=lambda q:Rz@q+off; toB=lambda q:Rz.T@(q-off)
+    oa,ob=resid(pa,ga),resid(pb,gb); a,_,_=resid(pa,ga,True); b,_,_=resid(pb,gb,True); b['neckm']=(b['neck']+b['headj'])/2; b['chestf']=b['C']([0,-.118,.41]); b['facef']=b['head']+b['Rhead']@np.array([0,-.102,-.07]); b['headup']=b['head']+Z*.2+Y*-.05; Rz=rz(v[2]); off=np.array([v[0],v[1],0]); toW=lambda q:Rz@q+off; toB=lambda q:Rz.T@(q-off)
     qa,qb=split(pa),split(pb); dx0=qb['cam'][1]*np.exp(qb['cam'][0])-qa['cam'][1]*np.exp(qa['cam'][0]); out=[(v[0]-dx0-WIDER.get(pair,0))*(14 if pair=='M3_Fehlen' else 25 if pair in WIDER else 4),(v[1]-SIDE.get(pair,0))*(8 if pair in SIDE else 3),v[2]*2.5]; st=plate(ga,gb); info=[]
     m=MEET.get(pair)
     if pair in CORNER:

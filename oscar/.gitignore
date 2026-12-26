@@ -27,3 +27,8 @@ meyer/qa/notes_*.json
 meyer/vendor/makehuman_hand_src/*.obj
 meyer/vendor/makehuman_hand_src/*.json
 meyer/editor/rig.json
+meyer/motion/work/
+*.mp4
+*.glb
+.venv
+meyer/motion/work

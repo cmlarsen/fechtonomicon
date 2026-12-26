@@ -113,7 +113,7 @@ def resid(p,g,full=False):
         fl,dv,pr,al=wristangles(r,s,sg)
         t(fl,.8); t(hinge(abs(fl)-rad(40)),10); t(dv-rad(8),.8); t(hinge(dv-rad(36))+hinge(-rad(18)-dv),12); t(pr,.5); t(hinge(abs(pr)-rad(80)),6); t(hinge(.3-al),8)
         bl=s=='L' and g.get('Lz')
-        turn=(g['h'+s]=='pommel' and not g.get('fixL'))     # this hand may turn freely round the handle
+        turn=(g['h'+s] in('pommel','loose') and not g.get('fixL'))     # this hand may turn freely round the handle
         if turn: t(2*np.sin(q['phi'][i]/2),.8)
         elif bl: t(np.sin(q['phi'][i]),8)      # the flat lies in the palm, either edge up
         elif g['h'+s]=='thumb': t(q['phi'][i],8); t(hinge(abs(q['phi'][i])-rad(6)),20)      # the thumb lies on the flat
@@ -125,7 +125,7 @@ def resid(p,g,full=False):
         if ws: t(fl,ws); t(dv-rad(4),ws); t(hinge(abs(fl)-rad(18)),15); t(pr,ws*.3)
         on=s in g.get('toe',''); lf=q['lf'][i]     # heel off the floor, foot bent at the ball
         if on: t(lf-rad(g.get('lift',38)),5); t(hinge(rad(15)-lf)+hinge(lf-rad(66)),20)
-        else: t(lf,60)
+        else: t(lf+rad(g.get('heelup',18))*(s in g.get('heel','')),60)
         t(q['eth'][i],.25); t(q['kth'][i],2.5); t(hinge(abs(q['kth'][i])-.6),10)
         # foot turn-out relative to the pelvis
         pf=r['Rpel']@-Y; a=np.arctan2(pf[0],-pf[1]); d=sg*(q['fy'][i]-a); fo=g.get('foot',{}).get(s); t(d-rad(12 if on else 25),.3 if fo is not None else 3 if on else 1.8); t(hinge(d-rad(75))+hinge(-rad(12)-d),10)
@@ -195,6 +195,15 @@ def resid(p,g,full=False):
         t(segd(r['sh'+g['rest']],r['el'+g['rest']],r['cross'],r['tip'])-.087,25)
     if g.get('over'):      # blade passes behind the neck (away from the viewer)
         A_,B_=np.array(seg(r['cross'],r['tip'],25)),np.array(seg(r['neck'],r['headj'],4)); d_=np.linalg.norm(A_[:,None]-B_[None],axis=2); i_,j_=np.unravel_index(d_.argmin(),d_.shape); t(hinge(.068-(A_[i_]-B_[j_])[1]),60)
+    if g.get('square'):
+        w_=g['square']; pf=r['Rpel']@-Y; wr_=lambda a:np.arctan2(np.sin(a),np.cos(a)); t(wr_(np.arctan2(cy[0],-cy[1])-rad(g['yaw'][1])),w_); t(wr_(np.arctan2(pf[0],-pf[1])-rad(g['yaw'][0])),w_); t((r['shL']-r['shR'])[2],w_); t(r['Rch'][2,0],w_*.3); out+=list(q['sp']*w_/3)
+    if g.get('hipz'): t(P[2]-g['hipz'],40)
+    if g.get('side'): sb_=(r['Rpel'].T@r['Rch'])[0,2]; t(hinge(abs(np.arcsin(np.clip(sb_,-1,1)))-rad(g['side'])),60)
+    if g.get('offthigh'):
+        for s in 'RL':
+            for pt,m in [(r['haR'],0)]+[(r['cross']+ex*e_,.052) for e_ in(-.13,-.09,.09,.13)]: t(hinge(g['offthigh']-m-segd(r['hi'+s],r['kn'+s],pt,pt+Z*1e-4)),200)
+    for s in g.get('elback',''):
+        u_=unit(r['wr'+s]-r['sh'+s]); h_=r['el'+s]-r['sh'+s]; h_=unit(h_-u_*(h_@u_)); t(hinge(.8-(h_@r['Rch'][:,1])),20)
     if g.get('straight'): s_=g['straight']; t(hinge(.80-np.linalg.norm(r['hi'+s_]-r['an'+s_])),40)
     if g.get('inline'):    # point lies ahead of the front foot
         u=r['an'+g['lead']]-r['an'+('R' if g['lead']=='L' else 'L')]; u=unit(u*[1,1,0]); w_=(r['tip']-r['an'+g['lead']])*[1,1,0]; t(hinge(np.linalg.norm(w_-u*(w_@u))-.10),12)
@@ -257,7 +266,7 @@ def overlay(res):
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; from PIL import Image
     nc=7; nr=-(-len(res)//nc); fig,ax=plt.subplots(2*nr,nc,figsize=(5*nc,9*nr),squeeze=False); cells=[(ax[2*i,j],ax[2*i+1,j]) for i in range(nr) for j in range(nc)]
     for a,(n,(r,q)) in zip(cells,res.items()):
-        g=G[n]; im=Image.open(HERE+'/'+g['img'] if isinstance(g['img'],str) else f"{H}/refs/{g['img']}.jpg").convert('L'); im=im.resize((int(im.width*g['k']),int(im.height*g['k'])))
+        g=G[n]; f_=HERE+'/'+g['img'] if isinstance(g['img'],str) else f"{H}/refs/{g['img']}.jpg"; im=(Image.open(f_) if os.path.exists(f_) else Image.new('L',(10,10),255)).convert('L'); im=im.resize((int(im.width*g['k']),int(im.height*g['k'])))
         pr=lambda v:proj(g,q,v)*[1,-1]; a[0].imshow(im,cmap='gray',alpha=.6)
         xy=np.array(list(g['px'].values())); m=g['s']*.15; a[0].set_xlim(xy[:,0].min()-m,xy[:,0].max()+m);a[0].set_ylim(xy[:,1].max()+m,xy[:,1].min()-m);a[0].set_title(n)
         for vw,axx in((0,a[0]),(1,a[1])):

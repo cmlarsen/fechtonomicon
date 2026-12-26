@@ -1,5 +1,5 @@
 """Fits a named right-hand grip on the real hand mesh (handrig.py). The skin itself is measured against the handle: palm, ball of the thumb, web, heel and every finger segment must touch.
-gripfit.py handshake|hammer|thumb|pommel|blade      fits the nominal tilt, then walks out over the range; adds to grip_hands.json. "pommel" and "blade" (half-sword) are the left hand."""
+gripfit.py handshake|hammer|thumb|pommel|blade|loose      fits the nominal tilt, then walks out over the range; adds to grip_hands.json. "pommel", "blade" (half-sword) and "loose" are the left hand; "loose" goes on from the pommel grip as the hand opens and lies back along the hilt."""
 import sys,os,json,numpy as np
 from scipy.optimize import least_squares
 from body import HANDLE_R
@@ -26,6 +26,8 @@ GR=dict(
  thumb=dict(tau=28,lo=16,hi=43,zone={**FZ,**PZ,'heel.2':(400,.0015),'ball.1':(80,.0),'ball.2':(120,.0005),'web':(350,.0010),'hollow':(150,.0005),'thumb.3':(500,.0008),'thumb.2':(120,.0)}),
  pommel=dict(tau=28,lo=10,hi=46,zone={**FZ,**PZ,'heel.2':(400,.0015),'ball.1':(250,.0010),'ball.2':(350,.0015),'web':(500,.0010),'hollow':(250,.0005),'thumb.3':(300,.0005),'thumb.2':(150,.0)}),
  blade=dict(tau=10,lo=1,hi=25,zone={**{f'{f}.{i}':((60,.0),(400,.0005),(400,.0005))[i-1] for f in FN for i in(1,2,3)},**{'pad.'+f:(300,.0008) for f in FN},'heel.2':(200,.0),'hollow':(250,.0003),'web':(80,.0)}))
+GR['loose']=dict(GR['pommel'],tau=10,lo=-41,hi=10); NATO=dict(index=(.30,.40,.25),middle=(.32,.42,.25),ring=(.36,.45,.25),little=(.40,.45,.25))
+opening=lambda g,t: float(np.clip((rad(10)-t)/rad(40),0,1)) if g=='loose' else 0.
 NAT=dict(index=(.95,1.30,.60),middle=(1.10,1.35,.65),ring=(1.2,1.30,.65),little=(1.25,1.20,.60))
 NATG=dict(hammer=dict(index=(1.15,1.35,.80),middle=(1.20,1.35,.80),ring=(1.25,1.30,.80),little=(1.25,1.20,.80)),blade=dict(index=(1.25,1.6,.8),middle=(1.35,1.6,.8),ring=(1.4,1.55,.8),little=(1.4,1.5,.8)))
 def pose(v): return dict({f:v[4*k:4*k+4] for k,f in enumerate(FN)},thumb=v[16:22],cup=v[22:24],swell=v[27:29])
@@ -40,8 +42,9 @@ def edge(v,g,t):      # direction of the true edge, place of the cross (pommel: 
 def parts(v,g,t):
     w=pose(v); C,ax=handle(v,t); P=H.skin(w,SUB); E,cx=edge(v,g,t); d=hr.surface(g,v,C,ax,E,cx,R)(P); s=(P-C)@ax; o=H.fk(w); return w,C,ax,P,d,s,o
 def resid(v,g,t,full=False):
-    w,C,ax,P,d,s,o=parts(v,g,t); G=GR[g]; e={}; q=unit(np.sin(t)*U-np.cos(t)*D); e['pen']=220*np.maximum(0,-d-.0022)
+    w,C,ax,P,d,s,o=parts(v,g,t); G=GR[g]; op=opening(g,t); e={}; q=unit(np.sin(t)*U-np.cos(t)*D); e['pen']=220*np.maximum(0,-d-.0022)
     for k,(wt,pr) in G['zone'].items():
+        wt=wt if k[:4]=='pad.' or k=='hollow' else wt*(1-op)+wt*.04*op
         a=d[ZZ[k]]; m=-.0007*np.log(np.mean(np.exp(-(a-a.min())/.0007)))+a.min(); e[k]=np.array([wt*np.clip(m+pr,-.004,.02),wt*.25*np.mean(np.clip(a,0,.012))])
     cap={f:capsule(o,f) for f in FN+('thumb',)}
     for a,b in zip(FN,FN[1:]):      # side by side: touching, not through each other
@@ -55,17 +58,18 @@ def resid(v,g,t,full=False):
         tg=C+ax*(si-rt)+unit(-N-q*.30)*(R+rt*.95); tg=tg-ax*((tg-C)@ax-(si-rt)); e['thumb']=220*(T-tg)*1.; e['cross']=np.array([300*(cx-si-CROSS)])
     if g in('hammer','blade'):      # thumb closes round the handle and lies on the middle segment of the index finger, near its knuckle
         p,B=o['index.2']; m=p+B@D*H.len['index.2']*.55; tg=m+unit((m-C)-ax*((m-C)@ax)+(-N)*.010+ax*.006)*(rf['index.2']+rt)*.97; e['thumb']=260*(T-tg); e['cross']=np.array([300*(cx-si-CROSS) if g=='hammer' else 1.5*(v[30]-rad(52.5))])
-    if g=='pommel': tg=C+ax*(si-rt*1.6)+unit(-N-q*.55)*(.0145+rt*1.25); e['thumb']=170*(T-tg); e['place']=np.array([40*(cx+.284)])
+    if g in('pommel','loose'): tg=C+ax*(si-rt*1.6)+unit(-N-q*.55)*(.0145+rt*1.25); e['thumb']=170*(1-op)*(T-tg); e['place']=np.array([40*(cx+.284)])
     if g=='thumb':      # thumb stretched over the cross, its pad on the flat of the blade
         F=np.cross(E,ax); F=F*np.sign(F@(q-N)); J=o['thumb.3'][0]; r2=rf['thumb.2']; e['thumb']=np.r_[330*(T-(C+ax*(cx+.024)+F*(.0030+rt*.92))),[120*((J-C)@E),120*min(0,(J-C)@F-.0030-r2*.9)]]; e['cross']=np.array([220*(cx-si-CROSS)]); e['roll']=np.array([.5*(v[30]-rad(50))])
-    for k,f in enumerate(FN): a=w[f]; n=NATG.get(g,NAT)[f]; e['nat.'+f]=np.array([.22*(a[0]-n[0]),.22*(a[1]-n[1]),.8*(a[2]-n[2]),(1.0 if g not in('hammer','blade') else 2.5)*(a[3]-((.10,.0,-.10,-.24) if g not in('hammer','blade') else (.12,.05,.12,.24))[k])])
+    for k,f in enumerate(FN): a=w[f]; n=np.array(NATG.get(g,NAT)[f])*(1-op)+np.array(NATO[f])*op; e['nat.'+f]=np.array([(.22+2*op)*(a[0]-n[0]),(.22+2*op)*(a[1]-n[1]),.8*(a[2]-n[2]),(1.0 if g not in('hammer','blade') else 2.5)*(a[3]-((.10,.0,-.10,-.24) if g not in('hammer','blade') else (.12,.05,.12,.24))[k])])
     for a,b in (zip(FN,FN[1:]) if g in('hammer','blade') else zip(FN[1:],FN[2:])): e['even.'+b]=(.35 if g not in('hammer','blade') else .8)*(np.array(w[a][:3])-w[b][:3])
     u=w['thumb']; e['nat.thumb']=np.array([.25*u[0],.25*u[1],.45*u[2],.5*(u[3]-.25),.6*(u[4]-.35),.5*u[5]]); e['cup']=np.array([.6*w['cup'][0],.6*(w['cup'][1]-.15)]); e['lean']=np.array([1.2*v[26]]); e['swell']=np.array([90*v[27],120*v[28]])
     return e if full else np.concatenate([np.ravel(x) for x in e.values()])
 LO=[.2,.5,.15,-.35]*4+[-.9,-.6,-.7,0,-.2,-.5]+[0,0]+[.045,-.055,-.30,0,0]+[-.31,rad(30)]; HI=[1.65,1.85,1.25,.45]*4+[1.0,1.0,.85,1.1,1.2,.5]+[.22,.38]+[.095,-.018,.30,.0055,.0030]+[.09,rad(75)]
 def fit(g,deg,v0=None,quiet=False):
-    t=rad(deg); cx=-.284 if g=='pommel' else .06; S=[v0] if v0 is not None else [np.r_[np.array([NAT[f]+(0,) for f in FN]).ravel(),th,[.05,.15],yz,[0,.002,.001,cx,rad(50)]] for th in([.2,.2,0,.3,.3,0],[.5,.5,.2,.2,.3,0],[0,.5,-.3,.4,.3,0],[-.5,.2,.4,.1,.1,.2]) for yz in([.070,-.032],[.062,-.034],[.078,-.032])]
+    t=rad(deg); cx=-.284 if g in('pommel','loose') else .06; S=[v0] if v0 is not None else [np.r_[np.array([NAT[f]+(0,) for f in FN]).ravel(),th,[.05,.15],yz,[0,.002,.001,cx,rad(50)]] for th in([.2,.2,0,.3,.3,0],[.5,.5,.2,.2,.3,0],[0,.5,-.3,.4,.3,0],[-.5,.2,.4,.1,.1,.2]) for yz in([.070,-.032],[.062,-.034],[.078,-.032])]
     lo,hi=np.array(LO),np.array(HI); hi[25]=-.010 if g=='blade' else hi[25]
+    if g=='loose': lo[:24]=([.05,.1,.05,-.35]*4+[-.9,-.6,-.7,0,-.2,-.5]+[0,0]); hi[25]=-.012
     if g=='blade' and v0 is None: S=[np.r_[np.array([NATG[g][f]+(0,) for f in FN]).ravel(),th,[.05,.15],yz,[0,.002,.001,cx,rad(52.5)]] for th in([.2,.2,0,.3,.3,0],[.5,.5,.2,.2,.3,0],[0,.5,-.3,.4,.3,0]) for yz in([.070,-.019],[.062,-.020],[.078,-.018])]
     B=[least_squares(resid,np.clip(s,lo+1e-3,hi-1e-3),bounds=(lo,hi),args=(g,t),x_scale=np.r_[np.full(24,.3),.01,.01,.1,.003,.003,.01,.2],max_nfev=60) for s in S]; B.sort(key=lambda b:b.cost)
     if not quiet: print(g,deg,'costs',[round(float(b.cost),2) for b in B])
@@ -89,6 +93,7 @@ if __name__=='__main__':
     for g in [a for a in sys.argv[1:] if a in GR]:
         q=GR[g]
         if g=='handshake': v=np.r_[json.load(open(HD+'/grip_hand.json'))['v'],.06,rad(50)]; w=pose(v); C,ax=handle(v,rad(31)); cap=capsule(H.fk(w),'index'); v[29]=max((cap[0]-C)@ax+cap[1])+CROSS; c=float((resid(v,g,rad(31))**2).sum()/2)      # approved by the user on 2026-12-15: kept as it is
+        elif g=='loose': v,c=fit(g,10,np.array(json.load(open(F))['pommel']['10']['v']))
         else: v,c=fit(g,q['tau'])
         report(v,g,q['tau']); X={q['tau']:(v,c)}
         if not nom:

@@ -52,6 +52,12 @@ Keys added after the user's review (most come in through `HANDS` in `sets_common
 | `turn='R'` | no longer read |
 | `toe='R'/'L'`, `lift` | this foot stands on its ball, heel raised by `lift` degrees (default 38). Fiore's rear feet want about 50 |
 | `foot={'R':deg}` | direction of the foot, 0 = toward the viewer, +90 = picture right |
+| `square=w` | straight back, level shoulders, chest and pelvis turned exactly as `yaw` says, weight (12 in Nebenhut) |
+| `elback='R'` | this elbow points to his back, as on a hanging arm. Without it the solver may wind the arm the other way round: same outline from the front, impossible shoulder |
+| `hipz` | height of the hips in metres, for photos whose camera looks down and makes the man crouch |
+| `side` | the trunk bends sideways at most this many degrees against the pelvis |
+| `offthigh` | right hand and crossguard stay this far (metres) from the axes of the thighs |
+| `hands=(..,'loose')` | the left hand lies open on the pommel and may turn freely round the handle (Schluessel) |
 | `stance` | least sideways distance of the feet, metres: stops feet on one line or crossed |
 | `cline` | sword in the vertical plane through the middle of the body, weight |
 | `between` | sword runs between the forearms |
@@ -89,6 +95,11 @@ Writes `params_pairs.json`, `pairs.json` (offset per play) and `poses.json`. Whe
 `FARSIDE` = the blade passes the head on the side away from the viewer. `SIDE[play]=m` B's wanted depth. `WIDER[play]=m` holds the distance between the men firmly, this much wider than drawn.
 `ONHEAD` = the edge comes down on the crown, in the middle, long edge down.
 Prints: bind positions (achieved / plate), hit distance (achieved / wanted), distance between the men (achieved / plate).
+
+## repair.py, limits.py, motion/still.py
+`repair.py [set:NAME] [pose or play ...] [try]` solves arms, trunk, legs, sword and, in a play, both men and their distance together: the picture and contacts as in the solvers, every joint inside `limits.py`, balance, arms clear of each other. The old pose holds firmly in the plane of the picture and weakly in depth. Eight starts with different swings of the elbows. Without names: every pose with a joint past its limit. `POOL` sets the number of processes. Poses in `edits/` are skipped.
+`limits.py` is a numpy copy of the joint limits in `motion/human.py`; run it to compare the two (0.002 degrees). Change both together, and never widen a limit to make a pose pass.
+`motion/still.py` is the check from outside: lines `MEN` list what passes through the other man; a blow that lies on its target shows a few mm.
 
 ## feet.py and tools/balance.py
 `feet.py [set:NAME] [pose or play ...]` runs after the solvers. It keeps trunk, arms and sword exactly and moves only ankles, foot directions and knees, plus one height for the whole man (both men of a play together; none if a point is on the ground).

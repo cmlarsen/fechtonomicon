@@ -130,4 +130,4 @@ BLW,BLT=.0121,.0020      # half width and half thickness of the blade where the 
 def slab(P,C,ax,E,w=BLW,t=BLT):
     """Signed distance to the flat blade under the left hand (half-sword); E = direction of an edge."""
     q=P-C; X=np.abs(q@E)-w; Y=np.abs(q@np.cross(ax,E))-t; return np.hypot(np.maximum(X,0),np.maximum(Y,0))+np.minimum(np.maximum(X,Y),0)
-def surface(g,v,C,ax,E,cx,r): return (lambda P:slab(P,C,ax,E)) if g=='blade' else (lambda P:hilt_end(P,C,ax,cx)) if g=='pommel' else (lambda P:sword(P,C,ax,E,cx,r,g!='handshake'))
+def surface(g,v,C,ax,E,cx,r): return (lambda P:slab(P,C,ax,E)) if g=='blade' else (lambda P:hilt_end(P,C,ax,cx)) if g in('pommel','loose') else (lambda P:sword(P,C,ax,E,cx,r,g!='handshake'))
