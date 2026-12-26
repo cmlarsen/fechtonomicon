@@ -109,7 +109,7 @@ function chain(flow, start, ids, through = true) {
 
 function numbers(c, t, fps) {
   if (!c.clips.length) return c.rest;
-  const world = (k, time) => moved(sample(k.m.f, time, fps), k.x, k.y);
+  const world = (k, time) => moved(sample(k.m.f, time, k.m.fps ?? fps), k.x, k.y);
   let i = c.clips.findLastIndex((k) => t >= k.start);
   if (i < 0) return world(c.clips[0], 0);
   const now = c.clips[i], before = c.clips[i - 1];
