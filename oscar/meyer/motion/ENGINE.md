@@ -11,8 +11,8 @@ Marks: **[M]** measured here, **[T]** Meyer's text (1570, read in Garber's trans
 | Piece | State | Speed [M] |
 |---|---|---|
 | 31 two-man motions from film, with colliding swords (`fit.py`, `limbs.py`, `physics.py`) | done, 0 body faults | minutes each |
-| 13 guards of Meyer in 14 forms, one man, eased until every joint is possible (`flow.py stations`) | done, right-handed, drawn side only | seconds, once |
-| One move from guard to guard (`flow.py A-B`) | all 255 without a fault, also at 60 poses a second and for the outside judge; ten of them begun from a route through a third guard (`flow.py via`, finding 41) | plan 0.01 s, search 0.4 s a way and 2.2 s for a full one, solve 11 s; 45 s with a few ways tried, up to 5 minutes with all; `via` 20 s a route |
+| 13 guards of Meyer in 14 forms, one man, eased until every joint is possible (`flow.py stations`) | done, right-handed, drawn side only | 9 minutes for all with eight processes on a busy machine |
+| One move from guard to guard (`flow.py A-B`) | all 255 without a fault, also at 60 poses a second and for the outside judge; twelve of them begun from a route through a third guard (`flow.py via`, finding 41) | plan 0.01 s, search 0.4 s a way and 2.2 s for a full one, solve 11 s; 45 s with a few ways tried, up to 5 minutes with all; `via` 20 s a route |
 | Joining solved moves so that they run into each other (`guards/pose.js`), tested pair by pair (`flow_joins.py`) | done, all 4,668 joins possible, through their guard, and carried by the feet | 0.01 ms a pose in JavaScript |
 | Check of a body (`human.py`) | done | 0.3 s for 40 poses |
 | Outside judge: floor, weight and muscles by Newton's laws (`verify.py`), and fresh agents who see only pictures | done, required for moves, joins and page; films only reported | about 0.1 s a move |
@@ -120,7 +120,7 @@ Playing back is about a million times cheaper than solving. So the way to a live
 42. **The repaired Schrankhut and Schluessel are the stations now** (the user's choice, 2026-12-25). Both are in the set `meyer2`; the user's own poses lie in `edits/replaced/` and are used nowhere. With the repaired Schluessel only Wechsel-Schluessel and Schluessel-Wechsel, with both steps, had no direct way; `via` solved all four at once.
 
 ### The tools
-30. Results carry a hash of the solver text and the guards they came from. Changing one line above `# ---- running` in `flow.py` makes all results invalid, so keep run options below it, and do not edit above it during a run. If the change cannot touch a move (a help text, where a guard is read from), give the old results the new stamp after solving three moves again and finding them equal number for number.
+30. Results carry a hash of the solver text and the guards they came from. Changing one line above `# ---- running` in `flow.py` makes all results invalid, so keep run options below it, and do not edit above it during a run. If the change cannot touch a move (a help text, where a guard is read from), give the old results the new stamp (`restamp.py`) after solving three moves again and finding them equal number for number.
 31. The skeleton exists twice, in Python and in JavaScript. They agree within 1 mm; test that after every change (`guards/run.js`).
 
 43. **Ask the outside judge about solved moves at 60 poses a second or more.** At 30 `verify.one(..., True, ...)` flags every move, old and new, for shaking and strength; at 60 and 120 none [M].
@@ -166,3 +166,4 @@ Next for E: port the check to JavaScript as capsules, compare its verdicts with 
 - 2026-12-25: all still poses repaired, nine guards eased again, all moves solved again: 240 of 255, 243 after wider searches; 4,254 joins, all possible; 150 of 150 chains; `flow_live.py 80`: 75 of 80 (28 of 28 without the crossed-arm guards; 78 before, with other random situations). `move_look.py` added (findings 37 to 40).
 - 2026-12-25: all 255 moves solved. Repaired Schrankhut taken as station (245), the last ten begun from routes through a third guard (`flow.py via`, finding 41). 255 of 255 for `verify.py`, 4,668 joins, all possible, 150 of 150 chains (`flow_joins.py chains`), `flow_live.py 80`: 75 of 80, as before.
 - 2026-12-25: repaired Schluessel taken as station too (finding 42). 255 of 255 for `verify.py`, the 936 joins at the Schluessel tested again without a fault, 150 of 150 chains, `flow_live.py 80`: 75 of 80. The app cards were built again from the repaired poses.
+- 2026-12-25: `docs/REPRODUCE.md` written: the order of all steps, what is not in git, a changed guard carried through, traps. Tested in an empty folder: stations and two of three moves equal to the last digit, the third after `fix`; a film motion within 2 cm (median). `restamp.py` added; `order.py`, `sound.py` and the guard page now follow `OSCAR_WORK`.

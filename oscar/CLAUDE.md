@@ -6,6 +6,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
 
 | File | Read it when |
 |---|---|
+| `docs/REPRODUCE.md` | **You are to do any of this again**: setup, what is not in git, video to clips to motions, guard moves from nothing, a changed guard carried through to everything, the app's cards, which check finds what, traps. |
 | `docs/WORKFLOW.md` | You add, fix or re-render a pose. Step by step, with commands. |
 | `docs/REFERENCE.md` | You edit a set file, `solve.py`, `solvepairs.py` or `build.py`. Every field, option, frame and output. |
 | `docs/LESSONS.md` | Before changing the method, and when something looks wrong. Failures, causes, fixes, known weak spots. |
@@ -38,7 +39,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
 
 ## Map
     CLAUDE.md, docs/            agent documentation
-    requirements.txt            Python packages for the solver and the page (not for Blender)
+    requirements.txt            Python packages for the solver and the page (not for Blender); requirements-motion.txt: the same plus what motion/ needs, with the versions used
     meyer/                      the working pipeline, for BOTH masters (the name is historical)
       body.py                   dimensions, shared by solver and builder
       guards.py                 first eight guards: landmarks and constraints
@@ -67,7 +68,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
     archive_robot/              the rejected first Oscar, kept for the record
 
 ## Quick start (from `oscar/meyer/`)
-    uv venv --python 3.12 ../.venv && uv pip install --python ../.venv/bin/python -r ../requirements.txt   # once
+    # Python packages: docs/REPRODUCE.md, 1 (on this machine only a link in every new worktree)
     PY=../.venv/bin/python; BL=/Applications/Blender.app/Contents/MacOS/Blender
     $PY solve.py set:fiore F_Finestra                                   # fit one pose
     $BL -b --factory-startup -P build.py -- set:fiore fast hands F_Finestra   # quick look; always name the set
@@ -78,7 +79,7 @@ This overwrites that pose's final renders with quick ones; see steps 6 and 9 of 
 ## State on 2026-12-25
 - **Nebenhut was broken (the user's note) and is posed again after the plate; `Nebenhut2` in the new set `modern` is the upright form after a photo the user sent.** Both are in the guard page. The photo and the plate stay out of git and off every page. The public review page still shows the old pose; it belongs to another account.
 - **All still poses were repaired and compared with their plates** (`repair.py`, `limits.py`, `motion/still.py`; findings in `docs/LESSONS.md`). **The user chose the repaired Schrankhut and Schluessel everywhere** ("Yes use all repaired versions"): both are in the set `meyer2`, in the guard moves and on the app cards. Their own poses asked for impossible joints and lie in `edits/replaced/`: keep them, use them nowhere. The point of the Schrankhut hangs 27 cm above the floor, near the user's own height for it (25 cm); Meyer's text and plate F put it on the ground. **The user decided (25 December 2026): the point does not touch the ground.** Leave it; this departs from the source, so say so where the guard is explained.
-- **All 35 app cards (`assets/figure/`) were built again from the repaired poses.** `scripts/figure/build_data.py oscar` needs `qa/3d` of every set (`build.py -- set:NAME norender nohit nosave mesh3d`). A single card cannot be replaced when the rig has changed.
+- **All 35 app cards (`assets/figure/`) were built again from the repaired poses.** `scripts/figure/build_data.py oscar` needs `qa/3d` of every figure (`build.py -- norender nohit nosave mesh3d`, without `set:`). Always all cards at once: `docs/REPRODUCE.md`, 7.
 
 ## State on 2026-12-17
 - **Pose editor (`meyer/editor/`), asked for by the user:** they move the body joints themselves in the browser. Poses they saved are in `meyer/edits/ID.json`; **never solve or re-foot those**, the solvers skip them. Look there before any work on a pose: `ls meyer/edits meyer/variants`. Variations (other interpretations, the other side, left-handed) are poses of their own in `meyer/variants/`, set `variants`. When the user says a pose is done, follow WORKFLOW.md, "Poses changed by the user in the editor".
