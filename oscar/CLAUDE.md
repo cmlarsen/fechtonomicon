@@ -14,6 +14,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
 | `docs/reports/` | You want the three judge reports as written. |
 | `meyer/research/CATALOGUE.md`, `fiore/research/CATALOGUE.md` | You look for the next pose, or need evidence for a name, foot or folio. |
 | `liechtenauer/research/CATALOGUE.md` | You pose other masters of the Liechtenauer tradition: sources, links, licences, feet. Written by an agent: check the feet again before posing. No scans saved yet. |
+| `liechtenauer/research/rdl/README.md` | You make a variant in the RDL tradition (Ringeck, Danzig, Lew) beside Meyer: what differs, what to build, card corrections. Quotes checked against transcriptions, not scans; nothing posed yet. |
 | `meyer/README.md` | You (or the user) use the .blend by hand. |
 
 ## What the user asked for
