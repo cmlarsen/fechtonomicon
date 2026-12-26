@@ -37,13 +37,13 @@ Run from `oscar/meyer/motion/` with `../../.venv/bin/python -W ignore`. The syst
 | Source video, a screen recording of about 40 minutes, 9.1 GB | the user's Desktop, a file of that size and length (not compared with the clips) | only from the user. Third-party footage: never in git, never on a page |
 | 211 clips, 1.5 GB | `~/Desktop/Meyer Class clips` | section 3, from the video |
 | Tracks, fits, simulations | `~/Library/Caches/oscar-motion/work/NAME/` | section 4, from clip and spec |
-| The 255 solved moves, stations, joins | `~/Library/Caches/oscar-motion/work/flow/` | section 5, hours of computing |
+| The 255 solved moves, stations, joins | `~/Library/Caches/oscar-motion/work/flow/` | **`flow_store.py restore`, 4 seconds**, from `motion/solved/flow.jsonl`, which is in git; or section 5, hours of computing |
 | Films, models, pages | `~/Desktop/Oscar motions` | `export.sh`, `page.sh`, `guards/page.sh` |
 | Plates and scans | nowhere on this machine as of 25 December 2026, except `meyer/refs/1.jpg` | links in the two `research/CATALOGUE.md` |
 
 - **The Desktop is in iCloud, which removes the contents of files it thinks unused.** On 25 December the video, 84 of the 211 clips and 65 files of `Oscar motions` were only placeholders. `ls -lO FILE` shows `dataless`. Opening such a file starts the download and blocks until it is done: with the video, a harmless `ffprobe` hung. Check first; ask before you fetch 9 GB.
-- **`~/Library/Caches` may be emptied by the system.** Everything there can be made again, but the moves cost hours. Before a change of guards: `cd ~/Library/Caches/oscar-motion && cp -R work/flow flow_before_X`. To go back, copy the files of that folder into `work/flow` again. The poses of the commit that solved them belong to it, or no stamp fits.
-- What **is** in git is enough to make the rest: the cut list `meyer/video/clips.txt`, one spec per motion in `motion/specs/`, the poses in `sets/*/poses.json`, all scripts.
+- **`~/Library/Caches` may be emptied by the system.** The moves cost hours, so they are also in git: run `flow_store.py save` whenever new moves have passed everything, and commit the file. Before a change of guards: `cd ~/Library/Caches/oscar-motion && cp -R work/flow flow_before_X`. To go back, copy the files of that folder into `work/flow` again. The poses of the commit that solved them belong to it, or no stamp fits.
+- What **is** in git is enough to make the rest: the cut list `meyer/video/clips.txt`, one spec per motion in `motion/specs/`, the poses in `sets/*/poses.json`, the solved moves, all scripts.
 
 **How exactly does it repeat?** Tested on 25 December 2026 in an empty working folder. `zwerch-a` from the raw clip (`track`, `depth`, `fit`, `ground`, under 3 minutes): no arm faults, joints 0.3 to 2 cm from the stored motion in the median, 6 cm at worst; after `physics` (100 s) `human` 0 faults, `verify.py` passes both men, the short edge on blade and head as before. So a film motion comes back alike, not equal: judge it again, do not compare numbers. The moves between guards come back equal: all 14 stations and the moves Tag-Langort and Alber-Pflug to the last digit, with the versions in `requirements-motion.txt`. Pflug-Ochs had one fault after the first pass and none after the first `fix`: that is what the later steps of section 5 are for. Not run again: all 255 moves, the joins, and the cutting of the video. An agent who knew nothing tried this file on paper and found 14 faults in it; they are mended here.
 
@@ -79,6 +79,8 @@ A trial in `try/` becomes the good one with `./take.sh NAME`. It reads the audit
 
 ## 5. The moves between guards, from nothing
 
+Only needed when guards or solver change. To have the present moves: `../../.venv/bin/python -W ignore flow_store.py restore`, then `guards/page.sh`. Restored places are within 1.5 mm of the solved ones, and all checks pass on them.
+
     P=(../../.venv/bin/python -W ignore); export OMP_NUM_THREADS=1      # brackets, or zsh takes it for one word
     $P still.py                                  # the guards themselves must be sound: every man without a fault
     $P flow.py stations                          # 9 minutes. Guards eased to possible joints; read "moved": the broken Nebenhut had to give 121 mm, sound guards 0 to 35, the Schrankhut 66 at the elbow
@@ -91,6 +93,7 @@ A trial in `try/` becomes the good one with `./take.sh NAME`. It reads the audit
     guards/page.sh                               # again, now with the overlaps
     $P verify.py moves; $P flow_joins.py chains 150; $P flow_live.py 80
     $P move_look.py OUT A-B C-D+elbow ...        # sheets for a fresh judge, with planted faults
+    $P flow_store.py save                        # when all is well: into git with it
 
 - Expected: 255 of 255 moves, 0 joins with a fault, 150 of 150 chains, about 75 of 80 in `flow_live.py`. In the end 243 moves were solved directly and 12 by `via`.
 - A run can be stopped and started again: finished moves are kept as long as solver text and guards are the same.
@@ -107,7 +110,7 @@ This was forgotten in parts more than once. Nebenhut stayed broken on the cards 
 3. `motion/still.py NAME`, `motion/still_look.py`, beside the plate (links in `meyer/research/CATALOGUE.md`, download into a git-ignored folder): forearms, side of the hands, edge.
 4. Copy `work/flow` (section 2), then `flow.py stations NAME`. The other stations stay as they are.
 5. `flow.py all` solves only the moves that touch the guard. Then `fix`, `point`, `via`, as in section 5. If all moves out of the guard fail the same way, the guard is wrong, not the moves.
-6. `guards/page.sh`, `flow_joins.py NAME`, `guards/page.sh`, `verify.py moves`, `flow_joins.py chains 150`, a judge.
+6. `guards/page.sh`, `flow_joins.py NAME`, `guards/page.sh`, `verify.py moves`, `flow_joins.py chains 150`, a judge, `flow_store.py save`.
 7. The app's cards: section 7.
 8. The private page "Oscar guards in flow": only `data/moves.js` and `data/man.js` change. No film pictures, photos or plates on it.
 9. The set's renders, its .blend and the review page: `WORKFLOW.md`, 9 and 10. The public review page belongs to another account and cannot be changed from here.

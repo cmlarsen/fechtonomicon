@@ -168,6 +168,7 @@ One man goes from guard to guard: cuts, thrusts and plain changes between Meyer'
 | `flow.py point` | solves the moves between two threatening guards again whose point strays from the opponent, and keeps the better one |
 | `flow.py fix` | solves the moves that still have faults again, from more ways and with more room between the limbs. `fix2`, `fix3` ...: two more ways and 4 mm more room each time |
 | `flow.py via [A-B ...]` | the moves that no direct way solves (or the named ones), begun from clean routes through a third guard and smoothed into one move. A better move is kept, so delete the old file to solve one again. About 20 s a route |
+| `flow_store.py save`, `flow_store.py restore` | the solved moves, small enough for git (`solved/flow.jsonl`, 2.5 MB), and back into `work/flow` in a few seconds. Save after new moves have passed everything |
 | `move_look.py OUT A-B C-D+fall ...` | moves as numbered sheets of 8 moments from two sides for a fresh judge, with planted faults (`+elbow`, `+shoulder`, `+fall`, `+knee`). `key.json` stays with you |
 | `guards/page.sh [OUT]` | the page, to `~/Desktop/Oscar motions/guards/`. Only moves with 0 faults, also from the outside judge, go on it; a pair without a direct move gets a way through one other guard |
 | `flow_joins.py [TEXT]` | tests every pair of moves that meet in a guard as the page plays them, with `human.py` and `verify.py`, about 10 minutes, and shortens the overlap where a body cannot do it (`tight.json`). Run it after new moves, then build the page again |
