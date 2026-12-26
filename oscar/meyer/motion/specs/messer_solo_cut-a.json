@@ -1,0 +1,22 @@
+{
+  "clip": "messer-solo-cut.mp4",
+  "weapon": "messer",
+  "solo": 1,
+  "side": "left",
+  "opp": -1,
+  "trim": [14, 108],
+  "depthsq": 1,
+  "nopass": 1,
+  "azimuth": -18,
+  "balance": 16,
+  "front": [
+    [14, 34, "A.handL", "A.chest"],
+    [34, 58, "A.chest", "A.forearmR"],
+    [34, 58, "A.chest", "A.handR"]
+  ],
+  "A": {
+    "feetfree": [[38, 64]],
+    "cut": [[16, 42, "long"], [84, 104, "long"]]
+  },
+  "note": "Solo Langes Messer cut-through and guard flow drill (Luginsland -> Oberhau -> Bastei -> Eber thrust -> Stier) from Langes Messer Solo Training Part II."
+}

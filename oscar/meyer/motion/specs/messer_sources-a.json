@@ -1,0 +1,25 @@
+{
+  "clip": "messer-sources.mp4",
+  "weapon": "messer",
+  "side": "right",
+  "trim": [12, 84],
+  "depthsq": 1,
+  "nopass": 1,
+  "close": 1,
+  "azimuth": -18,
+  "balance": 16,
+  "bind": [[24, 42]],
+  "nearer": [[22, 42, "B"]],
+  "nodepth": [[54, 62, "A"]],
+  "hit": [{"f": [60, 84], "by": "A", "on": "head"}],
+  "front": [
+    [54, 60, "A.forearmR", "A.head"]
+  ],
+  "A": {
+    "cut": [[12, 26, "long"], [44, 62, "long"]]
+  },
+  "B": {
+    "cut": [[12, 26, "long"]]
+  },
+  "note": "Two-man Langes Messer Oberhau parry and counter head cut from Four Sources on Messer Combat."
+}

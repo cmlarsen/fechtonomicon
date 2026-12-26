@@ -4,6 +4,7 @@ import numpy as np, mujoco as mj
 from scipy.interpolate import CubicSpline,PchipInterpolator
 from scipy.spatial.transform import Rotation as Ro,RotationSpline,Slerp
 from clash import *
+import weapon as wp
 from nearer import apply
 from limbs import solve
 WORK=Path(os.environ.get('OSCAR_WORK',CACHE/'work')); DT=1/9600; SLOW=10; FPS=30; OUT=120
@@ -11,8 +12,8 @@ KP,KD,KR,KRD=3500.,150.,170.,7.5; FIRM=3.
 STEEL=7850.; YOUNG=3.9e11
 ROT=['Rpel','Rch','Rhead','Rs','RclR','RclL','RhR','RhL']; UNIT=['enR','enL','ftR','ftL','kpR','kpL']
 unit=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
-def section(a,b):
-    z,w,t=np.array(ROWS).T; k=np.linspace(a,b,9); w,t=np.interp(k,z,w).mean(),np.interp(k,z,t).mean(); return 2*w,2*t*.87
+def section(a,b,w=None):
+    w=w or wp.get(None); z,wd,t=np.array(w['rows']).T; k=np.linspace(a,b,9); wd,t=np.interp(k,z,wd).mean(),np.interp(k,z,t).mean(); return 2*wd,2*t*.87
 def limb(S,W,a,b,n):
     v=W-S; d=np.linalg.norm(v,axis=-1,keepdims=True); u=v/d; e=np.minimum(d,(a+b)*.9995); c=np.clip((a*a+e*e-b*b)/(2*a*e),-1,1); n=unit(n-u*(n*u).sum(-1,keepdims=True)); return S+a*(c*u+np.sqrt(1-c*c)*n),n
 class Dense:
@@ -27,44 +28,49 @@ class Dense:
         for a in 'RL':
             o['kn'+a],o['kp'+a]=limb(o['hi'+a],o['an'+a],THIGH,SHIN,o['kp'+a]); o['rel'+a]=np.einsum('tji,tjk->tik',o['Rs'],o['Rh'+a]); o['off'+a]=np.einsum('tji,tj->ti',o['Rs'],o['wr'+a]-o['cross']); o['zz'+a]=np.einsum('tji,tj->ti',o['Rs'],o['ha'+a]-o['cross'])
         return o
-def sword(o,P,Rs,c=None):
-    """puts the sword of one man at P, Rs and lets the arms follow"""
-    c=o['cross'] if c is None else c
-    o['cross'],o['Rs']=P,Rs; z=Rs[...,2]; o['tip']=P+z*BLADE; o['pommel']=P-z*POMMEL
-    for a in 'RL': o['Rh'+a]=Rs@o['rel'+a]; o['wr'+a]=P+np.einsum('tij,tj->ti',Rs,o['off'+a]); o['ha'+a]=P+np.einsum('tij,tj->ti',Rs,o['zz'+a]); o['el'+a],o['en'+a]=limb(o['sh'+a],o['wr'+a],UARM,FARM,o['en'+a])
+def sword(o,P,Rs,c=None,w=None):
+    """puts the sword of one man at P, Rs and lets the gripping arm(s) follow"""
+    w=w or wp.get(None); c=o['cross'] if c is None else c
+    o['cross'],o['Rs']=P,Rs; z=Rs[...,2]; o['tip']=P+z*w['blade']; o['pommel']=P-z*w['pommel']
+    for a in (('R',) if w['onehand'] else 'RL'): o['Rh'+a]=Rs@o['rel'+a]; o['wr'+a]=P+np.einsum('tij,tj->ti',Rs,o['off'+a]); o['ha'+a]=P+np.einsum('tij,tj->ti',Rs,o['zz'+a]); o['el'+a],o['en'+a]=limb(o['sh'+a],o['wr'+a],UARM,FARM,o['en'+a])
     return o
 def rows(o,M):
     n=len(o['cross']); keep=[k for k in M[0] if k not in('hR','hL')]; return [{**{k:np.round(o[k][i],5).tolist() for k in keep},'hR':M[0]['hR'],'hL':M[0]['hL']} for i in range(n)]
-def xml():
+def xml(wk=None):
+    wk=wk or wp.get(None); oh=wk['onehand']; jts=wk['joints']; bl=wk['blade']; grip_sides=('R',) if oh else 'RL'
     bit=dict(steelA=(1,2|16|32|4|64),steelB=(2,1|4|8|16|64),fleshA=(4,0),armA=(8,0),fleshB=(16,0),armB=(32,0)); d=''.join(f'<default class="{k}"><geom contype="{c}" conaffinity="{a}" {"solref=\'.0006 .55\' solimp=\'.95 .99 .0004\' friction=\'.22 .002 .0001\' priority=\'0\'" if "steel" in k else "solref=\'.004 1.2\' solimp=\'.9 .98 .002\' friction=\'.45 .005 .0001\' priority=\'1\'"}/></default>' for k,(c,a) in bit.items())
     w='<geom name="floor" type="plane" size="0 0 1" contype="64" conaffinity="0" solref=".004 1"/>'; act=''
     for m in 'AB':
         body=body_xml(m)
         for x in 'RL':
             for part in('elbow','forearm'): body=body.replace(f'name="{m}.{part}.{x}" type="mesh" mesh="{part}.{x}" class="flesh{m}"',f'name="{m}.{part}.{x}" type="mesh" mesh="{part}.{x}" class="arm{m}"')
-            a=body.index(f'<body name="{m}.hand.{x}"'); b=body.index('</body>',a)+7; body=body[:a]+body[b:]
-        hands=''.join(f'<body name="{m}.hand.{x}"><inertial pos="0 .05 0" mass=".9" diaginertia=".0012 .0012 .0012"/><geom name="{m}.hand.{x}" type="mesh" mesh="hand.{x}" class="arm{m}"/></body>' for x in 'RL')
-        edge=[0.,*JOINTS,BLADE]; chain=''; close=''
+            if x in grip_sides:
+                a=body.index(f'<body name="{m}.hand.{x}"'); b=body.index('</body>',a)+7; body=body[:a]+body[b:]
+            else:
+                body=body.replace(f'name="{m}.hand.{x}" type="mesh" mesh="hand.{x}" class="flesh{m}"',f'name="{m}.hand.{x}" type="mesh" mesh="hand.{x}" class="arm{m}"')
+        hands=''.join(f'<body name="{m}.hand.{x}"><inertial pos="0 .05 0" mass=".9" diaginertia=".0012 .0012 .0012"/><geom name="{m}.hand.{x}" type="mesh" mesh="hand.{x}" class="arm{m}"/></body>' for x in grip_sides)
+        edge=[0.,*jts,bl]; chain=''; close=''
         for k,(a,b) in enumerate(zip(edge,edge[1:])):
-            w_,t_=section(a,b); mass=STEEL*w_*t_*(b-a); boxes=''
-            for j,x in enumerate(blade_boxes()):
+            w_,t_=section(a,b,wk); mass=STEEL*w_*t_*(b-a); boxes=''
+            for j,x in enumerate(blade_boxes(wk)):
                 if a-1e-6<=x[0]<b-1e-6: boxes+=blade_xml(m,f'{k}_{j}',*x,a)
             L=b-a; I=(mass*(L*L+t_*t_)/12,mass*(L*L+w_*w_)/12,mass*(w_*w_+t_*t_)/12); inert=f'<inertial pos="0 0 {L/2:.5f}" mass="{mass:.5f}" diaginertia="{I[0]:.3e} {I[1]:.3e} {I[2]:.3e}"/>'
             if k==0: strong=(mass,boxes); continue
-            wj,tj=section(max(a-.06,0),a+.06); EI=YOUNG*wj*tj**3/12; stiff=EI/((edge[k+1]-edge[k-1])/2)
+            wj,tj=section(max(a-.06,0),a+.06,wk); EI=YOUNG*wj*tj**3/12; stiff=EI/((edge[k+1]-edge[k-1])/2)
             chain+=f'<body name="{m}.b{k}" pos="0 0 {a-(edge[k-1] if k>1 else 0):.5f}">{inert}<joint name="{m}.j{k}" type="hinge" axis="1 0 0" stiffness="{stiff:.2f}" damping="{stiff*.0011:.4f}"/>{boxes}'; close+='</body>'
-        hilt=.42; body+=f'<body name="{m}.feder"><freejoint name="{m}.free"/><inertial pos="0 0 -.10" mass="{hilt+strong[0]:.4f}" diaginertia=".0075 .0085 .0022"/>{hilt_xml(m)}{strong[1]}{hands}{chain}{close}</body>'; w+=body
+        hilt=wk['hilt_mass']; body+=f'<body name="{m}.feder"><freejoint name="{m}.free"/><inertial pos="0 0 -.08" mass="{hilt+strong[0]:.4f}" diaginertia=".0060 .0070 .0018"/>{hilt_xml(m,wk)}{strong[1]}{hands}{chain}{close}</body>'; w+=body
     return f'<mujoco><option timestep="{DT}" gravity="0 0 0" integrator="implicitfast" cone="elliptic" impratio="3" iterations="30"/><size njmax="800" nconmax="200"/><default>{d}</default><asset>{assets()}</asset><worldbody>{w}</worldbody></mujoco>'
-def simulate(men,settle=.5,log=None,hold=None,firm=None):
+def simulate(men,settle=.5,log=None,hold=None,firm=None,wk=None):
     """firm: (0 or 1, seconds): from then on this man's hands let the sword come to rest instead of springing back"""
-    M=mj.MjModel.from_xml_string(xml()); D=mj.MjData(M); src=[Dense(m) for m in men]; end=src[0].end; N=int(round((end+settle)/DT)); coarse=np.arange(0,N//SLOW+2)*SLOW*DT-settle; Q=[s(coarse) for s in src]; base=[{k:v.copy() for k,v in q.items()} for q in Q]
+    wk=wk or wp.get(dict(men=men)); oh=wk['onehand']; jts=wk['joints']; grip_sides=('R',) if oh else 'RL'
+    M=mj.MjModel.from_xml_string(xml(wk)); D=mj.MjData(M); src=[Dense(m) for m in men]; end=src[0].end; N=int(round((end+settle)/DT)); coarse=np.arange(0,N//SLOW+2)*SLOW*DT-settle; Q=[s(coarse) for s in src]; base=[{k:v.copy() for k,v in q.items()} for q in Q]
     fine=np.arange(N+1)*DT-settle; tc=np.clip(fine,0,end); ref=[]
     for s in src:
         P,V,A=(s.p['cross'](tc,k) for k in(0,1,2)); R=s.R['Rs'](tc); q=R.as_matrix(); W,AL=(np.einsum('tij,tj->ti',q,s.R['Rs'](tc,k)) for k in(1,2)); on=((fine>0)&(fine<end))[:,None]; ref.append((P,V*on,A*on,q,W*on,AL*on))
     ids=[]
     for i,m in enumerate('AB'):
-        b=M.body(m+'.feder').id; j=M.joint(m+'.free'); ids.append((b,j.qposadr[0],j.dofadr[0],[M.body(f'{m}.hand.{x}').id for x in 'RL'],[M.joint(f'{m}.j{k}').qposadr[0] for k in range(1,len(JOINTS)+1)])); D.qpos[j.qposadr[0]:j.qposadr[0]+3]=ref[i][0][0]; D.qpos[j.qposadr[0]+3:j.qposadr[0]+7]=quat(ref[i][3][0])
-    names=[M.geom(k).name for k in range(M.ngeom)]; steel=np.array([1 if ':' in n and n[0]=='A' else 2 if ':' in n else 0 for n in names]); bodies=[(i,b,M.body(f"{'AB'[i]}.{b}").mocapid[0]) for i in(0,1) for b in BONES if not b.startswith('hand')]
+        b=M.body(m+'.feder').id; j=M.joint(m+'.free'); ids.append((b,j.qposadr[0],j.dofadr[0],[M.body(f'{m}.hand.{x}').id for x in grip_sides],[M.joint(f'{m}.j{k}').qposadr[0] for k in range(1,len(jts)+1)])); D.qpos[j.qposadr[0]:j.qposadr[0]+3]=ref[i][0][0]; D.qpos[j.qposadr[0]+3:j.qposadr[0]+7]=quat(ref[i][3][0])
+    names=[M.geom(k).name for k in range(M.ngeom)]; steel=np.array([1 if ':' in n and n[0]=='A' else 2 if ':' in n else 0 for n in names]); bodies=[(i,b,M.body(f"{'AB'[i]}.{b}").mocapid[0]) for i in(0,1) for b in BONES if not (b in tuple(f'hand.{x}' for x in grip_sides))]
     first=[frames_all(q) for q in Q]; rec=[[],[]]; every=int(round(1/OUT/DT)); pre=int(round(settle/DT)); cf=np.zeros(6); F=np.zeros(N//SLOW+2); touch=[]
     tree=[[b for b in range(M.nbody) if M.body(b).name.startswith(m+'.') and M.body_mocapid[b]<0] for m in 'AB']; mass=[M.body_mass[t].sum() for t in tree]
     for k in range(N+1):
@@ -72,9 +78,9 @@ def simulate(men,settle=.5,log=None,hold=None,firm=None):
             c=k//SLOW
             for i in(0,1):
                 b,q,v,hd,_=ids[i]
-                for h,x in zip(hd,'RL'): M.body_pos[h]=Q[i]['off'+x][c]; M.body_quat[h]=quat(Q[i]['rel'+x][c])
+                for h,x in zip(hd,grip_sides): M.body_pos[h]=Q[i]['off'+x][c]; M.body_quat[h]=quat(Q[i]['rel'+x][c])
                 Pn=D.qpos[q:q+3].copy(); Rn=Ro.from_quat(D.qpos[q+3:q+7][[1,2,3,0]]).as_matrix()
-                for x in 'RL':
+                for x in grip_sides:
                     S=base[i]['sh'+x][c]; W=Pn+Rn@Q[i]['off'+x][c]; E,n=limb(S,W,UARM,FARM,base[i]['en'+x][c]); fr=first[i]; fr['upper_arm.'+x][c]=mat(E-S,n,S); fr['forearm.'+x][c]=mat(W-E,n,E)
             for i,b,j in bodies: m_=first[i][b][c]; D.mocap_pos[j]=m_[:3,3]; D.mocap_quat[j]=quat(m_[:3,:3])
         mj.mj_step1(M,D)
@@ -124,11 +130,11 @@ def snaps(men,lo):
     return o
 def run(name):
     t0=time.time(); J=json.load(open(WORK/name/'motion.json')); lo=J['trim'][0]; men=J['men']
-    spec=json.load(open(HERE/'specs'/f'{name}.json')); men=solve(name,apply(men,spec,lo),spec,lo)
+    spec=json.load(open(HERE/'specs'/f'{name}.json')); wk=wp.get(spec); men=solve(name,apply(men,spec,lo),spec,lo)
     if len(men)<2: json.dump(dict(J,men=[rows(Dense(m)(np.arange((len(m)-1)*OUT//FPS+1)/OUT),m) for m in men],fps=OUT),open(WORK/name/'physics.json','w')); return print(name,'one man, nothing to simulate')
-    firm=spec.get('land'); rec,touch,src=simulate(men,firm=firm and ('AB'.index(firm['by']),(firm['at']-lo-1)/FPS)); t=np.arange(len(rec[0]))/OUT; out=[]; print(f'{name}: {len(t)} poses, {time.time()-t0:.0f}s')
+    firm=spec.get('land'); rec,touch,src=simulate(men,firm=firm and ('AB'.index(firm['by']),(firm['at']-lo-1)/FPS),wk=wk); t=np.arange(len(rec[0]))/OUT; out=[]; print(f'{name}: {len(t)} poses, {time.time()-t0:.0f}s')
     for i in(0,1):
-        o=src[i](t); P=rec[i][:,:3]; R=Ro.from_quat(rec[i][:,[4,5,6,3]]).as_matrix(); c0,t0_=o['cross'].copy(),o['tip'].copy(); o=sword(o,P,R); d=np.linalg.norm(P-c0,axis=1)*100; e=np.linalg.norm(o['tip']-t0_,axis=1)*100; bend=np.cumsum(rec[i][:,7:],1); over=max(float((np.linalg.norm(o['wr'+a]-o['sh'+a],axis=1)-(UARM+FARM)*.9995).max()) for a in 'RL')
+        o=src[i](t); P=rec[i][:,:3]; R=Ro.from_quat(rec[i][:,[4,5,6,3]]).as_matrix(); c0,t0_=o['cross'].copy(),o['tip'].copy(); o=sword(o,P,R,w=wk); d=np.linalg.norm(P-c0,axis=1)*100; e=np.linalg.norm(o['tip']-t0_,axis=1)*100; bend=np.cumsum(rec[i][:,7:],1); over=max(float((np.linalg.norm(o['wr'+a]-o['sh'+a],axis=1)-(UARM+FARM)*.9995).max()) for a in 'RL')
         k=e.argmax(); print(f"   {'AB'[i]}: hilt moved {d.mean():.1f} cm, most {d.max():.1f} at clip {t[d.argmax()]*FPS+lo:.0f}; point {e.mean():.1f}, most {e.max():.1f} at clip {t[k]*FPS+lo:.0f}; blade bends up to {np.degrees(np.abs(bend[:,-1]).max()):.0f} deg; arm short by {max(over,0)*1000:.0f} mm")
         r=rows(o,men[i])
         for x,b in zip(r,rec[i][:,7:]): x['bend']=np.round(b,5).tolist()
@@ -139,6 +145,7 @@ def run(name):
     first=min((e['t'] for e in ev if e['kind']=='flesh' and {p[:2] for p in e['parts']}=={'A:','B.'}),default=None)
     for e in ev:
         if first is not None and e['t']>=first and {p[:2] for p in e['parts']}=={'B:','A.'}: print(f"   DOUBLE at clip {e['t']*FPS+lo:.1f}: after A's hit B's sword reaches {next(p for p in e['parts'] if p[1]=='.')}")
-    json.dump(dict(J,men=out,fps=OUT,impacts=ev,joints=JOINTS),open(WORK/name/'physics.json','w'))
+    extra=dict(weapon=wk['name']) if wk['name']!='feder' else {}
+    json.dump(dict(J,men=out,fps=OUT,impacts=ev,joints=wk['joints'],**extra),open(WORK/name/'physics.json','w'))
 if __name__=='__main__':
     for n in sys.argv[1:]: run(n)

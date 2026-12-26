@@ -23,6 +23,7 @@ Python: `uv venv --python 3.12 ../../.venv` with `../../requirements.txt` and `o
 | `./m zoom NAME A 10,14,18 [fit] [r=1.25]` | `zoom.jpg`: one man close up, below it the difference to the empty background, where the blade shows best. The rulers are in the clip's own pixels: read the point's place there |
 | `./m go NAME 0,20,40` | fit (about 25 s), then `look.jpg`: the video beside Oscar from the front, left, behind, and along the line to the opponent. **These frame numbers count from the start of `trim`**; the yellow numbers on the sheet are clip frames |
 | `./m depth NAME` | `depth.npz`: distance of each joint from the camera, from a second model (10 s; once per clip, after `track`, **before `fit`**) |
+| `./m occlude NAME [--raw]` | `occlude.json`: CIELAB color-continuity check at 2D blade/arm/head crossings; suggests `front`, `nearer`, and flags `NODEPTH` where `depth.npz` contradicts visual occlusion |
 | `./m arms NAME 0,7,14,20` | `arms.jpg`: each man close up, the video, then Oscar from the camera, from his two sides, from behind and from above. **Read every row before calling a motion done.** Frames count from the start of `trim` |
 | `./m lean NAME ...` | how far each man's centre of mass is from the line between his feet; a guard, a bind or an end pose should stay under about 12 cm |
 | `./m wr NAME` | wrist angles over time |
@@ -45,6 +46,8 @@ Frames are clip frames (30 per second). A man is `A` (does the strike; tan) or `
 | Key | Meaning |
 |---|---|
 | `clip`, `side` | file, and on which side of the picture A stands in the first frame |
+| `weapon` | `"feder"` (default, two-handed) or `"messer"` (one-handed Langes Messer with free left hand and nagel) |
+| `close` | 1: inter-man limb clearance in `fit.py` for close-quarters grappling plays |
 | `trim` | [first, last]: leave out the fade at the start and the dead time at the end |
 | `bind` | [[f0,f1],...]: the blades touch |
 | `hit` | [{"f":[f0,f1],"by":"A","on":"head"}]; `on`: head, neck, chest, armR, armL, handR, handL |
