@@ -11,3 +11,5 @@ Tests whether the solved moves are enough for a duel that nobody wrote down. Nee
 `clash.py` finds the contacts. `bout.py` holds the decision: which strokes would land here (openings), which one to throw (chance by worth), what the other can tell from it after his reaction time (`ALIKE`), and which answer is worth most against everything it could still be.
 
 Ours, not measured and not Meyer's: a fight is twice as fast as the library (`TEMPO`), who gives way in a bind (nearer the crossguard wins, a stroke beats a change of guard), a double within 0.3 s, the worth of a double, the care. Not in it: what follows from a bind, leaving a move in the middle, steps to win distance; each exchange starts from two guards at a chosen distance.
+
+The fight on the screen is `stage/spar/`. `live.py FILE` checks its live poses with `human.py`; `stage/spar/test/dump.gd` writes FILE.

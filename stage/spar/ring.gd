@@ -10,9 +10,10 @@ const APART := 0.88
 const BRAKE := 1.2
 const GIVE_WAY := 1.4
 const DRAW_BACK := 1.3
+const FORCED := 0.04
 const FREE := 0.05
 const STAGGER := 0.022
-const HURT := 0.3
+const HURT := 0.0
 const AFTER := 0.2
 const FEEL := 0.13
 const THINK := 0.05
@@ -104,6 +105,8 @@ func tick(delta: float) -> void:
 	match phase:
 		"fight":
 			for i in 2:
+				if (men[i].landed or struck(i)) and men[i].haste == 0.0:
+					men[i].come_down()
 				consider(i)
 			if clock >= ends_at:
 				phase = "held"
@@ -173,9 +176,22 @@ func keep_apart(delta: float) -> void:
 		way *= minf(short, 3.0 * delta)
 	else:
 		return
+	var bears := [0.0, 0.0]
 	for i in 2:
-		var share := 0.5 if free[0] == free[1] else (1.0 if free[i] else 0.0)
-		men[i].shove(way * share * (-1.0 if i == 0 else 1.0))
+		bears[i] = (1.0 if free[i] or free[0] == free[1] else 0.0) * men[i].bears()
+	if bears[0] + bears[1] < 1.0:
+		for i in 2:
+			if not free[i]:
+				bears[i] += 1.0 - bears[0] - bears[1]
+				break
+	var all: float = bears[0] + bears[1]
+	if all < 0.01:
+		if short <= 0.0:
+			return
+		bears = [0.5, 0.5]
+		all = 1.0
+	for i in 2:
+		men[i].shove(way * bears[i] / maxf(all, 1.0 if short <= 0.0 else all) * (-1.0 if i == 0 else 1.0))
 
 func limbs_of(man: SparMan) -> Array:
 	var out := Man.LIMBS.values().map(func(l: Array) -> Array: return [man.now.spots[l[0]].origin, man.now.spots[l[1]].origin, l[2]])
@@ -193,6 +209,7 @@ func show_men() -> void:
 		man.put_at(man.time)
 		man.bend()
 		man.now = man.shape()
+		man.now.middle = man.centre()
 
 func gap() -> float:
 	var d := men[1].centre() - men[0].centre()
@@ -340,7 +357,7 @@ func settle() -> void:
 	cross_blades(a, b)
 	for i in 2:
 		strike(i)
-	for k in 2:
+	for k in 3:
 		var moved := false
 		for i in 2:
 			if clear_body(men[i], men[1 - i]):
@@ -478,6 +495,8 @@ func clear_body(man: SparMan, other: SparMan) -> bool:
 	var before := other.parts_of(other.was)
 	var after := other.parts()
 	var any := false
+	var first := Vector3.ZERO
+	var poked := Vector3.ZERO
 	for k in 4:
 		var most := 0.004
 		var spot := []
@@ -488,13 +507,34 @@ func clear_body(man: SparMan, other: SparMan) -> bool:
 				spot = out
 		if spot.is_empty():
 			break
+		if not any:
+			first = spot[1]
 		any = true
+		if absf(spot[1].normalized().dot((it.tip - it.cross).normalized())) > 0.7:
+			poked = spot[1]
+			break
 		push(man, it, spot[0], spot[1])
-	if any and not man.lean_on(around(man, it)):
+	if not any:
+		return false
+	var free := man.lean_on(around(man, it))
+	if poked != Vector3.ZERO:
+		man.time = man.was_at
 		man.haste = 0.0
-		if phase != "held":
-			other.shove(SparPlan.level(other.centre() - man.centre()).normalized() * GIVE_WAY * STEP)
-	return any
+	if not free or poked != Vector3.ZERO:
+		man.haste = 0.0
+		if phase == "held":
+			return true
+		man.time = man.was_at
+		other.time = other.was_at
+		other.haste = minf(other.haste, 0.3)
+		var off := SparPlan.level(other.centre() - man.centre()).normalized()
+		if first.length() > 0.004:
+			var out := SparPlan.level(-first).normalized()
+			off = (out + off * 0.5).normalized() if out.dot(off) > -0.3 else off
+		var far := clampf(first.length(), GIVE_WAY * STEP, FORCED)
+		other.shove(off * far * 0.6)
+		man.shove(off * far * -0.4)
+	return true
 
 func out_of(man: SparMan, it: Dictionary, before: Array, after: Array) -> Array:
 	var c := Geometry3D.get_closest_points_between_segments(it.cross, it.tip, after[0], after[1])

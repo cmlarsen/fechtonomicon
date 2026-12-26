@@ -39,6 +39,7 @@ Run from `oscar/meyer/motion/` with `../../.venv/bin/python -W ignore`. The syst
 | Tracks, fits, simulations | `~/Library/Caches/oscar-motion/work/NAME/` | section 4, from clip and spec |
 | The 766 solved moves (both sides, changes of side, and the legs between them), stations, joins | `~/Library/Caches/oscar-motion/work/flow/` | **`flow_store.py restore`, 4 seconds**, from `motion/solved/flow.jsonl`, which is in git; or section 5, hours of computing |
 | The 13 strokes of the exchange out of Alber | `~/Library/Caches/oscar-motion/work/duel/` | **`duel.py restore`, under a minute**, from `motion/solved/duel.jsonl`; then `stage/duel/README.md` |
+| What two free fencers need: the shape of every move, `stage/data/spar.dat` | `stage/data/` | **`stage/bake/bake.sh` makes it at the end**, 2 s; alone with `stage/spar/bake.gd`. Tests in `stage/spar/README.md` |
 | Films, models, pages | `~/Desktop/Oscar motions` | `export.sh`, `page.sh`, `guards/page.sh` |
 | Plates and scans | nowhere on this machine as of 25 December 2026, except `meyer/refs/1.jpg` | links in the two `research/CATALOGUE.md` |
 

@@ -10,6 +10,13 @@ const SHIN_IN := Vector2(deg_to_rad(-32.0), deg_to_rad(42.0))
 const HIP_WIDE := Vector2(sin(deg_to_rad(-29.0)), sin(deg_to_rad(57.0)))
 const HIP_BACK := deg_to_rad(-28.0)
 const DRAG := 1.4
+const BEAR := 0.3
+const LEAN := 0.08
+const SLIP := 1.5
+const COME_DOWN := 0.1
+const REACH := 0.35
+const STRAIGHT := 0.96
+const CATCH := 0.16
 const HURRY := 2.4
 const HIP_IN := Vector2(deg_to_rad(-42.0), deg_to_rad(54.0))
 const SHUFFLE := 0.28
@@ -75,6 +82,7 @@ func take_guard(guard: String, at: Transform3D) -> void:
 	put_at(0.0)
 	bend()
 	now = shape()
+	now.middle = centre()
 	was = now
 	clear_trail()
 
@@ -126,6 +134,13 @@ func walk() -> void:
 		else:
 			feet[f] = feet[f].move_toward(feet[f] * maxf(0.0, 1.0 - (time - was_at) / (left + time - was_at)), HURRY / 60.0)
 
+func bears() -> float:
+	var most := 0.0
+	for f in 2:
+		if planted(f, time) == 0.0:
+			most = maxf(most, feet[f].length())
+	return 1.0 - smoothstep(0.5 * BEAR, BEAR, most)
+
 func come_down() -> void:
 	if not landing.is_empty() or not stepping() or stagger.length() > 0.02:
 		return
@@ -142,25 +157,80 @@ func come_down() -> void:
 			var start: Vector3 = from + feet[f]
 			start.y = on.y
 			goal[f] = start - from
+			var found := false
 			for k in 11:
 				var spot := start.lerp(on, k / 10.0)
 				if way.dot(spot - middle) > 0.12:
 					goal[f] = spot - from
+					found = true
 					break
+			var need := way.dot(middle - start) + 0.12
+			if not found and need < REACH and feet[1 - f].length() < 0.2:
+				goal[f] += way * need
 	put_at(here)
 	bend()
-	landing = {"u": 0.0, "dragged": 0.0, "from": feet.duplicate(), "goal": goal}
+	for f in 2:
+		if planted(f, here) > 0.0:
+			goal[f] = in_reach(f, foot_at(f, here), goal[f])
+	put_at(here)
+	bend()
+	var far := maxf(feet[0].distance_to(goal[0]), feet[1].distance_to(goal[1]))
+	landing = {"u": 0.0, "long": COME_DOWN + far * 0.25, "dragged": 0.0, "from": feet.duplicate(), "goal": goal}
+
+func in_reach(f: int, from: Vector3, off: Vector3) -> Vector3:
+	var limb: Array = limbs[2 + f]
+	var hip := skeleton.global_transform * skeleton.get_bone_global_pose(limb[0]).origin
+	var knee := skeleton.global_transform * skeleton.get_bone_global_pose(limb[1]).origin
+	var foot := skeleton.global_transform * skeleton.get_bone_global_pose(limb[2]).origin
+	var leg := (hip.distance_to(knee) + knee.distance_to(foot)) * STRAIGHT
+	var spot := from + off
+	var out := SparPlan.level(spot - hip)
+	var most := sqrt(maxf(0.0, leg * leg - (hip.y - spot.y) ** 2))
+	return off - out.normalized() * maxf(0.0, out.length() - most)
 
 func foot_at(f: int, t: float) -> Vector3:
 	put_at(t)
 	return skeleton.global_transform * skeleton.get_bone_global_pose(limbs[2 + f][2]).origin
 
+func beyond() -> float:
+	var spots := PackedVector2Array()
+	for side in ["R", "L"]:
+		for bone in ["foot.", "toes."]:
+			var at: Vector3 = now.spots[bone + side].origin
+			spots.append(Vector2(at.x, at.z))
+	var hull := Geometry2D.convex_hull(spots)
+	var c: Vector3 = now.middle
+	var p := Vector2(c.x, c.z)
+	if Geometry2D.is_point_in_polygon(p, hull):
+		return 0.0
+	var out := INF
+	for k in hull.size() - 1:
+		out = minf(out, p.distance_to(Geometry2D.get_closest_point_to_segment(p, hull[k], hull[k + 1])))
+	return out
+
+func slip(delta: float) -> void:
+	var out := beyond()
+	if out < LEAN:
+		return
+	var far := SLIP * delta * clampf((out - LEAN) / 0.1, 0.2, 1.0)
+	for f in 2:
+		if shuffle.get("foot", -1) == f or planted(f, time) > 0.0 and landing.is_empty():
+			continue
+		feet[f] = home(feet[f], far)
+		if not landing.is_empty():
+			landing.from[f] = home(landing.from[f], far)
+			landing.goal[f] = home(landing.goal[f], far)
+
+static func home(off: Vector3, far: float) -> Vector3:
+	return off.move_toward(Vector3(0, off.y, 0), far)
+
 func tidy(delta: float) -> void:
+	slip(delta)
 	for f in 2:
 		if strain[f] and shuffle.get("foot", -1) != f:
-			feet[f] = feet[f].move_toward(Vector3.ZERO, DRAG * delta)
+			feet[f] = home(feet[f], DRAG * delta)
 			if not landing.is_empty() and landing.u >= 1.0 and landing.dragged < 0.15:
-				landing.goal[f] = landing.goal[f].move_toward(Vector3.ZERO, DRAG * delta)
+				landing.goal[f] = home(landing.goal[f], DRAG * delta)
 				landing.dragged += DRAG * delta
 	if not landing.is_empty():
 		if haste > 0.3:
@@ -168,7 +238,7 @@ func tidy(delta: float) -> void:
 			return
 		if landing.u < 1.0:
 			shuffle = {}
-			landing.u = minf(1.0, landing.u + delta / 0.3)
+			landing.u = minf(1.0, landing.u + delta / landing.long)
 			for f in 2:
 				feet[f] = landing.from[f].lerp(landing.goal[f], smoothstep(0.0, 1.0, landing.u))
 			return
@@ -179,7 +249,7 @@ func tidy(delta: float) -> void:
 		if stepping():
 			f = 0 if planted(0, time) == 0.0 else 1
 		if feet[f].length() > (LOOSE if time >= line.length - 0.1 or haste == 0.0 else 0.14):
-			shuffle = {"foot": f, "u": 0.0, "long": SHUFFLE + feet[f].length() * 0.4}
+			shuffle = {"foot": f, "u": 0.0, "long": (CATCH if landed and haste == 0.0 else SHUFFLE) + feet[f].length() * 0.3}
 		return
 	var foot: int = shuffle.foot
 	if planted(foot, time) > 0.0:

@@ -3,7 +3,7 @@ extends Chain
 
 const STRIKE_PACE := 1.2
 const MOVE_PACE := 1.5
-const WINDOW := Vector2(0.3, 0.12)
+const WINDOW := Vector2(0.3, 0.25)
 
 static var lib: Dictionary
 static var from_guard := {}
