@@ -38,6 +38,7 @@ Run from `oscar/meyer/motion/` with `../../.venv/bin/python -W ignore`. The syst
 | 211 clips, 1.5 GB | `~/Desktop/Meyer Class clips` | section 3, from the video |
 | Tracks, fits, simulations | `~/Library/Caches/oscar-motion/work/NAME/` | section 4, from clip and spec |
 | The 255 solved moves, stations, joins | `~/Library/Caches/oscar-motion/work/flow/` | **`flow_store.py restore`, 4 seconds**, from `motion/solved/flow.jsonl`, which is in git; or section 5, hours of computing |
+| The 13 strokes of the exchange out of Alber | `~/Library/Caches/oscar-motion/work/duel/` | **`duel.py restore`, under a minute**, from `motion/solved/duel.jsonl`; then `stage/duel/README.md` |
 | Films, models, pages | `~/Desktop/Oscar motions` | `export.sh`, `page.sh`, `guards/page.sh` |
 | Plates and scans | nowhere on this machine as of 25 December 2026, except `meyer/refs/1.jpg` | links in the two `research/CATALOGUE.md` |
 
