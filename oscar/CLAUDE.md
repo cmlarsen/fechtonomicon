@@ -50,6 +50,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
       feet.py                   the feet under the body, balance from side to side
       repair.py, limits.py      last step: every joint possible, both men of a play solved together; motion/still.py checks, motion/still_look.py shows four sides
       set_other.py, other_side.py    every guard on its other side (set `other`, names GUARD_other); set_lefty.py, lefty.py: the left-handed fencer, exact mirror images of both sides (set `lefty`)
+      set_rdl.py, rdl_side.py    the guards after Ringeck, Danzig and Lew (set `rdl`), made from numbers and the text alone; NAME = sword on the right side, NAME_other = left
       editor/                   pose editor for the user: server.py, index.html, app.js, kin.js (the skeleton in JavaScript), make_rig.py, test.py
       edits.py, edits/          poses changed by hand there: the solvers leave them alone; edits/replaced/ keeps the user's own Schrankhut and Schluessel, no longer used
       variants.py, variants/    variations made there; set_variants.py turns them into the set `variants`

@@ -108,6 +108,7 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
       $P flow.py stage drawn_in; $P flow.py stage straight; $P flow.py stage undo; $P flow.py stage fair
 
   Then `guards/man.py` for the fingers and `stage/bake/bake.sh`.
+- The guards after Ringeck, Danzig and Lew: `rdl_side.py` (about 2 minutes for all ten, or name some), then `still.py rdl`: 10 of 10 without a fault. Still poses only; no moves yet.
 - A run can be stopped and started again: finished moves are kept as long as solver text and guards are the same.
 - `fix` and `point` always look at all moves, also when you name some. `flow.py A-B` solves one, `flow.py via A-B` one from routes.
 - `POOL=5` limits the processes. Look at `uptime` first: other sessions work on this machine.

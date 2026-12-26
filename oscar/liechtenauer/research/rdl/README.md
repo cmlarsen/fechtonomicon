@@ -23,7 +23,9 @@ Shared abbreviations: R = Dresden C 487 (or Glasgow E.1939.65.341), D = Rome 44 
 
 ## What to build
 
-Verdicts are the research files'. None has been tried in the solver.
+Verdicts are the research files'.
+
+**Done, 26 December 2026: ten guards as still poses** (`oscar/meyer/set_rdl.py`): Tag at the shoulder and overhead, Ochs, Pflug and Schrankhut on both sides, Alber (R and D), Langort. All were made new on one stance, taller than Meyer's, because his deep stance did not suit the hands. That stance is ours, not the glosses'. Every joint is possible, the points of Alber and Schrankhut are 12 to 13 cm off the ground. Known differences from the text: the long edge of the right Schrankhut is 39 degrees off straight up, the edges of the left Ochs 28 degrees off level, the point of the right Ochs passes 17 cm to the right of the middle line. Open: Krone, Alber after Lew, all moves.
 
 **Guards**
 
