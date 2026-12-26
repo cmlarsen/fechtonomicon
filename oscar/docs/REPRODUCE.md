@@ -37,7 +37,7 @@ Run from `oscar/meyer/motion/` with `../../.venv/bin/python -W ignore`. The syst
 | Source video, a screen recording of about 40 minutes, 9.1 GB | the user's Desktop, a file of that size and length (not compared with the clips) | only from the user. Third-party footage: never in git, never on a page |
 | 211 clips, 1.5 GB | `~/Desktop/Meyer Class clips` | section 3, from the video |
 | Tracks, fits, simulations | `~/Library/Caches/oscar-motion/work/NAME/` | section 4, from clip and spec |
-| The 752 solved moves (both sides, changes of side, and the legs between them), stations, joins | `~/Library/Caches/oscar-motion/work/flow/` | **`flow_store.py restore`, 4 seconds**, from `motion/solved/flow.jsonl`, which is in git; or section 5, hours of computing |
+| The 766 solved moves (both sides, changes of side, and the legs between them), stations, joins | `~/Library/Caches/oscar-motion/work/flow/` | **`flow_store.py restore`, 4 seconds**, from `motion/solved/flow.jsonl`, which is in git; or section 5, hours of computing |
 | Films, models, pages | `~/Desktop/Oscar motions` | `export.sh`, `page.sh`, `guards/page.sh` |
 | Plates and scans | nowhere on this machine as of 25 December 2026, except `meyer/refs/1.jpg` | links in the two `research/CATALOGUE.md` |
 
@@ -94,6 +94,8 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
     $P verify.py moves; $P flow_joins.py chains 150; $P flow_live.py 80
     $P move_look.py OUT A-B C-D+elbow ...        # sheets for a fresh judge, with planted faults
     $P flow_store.py save                        # when all is well: into git with it
+    $P acts.py restore                           # the strokes and steps of one man; `acts.py cuts` and `acts.py steps` solve them anew
+    $P acts_joins.py; $P acts_joins.py whole     # their overlaps and the plan for the stage, 3 minutes with whole sequences; `whole` alone tests only those
 
 - Expected on 26 December 2026: 752 of 752 stored moves pass `verify.py`, 0 of 21,025 joins with a fault (56 minutes with ten processes), 150 of 150 chains. 34 of the 566 moves of `ids()` stay open, all at Nebenhut2. `flow_live.py` was last run with the older 255 moves: about 75 of 80.
 - **A work folder from before 26 December 2026** holds the 255 moves with the old stamp, because `flow.py` now knows the other side. Move the folder away and run `flow_store.py restore`, or give the moves the new stamp with `restamp.py`.
