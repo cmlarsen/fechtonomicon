@@ -29,6 +29,7 @@ var melt_from := 0.0
 var bones := {}
 var was := {}
 var now := {}
+var homes := {}
 
 func arm(all: Dictionary, turned: bool) -> void:
 	clips = all.clips
@@ -41,6 +42,12 @@ func arm(all: Dictionary, turned: bool) -> void:
 		for n in [limb[0], limb[1]]:
 			bones[n] = skeleton.find_bone(n)
 	bones["head"] = skeleton.find_bone("head")
+
+func dress(shell: Array) -> void:
+	SparClear.ready_up(shell)
+	for n in SparClear.homes:
+		if not homes.has(n):
+			homes[n] = skeleton.find_bone(n)
 
 func start(names: Array, smooth := false) -> void:
 	queue = names.duplicate()
@@ -117,9 +124,38 @@ func shape() -> Dictionary:
 	var out := {"cross": steel.origin, "tip": steel * Vector3(0, 0, BLADE), "edge": steel.basis.x.normalized(), "spots": {}}
 	for n in bones:
 		out.spots[n] = whole * skeleton.get_bone_global_pose(bones[n])
+	if homes.is_empty():
+		return out
+	out.pommel = steel * Vector3(0, 0, SparShell.POMMEL)
+	out.guard = [steel * Vector3(SparShell.GUARD, 0, 0), steel * Vector3(-SparShell.GUARD, 0, 0)]
+	var at := {}
+	for n in homes:
+		at[n] = whole * skeleton.get_bone_global_pose(homes[n])
+	var shell := PackedVector3Array()
+	shell.resize(SparClear.ends.size())
+	for i in SparClear.homes.size():
+		var t: Transform3D = at[SparClear.homes[i]]
+		shell[i * 2] = t * SparClear.ends[i * 2]
+		shell[i * 2 + 1] = t * SparClear.ends[i * 2 + 1]
+	out.shell = shell
+	out.wrists = [wrist(0), wrist(1)]
+	return out
+
+func wrist(h: int) -> Vector2:
+	var hand := skeleton.get_bone_global_pose(limbs[h][2])
+	var way := hand.basis.orthonormalized().inverse() * (hand.origin - skeleton.get_bone_global_pose(limbs[h][1]).origin).normalized()
+	return Vector2(atan2(way.z, way.y), atan2(way.x * (-1.0 if h == 0 else 1.0), Vector2(way.y, way.z).length()))
+
+func parts_of(state: Dictionary) -> Array:
+	var out := []
+	for i in SparClear.radii.size():
+		out.append([state.shell[i * 2], state.shell[i * 2 + 1], SparClear.radii[i], SparClear.names[i]])
 	return out
 
 func parts() -> Array:
+	return parts_of(now) if not homes.is_empty() else rough_parts()
+
+func rough_parts() -> Array:
 	var out := []
 	for limb in LIMBS.values():
 		out.append([now.spots[limb[0]].origin, now.spots[limb[1]].origin, limb[2], limb[3]])

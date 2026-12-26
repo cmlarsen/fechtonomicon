@@ -4,6 +4,7 @@ const FACING := deg_to_rad(-45.0)
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
 const CUT_VIEW := {"yaw": -0.64, "left": -0.3, "pitch": 0.11, "far": 4.55, "fov": 49.0, "high": 0.92}
 const DUEL_VIEW := {"yaw": -0.98, "left": -0.98, "pitch": 0.14, "far": 5.2, "fov": 49.0, "high": 0.38}
+const SPAR_VIEW := {"yaw": -0.3, "left": -0.3, "pitch": 0.13, "far": 5.0, "fov": 49.0, "high": 0.5}
 const STEP_VIEW := {"yaw": -0.5, "left": 0.5, "pitch": 0.5, "far": 5.9, "fov": 40.0, "high": 0.5}
 const REST_AT_END := 0.8
 const STEP_PAUSE := 0.35
@@ -61,6 +62,7 @@ var side_tabs: Array[Button] = []
 var hand := Button.new()
 var cover := TextureRect.new()
 var bout := Bout.new()
+var spar := Spar.new()
 var acts := Acts.new()
 var prints := Prints.new()
 var shade := TextureRect.new()
@@ -222,6 +224,10 @@ func build_controls() -> void:
 	bout.build(screen, plain, strong)
 	bout.open(false)
 	bout.said.connect(func(head: String, below: String) -> void: title.text = head; subtitle.text = below)
+	add_child(spar)
+	spar.build(screen, plain, strong, ACTS, data.guards)
+	spar.open(false)
+	spar.said.connect(func(head: String, below: String) -> void: title.text = head; subtitle.text = below)
 	sides.position = Vector2(20, top + 76)
 	hand.text = "Left-handed"
 	hand.focus_mode = Control.FOCUS_NONE
@@ -249,14 +255,14 @@ func build_controls() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 0)
 	pill.add_child(row)
-	for caption in ["Guards", "Cuts", "Steps", "Duel"]:
-		var tab := make_tab(medium, 15, Vector2(66, 44))
+	for caption in ["Guards", "Cuts", "Steps", "Duel", "Spar"]:
+		var tab := make_tab(medium, 14, Vector2(56, 44))
 		tab.text = caption
 		tab.pressed.connect(enter.bind(caption.to_lower()))
 		row.add_child(tab)
 		tabs.append(tab)
 	screen.add_child(pill)
-	pin(pill, 0.0, Rect2(20, -80, 272, 52))
+	pin(pill, 0.0, Rect2(16, -80, 288, 52))
 	slow.text = "½×"
 	slow.focus_mode = Control.FOCUS_NONE
 	slow.add_theme_font_override("font", medium)
@@ -338,28 +344,31 @@ func enter(to: String) -> void:
 			step_dial = dial.goal
 	mode = to
 	var guards := mode == "guards"
-	var duel := mode == "duel"
+	var duel := mode == "duel" or mode == "spar"
 	for i in tabs.size():
-		skin_button(tabs[i], ["guards", "cuts", "steps", "duel"][i] == mode, 22, false)
+		skin_button(tabs[i], ["guards", "cuts", "steps", "duel", "spar"][i] == mode, 22, false)
 	you.visible = not duel
 	you.only_cuts = guards
 	them.visible = mode == "cuts"
 	you.clear_trail()
 	them.clear_trail()
 	prints.clear()
-	if bout.visible or duel:
-		bout.open(duel)
+	if bout.visible or mode == "duel":
+		bout.open(mode == "duel")
 		bout.mirror(lefty)
+	if spar.visible or mode == "spar":
+		spar.mirror(lefty)
+		spar.open(mode == "spar")
 	dial.visible = not duel
 	timeline.visible = mode == "cuts" or mode == "steps"
-	slow.visible = timeline.visible
+	slow.visible = timeline.visible or mode == "spar"
 	sides.visible = guards
 	acts.visible = guards
 	shade.offset_top = -390 if guards else -330
 	if duel:
 		halt()
-		look(DUEL_VIEW)
-		line = 0.0
+		look(DUEL_VIEW if mode == "duel" else SPAR_VIEW)
+		line = 0.0 if mode == "duel" else spar.across()
 		focus = aim()
 		fit = room_needed()
 		return
@@ -431,8 +440,8 @@ func change_hands() -> void:
 	dissolve()
 	lefty = not lefty
 	skin_button(hand, lefty, 22, true)
-	if mode == "duel":
-		bout.mirror(lefty)
+	if arena():
+		arena().mirror(lefty)
 		focus = aim()
 		return
 	you.clear_trail()
@@ -811,7 +820,10 @@ func reach() -> float:
 	return clampf(maxf(you.on_blade(0.0).y, you.on_blade(-0.25).y) - 1.55, 0.0, 0.6)
 
 func pair() -> Array:
-	return bout.men() if mode == "duel" else [you, them]
+	return arena().men() if arena() else [you, them]
+
+func arena() -> Node3D:
+	return {"duel": bout, "spar": spar}.get(mode)
 
 func room_needed() -> float:
 	if alone():
@@ -820,7 +832,7 @@ func room_needed() -> float:
 	var across: Vector3 = men[1].centre() - men[0].centre()
 	across.y = 0
 	var turned := Basis(Vector3.UP, yaw + line)
-	var wide := absf(across.dot(turned.x)) / 2.0 + 0.56
+	var wide := absf(across.dot(turned.x)) / 2.0 + (0.56 if mode != "spar" else 0.7)
 	var deep := absf(across.dot(turned.z)) / 2.0
 	return maxf(1.0, (wide / (tan(deg_to_rad(view.fov / 2.0)) * 0.462) + deep) / view.far)
 
@@ -849,7 +861,7 @@ func aim() -> Vector3:
 		var tip := you.on_blade(0.95) - at
 		at += Vector3(tip.x, 0, tip.z) * 0.18
 	else:
-		at = pair()[1].centre().lerp(pair()[0].centre(), bout.lead(lefty) if mode == "duel" else 0.5)
+		at = pair()[1].centre().lerp(pair()[0].centre(), arena().lead(lefty) if arena() else 0.5)
 	at.y = view.high + (reach() * 0.36 if alone() else 0.0)
 	return at
 
@@ -861,6 +873,9 @@ func _process(delta: float) -> void:
 			show_acts()
 	elif mode == "duel":
 		bout.step(delta)
+	elif mode == "spar":
+		spar.step(delta, rate)
+		line = lerp_angle(line, spar.across(), 1.0 - exp(-2.5 * delta))
 	else:
 		advance(delta)
 	you.draw_trail(delta, absf(tempo) / CHANGE_PACE if you.only_cuts and playing else 1.0)

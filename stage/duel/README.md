@@ -22,6 +22,8 @@ Run from `stage/`:
 
     godot --headless --path . -s res://duel/test/table.gd        # 3 waits x 3 actions x 3 replies against rules.json; LOUD=1, RATE=60
     godot --headless --path . -s res://duel/test/audit.gd        # nearest distance of blades, bodies, hands and crossguards in all nine
+    godot --headless --path . -s res://duel/test/mesh.gd         # steel against the drawn body, also his own, in all nine
+    JOBS='[["cut","stay",0.6,0]]' OUT=dir godot --path . res://duel/test/close.tscn   # hands and hilt close up
     godot --headless --path . -s res://duel/test/replay.gd       # the slow replay must end like the exchange it repeats
     CASES=bar/lift godot --headless --path . -s res://duel/test/trace.gd      # one case, moment by moment
     OUT=dir godot --path . --resolution 390x844 res://duel/test/touch.tscn    # the tab with simulated fingers; OUT saves pictures
@@ -29,7 +31,7 @@ Run from `stage/`:
 
 ## How a bind is decided
 
-When two blades meet, the firmer one goes on. Firmness is the `hold` of the stroke plus up to 0.5 for how near the crossguard the contact is. The weaker sword is pushed on if its own path leads away from the contact, thrown up if `thrown` names a stroke for it, and otherwise held until the blades part; then it needs 0.22 s to start again. After the first hit the other has 0.30 s to hit as well, which makes a double.
+When two blades meet, the firmer one goes on. Firmness is the `hold` of the stroke plus up to 0.5 for how near the crossguard the contact is. The weaker sword is pushed on if its own path leads away from the contact, thrown up if `thrown` names a stroke for it, and otherwise held until the blades part; then it needs 0.22 s to start again. A man hit on hand or forearm stops his cut. After the first hit the other has 0.30 s to hit as well, which makes a double.
 
 These numbers are settings of the game, not measurements.
 

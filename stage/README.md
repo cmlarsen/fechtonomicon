@@ -1,12 +1,13 @@
 # Fecht Stage
 
-The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, footwork and one duel with the 3D figure from `oscar/`, on the iPhone.
+The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, footwork, one duel and a free fight with the 3D figure from `oscar/`, on the iPhone.
 
     stage.gd      room, camera, playback, controls        dial.gd, timeline.gd   the row of round pictures, the time line
     fencer.gd     one figure: skeleton, colours, sword trail
     chain.gd      moves in a row that run into each other  acts.gd                the row of cuts, thrust and step back
     prints.gd     footprints on the floor
     duel/         the fourth tab: one exchange against an opponent who answers, see duel/README.md
+    spar/         the fifth tab: two fencers who choose for themselves, see spar/README.md
     bake/         turns solved poses and moves into `data/` and `tex/`
     test/         flow (largest movement in one frame), chain (random rows of cuts and guards: grip, feet, jumps), touch (gestures), flick (the row keeps its speed), fuzz (random fingers), shots and film (pictures)
 
