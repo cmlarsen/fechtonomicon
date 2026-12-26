@@ -22,7 +22,7 @@ def turned(n):
     return dict(o,**HANDS)
 G={n+'_other':turned(n) for n in BASE}
 PLACE=dict(
- Pflug_other=dict(cross=(.72,.18,.69),way=(.95,-.07,.31),edge=(.31,.0,-.95)),
+ Pflug_other=dict(cross=(.36,-.21,.80),way=(.94,.07,.33),edge=(.33,.0,-.94),pull=25,body=dict(head=(.10,.0,1.43),shR=(-.08,-.11,1.13),shL=(.23,.11,1.13),elR=(-.02,-.24,.87),elL=(.24,-.06,.90))),
  Eisenport_other=dict(cross=(.54,-.06,.68),way=(.95,.03,.32),edge=(.32,.0,-.95)),
  Schluessel_other=dict(cross=(.05,.27,1.22),way=(.985,-.11,.06),edge=(-.05,.25,.96),pull=30),
  Ochs_other=dict(cross=(.22,.22,1.38),way=(.98,-.10,-.09),edge=(.20,-.05,.98)),
@@ -35,8 +35,8 @@ def world(n,v): s=np.sign(G[n]['opp']); return [v[0]*s,v[1]*s,v[2]]
 for n,o in PLACE.items():
     c,w=world(n,o['cross']),np.array(world(n,o['way'])); w=w/np.linalg.norm(w); G[n].update(hy=c[1],hyw=o.get('pull',10),tipy=float(c[1]+w[1]*.92),tw=8,edge=world(n,o['edge']),ew=6)
     r=source(n[:-6])[2]; k=r['s']*np.exp(r['cam'][0]); at=lambda v:(float((v[0]-r['cam'][1])*k),float(-(r['cam'][2]+v[2]*np.cos(np.radians(10))+v[1]*np.sin(np.radians(10)))*k))
-    a=np.array(c)+[-r['pel'][0],r['pel'][1],0]; G[n]['px'].update(cross=at(a),tip=at(a+w*.94)); G[n].update(bw=2)
-R(G,'Pflug_other',yaw=(65,78))
+    a=np.array(c)+[-r['pel'][0],r['pel'][1],0]; G[n]['px'].update(cross=at(a),tip=at(a+w*.94),**{b:at(np.array(world(n,v))+[-r['pel'][0],r['pel'][1],0]) for b,v in o.get('body',{}).items()}); G[n].update(bw=2)
+R(G,'Pflug_other',yaw=(38,34),xarms='R',hipz=.67,tw=20,clear=.015)
 R(G,'Eisenport_other',yaw=(65,78))
 R(G,'Schluessel_other',yaw=(-38,-38),rest='R',front=.05)
 R(G,'Tag_other',yaw=(-60,-70),sight=.15)

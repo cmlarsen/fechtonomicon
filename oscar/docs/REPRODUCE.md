@@ -37,7 +37,7 @@ Run from `oscar/meyer/motion/` with `../../.venv/bin/python -W ignore`. The syst
 | Source video, a screen recording of about 40 minutes, 9.1 GB | the user's Desktop, a file of that size and length (not compared with the clips) | only from the user. Third-party footage: never in git, never on a page |
 | 211 clips, 1.5 GB | `~/Desktop/Meyer Class clips` | section 3, from the video |
 | Tracks, fits, simulations | `~/Library/Caches/oscar-motion/work/NAME/` | section 4, from clip and spec |
-| The 462 solved moves (255 of the drawn side, 207 with the other side), stations, joins | `~/Library/Caches/oscar-motion/work/flow/` | **`flow_store.py restore`, 4 seconds**, from `motion/solved/flow.jsonl`, which is in git; or section 5, hours of computing |
+| The 766 solved moves (both sides, changes of side, and the legs between them), stations, joins | `~/Library/Caches/oscar-motion/work/flow/` | **`flow_store.py restore`, 4 seconds**, from `motion/solved/flow.jsonl`, which is in git; or section 5, hours of computing |
 | Films, models, pages | `~/Desktop/Oscar motions` | `export.sh`, `page.sh`, `guards/page.sh` |
 | Plates and scans | nowhere on this machine as of 25 December 2026, except `meyer/refs/1.jpg` | links in the two `research/CATALOGUE.md` |
 
@@ -94,10 +94,20 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
     $P verify.py moves; $P flow_joins.py chains 150; $P flow_live.py 80
     $P move_look.py OUT A-B C-D+elbow ...        # sheets for a fresh judge, with planted faults
     $P flow_store.py save                        # when all is well: into git with it
+    $P acts.py restore                           # the strokes and steps of one man; `acts.py cuts` and `acts.py steps` solve them anew
+    $P strike.py restore                         # the same strokes, and the cuts and thrusts of flow.py, with the timing of a blow; anew: `acts_joins.py page; strike.py all`, 15 minutes
+    $P acts_joins.py; $P acts_joins.py whole     # their overlaps and the plan for the stage, 3 minutes with whole sequences; `whole` alone tests only those
 
-- Expected: 255 of 255 moves, 0 joins with a fault, 150 of 150 chains, about 75 of 80 in `flow_live.py`. In the end 243 moves were solved directly and 12 by `via`.
+- Expected on 26 December 2026: 752 of 752 stored moves pass `verify.py`, 0 of 21,025 joins with a fault (56 minutes with ten processes), 150 of 150 chains. 34 of the 566 moves of `ids()` stay open, all at Nebenhut2. `flow_live.py` was last run with the older 255 moves: about 75 of 80.
 - **A work folder from before 26 December 2026** holds the 255 moves with the old stamp, because `flow.py` now knows the other side. Move the folder away and run `flow_store.py restore`, or give the moves the new stamp with `restamp.py`.
-- The other side (`GUARD_other`): `other_side.py`, `lefty.py`, `still.py other`, `flow.py stations NAME_other ...`, then `flow.py fix3` and `via` as above. Changes between the two sides need legs that `ids()` does not list, so name them: `flow.py Pflug-Ochs_other`. Expected: 149 of 156, and 26 of 26 between a guard and its twin (`motion/ENGINE.md`, findings 44 to 49).
+- The other side (`GUARD_other`): `other_side.py`, `lefty.py`, `still.py other`, `flow.py stations NAME_other ...`, then the moves of the stage:
+
+      $P flow.py stage                             # 338 changes: within the right side, within the left side, every guard to its twin. About 1 hour with 13 processes
+      $P flow.py stage undo                        # each pass keeps a move only if it is clean and its tip runs better
+      $P flow.py via A-B ...                       # what still has a fault
+      $P flow.py stage drawn_in; $P flow.py stage straight; $P flow.py stage undo; $P flow.py stage fair
+
+  Then `guards/man.py` for the fingers and `stage/bake/bake.sh`.
 - A run can be stopped and started again: finished moves are kept as long as solver text and guards are the same.
 - `fix` and `point` always look at all moves, also when you name some. `flow.py A-B` solves one, `flow.py via A-B` one from routes.
 - `POOL=5` limits the processes. Look at `uptime` first: other sessions work on this machine.
