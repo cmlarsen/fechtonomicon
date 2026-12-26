@@ -17,7 +17,8 @@
       "!**/web-build",
       "!**/coverage",
       "!**/*.jsbundle",
-      "!**/.metro-health-check*"
+      "!**/.metro-health-check*",
+      "!research"
     ]
   },
   "formatter": {
