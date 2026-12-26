@@ -2,6 +2,11 @@ class_name SparMan
 extends Man
 
 const GRIP := -0.10
+const FLOOR := 0.078
+const TOES := 0.028
+const HIGH := 0.015
+const TRIAL := 8
+const ARCS := [0.0, 0.07, 0.14]
 const YIELD := 0.7
 const LOOSE := 0.06
 const ANKLE := deg_to_rad(43.0)
@@ -38,6 +43,16 @@ var anchor := Vector3.ZERO
 var shuffle := {}
 var landing := {}
 var strain := [false, false]
+var stuck := 0.0
+var undo := 0.0
+var felt := -1.0
+var barred: Array[String] = []
+var grips: Array[Transform3D] = []
+var bound := -1.0
+var slow_hand := 0.0
+var past := {}
+var own_feet := []
+var rough_bones := PackedInt32Array()
 var stagger := Vector3.ZERO
 
 static func fetch(id: String) -> Dictionary:
@@ -48,13 +63,6 @@ static func track(id: String) -> Dictionary:
 		tracks[id] = fetch(id)
 	return tracks[id]
 
-func parts_of(shape_then: Dictionary) -> Array:
-	var kept := now
-	now = shape_then
-	var out := parts()
-	now = kept
-	return out
-
 func ready_up() -> void:
 	for n in ["hand.R", "hand.L"]:
 		bones[n] = skeleton.find_bone(n)
@@ -63,6 +71,43 @@ func ready_up() -> void:
 			bones[n] = skeleton.find_bone(n)
 	for n in ["head", "toes.R", "toes.L"]:
 		bones[n] = skeleton.find_bone(n)
+	dress(SparLine.lib.shell)
+	SparClear.allow(SparLine.lib.touch)
+	for c: Dictionary in SparLine.lib.rough:
+		rough_bones.append(skeleton.find_bone(c.bone))
+
+func shape() -> Dictionary:
+	var out := super.shape()
+	out.middle = centre()
+	return out
+
+func keep() -> Dictionary:
+	return {"time": time, "haste": haste, "give": give, "feet": feet.duplicate(), "shuffle": shuffle.duplicate(), "landing": landing.duplicate(true), "place": line.place, "stagger": stagger, "strain": strain.duplicate(), "now": now, "landed": landed, "line": line}
+
+func go_back(to: Dictionary) -> void:
+	time = to.time
+	haste = to.haste
+	give = to.give
+	feet = to.feet.duplicate()
+	shuffle = to.shuffle.duplicate()
+	landing = to.landing.duplicate(true)
+	line.place = to.place
+	stagger = to.stagger
+	strain = to.strain.duplicate()
+	landed = landed or to.landed
+
+func retrace(to: Dictionary) -> void:
+	line = to.line
+	go_back(to)
+	haste = 0.0
+	undo = 0.0
+	stuck = 0.0
+	show_up()
+
+func show_up() -> void:
+	put_at(time)
+	bend()
+	now = shape()
 
 func take_guard(guard: String, at: Transform3D) -> void:
 	line = SparLine.new()
@@ -79,10 +124,13 @@ func take_guard(guard: String, at: Transform3D) -> void:
 	shuffle = {}
 	landing = {}
 	stagger = Vector3.ZERO
+	stuck = 0.0
+	undo = 0.0
+	felt = -1.0
+	past = {}
 	put_at(0.0)
 	bend()
 	now = shape()
-	now.middle = centre()
 	was = now
 	clear_trail()
 
@@ -94,15 +142,125 @@ func follow(plan: SparLine) -> void:
 			line.links[i] = line.links[i].merged({"track": track(line.links[i].id)}, true)
 	line.trim(time)
 
-func put_at(t: float) -> void:
+func sketch() -> PackedVector3Array:
+	var out := PackedVector3Array([now.cross, now.tip])
+	for i in rough_bones.size():
+		var at := skeleton.global_transform * skeleton.get_bone_global_pose(rough_bones[i])
+		out.append(at * (SparLine.lib.rough[i].a as Vector3))
+		out.append(at * (SparLine.lib.rough[i].b as Vector3))
+	return out
+
+func grasp(id: String, toward: Vector3) -> Dictionary:
+	var m: Dictionary = SparLine.lib.moves[id]
+	var mirrored := line.place.basis.determinant() < 0.0
+	var first: PackedVector3Array = m.frames[0]
+	var hip: int = SparLine.lib.parts.find("body") * 2 + 2
+	var facing := Basis(Vector3.UP, SparPlan.bearing(toward - centre()))
+	if mirrored:
+		facing = facing * Basis.from_scale(Vector3(1, 1, -1))
+	var here := sketch()
+	var at := Transform3D(facing, SparPlan.level((here[hip] + here[hip + 1]) / 2.0) - facing * SparPlan.level((first[hip] + first[hip + 1]) / 2.0))
+	var off := PackedVector3Array()
+	var there := at * first
+	for k in here.size():
+		off.append(here[k] - there[k])
+	return {"id": id, "at": at, "off": off, "hilt": off[0].length(), "bent": (here[1] - here[0]).angle_to(there[1] - there[0])}
+
+func can_take(plan: SparLine) -> bool:
+	for arc: float in ARCS:
+		plan.links[0].arc = arc
+		if tried(plan):
+			return true
+	return false
+
+func tried(plan: SparLine) -> bool:
+	var before := keep()
+	var rest := [past, grips, carry, was_at, undo, stuck]
+	var last := now
+	var good := true
+	take_up(plan)
+	var long: float = plan.links[0].melt * 1.15
+	for k in TRIAL + 1:
+		put_at(long * k / TRIAL)
+		bend()
+		var next := shape()
+		if not SparClear.limbs(last, next).is_empty():
+			good = false
+			break
+		last = next
+	retrace(before)
+	haste = before.haste
+	past = rest[0]
+	grips = rest[1]
+	carry = rest[2]
+	was_at = rest[3]
+	undo = rest[4]
+	stuck = rest[5]
+	show_up()
+	return good
+
+func take_up(plan: SparLine) -> void:
+	past = {"line": line, "time": time}
+	grips = ends().slice(0, 2)
+	var link := plan.links[0]
+	link.track = track(link.id)
+	var base := skeleton.find_bone("root")
+	var old := skeleton.global_transform
+	var stood := [foot_now(0), foot_now(1)]
+	var next := plan.world(0, 0.0)
+	var into := skeleton.get_bone_pose(base)
+	var move := into.affine_inverse() * next.affine_inverse() * old * into
+	for n in skeleton.get_bone_count():
+		if skeleton.get_bone_parent(n) == base:
+			var pose := move * skeleton.get_bone_pose(n)
+			skeleton.set_bone_pose_rotation(n, pose.basis.orthonormalized().get_rotation_quaternion())
+			skeleton.set_bone_pose_position(n, pose.origin)
+	carry_into(link.track, Vector3.ZERO)
+	line = plan
+	time = 0.0
+	was_at = 0.0
+	give = Vector3.ZERO
+	shuffle = {}
+	landing = {}
+	put_at(0.0, 0.0)
+	for f in 2:
+		feet[f] = stood[f] - foot_now(f)
+	put_at(0.0)
+	bend()
+
+func foot_now(f: int) -> Vector3:
+	return skeleton.global_transform * skeleton.get_bone_global_pose(limbs[2 + f][2]).origin
+
+func put_at(t: float, melt_now := -1.0) -> void:
 	time = t
 	for limb: Array in limbs:
 		for bone: int in limb:
 			skeleton.set_bone_pose_scale(bone, Vector3.ONE)
 	skeleton.set_bone_pose_scale(feder, Vector3.ONE)
-	var base := line.pose(self, t, Transform3D.IDENTITY)
 	var i := line.link_at(t)
-	skeleton.global_transform = line.world(i, t) * base
+	var u := melt_now if melt_now >= 0.0 else line.melted(t) if i == 0 else 0.0
+	own_feet = []
+	var goes_to: Array[Transform3D] = []
+	if u > 0.0:
+		skeleton.global_transform = line.world(i, t) * line.pose(self, t, Transform3D.IDENTITY)
+		own_feet = [foot_now(0), foot_now(1)]
+		goes_to = ends().slice(0, 2)
+	skeleton.global_transform = line.world(i, t) * line.pose(self, t, Transform3D.IDENTITY, u)
+	if u > 0.0 and grips.size() == 2:
+		var hilt := skeleton.get_bone_global_pose(feder)
+		var out := hilt.origin + hilt.basis.z.normalized() * GRIP - skeleton.get_bone_global_pose(limbs[0][0]).origin.lerp(skeleton.get_bone_global_pose(limbs[1][0]).origin, 0.5)
+		hilt.origin += out.normalized() * line.links[0].get("arc", 0.0) * 4.0 * u * (1.0 - u)
+		skeleton.set_bone_global_pose(feder, hilt)
+		for k in 2:
+			stretch(limbs[k], hilt * along_handle(goes_to[k], grips[k], u))
+
+static func along_handle(from: Transform3D, to: Transform3D, u: float) -> Transform3D:
+	var a := Vector2(from.origin.x, from.origin.y)
+	var b := Vector2(to.origin.x, to.origin.y)
+	var turn := wrapf(b.angle() - a.angle(), -PI, PI)
+	var spot := a.normalized().rotated(turn * u) * lerpf(a.length(), b.length(), u)
+	var basis := Basis(Vector3.BACK, turn * u) * from.basis.orthonormalized().slerp((Basis(Vector3.BACK, -turn) * to.basis).orthonormalized(), u)
+	return Transform3D(basis, Vector3(spot.x, spot.y, lerpf(from.origin.z, to.origin.z, u)))
 
 func planted(foot: int, t: float) -> float:
 	var link := line.links[line.link_at(t)]
@@ -142,10 +300,16 @@ func bears() -> float:
 	return 1.0 - smoothstep(0.5 * BEAR, BEAR, most)
 
 func come_down() -> void:
-	if not landing.is_empty() or not stepping() or stagger.length() > 0.02:
+	if not landing.is_empty() or stagger.length() > 0.02:
 		return
 	var here := time
 	var goal := feet.duplicate()
+	put_at(here)
+	var high := [height(0), height(1)]
+	if not stepping() and maxf(high[0], high[1]) < HIGH:
+		put_at(here)
+		bend()
+		return
 	for f in 2:
 		var left := planted(f, here)
 		if left > 0.0:
@@ -155,7 +319,8 @@ func come_down() -> void:
 			var middle := centre()
 			var way := SparPlan.level(middle - other).normalized()
 			var start: Vector3 = from + feet[f]
-			start.y = on.y
+			start.y = from.y - high[f]
+			on.y = start.y
 			goal[f] = start - from
 			var found := false
 			for k in 11:
@@ -167,6 +332,8 @@ func come_down() -> void:
 			var need := way.dot(middle - start) + 0.12
 			if not found and need < REACH and feet[1 - f].length() < 0.2:
 				goal[f] += way * need
+		else:
+			goal[f].y = -high[f]
 	put_at(here)
 	bend()
 	for f in 2:
@@ -176,6 +343,12 @@ func come_down() -> void:
 	bend()
 	var far := maxf(feet[0].distance_to(goal[0]), feet[1].distance_to(goal[1]))
 	landing = {"u": 0.0, "long": COME_DOWN + far * 0.25, "dragged": 0.0, "from": feet.duplicate(), "goal": goal}
+
+func height(f: int) -> float:
+	var foot := foot_now(f)
+	var ball := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("toes." + "RL"[f])).origin
+	var from: Vector3 = own_feet[f] if not own_feet.is_empty() else foot
+	return minf(from.y - 0.08, ball.y - foot.y + from.y - 0.028)
 
 func in_reach(f: int, from: Vector3, off: Vector3) -> Vector3:
 	var limb: Array = limbs[2 + f]
@@ -190,7 +363,7 @@ func in_reach(f: int, from: Vector3, off: Vector3) -> Vector3:
 
 func foot_at(f: int, t: float) -> Vector3:
 	put_at(t)
-	return skeleton.global_transform * skeleton.get_bone_global_pose(limbs[2 + f][2]).origin
+	return own_feet[f] if not own_feet.is_empty() else foot_now(f)
 
 func beyond() -> float:
 	var spots := PackedVector2Array()
@@ -226,6 +399,9 @@ static func home(off: Vector3, far: float) -> Vector3:
 
 func tidy(delta: float) -> void:
 	slip(delta)
+	if landing.is_empty() and shuffle.is_empty():
+		for f in 2:
+			feet[f].y = move_toward(feet[f].y, 0.0, delta)
 	for f in 2:
 		if strain[f] and shuffle.get("foot", -1) != f:
 			feet[f] = home(feet[f], DRAG * delta)
@@ -283,11 +459,31 @@ func stand_firm() -> void:
 	for f in 2:
 		var lift := 0.05 * sin(PI * shuffle.u) if shuffle.get("foot", -1) == f else 0.0
 		strain[f] = false
-		if feet[f].length() > 0.002 or lift > 0.0:
+		if feet[f].length() > 0.002 or lift > 0.0 or not own_feet.is_empty():
 			var foot := skeleton.get_bone_global_pose(limbs[2 + f][2])
+			if not own_feet.is_empty():
+				foot.origin = skeleton.global_transform.affine_inverse() * (own_feet[f] as Vector3)
 			foot.origin += into * (feet[f] + Vector3.UP * lift)
+			var low := FLOOR - (skeleton.global_transform * foot.origin).y
+			if low > 0.0:
+				foot.origin += into * Vector3.UP * low
 			stretch(limbs[2 + f], foot, clampf(feet[f].length() / 0.08, 0.0, 1.0))
 			mend(f)
+			level_toes(f)
+
+func level_toes(f: int) -> void:
+	var foot := skeleton.get_bone_global_pose(limbs[2 + f][2])
+	var ball := skeleton.get_bone_global_pose(skeleton.find_bone("toes." + "RL"[f])).origin
+	var low := TOES - (skeleton.global_transform * ball).y
+	if low < 0.002:
+		return
+	var up := (skeleton.global_transform.basis.inverse() * Vector3.UP).normalized()
+	var way := ball - foot.origin
+	var long := way.length()
+	var axis := way.cross(up).normalized()
+	var now_at := asin(clampf(way.dot(up) / long, -1.0, 1.0))
+	var turn := Basis(axis, asin(clampf((way.dot(up) + low) / long, -1.0, 1.0)) - now_at)
+	skeleton.set_bone_global_pose(limbs[2 + f][2], Transform3D(turn * foot.basis, foot.origin))
 
 func bend() -> void:
 	stand_firm()
@@ -418,6 +614,9 @@ func may_rethink() -> bool:
 
 func acting() -> Dictionary:
 	return line.links[line.link_at(time)]
+
+func off_track() -> bool:
+	return give.length() > 0.02 or maxf(feet[0].length(), feet[1].length()) > 0.02 or line.link_at(time) == 0 and line.melted(time) > 0.0
 
 func striking() -> bool:
 	return line.striking(time) and not landed

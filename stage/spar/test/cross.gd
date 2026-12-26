@@ -14,6 +14,10 @@ func run() -> void:
 	var since := [0.0, 0.0]
 	var worst := [0.0, 0.0]
 	var slid := 0.0
+	var swords := 0
+	var tangled := 0
+	var sunk := 0.0
+	var deepest := 0.0
 	var first := int(OS.get_environment("SEED"))
 	for s in range(first, first + int(OS.get_environment("N"))):
 		ring.random.seed = s
@@ -39,6 +43,8 @@ func run() -> void:
 						var by: Vector3 = last[i].spots[["toes.R", "toes.L"][f]].origin
 						if man.planted(f, man.time) == 0.0 and man.shuffle.get("foot", -1) != f and man.landing.is_empty() and to.y < 0.09:
 							slid += Vector2(to.x - by.x, to.z - by.z).length()
+				for side in ["R", "L"]:
+					sunk = minf(sunk, minf(man.now.spots["foot." + side].origin.y - 0.08, man.now.spots["toes." + side].origin.y - 0.03))
 				if ring.phase == "held" and ring.again_at - ring.clock < 0.3 and ring.again_at - ring.clock > 0.28:
 					for side in ["R", "L"]:
 						var low := minf(man.now.spots["foot." + side].origin.y - 0.08, man.now.spots["toes." + side].origin.y - 0.03)
@@ -53,7 +59,20 @@ func run() -> void:
 						print("LEANS seed %d %.2f %s %s of %s for %.2f s, up to %.0f cm, landed %s struck %s" % [s, ring.clock, ring.phase, man.acting().id, "AB"[i], since[i], worst[i] * 100, man.landed, ring.struck(i)])
 					since[i] = 0.0
 					worst[i] = 0.0
+			if last.size() == 2:
+				if not SparClear.crosses(last[0], ring.men[0].now, last[1], ring.men[1].now).is_empty():
+					swords += 1
+					print("SWORDS seed %d %.2f %s %s | %s" % [s, ring.clock, ring.phase, ring.men[0].acting().id, ring.men[1].acting().id])
+				var apart := {"shell": last[0].shell.duplicate()}
+				for k in apart.shell.size():
+					apart.shell[k] += Vector3(-9, 0, 0)
+				var b := SparClear.bodies(apart, ring.men[0].now, last[1], ring.men[1].now)
+				if not b.is_empty():
+					tangled += 1
+					deepest = maxf(deepest, b.deep)
 			last = [ring.men[0].now, ring.men[1].now]
+	print("BODIES %d frames with bodies deeper than 1.2 cm in each other, most %.1f cm, swords through swords %d" % [tangled, deepest * 100, swords])
+	print("SUNK lowest foot %.1f cm" % (sunk * 100))
 	print("SLIPS %.1f cm per man and second" % (slid * 100 / 80.0 / int(OS.get_environment("N"))))
 	quit()
 

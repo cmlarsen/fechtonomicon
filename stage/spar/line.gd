@@ -4,6 +4,8 @@ extends Chain
 const STRIKE_PACE := 1.2
 const MOVE_PACE := 1.5
 const WINDOW := Vector2(0.3, 0.25)
+const MELT := 0.16
+const WINDS := {"WindR": "winden", "WindL": "winden", "OrtR": "ort", "OrtL": "ort", "DuplR": "duplieren", "UmschlagR": "umschlagen", "UmschlagL": "umschlagen", "MutR": "mutieren", "MutL": "mutieren"}
 
 static var lib: Dictionary
 static var from_guard := {}
@@ -38,6 +40,24 @@ func rest_in(id: String) -> void:
 	links[0].end = links[0].start
 	length = 0.0
 	whole = Transform3D.IDENTITY
+
+static func at_sword(id: String, at: Transform3D, off: PackedVector3Array, begun: float) -> SparLine:
+	var out := SparLine.new()
+	var m: Dictionary = lib.moves[id]
+	out.place = at
+	out.add(id, m, 0.0, WINDS[id])
+	out.links[0].merge({"pivot": m.pivot, "turning": 0.0, "slide": Vector3.ZERO, "swing": m.swing, "before": Transform3D.IDENTITY, "begun": begun, "off": off, "melt": MELT + 0.25 * off[0].length()})
+	out.guard = m.to
+	return out
+
+func winding() -> bool:
+	return links[0].has("off")
+
+func wound(t: float) -> bool:
+	return winding() and t > links[0].track.hit + 0.08
+
+func melted(t: float) -> float:
+	return 1.0 - smoothstep(0.0, links[0].melt, t - links[0].start) if links[0].has("off") else 0.0
 
 func call_up(id: String, t: float, act: String, lead: bool, begun: float) -> Dictionary:
 	var m: Dictionary = lib.moves[id]
@@ -88,7 +108,12 @@ func baked(i: int, t: float) -> PackedVector3Array:
 	var link := links[i]
 	var frames: Array = lib.moves[link.id].frames
 	var k := 0 if link.has("still") else clampi(roundi((t - link.start) * lib.rate), 0, frames.size() - 1)
-	return world(i, t) * (link.base * (frames[k] as PackedVector3Array))
+	var out: PackedVector3Array = world(i, t) * (link.base * (frames[k] as PackedVector3Array))
+	if link.has("off") and t - link.start < link.melt:
+		var u := melted(t)
+		for n in out.size():
+			out[n] += link.off[n] * u
+	return out
 
 func sample(t: float) -> PackedVector3Array:
 	var i := link_at(t)

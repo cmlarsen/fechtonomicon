@@ -11,6 +11,6 @@ for guard in Zornhut Tag Ochs Langort Pflug Alber Einhorn Schluessel Hangetort E
 for k in 0 1 2 3 4 5; do run acts$k & done
 wait
 godot --headless --path . --import > /dev/null 2>&1
-godot --headless --path . -s res://spar/bake.gd 2>&1 | grep -E 'ERROR'
+PYTHON=$PYTHON zsh spar/bake/bake.sh || exit 1
 godot --path . --resolution 900x900 res://bake/coins.tscn 2>&1 | grep -E 'ERROR|rror:'
 godot --headless --path . --import 2>&1 | grep -E 'ERROR'

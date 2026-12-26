@@ -7,6 +7,10 @@ const NEAR := 0.95
 const HORIZON := 1.9
 const SHORT := -0.25
 const LONG := 0.1
+const FAR := 0.22
+const CUT_IN := 0.4
+const PASSIVE := 0.25
+const SEEK := 0.25
 const ALIKE := 0.12
 const AT_ONCE := 0.35
 const ACTS := ["oberhau", "zornhau", "mittelhau", "unterhau", "zwerchhau", "krumphau", "schielhau", "thrust"]
@@ -17,7 +21,7 @@ class Row:
 	var strikes := PackedByteArray()
 	var last := 0
 
-static func row(line: SparLine, t: float, seconds := HORIZON) -> Row:
+static func row(line: SparLine, t: float, slow := 0.0, seconds := HORIZON) -> Row:
 	var out := Row.new()
 	var n := int(seconds / DT)
 	for k in n + 1:
@@ -29,7 +33,7 @@ static func row(line: SparLine, t: float, seconds := HORIZON) -> Row:
 		out.strikes.append(1 if line.striking(t) else 0)
 		if t >= line.length:
 			out.last = maxi(k, 1)
-		t += line.pace(t) * DT
+		t += line.pace(t) * DT * (0.15 if k * DT < slow else 1.0)
 	if out.last == 0:
 		out.last = n
 	return out
@@ -37,11 +41,11 @@ static func row(line: SparLine, t: float, seconds := HORIZON) -> Row:
 static func firmness(striking: bool, along: float) -> float:
 	return (0.42 if striking else 0.30) + 0.5 * (1.0 - along)
 
-static func meet(a: Row, b: Row) -> Dictionary:
+static func meet(a: Row, b: Row, held := 0.0) -> Dictionary:
 	var out := {"a": INF, "b": INF, "part_a": "", "part_b": "", "bind": INF, "near": 9.0, "firm": ""}
 	var live_a := true
 	var live_b := true
-	var sign := 0.0
+	var sign := held
 	var n := mini(a.shapes.size(), b.shapes.size())
 	var chest: int = SparLine.lib.parts.find("chest") * 2 + 2
 	for k in range(1, n):
@@ -70,7 +74,7 @@ static func meet(a: Row, b: Row) -> Dictionary:
 					sign = 0.0
 					continue
 				var side := (a1 - a0).cross(b1 - b0).dot(a0 - b0)
-				if c[0].distance_to(c[1]) < TOUCH or sign * side < 0.0:
+				if held == 0.0 and c[0].distance_to(c[1]) < TOUCH or sign * side < 0.0:
 					out.bind = t
 					var fa := firmness(a.strikes[k] == 1, al)
 					var fb := firmness(b.strikes[k] == 1, bl)
@@ -146,10 +150,10 @@ static func aim(line: SparLine, t: float, other: Row, lead: bool) -> void:
 	var spin := minf(0.6, swing)
 	var short := maxf(SHORT, -swing * 0.8)
 	if blow:
-		var spot: Vector3 = link.base * shape[0].lerp(shape[1], 0.97 if link.act == "thrust" else 0.86)
+		var spot: Vector3 = link.base * shape[0].lerp(shape[1], 0.97 if link.act in ["thrust", "winden", "ort", "mutieren"] else 0.86)
 		var turn := clampf(wrapf(bearing(at - link.pivot) - bearing(spot - link.pivot), -PI, PI), -spin, spin)
 		var far := level(at - link.pivot).length() - 0.09 - level(spot - link.pivot).length()
-		line.turn_last(turn, level(at - link.pivot).normalized() * clampf(far, short, LONG))
+		line.turn_last(turn, level(at - link.pivot).normalized() * clampf(far, short, FAR if link.has("off") else LONG))
 		return
 	var front: Vector3 = link.base.basis * Vector3.RIGHT
 	var turn := clampf(wrapf(bearing(at - stand) - bearing(front), -PI, PI), -spin, spin)
@@ -217,7 +221,8 @@ static func answer(me: SparLine, t: float, threats: Array, care: float, roll: fl
 				first = m
 			var w := worth(m)
 			if m.a == INF and m.b == INF:
-				w += stay if m.bind < INF else 0.0
+				w -= PASSIVE if plans[i].act == "" and not plans[i].ids.is_empty() else 0.0
+				w += (stay + (CUT_IN if plans[i].act in ACTS else 0.0)) if m.bind < INF else 0.0
 				w -= 0.12 if plans[i].act == "back" else 0.0
 				w -= maxf(0.0, m.near - 2.6) * 0.2
 			v += w * threats[j][2]
@@ -234,6 +239,7 @@ static func answer(me: SparLine, t: float, threats: Array, care: float, roll: fl
 static func attack(me: SparLine, t: float, you: SparLine, s: float, late: float, care: float, roll: float, begun: float, shy := 0.0, covered := false) -> Dictionary:
 	var other := row(you, s)
 	var good: Array[Dictionary] = []
+	var ties: Array[Dictionary] = []
 	for plan: Dictionary in moves(me.guard, false):
 		if plan.act == "" or plan.act == "back":
 			continue
@@ -242,7 +248,12 @@ static func attack(me: SparLine, t: float, you: SparLine, s: float, late: float,
 		var m := meet(mine, other)
 		if m.a < m.b and m.near >= NEAR and (not covered or m.bind < m.a):
 			good.append({"plan": plan, "line": line, "row": mine, "see": m, "raw": worth(m)})
+		elif m.a == INF and m.b == INF and m.bind < INF and m.firm == "a" and m.near >= NEAR and not covered:
+			ties.append({"plan": plan, "line": line, "see": m})
 	var openings := good.size()
+	if not ties.is_empty() and (good.is_empty() or roll < SEEK):
+		var tie := ties[int(roll * 997.0) % ties.size()]
+		return {"plan": tie.plan, "line": tie.line, "chance": 1.0 / ties.size(), "value": 0.0, "see": tie.see, "openings": 0}
 	if good.is_empty():
 		return {"openings": 0}
 	good.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.raw - x.see.a * 0.35 > y.raw - y.see.a * 0.35)
@@ -256,6 +267,28 @@ static func attack(me: SparLine, t: float, you: SparLine, s: float, late: float,
 	if values[got[0]] < shy:
 		return {"openings": openings}
 	return {"plan": best.plan, "line": best.line, "chance": got[1], "value": values[got[0]], "see": best.see, "openings": openings}
+
+static func in_bind(ask: Dictionary) -> Dictionary:
+	var other := row(ask.other, ask.at, 0.0 if ask.other.winding() else ask.press)
+	var plans := [{"act": "", "ids": [], "line": ask.line}]
+	for hold: Dictionary in ask.holds:
+		var line := SparLine.at_sword(hold.id, hold.at, hold.off, ask.clock)
+		aim(line, 0.0, other, false)
+		plans.append({"act": SparLine.WINDS[hold.id], "ids": [hold.id], "line": line})
+	var values := PackedFloat32Array()
+	var looks: Array[Dictionary] = []
+	for plan: Dictionary in plans:
+		var still: bool = plan.ids.is_empty()
+		var m := meet(row(plan.line, ask.time if still else 0.0, ask.press if still else 0.0), other, ask.side)
+		var v := worth(m)
+		if m.a == INF and m.b == INF and not still:
+			v -= 0.1
+		if m.a < INF and not still:
+			v += 0.25
+		values.append(v)
+		looks.append(m)
+	var got := pick(values, ask.care, ask.rolls[0])
+	return {"kind": "wait" if got[0] == 0 else "wind", "plan": plans[got[0]], "line": plans[got[0]].line, "chance": got[1], "value": values[got[0]], "see": looks[got[0]], "openings": plans.size() - 1, "all": values}
 
 static func gain(you: SparLine, s: float, later: float, mine: Row, late: float, blows: bool) -> float:
 	var got := PackedFloat32Array()

@@ -4,6 +4,7 @@ extends Node3D
 signal touched(at: Vector3, kind: String)
 signal called(who: int, words: Dictionary)
 signal scored(result: Dictionary)
+signal broke_off
 
 const TOUCH := 0.012
 const APART := 0.88
@@ -11,7 +12,10 @@ const BRAKE := 1.2
 const GIVE_WAY := 1.4
 const DRAW_BACK := 1.3
 const FORCED := 0.04
+const PART := 0.02
+const UNTIE := 0.05
 const FREE := 0.05
+const LEAVE := 0.05
 const STAGGER := 0.022
 const HURT := 0.0
 const AFTER := 0.2
@@ -22,7 +26,18 @@ const STAY := 0.45
 const AFTERWARDS := 1.2
 const PRESS := 0.15
 const START := 3.35
+const NEAR_HILT := 0.6
+const NEAR_BLADE := 1.1
 const STEP := 1.0 / 60.0
+const WOUND := {"point": 1.2, "long edge": 2.5, "short edge": 2.5, "flat": 4.0, "blade": 4.0}
+const AT_WORK := 0.4
+const LOCKED := 0.5
+const WAYS := 10
+const ALONE := ["own", "limbs", "wrist"]
+const JAMMED := 0.25
+const HOPELESS := 0.6
+const TRAIL := 90
+const RETRACE := 40
 
 var men: Array[SparMan] = []
 var clock := 0.0
@@ -38,6 +53,15 @@ var threads := true
 var lefty := false
 var jobs := {}
 var log_lines: PackedStringArray = []
+var tries := {}
+var kinds := {}
+var last_broken := {}
+var locked := [0.0, 0.0]
+var jam := 0.0
+var yields := 0
+var trail := []
+var retracing := 0
+var tally := {}
 
 func setup() -> SparRing:
 	SparLine.load_library()
@@ -60,6 +84,11 @@ func reset() -> void:
 	again_at = INF
 	bind = {}
 	phase = "fight"
+	locked = [0.0, 0.0]
+	jam = 0.0
+	trail = []
+	retracing = 0
+	yields = random.randi() % 2
 	last_clash = -1.0
 	log_lines = []
 	for i in 2:
@@ -81,6 +110,10 @@ func settle_jobs() -> void:
 func tick(delta: float) -> void:
 	clock += delta
 	collect()
+	if back_out():
+		return
+	var clean := [men[0].keep(), men[1].keep()]
+	remember(clean)
 	var stuck := phase == "part" and clock < parting + 0.9 and draw_back(delta)
 	for i in 2:
 		var man := men[i]
@@ -92,16 +125,24 @@ func tick(delta: float) -> void:
 			goal = 0.0
 		elif phase == "fight" and struck(i):
 			goal = HURT
-		elif bind.has("on") and clock - bind.on < STAY:
+		elif bind.has("on") and clock - bind.on < STAY and not man.line.winding():
 			goal = PRESS
 		man.haste = move_toward(man.haste, goal, delta / 0.16)
-		man.time = minf(man.time + delta * man.haste * man.line.pace(man.time), maxf(man.line.length, man.time))
+		if phase == "held" or not man.landing.is_empty():
+			man.undo = 0.0
+		if man.undo > 0.0:
+			man.undo -= delta
+			man.haste = 0.0
+			man.time = maxf(man.line.links[0].start, man.time - delta)
+		else:
+			man.time = minf(man.time + delta * man.haste * man.line.pace(man.time), maxf(man.line.length, man.time))
 		man.walk()
 		man.reel(delta)
 		man.tidy(delta)
 	keep_apart(delta)
 	show_men()
 	settle()
+	guarantee(clean)
 	match phase:
 		"fight":
 			for i in 2:
@@ -112,6 +153,13 @@ func tick(delta: float) -> void:
 				phase = "held"
 				again_at = clock + HOLD
 				finish()
+			elif ends_at == INF and at_a_lock(delta):
+				phase = "part"
+				parting = clock
+				note("they break off")
+				for man in men:
+					man.think_at = clock
+				broke_off.emit()
 		"held":
 			for man in men:
 				if man.haste == 0.0:
@@ -137,9 +185,148 @@ func tick(delta: float) -> void:
 				ends_at = INF
 				bind = {}
 				var first := random.randi() % 2
+				yields = random.randi() % 2
 				for i in 2:
 					men[i].landed = false
 					men[i].think_at = clock + 0.25 + random.randf() * 0.4 + (0.0 if i == first else 0.7)
+
+func back_out() -> bool:
+	if retracing <= 0:
+		if jam < HOPELESS or phase != "part" or trail.is_empty():
+			return false
+		retracing = RETRACE
+		jam = 0.0
+	retracing = mini(retracing - 1, trail.size() - 1)
+	var to: Array = trail.pop_back()
+	for i in 2:
+		men[i].was = men[i].now
+		men[i].was_at = men[i].time
+		men[i].retrace(to[i])
+	if retracing <= 0:
+		parting = clock
+	return true
+
+func remember(clean: Array) -> void:
+	if not trail.is_empty() and absf(trail[-1][0].time - clean[0].time) + absf(trail[-1][1].time - clean[1].time) < 0.004:
+		return
+	trail.append(clean)
+	if trail.size() > TRAIL:
+		trail.pop_front()
+
+func at_a_lock(delta: float) -> bool:
+	for i in 2:
+		var man := men[i]
+		locked[i] = locked[i] + delta if absf(man.time - man.was_at) < 0.0008 and man.time < man.line.length - 0.02 else 0.0
+	if maxf(locked[0], locked[1]) < LOCKED:
+		return false
+	locked = [0.0, 0.0]
+	return true
+
+func broken(clean: Array) -> Dictionary:
+	var a0: Dictionary = clean[0].now
+	var b0: Dictionary = clean[1].now
+	var a := men[0].now
+	var b := men[1].now
+	var out := SparClear.crosses(a0, a, b0, b)
+	if out.is_empty():
+		out = SparClear.pierces(a0, a, b0, b)
+		out.by = 0
+	if out.size() < 2:
+		out = SparClear.pierces(b0, b, a0, a)
+		out.by = 1
+	if out.size() < 2:
+		out = SparClear.bodies(a0, a, b0, b)
+	for i in 2:
+		if out.is_empty() and men[i].give.length() > 0.02:
+			out = SparClear.pierces(clean[i].now, men[i].now, clean[i].now, men[i].now, 0)
+			if not out.is_empty() and as_solved(i, out.shape):
+				out = {}
+			if not out.is_empty():
+				out.kind = "own"
+				out.by = i
+	for i in 2:
+		if out.is_empty() and men[i].off_track():
+			out = SparClear.limbs(clean[i].now, men[i].now)
+			if not out.is_empty():
+				out.by = i
+	return out
+
+func as_solved(i: int, part: int) -> bool:
+	var man := men[i]
+	var give := man.give
+	man.give = Vector3.ZERO
+	man.show_up()
+	var deep := SparClear.depth_in(man.now, part)
+	man.give = give
+	man.show_up()
+	return deep > SparClear.DEEP
+
+func guarantee(clean: Array) -> void:
+	var out := broken(clean)
+	if out.is_empty():
+		for man in men:
+			man.stuck = maxf(0.0, man.stuck - STEP)
+		jam = maxf(0.0, jam - STEP)
+		return
+	jam += STEP
+	var by: int = out.get("by", yields if is_equal_approx(men[0].haste, men[1].haste) else 0 if men[0].haste < men[1].haste else 1)
+	var tried := [men[0].keep(), men[1].keep()]
+	var axis := SparPlan.level(men[1].centre() - men[0].centre()).normalized()
+	var normal := axis
+	if out.has("way"):
+		normal = SparPlan.level(out.way).normalized() * (-1.0 if out.kind == "steel" and by == 0 else 1.0)
+		if SparPlan.level(out.way).length() < 0.3 * (out.way as Vector3).length():
+			normal = axis
+	var long := men[by].stuck > UNTIE
+	var used := WAYS
+	var order := range(WAYS if long or jam > JAMMED else 5)
+	if jam > JAMMED:
+		order = order.slice(2) + [0, 1]
+	for way: int in order:
+		for i in 2:
+			men[i].go_back(clean[i])
+		match way:
+			0, 1:
+				var goes := 1 - by if way == 0 else by
+				men[goes].go_back(tried[goes])
+			2, 3 when out.kind in ALONE:
+				if way == 2:
+					men[by].time = minf(men[by].line.length, men[by].time + STEP)
+				men[by].give *= 0.9
+			2, 3:
+				var off := (normal if way == 2 else (normal + axis).normalized()) * PART
+				men[0].shove(-off)
+				men[1].shove(off)
+			4:
+				for i in 2:
+					if i == by or out.kind == "guards":
+						men[i].shove(SparPlan.level(clean[i].now.cross - clean[i].now.tip).normalized() * PART)
+			5, 6:
+				var man := men[by if way == 5 else 1 - by]
+				man.time = maxf(man.line.links[0].start, man.time - 1.2 * STEP)
+				men[0].shove(-axis * PART * 0.5)
+				men[1].shove(axis * PART * 0.5)
+			_:
+				var man := men[random.randi() % 2]
+				man.shove(Vector3(random.randf_range(-1, 1), 0, random.randf_range(-1, 1)) * PART)
+				man.lean_on(Vector3(random.randf_range(-1, 1), random.randf_range(-1, 1), random.randf_range(-1, 1)) * 0.06)
+		for man in men:
+			man.show_up()
+		if broken(clean).is_empty():
+			used = way
+			break
+	if used == WAYS:
+		for i in 2:
+			men[i].go_back(clean[i])
+			men[i].show_up()
+	tries[used] = tries.get(used, 0) + 1
+	kinds[out.kind] = kinds.get(out.kind, 0) + 1
+	last_broken = out
+	men[by].haste = 0.0
+	men[by].stuck += STEP
+	if men[by].stuck > 0.15 and used != WAYS and out.kind not in ALONE and men[by].landing.is_empty() and phase != "held":
+		men[by].undo = 0.25
+		men[by].stuck = 0.0
 
 func draw_back(delta: float) -> bool:
 	var any := false
@@ -209,7 +396,6 @@ func show_men() -> void:
 		man.put_at(man.time)
 		man.bend()
 		man.now = man.shape()
-		man.now.middle = man.centre()
 
 func gap() -> float:
 	var d := men[1].centre() - men[0].centre()
@@ -219,6 +405,8 @@ func consider(i: int) -> void:
 	var man := men[i]
 	var other := men[1 - i]
 	if man.thinking or man.landed or ends_at < INF:
+		return
+	if feel(i):
 		return
 	var late := FEEL if bind.has("on") else man.see
 	var again := man.may_rethink()
@@ -233,7 +421,7 @@ func consider(i: int) -> void:
 	var mine := man.line.fork()
 	if again:
 		mine.drop_last()
-	var ask := {"line": mine, "time": man.line.after(man.time, THINK), "other": seen.line, "at": seen.line.after(other.time, THINK), "threat": seen.threat, "again": again, "elapsed": seen.elapsed + THINK, "late": other.see, "care": man.care, "clock": clock + THINK, "gap": gap(),
+	var ask := {"line": mine, "time": man.line.after(man.time, THINK), "other": seen.line, "at": seen.line.after(seen.time, THINK), "threat": seen.threat, "again": again, "elapsed": seen.elapsed + THINK, "late": other.see, "care": man.care, "clock": clock + THINK, "gap": gap(),
 		"rolls": [random.randf(), random.randf(), random.randf()], "shy": -0.55}
 	var job := {"task": -1, "ask": ask, "got": {}, "due": clock + THINK, "id": man.line.links[-1].id}
 	jobs[man] = job
@@ -242,8 +430,54 @@ func consider(i: int) -> void:
 	else:
 		decide(job)
 
+func feel(i: int) -> bool:
+	var man := men[i]
+	var other := men[1 - i]
+	if not bind.has("on"):
+		return false
+	if man.bound != bind.on:
+		man.bound = bind.on
+		man.barred.clear()
+		count("bound")
+		man.slow_hand = random.randf() * man.see * 0.6
+	if clock - bind.on < FEEL + man.slow_hand or man.line.winding() and not man.line.wound(man.time):
+		return false
+	var seen := perceive(other, FEEL)
+	var mark: float = maxf(maxf(bind.on, man.line.links[0].begun if man.line.winding() else -INF), seen.since if seen.line.winding() else -INF)
+	if man.felt == mark:
+		return false
+	man.felt = mark
+	var holds := []
+	var side: float = bind.side * (-1.0 if man.line.place.basis.determinant() < 0.0 else 1.0)
+	for id: String in SparLine.WINDS:
+		if (side > 0.0) != id.ends_with("R") or id in man.barred:
+			continue
+		var hold := man.grasp(id, other.centre())
+		if hold.hilt < NEAR_HILT and hold.bent < NEAR_BLADE:
+			holds.append(hold)
+	count("felt")
+	if holds.is_empty():
+		count("no hold near")
+		return false
+	man.thinking = true
+	var ask := {"line": man.line.fork(), "time": man.time, "other": seen.line, "at": seen.line.after(seen.time, THINK), "care": man.care, "clock": clock + THINK, "side": bind.side, "press": maxf(0.0, STAY - clock + bind.on), "holds": holds, "again": false, "rolls": [random.randf()]}
+	var job := {"task": -1, "ask": ask, "got": {}, "due": clock + THINK, "id": man.line.links[-1].id}
+	jobs[man] = job
+	if threads:
+		job.task = WorkerThreadPool.add_task(wind.bind(job))
+	else:
+		wind(job)
+	return true
+
+static func wind(job: Dictionary) -> void:
+	var got := SparPlan.in_bind(job.ask)
+	bring(got)
+	job.got = got
+
 func perceive(man: SparMan, late: float) -> Dictionary:
 	var line := man.line.fork()
+	if line.winding() and line.links[0].begun > clock - late and not man.past.is_empty():
+		return {"line": man.past.line.fork(), "time": man.past.time, "threat": false, "elapsed": 99.0, "since": -INF}
 	var elapsed := 99.0
 	var since := -INF
 	while line.links.size() > 1 and line.links[-1].begun > clock - late:
@@ -254,7 +488,7 @@ func perceive(man: SparMan, late: float) -> Dictionary:
 			threat = not man.landed
 			elapsed = minf(elapsed, clock - link.begun)
 			since = maxf(since, link.begun)
-	return {"line": line, "threat": threat, "elapsed": elapsed, "since": since}
+	return {"line": line, "time": man.time, "threat": threat, "elapsed": elapsed, "since": since}
 
 static func decide(job: Dictionary) -> void:
 	var ask: Dictionary = job.ask
@@ -329,6 +563,27 @@ func collect() -> void:
 		var got: Dictionary = job.got
 		if phase != "fight" or ends_at < INF:
 			continue
+		if job.ask.has("holds") and got.kind == "wait":
+			count("stays")
+		if got.kind == "wind":
+			if not bind.has("side"):
+				continue
+			var hold := man.grasp(got.plan.ids[0], men[1 - i].centre())
+			var line: SparLine = got.line
+			line.links[0].off = hold.off
+			line.links[0].melt = SparLine.MELT + 0.25 * hold.hilt
+			line.place = hold.at
+			SparMan.tracks.merge(got.tracks)
+			if not man.can_take(line):
+				man.barred.append(got.plan.ids[0])
+				man.felt = -1.0
+				count("refused")
+				continue
+			man.take_up(line)
+			man.think_at = clock + 0.1
+			note("%s wind %s (%.0f%%)" % ["AB"[i], got.plan.ids[0], got.chance * 100])
+			called.emit(i, {"kind": "wind", "act": got.plan.act, "ids": got.plan.ids, "chance": got.chance, "from": "", "to": line.guard, "openings": got.openings, "see": got.see})
+			continue
 		if got.kind != "wait" and not fits(man, job):
 			got = {"kind": "wait"}
 		if got.kind == "wait":
@@ -373,6 +628,7 @@ func cross_blades(a: SparMan, b: SparMan) -> void:
 	var sign: float = bind.get("side", 0.0)
 	var steps := clampi(ceili(maxf(a.was.tip.distance_to(a.now.tip), b.was.tip.distance_to(b.now.tip)) / 0.03), 1, 12)
 	var close := false
+	var apart := INF
 	for s in range(1, steps + 1):
 		var u := s / float(steps)
 		var a0: Vector3 = a.was.cross.lerp(a.now.cross, u)
@@ -383,22 +639,29 @@ func cross_blades(a: SparMan, b: SparMan) -> void:
 		var al := c[0].distance_to(a0) / Man.BLADE
 		var bl := c[1].distance_to(b0) / Man.BLADE
 		if al < 0.004 or al > 0.996 or bl < 0.004 or bl > 0.996:
+			apart = INF
 			if not close:
 				sign = 0.0
 			continue
+		apart = c[0].distance_to(c[1])
 		var side := Steel.side(a0, a1, b0, b1)
 		if sign == 0.0:
 			sign = signf(side)
 		if side * sign < 0.0 or c[0].distance_to(c[1]) < TOUCH:
 			close = true
 	if not close:
-		bind.erase("on")
+		if apart > LEAVE:
+			bind.erase("on")
 		if sign == 0.0:
 			bind.erase("side")
 		else:
 			bind.side = sign
 		return
 	bind.side = sign
+	if bind.has("on") and (a.line.winding() or b.line.winding()):
+		var c := Geometry3D.get_closest_points_between_segments(a.now.cross, a.now.tip, b.now.cross, b.now.tip)
+		bind.fa = SparPlan.firmness(a.striking() or a.line.winding(), c[0].distance_to(a.now.cross) / Man.BLADE)
+		bind.fb = SparPlan.firmness(b.striking() or b.line.winding(), c[1].distance_to(b.now.cross) / Man.BLADE)
 	var x := blade(a)
 	var y := blade(b)
 	var met := false
@@ -464,12 +727,13 @@ func strike(i: int) -> void:
 	if x.is_empty() or x.u <= 0.0:
 		return
 	var speed: float = (man.now.cross.lerp(man.now.tip, x.along / Man.BLADE)).distance_to(man.was.cross.lerp(man.was.tip, x.along / Man.BLADE)) / STEP
-	if speed < 1.5:
+	var with := edge(man, x.along)
+	if speed < (WOUND[with] * (AT_WORK if man.line.winding() and with not in ["flat", "blade"] else 1.0)):
 		return
 	man.landed = true
 	man.haste = 0.0
 	man.time = lerpf(man.was_at, man.time, x.u)
-	var hit := {"by": i, "part": x.part, "at": x.at, "time": clock, "act": man.acting().act, "with": edge(man, x.along), "speed": speed, "bind": bind.has("on") or clock - last_clash < AFTERWARDS}
+	var hit := {"by": i, "part": x.part, "at": x.at, "time": clock, "act": man.acting().act, "with": with, "speed": speed, "bind": bind.has("on") or clock - last_clash < AFTERWARDS}
 	hits.append(hit)
 	var blow: Vector3 = SparPlan.level(man.now.cross.lerp(man.now.tip, x.along / Man.BLADE) - man.was.cross.lerp(man.was.tip, x.along / Man.BLADE)).normalized()
 	other.stagger = (blow + SparPlan.level(other.centre() - man.centre()).normalized()).normalized() * minf(speed, 10.0) * STAGGER
@@ -498,7 +762,7 @@ func clear_body(man: SparMan, other: SparMan) -> bool:
 	var first := Vector3.ZERO
 	var poked := Vector3.ZERO
 	for k in 4:
-		var most := 0.004
+		var most := 0.0015
 		var spot := []
 		for i in after.size():
 			var out := out_of(man, it, before[i], after[i])
@@ -539,7 +803,7 @@ func clear_body(man: SparMan, other: SparMan) -> bool:
 func out_of(man: SparMan, it: Dictionary, before: Array, after: Array) -> Array:
 	var c := Geometry3D.get_closest_points_between_segments(it.cross, it.tip, after[0], after[1])
 	var away := c[0] - c[1]
-	var wide: float = after[2]
+	var wide: float = after[2] + SparShell.STEEL + 0.001
 	if away.length() > wide + 0.7:
 		return []
 	var old := Geometry3D.get_closest_points_between_segments(man.was.cross, man.was.tip, before[0], before[1])
@@ -564,6 +828,9 @@ func finish() -> void:
 	for h in hits:
 		by[h.by] = true
 	scored.emit({"won": 2 if by.size() == 2 else by.keys()[0], "hits": hits.duplicate()})
+
+func count(what: String) -> void:
+	tally[what] = tally.get(what, 0) + 1
 
 func note(words: String) -> void:
 	log_lines.append("%.2f %s" % [clock, words])

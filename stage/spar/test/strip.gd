@@ -65,6 +65,11 @@ func spoil(ring: SparRing, fault: String, k: int) -> void:
 		"elbow":
 			if k > 25 and k < 80:
 				flip(man, man.limbs[0], PI * 0.85)
+		"grip":
+			if k > 20 and k < 60:
+				var goal := sk.get_bone_global_pose(man.limbs[1][2])
+				goal.origin += sk.get_bone_global_pose(man.feder).basis.x.normalized() * 0.16
+				man.stretch(man.limbs[1], goal)
 		"float":
 			if k > 40:
 				sk.global_position.y += 0.16

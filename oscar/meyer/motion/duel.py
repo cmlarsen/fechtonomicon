@@ -5,6 +5,24 @@ import sys
 from flow import *
 import flow as F
 OUT=WORK/'duel'; GAP=2.5; ROUND=np.diag([-1.,-1,1]); TOUCH=.021; SIDE=-.15; BACK=-.12; DIRS=('en','ft','kp'); STORE=Path(__file__).parent/'solved'/'duel.jsonl'
+HILT=dict(R=(-.30,-.13),L=(-.07,.60))
+def beside(q,at,over=.004):
+    """how far the handle and the blade are inside the forearm of the hand that does not hold that end, m; possible() leaves the handle out"""
+    o=[]
+    for s,(lo,hi) in HILT.items():
+        z=q['Rs'][...,2]; H=seg(q['cross']+z*lo,q['cross']+z*hi,24); F=seg(q['el'+s],q['wr'+s],12); r=torch.linspace(.047,.037,12)+.017+over; h=[(H,F)]
+        if at and len(H)>1: h.append(((H[1:]+H[:-1])/2,(F[1:]+F[:-1])/2))
+        o+=[pos(r-(a[...,:,None,:]-b[...,None,:,:]).norm(dim=-1)).flatten(-2).amax(-1) for a,b in h]
+    return o
+possible_=F.possible
+def possible(q,add,quick=False,arm=''):
+    a=possible_(q,add,quick,arm)
+    if not quick:
+        for v in beside(q,len(q['pel'])>1): add('through',(v/.006)**2+v/.006,1.5)
+    return a
+def held(M):
+    q={k:torch.tensor(np.array([p[k] for p in M],float)).float() for k in('cross','Rs','elR','wrR','elL','wrL')}; v=max(float(x.max()) for x in beside(q,True,0.)); return [f'HANDLE in a forearm: {v*1000:.0f} mm'] if v>.005 else []
+F.possible=possible
 def across(p,x=GAP):
     """the same man on the other side of the room, looking back"""
     o={}
@@ -40,7 +58,7 @@ def begin(a):
     out={s:(T_(like['el'+s])-T_(like['sh'+s]))@T_(like['Rch']) for s in 'RL'}
     d0={k:torch.zeros(1,m) for k,m in VEC.items()}; d0['eth'][0]=T_([rad(e[0]),rad(e[1])]); q,d,E=descend(b,cost,1,o['iters'],d0); return sum(E.values()),e,poses(q,like)[0],{k:round(v,1) for k,v in E.items() if v>.5}
 STARTS=((0,0),(50,0),(-50,0),(0,50),(0,-50),(50,50),(-50,50),(50,-50),(0,100))
-whole=lambda p:test(dict(name='p',trim=[0,8],fps=30,men=[[p]*9]),deep=6,slack=.5)[0]
+whole=lambda p:test(dict(name='p',trim=[0,8],fps=30,men=[[p]*9]),deep=6,slack=.5)[0]+held([p]*2)
 def settle(P,name,b,like,**o):
     R=[(len(whole(x[2]))*1000+x[0],*x[1:]) for x in P.map(begin,[(b,like,x,o) for x in STARTS])]; R.sort(key=lambda x:x[0]); c,e,p,E=R[0]; seen=[]
     for r in R:
@@ -79,7 +97,7 @@ MOVES=dict(
  Fall=dict(like=('Tag-Pflug','Tag-Eisenport','Tag-Langort'),a='Tag',b='Fall',kind='cut',T=1.25,foot=(.42,1.0),go='R',keys=[(.80,[.58,-.06,.12],turned((.90,.02,.38),(.38,0,-.92)).numpy())],hit=1.0,sweep=[.58,.96],clear='Alber'),
  Bar=dict(a='Fall',b='Bar',kind='change',T=.86,foot=(.16,.54),go='R',keys=[],clear='Alber'),
  Flick=dict(a='Bar',b='Flick',kind='change',T=.66,foot=None,go='R',keys=[],out=(0.,.05,.10,.14),clear='Alber'),
- Cut=dict(a='Fall',b='Cut',kind='cut',T=1.2,foot=(.434,.80),go='R',keys=[(.22,[.44,.04,-.08],[.75,.05,-.05]),(.46,[.54,.02,.24],[.30,-.25,.92])],hit=.983,sweep=[.594,.96],clear='Alber'),
+ Cut=dict(a='Fall',b='Cut',kind='cut',T=1.2,foot=(.434,.80),go='R',keys=[(.22,[.46,-.02,-.25],[.85,.30,-.25]),(.46,[.54,.02,.24],[.30,-.25,.92])],hit=.983,sweep=[.594,.96],clear='Alber'),
  Long=dict(a='Fall',b='Long',kind='thrust',T=1.1,foot=(.167,.574),go='R',keys=[(.478,None,[.90,.10,.10])],hit=.813,line=.49,clear='Alber'),
  Through=dict(a='Alber',b='Through',kind='thrust',T=1.06,foot=(.30,.66),go='L',keys=[(.34,[.44,.10,-.42],[.80,.55,-.12])],hit=.84,line=.58,clear='Fall'),
  Thrown=dict(a='Fall',b='Thrown',kind='change',T=.55,foot=None,go='R',keys=[],clear='Alber'),
@@ -155,7 +173,7 @@ def solve_one(a):
     name,m,PA,PB,C,spin,out=a; t0=time.time(); m,base,t=bend_to(m,PA,PB,spin) if isinstance(spin,str) else route(m,PA,PB,spin,out); d0=None if isinstance(spin,str) else search(base,m['n'],(-50,-25,0,25,50),(-50,0,50))[0]; own=F.possible; F.possible=clear(C,m)
     try: m,M,E=move(m['a'],m['b'],PA,PB,m,base,t,d0,380)
     finally: F.possible=own
-    f=test(dict(name=name,trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0]; f=f or played(name,m,M); near=0. if C is None else min(float(np.linalg.norm(np.linspace(on(p,-.2),on(p,BLADE),60)[:,None]-np.linspace(on(C,-.2),on(C,BLADE),60)[None],axis=-1).min()) for p in M[6:])
+    f=test(dict(name=name,trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0]; f=f+held(M) or played(name,m,M); near=0. if C is None else min(float(np.linalg.norm(np.linspace(on(p,-.2),on(p,BLADE),60)[:,None]-np.linspace(on(C,-.2),on(C,BLADE),60)[None],axis=-1).min()) for p in M[6:])
     return len(f)*1000+sum(E.values()),[spin,out],m,M,{k:round(v,1) for k,v in E.items() if v>=1},f,near,time.time()-t0
 def through_choice(P,name,end,n=4):
     """the stroke is solved in full to each of the first n bodies found for its end; the best body and its stroke are kept"""
@@ -176,7 +194,7 @@ def polish_one(a):
     for z in('wrist_side','wrist_bend','shoulder_back','shoulder_across'): lo,hi=LIM[z]; LIM[z]=(lo+wide*(hi-lo)*.012 if lo<0 else lo,hi-wide*(hi-lo)*.012)
     try: m,M,E=move(m['a'],m['b'],PA,PB,m,base,t,None,460)
     finally: F.possible=own; RT.update(size); LIM.update(lim)
-    f=test(dict(name=name,trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0]; f=f or played(name,m,M); return len(f)*1000+sum(E.values()),(wide,slow),m,M,{k_:round(v,1) for k_,v in E.items() if v>=1},f
+    f=test(dict(name=name,trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0]; f=f+held(M) or played(name,m,M); return len(f)*1000+sum(E.values()),(wide,slow),m,M,{k_:round(v,1) for k_,v in E.items() if v>=1},f
 def polish(P,L):
     """a stroke that is almost possible, solved again from itself with the parts of the body kept further apart, at the same pace and slower"""
     p=places(json.load(open(OUT/'positions.json'))); J={n:[P.submit(polish_one,(n,p[MOVES[n]['a']],p[MOVES[n]['b']],facing(p,MOVES[n]),w,s)) for w in(1,3,5) for s in(1.,1.08,1.16)] for n in L}
@@ -200,11 +218,11 @@ def save():
 def restore():
     """solved/duel.jsonl back into the working folder, every stroke judged again"""
     L=[json.loads(x) for x in open(STORE)]; json.dump(L[0]['positions'],open(OUT/'positions.json','w'))
-    for x in L[1:]: M=x['men'][0]; f=test(dict(name=x['name'],trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0] or played(x['name'],x['plan'],M); x['faults_text']=f; json.dump(x,open(OUT/f"{x['name']}.json",'w')); print(x['name'],len(f),'faults',*f)
+    for x in L[1:]: M=x['men'][0]; f=test(dict(name=x['name'],trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0]+held(M) or played(x['name'],x['plan'],M); x['faults_text']=f; json.dump(x,open(OUT/f"{x['name']}.json",'w')); print(x['name'],len(f),'faults',*f)
 if __name__=='__main__':
     OUT.mkdir(exist_ok=True,parents=True); av=sys.argv[1:]
     if av[0] in('save','restore'): (save if av[0]=='save' else restore)(); sys.exit()
-    with ProcessPoolExecutor(10,mp_context=mp.get_context('spawn')) as P:
+    with ProcessPoolExecutor(5,mp_context=mp.get_context('spawn')) as P:
         if av[0]=='positions': positions(P,av[1:])
         if av[0]=='choice': through_choice(P,av[1],av[2],int(av[3]))
         if av[0]=='polish': polish(P,av[1:])

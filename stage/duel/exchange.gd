@@ -39,6 +39,9 @@ func setup() -> Exchange:
 	b.position.x = GAP
 	a.arm(clips, false)
 	b.arm(clips, true)
+	SparLine.load_library()
+	a.dress(SparLine.lib.shell)
+	b.dress(SparLine.lib.shell)
 	reset()
 	return self
 
@@ -116,6 +119,7 @@ func tick(delta: float) -> void:
 			settle_body(b, a, "B")
 			rest_on(a, b)
 			rest_on(b, a)
+			keep_out()
 			if clock >= ends_at or (a.done() or a.landed) and (b.done() or b.landed) or clock > 3.0:
 				phase = "over"
 				finished.emit(result())
@@ -218,8 +222,22 @@ func settle_body(man: Man, other: Man, name: String) -> void:
 	hits.append(hit)
 	note("%s hits the %s at %.2f s with the %s, %.0f cm from the crossguard" % [name, x.part, clock, hit.with, x.along * 100])
 	struck.emit(hit)
+	if "forearm" in hit.part or "hand" in hit.part:
+		other.landed = true
 	if ends_at == INF:
 		ends_at = clock + TOGETHER
+
+func keep_out() -> void:
+	for pair: Array in [[a, b], [b, a]]:
+		var man: Man = pair[0]
+		var other: Man = pair[1]
+		if SparClear.pierces(man.was, man.now, other.was, other.now).is_empty():
+			continue
+		man.put(man.was_at)
+		if not SparClear.pierces(man.was, man.now, other.was, other.now).is_empty():
+			other.put(other.was_at)
+		man.pace = 0.0
+		other.pace = 0.0
 
 func rest_on(man: Man, other: Man) -> void:
 	if not man.landed:
@@ -232,7 +250,7 @@ func depth(man: Man, other: Man) -> float:
 	var most := -INF
 	for part in other.parts():
 		var x := Steel.nearest(man.now.cross, man.now.tip, part[0], part[1])
-		most = maxf(most, part[2] - x[0])
+		most = maxf(most, part[2] + SparShell.STEEL - x[0])
 	return most
 
 func edge(man: Man, along: float) -> String:

@@ -7,6 +7,7 @@ const NAMES := ["Beige", "Blue"]
 const INKS := [Color("e8b685"), Color("8fb1cc")]
 const SKILL := [{"name": "Novice", "see": 0.45, "care": 0.6}, {"name": "Skilled", "see": 0.3, "care": 0.24}, {"name": "Master", "see": 0.15, "care": 0.04}]
 const TARGETS := {"right arm": "arm", "left arm": "arm", "right forearm": "forearm", "left forearm": "forearm", "right hand": "hand", "left hand": "hand", "right leg": "leg", "left leg": "leg"}
+const WORK := {"winden": ["Winden", "winds up to the face"], "ort": ["Ort", "stays on the sword and thrusts"], "duplieren": ["Duplieren", "strikes behind the blade"], "umschlagen": ["Umschlagen", "leaves the bind, strikes the other side"], "mutieren": ["Mutieren", "goes over the blade, thrusts low"]}
 const SLOW := 0.35
 const STEP := 1.0 / 60.0
 
@@ -179,10 +180,14 @@ func guard_name(id: String) -> String:
 func on_call(who: int, words: Dictionary) -> void:
 	var share := roundi(words.chance * 100)
 	var odds := "%d%%" % share if share > 0 else "under 1%"
+	if words.kind == "wind":
+		told[who].text = "%s in the bind: %s\n%s likely" % [NAMES[who], WORK[words.act][0], odds]
+		said.emit(WORK[words.act][0], "%s %s" % [NAMES[who], WORK[words.act][1]])
+		return
 	var what: String = acts[words.act].name if words.act != "" else ""
 	var line := ""
 	if words.kind == "attack":
-		line = "%s attacks: %s\n%s" % [NAMES[who], what, "the only opening" if words.openings == 1 else "%d openings, this one %s" % [words.openings, odds]]
+		line = "%s attacks: %s\n%s" % [NAMES[who], what, "to bind on the sword" if words.openings == 0 else "the only opening" if words.openings == 1 else "%d openings, this one %s" % [words.openings, odds]]
 	elif words.kind == "answer":
 		line = "%s answers: %s\n%s likely" % [NAMES[who], "steps back" if words.act == "back" else what if what else "into " + guard_name(words.to), odds]
 	elif words.act == "back":
@@ -197,5 +202,5 @@ func on_score(result: Dictionary) -> void:
 	score[result.won] += 1
 	show_score()
 	var h: Dictionary = result.hits[0]
-	var how := "%s to the %s%s" % [acts[h.act].name if acts.has(h.act) else "Hit", TARGETS.get(h.part, h.part), ", after a bind" if h.bind else ""]
+	var how := "%s to the %s%s" % [acts[h.act].name if acts.has(h.act) else WORK[h.act][0] if WORK.has(h.act) else "Hit", TARGETS.get(h.part, h.part), ", after a bind" if h.bind else ""]
 	said.emit("Both hit" if result.won == 2 else "%s hits" % NAMES[result.won], how)

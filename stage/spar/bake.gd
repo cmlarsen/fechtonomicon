@@ -12,6 +12,19 @@ func run() -> void:
 	var stage: Dictionary = open("res://data/stage.dat")
 	man.arm({"clips": {}, "fps": stage.fps}, false)
 	var out := {"rate": RATE, "acts": stage.acts, "tight": stage.tight, "guards": stage.guards, "parts": [], "radii": PackedFloat32Array(), "moves": {}}
+	var first := open("res://data/moves/Pflug-Tag_other.dat")
+	man.pose(first, first.frames, 0.0)
+	out.shell = SparShell.fit(man, man.skeleton)
+	var rough := SparShell.coarse(out.shell)
+	var bones := rough.map(func(c: Dictionary) -> int: return man.skeleton.find_bone(c.bone))
+	out.rough = rough
+	man.dress(out.shell)
+	var touch := PackedFloat32Array()
+	touch.resize(SparClear.own.size())
+	touch.fill(-9.0)
+	for c: Dictionary in rough:
+		out.parts.append(c.part)
+		out.radii.append(c.r)
 	for path in DirAccess.get_files_at("res://data/moves"):
 		var track := open("res://data/moves/" + path)
 		var frames: Array[PackedVector3Array] = []
@@ -19,23 +32,23 @@ func run() -> void:
 		for k in n:
 			man.pose(track, track.frames, k / float(n - 1) * (track.frames - 1))
 			man.now = man.shape()
-			var parts := man.parts()
 			var row := PackedVector3Array([man.now.cross, man.now.tip])
-			for part in parts:
-				row.append(part[0])
-				row.append(part[1])
+			for i in rough.size():
+				var at := man.skeleton.global_transform * man.skeleton.get_bone_global_pose(bones[i])
+				row.append(at * rough[i].a)
+				row.append(at * rough[i].b)
 			frames.append(row)
-			if out.parts.is_empty():
-				for part in parts:
-					out.parts.append(part[3])
-					out.radii.append(part[2])
+			var middles := SparClear.middles_of(man.now)
+			for i in touch.size():
+				touch[i] = maxf(touch[i], SparClear.own_depth(man.now, middles, i))
 		var hinge := swing(track)
 		out.moves[path.get_basename()] = {"from": track.from, "to": track.to, "length": track.length, "hit": track.hit, "shift": track.shift, "turn": track.turn,
 			"step": track.step if track.step else "none", "frames": frames, "pivot": hinge[0], "swing": hinge[1]}
+	out.touch = touch
 	var file := FileAccess.open_compressed("res://data/spar.dat", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
 	file.store_var(out)
 	file.close()
-	print("SPAR ", out.moves.size(), " moves, ", FileAccess.open("res://data/spar.dat", FileAccess.READ).get_length() / 1000, " kB")
+	print("SPAR ", out.shell.size(), " shapes, ", rough.size(), " rough, ", out.moves.size(), " moves, ", FileAccess.open("res://data/spar.dat", FileAccess.READ).get_length() / 1000, " kB")
 	quit()
 
 func swing(track: Dictionary) -> Array:
