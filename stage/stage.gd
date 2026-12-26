@@ -1,13 +1,42 @@
 extends Node3D
 
 const FACING := deg_to_rad(-45.0)
-const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 4.7, "fov": 40.0, "high": 0.66}
+const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
 const CUT_VIEW := {"yaw": -0.64, "left": -0.3, "pitch": 0.11, "far": 4.55, "fov": 49.0, "high": 0.92}
 const DUEL_VIEW := {"yaw": -0.98, "left": -0.98, "pitch": 0.14, "far": 5.2, "fov": 49.0, "high": 0.38}
+const STEP_VIEW := {"yaw": -0.5, "left": 0.5, "pitch": 0.5, "far": 5.9, "fov": 40.0, "high": 0.5}
 const REST_AT_END := 0.8
+const STEP_PAUSE := 0.35
 const CHANGE_PACE := 1.2
 const HURRY := 1.5
 const TURNAROUND := 7.0
+const DRILL := ["oberhau", "thrust", "back"]
+const AHEAD := 6
+const ACTS := {
+	"drill": {"name": "Drill", "en": ""},
+	"thrust": {"name": "Thrust", "en": "Into the long point"},
+	"back": {"name": "Step back", "en": "The withdrawal, or Abzug"},
+	"oberhau": {"name": "Oberhau", "en": "High cut"},
+	"zornhau": {"name": "Zornhau", "en": "Wrath cut"},
+	"mittelhau": {"name": "Mittelhau", "en": "Middle cut"},
+	"unterhau": {"name": "Unterhau", "en": "Cut from below"},
+	"zwerchhau": {"name": "Zwerchhau", "en": "Thwart cut"},
+	"krumphau": {"name": "Krumphau", "en": "Crooked cut"},
+	"schielhau": {"name": "Schielhau", "en": "Squinting cut"},
+}
+const STRIDES := {"pass": "with a passing step", "gather": "with a gathering step"}
+const STEPS := [
+	{"id": "pass", "coin": "Passing", "name": "Passing step", "en": "The back foot goes past the front foot"},
+	{"id": "pass_back", "coin": "Passing back", "name": "Passing back", "en": "The front foot goes behind the back foot"},
+	{"id": "gather", "coin": "Gathering", "name": "Gathering step", "en": "The back foot closes up, then the front foot goes"},
+	{"id": "gather_back", "coin": "Gathering back", "name": "Gathering back", "en": "The front foot closes up, then the back foot goes"},
+	{"id": "advance", "coin": "Advance", "name": "Advance", "en": "The front foot goes first, the back foot follows"},
+	{"id": "retreat", "coin": "Retreat", "name": "Retreat", "en": "The back foot goes first, the front foot follows"},
+	{"id": "slope", "coin": "Slope", "name": "Slope step", "en": "A passing step off the line"},
+	{"id": "triangle", "coin": "Triangle", "name": "Triangle step", "en": "The back foot goes behind the front foot"},
+	{"id": "triangle2", "coin": "Double triangle", "name": "Double triangle", "en": "Three steps around the opponent"},
+	{"id": "broken", "coin": "Broken", "name": "Broken step", "en": "Begin a passing step, then take it back"},
+]
 const APPLE_FONTS := ["/System/Library/Fonts/CoreUI/SFUI.ttf", "/System/Library/Fonts/Core/SFUI.ttf", "/System/Library/Fonts/SFUI.ttf", "/System/Library/Fonts/SFNS.ttf"]
 
 var data: Dictionary
@@ -32,6 +61,9 @@ var side_tabs: Array[Button] = []
 var hand := Button.new()
 var cover := TextureRect.new()
 var bout := Bout.new()
+var acts := Acts.new()
+var prints := Prints.new()
+var shade := TextureRect.new()
 
 var mode := "guards"
 var guard := 2
@@ -42,11 +74,13 @@ var along := 0.0
 var heading := 1
 var tempo := 0.0
 var waiting := -1
-var stood := Vector3.ZERO
+var stood := Transform3D.IDENTITY
+var spots := {}
+var pending: Array[String] = []
 var pan_from := Vector3.ZERO
-var pan_to := Vector3.ZERO
 var guard_dial := 2.0
 var cut_dial := 2.0
+var step_dial := 0.0
 var clock := 0.0
 var playing := false
 var scrubbing := false
@@ -67,7 +101,10 @@ var last_tap := 0.0
 func _ready() -> void:
 	data = load_file("res://data/stage.dat")
 	cut_list = load_file("res://data/cuts.dat").cuts
+	for i in data.guards.size() * 2:
+		spots[called(i)] = i
 	build_room()
+	add_child(prints)
 	you = Fencer.new()
 	add_child(you)
 	you.setup(Color("e0a873"), Color("b9824f"), Color(1.0, 0.8, 0.36, 0.62))
@@ -124,6 +161,7 @@ func build_room() -> void:
 	var slab := MeshInstance3D.new()
 	slab.mesh = plane
 	slab.material_override = ground
+	slab.layers = 2
 	slab_node = slab
 	add_child(slab)
 	add_child(camera)
@@ -150,7 +188,6 @@ func build_controls() -> void:
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(screen)
-	var shade := TextureRect.new()
 	var fade := GradientTexture2D.new()
 	fade.fill_to = Vector2(0, 1)
 	fade.gradient = Gradient.new()
@@ -198,7 +235,11 @@ func build_controls() -> void:
 	skin_button(hand, false, 22, true)
 	timeline.scrubbed.connect(scrub)
 	timeline.grabbed.connect(func(on: bool) -> void: scrubbing = on)
-	place_control(screen, timeline, Rect2(0, -246, 0, 44), true)
+	acts.font = medium
+	acts.fill(ACTS, ["drill"])
+	acts.called.connect(perform)
+	place_control(screen, acts, Rect2(0, -290, 0, 46), true)
+	place_control(screen, timeline, Rect2(0, -244, 0, 40), true)
 	dial.font = medium
 	dial.chosen.connect(on_chosen)
 	dial.pressed_current.connect(on_coin)
@@ -208,14 +249,14 @@ func build_controls() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 0)
 	pill.add_child(row)
-	for caption in ["Guards", "Cuts", "Duel"]:
-		var tab := make_tab(medium, 15, Vector2(74, 44))
+	for caption in ["Guards", "Cuts", "Steps", "Duel"]:
+		var tab := make_tab(medium, 15, Vector2(66, 44))
 		tab.text = caption
 		tab.pressed.connect(enter.bind(caption.to_lower()))
 		row.add_child(tab)
 		tabs.append(tab)
 	screen.add_child(pill)
-	pin(pill, 0.5, Rect2(-115, -80, 230, 52))
+	pin(pill, 0.0, Rect2(20, -80, 272, 52))
 	slow.text = "½×"
 	slow.focus_mode = Control.FOCUS_NONE
 	slow.add_theme_font_override("font", medium)
@@ -281,28 +322,39 @@ func skin_button(button: Button, on: bool, radius: int, glass: bool) -> void:
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(state, ink)
 
+func alone() -> bool:
+	return mode == "guards" or mode == "steps"
+
+func shelf() -> Array:
+	return {"guards": data.guards, "cuts": cut_list, "steps": STEPS}[mode]
+
 func enter(to: String) -> void:
 	if not dial.coins.is_empty():
 		if mode == "guards":
 			guard_dial = dial.goal
 		elif mode == "cuts":
 			cut_dial = dial.goal
+		elif mode == "steps":
+			step_dial = dial.goal
 	mode = to
 	var guards := mode == "guards"
 	var duel := mode == "duel"
 	for i in tabs.size():
-		skin_button(tabs[i], ["guards", "cuts", "duel"][i] == mode, 22, false)
+		skin_button(tabs[i], ["guards", "cuts", "steps", "duel"][i] == mode, 22, false)
 	you.visible = not duel
 	them.visible = mode == "cuts"
 	you.clear_trail()
 	them.clear_trail()
+	prints.clear()
 	if bout.visible or duel:
 		bout.open(duel)
 		bout.mirror(lefty)
 	dial.visible = not duel
-	timeline.visible = mode == "cuts"
-	slow.visible = mode == "cuts"
+	timeline.visible = mode == "cuts" or mode == "steps"
+	slow.visible = timeline.visible
 	sides.visible = guards
+	acts.visible = guards
+	shade.offset_top = -390 if guards else -330
 	if duel:
 		halt()
 		look(DUEL_VIEW)
@@ -310,29 +362,34 @@ func enter(to: String) -> void:
 		focus = aim()
 		fit = room_needed()
 		return
-	var coins := faces()
 	var names := PackedStringArray()
-	for item in data.guards if guards else cut_list:
-		names.append(item.name)
-	dial.flipped = guards and lefty
+	for item in shelf():
+		names.append(item.get("coin", item.name))
+	dial.flipped = alone() and lefty
 	dial.show_play = false
-	if guards:
-		dial.fill(coins, names, guard_dial)
-		look(GUARD_VIEW)
-		line = 0.0
-		settle(place(dial.index()))
-		entitle(data.guards[dial.index()])
-	else:
-		dial.fill(coins, names, cut_dial)
-		look(CUT_VIEW)
+	dial.fill(faces(), names, {"guards": guard_dial, "cuts": cut_dial, "steps": step_dial}[mode])
+	look({"guards": GUARD_VIEW, "cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
+	if mode == "cuts":
 		open_cut(dial.index())
+	else:
+		line = 0.0
+		entitle(shelf()[dial.index()])
+		if guards:
+			settle(place(dial.index()))
+		else:
+			open_step(dial.index())
 	focus = aim()
 	fit = room_needed()
 
 func faces() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
-	for item in data.guards if mode == "guards" else cut_list:
-		out.append(load("res://tex/t-%s.png" % called(place(out.size())) if mode == "guards" else "res://tex/c-%s%s.png" % [item.id, "_lefty" if lefty else ""]))
+	for item in shelf():
+		var file := "s-%s" % item.id
+		if mode == "guards":
+			file = "t-%s" % called(place(out.size()))
+		elif mode == "cuts":
+			file = "c-%s%s" % [item.id, "_lefty" if lefty else ""]
+		out.append(load("res://tex/%s.png" % file))
 	return out
 
 func place(i: int) -> int:
@@ -350,9 +407,8 @@ func look(to: Dictionary) -> void:
 func entitle(item: Dictionary) -> void:
 	title.text = item.name
 	subtitle.text = item.en
-	if mode == "guards":
-		for i in 2:
-			skin_button(side_tabs[i], i == tab, 19, false)
+	for i in 2:
+		skin_button(side_tabs[i], i == tab, 19, false)
 
 func take_side(i: int) -> void:
 	if i == tab:
@@ -362,48 +418,41 @@ func take_side(i: int) -> void:
 	entitle(data.guards[int(dial.goal)])
 	change_to(place(int(dial.goal)))
 
-func turn_bout() -> void:
+func dissolve() -> void:
 	cover.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
 	cover.modulate.a = 1.0
 	cover.visible = true
 	var fade := create_tween()
 	fade.tween_property(cover, "modulate:a", 0.0, 0.3)
 	fade.tween_callback(cover.hide)
-	lefty = not lefty
-	skin_button(hand, lefty, 22, true)
-	bout.mirror(lefty)
-	focus = aim()
 
 func change_hands() -> void:
-	if mode == "duel":
-		turn_bout()
-		return
-	cover.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
-	cover.modulate.a = 1.0
-	cover.visible = true
-	var fade := create_tween()
-	fade.tween_property(cover, "modulate:a", 0.0, 0.3)
-	fade.tween_callback(cover.hide)
+	dissolve()
 	lefty = not lefty
 	skin_button(hand, lefty, 22, true)
+	if mode == "duel":
+		bout.mirror(lefty)
+		focus = aim()
+		return
 	you.clear_trail()
 	them.clear_trail()
 	dial.coins = faces()
-	dial.flipped = mode == "guards" and lefty
+	dial.flipped = alone() and lefty
 	dial.queue_redraw()
-	if mode == "guards":
-		yaw = -yaw
-		entitle(data.guards[int(dial.goal)])
-		settle(place(int(dial.goal)))
-		timeline.visible = false
-		slow.visible = false
-		focus = aim()
-		fit = room_needed()
-	else:
+	entitle(shelf()[dial.index()])
+	if mode == "cuts":
 		yaw += (view.left - view.yaw) * (1 if lefty else -1)
-		entitle(cut_list[int(dial.goal)])
 		stand_pair()
-		focus = aim()
+	else:
+		yaw = -yaw
+		if mode == "steps":
+			open_step(dial.index())
+		else:
+			settle(place(dial.index()))
+			timeline.visible = false
+			slow.visible = false
+		fit = room_needed()
+	focus = aim()
 
 func level(v: Vector3) -> Vector3:
 	return Vector3(v.x, 0, v.z)
@@ -464,6 +513,7 @@ func scrub(u: float) -> void:
 	elif not move.is_empty():
 		waiting = -1
 		heading = 1
+		pending.clear()
 		play(false)
 		walk(u)
 
@@ -471,6 +521,10 @@ func on_chosen(i: int) -> void:
 	if mode == "guards":
 		entitle(data.guards[i])
 		change_to(place(i))
+	elif mode == "steps":
+		entitle(STEPS[i])
+		dissolve()
+		open_step(i)
 	else:
 		entitle(cut_list[i])
 		if i != cut_dial:
@@ -483,7 +537,7 @@ func on_coin() -> void:
 			seek(0.0)
 		play(not playing)
 	elif not move.is_empty() and waiting < 0:
-		if along >= 1.0:
+		if along >= 1.0 and mode == "guards":
 			you.clear_trail()
 			walk(0.0)
 			play(true)
@@ -506,25 +560,39 @@ func next_stop(from: int, to: int) -> int:
 func settle(at: int) -> void:
 	guard = at
 	waiting = -1
-	stood = Vector3.ZERO
+	pending.clear()
+	stood = Transform3D.IDENTITY
 	var n: int = data.guards.size()
 	var still := load_move(at, at / n * n + (at + 1) % n)
 	move = {}
-	put_down()
+	put_down(Transform3D.IDENTITY)
 	you.carry = []
 	you.pose(still, still.frames, 0.0)
 	halt()
 
-func put_down() -> void:
-	you.skeleton.global_transform = Transform3D(facing(), stood) * data.rest
+func put_down(base: Transform3D) -> void:
+	you.skeleton.global_transform = Transform3D(facing(), Vector3.ZERO) * stood * base * data.rest
 
 func facing() -> Basis:
 	return Basis.from_scale(Vector3(-1 if lefty else 1, 1, 1)) * Basis(Vector3.UP, FACING)
 
+func way(from: int, to: int) -> PackedStringArray:
+	var by := next_stop(from, to)
+	var out := PackedStringArray(["%s-%s" % [called(from), called(by)]])
+	if by != to:
+		out.append("%s-%s" % [called(by), called(to)])
+	return out
+
+func now() -> float:
+	return along * move.length
+
 func change_to(to: int) -> void:
+	pending.clear()
 	if move.is_empty():
 		if to != guard:
 			begin(guard, to)
+	elif move.chain.acting() and along > 0.0 and along < 1.0:
+		divert(to)
 	elif to == move.target:
 		waiting = -1
 		heading = 1
@@ -541,42 +609,168 @@ func change_to(to: int) -> void:
 		heading = -1 if to == move.origin or along < 0.5 and (next_stop(move.origin, to) == to or next_stop(move.target, to) != to) else 1
 		play(true)
 
-func begin(from: int, to: int) -> void:
+func divert(to: int) -> void:
+	var t := now()
+	move.chain.keep(move.chain.link_at(t))
+	measure(t)
+	if to != move.target:
+		for id in way(move.target, to):
+			append(id)
+	arrive()
+
+func perform(act: String) -> void:
+	if act == "drill":
+		for one: String in DRILL:
+			perform(one)
+		return
+	if not move.is_empty() and waiting >= 0:
+		pending.append(act)
+		return
+	if move.is_empty() or along >= 1.0 or along <= 0.0 and not playing:
+		open_chain(guard if move.is_empty() else (move.target if along >= 1.0 else move.origin))
+		tempo = rate * CHANGE_PACE
+	elif move.chain.links.size() - move.chain.link_at(now()) > AHEAD:
+		return
+	var ids: Array = data.acts[act][called(move.target)]
+	for i in ids.size():
+		append(ids[i], act, i < ids.size() - 1)
+	arrive()
+
+func arrive() -> void:
+	guard = move.target
+	var n: int = data.guards.size()
+	var side := 0 if (guard >= n) != lefty else 1
+	if side != tab:
+		tab = side
+		dial.swap(faces())
+	dial.slide_to(guard % n)
+	entitle(data.guards[guard % n])
+	show_line()
+	walk(along)
+	play(true)
+
+func open_chain(from: int) -> void:
 	var stepped := Vector3.ZERO
-	if not move.is_empty() and from == move.target:
-		stepped = move.shift
-		stood += facing() * stepped
-	var last := to
-	to = next_stop(from, last)
-	guard = to
-	waiting = -1 if to == last else last
+	if not move.is_empty() and along >= 1.0:
+		stepped = move.chain.links[-1].track.shift
+		stood = stood * move.chain.whole
+	waiting = -1
 	heading = 1
-	move = load_move(from, to)
-	move.origin = from
-	move.target = to
-	you.carry_into(move, data.rest.basis.inverse() * stepped)
-	put_down()
 	pan_from = focus
-	you.pose(move, move.frames, move.frames - 1)
-	pan_to = aim()
-	timeline.marks = PackedFloat32Array()
+	move = {"chain": Chain.new(), "origin": from, "target": from, "length": 0.0, "stepped": stepped}
+	along = 0.0
+
+func append(id: String, act := "", lead := false, pause := 0.0) -> void:
+	var chain: Chain = move.chain
+	var track := load_file("res://data/moves/%s.dat" % id)
+	var t := now()
+	var over := -pause
+	if chain.links.is_empty():
+		you.carry_into(track, data.rest.basis.inverse() * move.stepped)
+		move.merge({"from": track.from, "to": track.to, "via": track.via})
+	elif pause == 0.0:
+		over = clampf(data.tight.get("%s>%s" % [chain.links[-1].id, id], 0.0), 0.0, maxf(chain.length - t - 0.02, 0.0))
+	var before := chain.pan(INF)
+	chain.add(id, track, over, act, lead, t)
+	measure(t)
+	put_down(chain.pose(you, chain.length, data.rest))
+	var link := chain.links[-1]
+	link.pan = aim() - pan_from - before
+	if act != "" and not lead:
+		survey(link)
+
+func survey(link: Dictionary) -> void:
+	var out := Vector3.ZERO
+	link.seen = []
+	for k in 12:
+		var t: float = lerpf(link.start, link.end, (k + 1) / 12.0)
+		put_down(move.chain.pose(you, t, data.rest))
+		var from := level(you.centre())
+		var tip := you.on_blade(0.96)
+		link.seen.append([t, tip, from])
+		if level(tip - from).length() > out.length():
+			out = level(tip - from)
+	link.lean = out * 0.24
+
+func measure(t: float) -> void:
+	move.length = move.chain.length
+	move.target = spots[move.chain.links[-1].track.to]
+	along = t / move.length
+
+func show_line() -> void:
+	timeline.marks = move.chain.hits()
 	timeline.visible = true
 	timeline.queue_redraw()
 	slow.visible = true
+
+func begin(from: int, to: int) -> void:
+	open_chain(from)
+	guard = next_stop(from, to)
+	append(way(from, to)[0])
+	waiting = -1 if guard == to else to
+	show_line()
 	walk(0.0)
 	play(true)
 	tempo = rate * CHANGE_PACE
 
-func frame_move() -> void:
-	you.pose(move, move.frames, 0.0, 1.0)
-	pan_from = aim()
-	you.pose(move, move.frames, move.frames - 1)
-	pan_to = aim()
+func open_step(i: int) -> void:
+	step_dial = i
+	move = {}
+	stood = Transform3D.IDENTITY
+	prints.clear()
+	you.clear_trail()
+	you.carry = []
+	var first := load_file("res://data/moves/%s.dat" % data.steps[STEPS[i].id][0])
+	put_down(Transform3D.IDENTITY)
+	you.pose(first, first.frames, 0.0)
+	focus = aim()
+	lay_step()
+	fit = room_needed()
+
+func lay_step() -> void:
+	if not move.is_empty():
+		prints.shift(move.length)
+	open_chain(guard)
+	for id: String in data.steps[STEPS[int(step_dial)].id]:
+		append(id, "", false, STEP_PAUSE)
+	you.carry = []
+	prints.lay(move.chain, Transform3D(facing(), Vector3.ZERO) * stood)
+	show_line()
+	walk(0.0)
+	play(true)
+	tempo = rate * CHANGE_PACE
 
 func walk(u: float) -> void:
 	along = clampf(u, 0.0, 1.0)
-	you.pose(move, move.frames, along * (move.frames - 1), 1.0 - smoothstep(0.0, 0.35, along))
+	var t := now()
+	put_down(move.chain.pose(you, t, data.rest, 1.0 - smoothstep(0.0, 0.35 * move.chain.links[0].track.length, t)))
 	timeline.show_at(along)
+	if mode == "steps":
+		prints.show_at(t, move.chain.link_at(t))
+	elif move.chain.acting():
+		announce(move.chain.links[move.chain.link_at(t)] if along < 1.0 else {})
+
+func announce(link: Dictionary) -> void:
+	if link.is_empty() or link.lead or link.act == "":
+		var item: Dictionary = data.guards[(spots[link.track.to] if not link.is_empty() else move.target) % data.guards.size()]
+		title.text = item.name
+		subtitle.text = item.en
+	else:
+		title.text = ACTS[link.act].name
+		subtitle.text = ACTS[link.act].en + (", " + STRIDES[link.track.step] if STRIDES.has(link.track.step) and link.act != "back" else "")
+
+func show_acts() -> void:
+	var here := called(guard)
+	var ready: Array = data.acts.keys().filter(func(act: String) -> bool: return data.acts[act][here].size() == 1)
+	var on := ""
+	var later := pending.duplicate()
+	if not move.is_empty() and move.chain.acting() and along < 1.0:
+		var i: int = move.chain.link_at(now())
+		on = move.chain.links[i].act
+		for link in move.chain.links.slice(i + 1):
+			if link.act != "" and not link.lead:
+				later.append(link.act)
+	acts.show_state(ready, on, later)
 
 func step_change(delta: float) -> void:
 	if move.is_empty() or not playing or scrubbing:
@@ -585,6 +779,9 @@ func step_change(delta: float) -> void:
 	tempo = move_toward(tempo, heading * pace, TURNAROUND * delta)
 	walk(along + tempo * delta / move.length)
 	if heading > 0 and along >= 1.0 or heading < 0 and along <= 0.0:
+		if mode == "steps":
+			lay_step()
+			return
 		var here: int = move.target if heading > 0 else move.origin
 		if waiting == here:
 			settle_here(here)
@@ -592,6 +789,11 @@ func step_change(delta: float) -> void:
 			begin(here, waiting)
 		else:
 			halt()
+		if waiting < 0:
+			var acts_now := pending.duplicate()
+			pending.clear()
+			for act: String in acts_now:
+				perform(act)
 
 func settle_here(at: int) -> void:
 	guard = at
@@ -608,8 +810,8 @@ func pair() -> Array:
 	return bout.men() if mode == "duel" else [you, them]
 
 func room_needed() -> float:
-	if mode == "guards":
-		return 1.0 + reach() * 0.42
+	if alone():
+		return maxf(1.0 + reach() * 0.42, stretch())
 	var men := pair()
 	var across: Vector3 = men[1].centre() - men[0].centre()
 	across.y = 0
@@ -618,21 +820,40 @@ func room_needed() -> float:
 	var deep := absf(across.dot(turned.z)) / 2.0
 	return maxf(1.0, (wide / (tan(deg_to_rad(view.fov / 2.0)) * 0.462) + deep) / view.far)
 
+func stretch() -> float:
+	if move.is_empty() or not move.chain.acting():
+		return 1.0
+	var turned := Basis(Vector3.UP, yaw)
+	var out := 1.0
+	var t := now()
+	for link: Dictionary in move.chain.links:
+		if not link.has("seen") or t > link.end - 0.35 or t < link.start - 0.6:
+			continue
+		for s: Array in link.seen:
+			var at: Vector3 = pan_from + move.chain.pan(s[0]) + move.chain.lean(s[0])
+			var tip: Vector3 = turned.inverse() * (s[1] - at)
+			var body: Vector3 = turned.inverse() * (s[2] - at)
+			var wide := maxf(absf(tip.x) + 0.06, absf(body.x) + 0.3)
+			out = maxf(out, (wide / (tan(deg_to_rad(view.fov / 2.0)) * 0.462) + (tip.z if absf(tip.x) + 0.06 >= wide else body.z)) / view.far)
+	return minf(out, 1.3)
+
 func aim() -> Vector3:
 	var at: Vector3
-	if mode == "guards":
+	if alone():
 		at = you.centre()
 		var tip := you.on_blade(0.95) - at
 		at += Vector3(tip.x, 0, tip.z) * 0.18
 	else:
 		at = pair()[1].centre().lerp(pair()[0].centre(), bout.lead(lefty) if mode == "duel" else 0.5)
-	at.y = view.high + (reach() * 0.36 if mode == "guards" else 0.0)
+	at.y = view.high + (reach() * 0.36 if alone() else 0.0)
 	return at
 
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
-	if mode == "guards":
+	if alone():
 		step_change(delta)
+		if mode == "guards":
+			show_acts()
 	elif mode == "duel":
 		bout.step(delta)
 	else:
@@ -665,11 +886,11 @@ func move_camera(delta: float) -> void:
 		yaw -= spin.x * delta
 		pitch = clampf(pitch + spin.y * delta, -0.08, 1.45)
 		spin *= exp(-5.0 * delta)
-	if mode != "guards":
+	if not alone():
 		focus = focus.lerp(aim(), 1.0 - exp(-7.0 * delta))
 	elif not move.is_empty():
-		focus = pan_from.lerp(pan_to, smoothstep(0.0, 1.0, along))
-	fit = lerpf(fit, room_needed(), 1.0 - exp(-7.0 * delta))
+		focus = pan_from + move.chain.pan(now()) + move.chain.lean(now())
+	fit = lerpf(fit, room_needed(), 1.0 - exp((-4.0 if mode == "guards" else -7.0) * delta))
 	var arm := Basis(Vector3.UP, yaw + line) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, far * fit)
 	var eye := focus + arm
 	eye.y = maxf(eye.y, 0.12)

@@ -18,13 +18,14 @@ func _ready() -> void:
 	get_tree().quit()
 
 func spot() -> Vector2:
-	match rng.randi_range(0, 12):
+	match rng.randi_range(0, 14):
 		0, 1, 2, 3: return Vector2(rng.randf_range(0, 390), rng.randf_range(650, 725))
 		4: return Vector2(rng.randf_range(0, 390), rng.randf_range(600, 640))
-		5: return Vector2([121, 195, 269, 344][rng.randi_range(0, 3)], 790)
+		5: return Vector2([57, 123, 189, 255, 344][rng.randi_range(0, 4)], 790)
 		6: return Vector2([50, 110, 150][rng.randi_range(0, 2)], 155)
 		7: return Vector2(320, 80)
 		8: return Vector2([110, 280][rng.randi_range(0, 1)], [600, 655, 720][rng.randi_range(0, 2)])
+		9, 10: return Vector2(rng.randf_range(0, 390), 577)
 		_: return Vector2(rng.randf_range(-20, 410), rng.randf_range(-20, 864))
 
 func act() -> void:
@@ -45,6 +46,7 @@ func send(e: InputEvent) -> void:
 	Input.parse_input_event(e)
 
 func check() -> void:
+	stage.move_camera(0.0)
 	var c: Vector3 = stage.pair()[0].centre()
-	if not c.is_finite() or c.y < 0.3 or c.y > 1.6 or not stage.camera.global_position.is_finite() or stage.camera.global_position.distance_to(stage.focus) > 25:
+	if not c.is_finite() or c.y < 0.3 or c.y > 1.6 or not stage.camera.global_position.is_finite() or stage.camera.global_position.distance_to(stage.focus) > 25 or stage.alone() and Vector2(c.x - stage.focus.x, c.z - stage.focus.z).length() > 1.0:
 		print("FUZZ BAD seed ", rng.seed, " after ", count, " centre ", c, " camera ", stage.camera.global_position, " mode ", stage.mode, " along ", stage.along, " clock ", stage.clock, "\n  ", "\n  ".join(recent)); get_tree().quit()

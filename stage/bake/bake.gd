@@ -29,11 +29,12 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		for a in args:
-			for c in read("res://bake/clips/%s.json" % a).clips: save(change(c), "%s/data/moves/%s-%s.dat" % [out, c.from, c.to])
+			for c in read("res://bake/clips/%s.json" % a).clips: save(change(c), "%s/data/moves/%s.dat" % [out, c.file])
 		print("GRIP %s worst %.1f mm off the grip line, %s" % [args, slip * 1000, slip_at]); quit(); return
 	var first: Dictionary = read("res://bake/clips/Zornhut.json"); var order: Array = first.order
 	var pack := {"bones": names, "fps": 30.0, "rest": sk.global_transform, "guards": []}
 	for id in order: pack.guards.append({"id": id, "name": GUARDS[id][0], "en": GUARDS[id][1], "sides": [first.sides[id][0].side, first.sides[id][1].side], "sources": SOURCES[id]})
+	pack.merge(read("res://bake/clips/plan.json"))
 	save(pack, "%s/data/stage.dat" % out)
 	var list := []
 	for c in CUTS:
@@ -75,7 +76,12 @@ func change(c: Dictionary) -> Dictionary:
 		var top := maxf(hold[h][0], hold[h][-1])
 		for i in n:
 			if hold[h][i] - top > slip: slip = hold[h][i] - top; slip_at = "%s-%s frame %d hand %s" % [c.from, c.to, i, "RL"[h]]
-	return {"from": c.from, "to": c.to, "via": c.via, "length": c.length, "frames": n, "shift": sk.global_transform.basis * (rt.basis * Vector3(c.shift[0], c.shift[1], 0)), "q": q, "p": p}
+	var floor_ := sk.global_transform * rt; var stands := []
+	for s in c.stands:
+		var ways := [s[5], s[6]].map(func(a: float) -> float: var way := floor_.basis * Vector3(cos(a), sin(a), 0); return atan2(-way.z, way.x))
+		stands.append([s[0], s[1], s[2], floor_ * Vector3(s[3], s[4], 0), ways[0], ways[1]])
+	var turn := Basis(floor_.basis.orthonormalized() * Vector3(0, 0, 1), c.turn)
+	return {"from": c.from, "to": c.to, "via": c.via, "length": c.length, "frames": n, "shift": floor_.basis * Vector3(c.shift[0], c.shift[1], 0), "turn": turn, "hit": c.hit, "step": c.step, "stands": stands, "q": q, "p": p}
 
 func track(m: Dictionary, n: int) -> Dictionary:
 	var q := PackedFloat32Array(); var p := PackedFloat32Array(); var last: Array[Quaternion] = []; last.resize(names.size()); var a: Array = m.root

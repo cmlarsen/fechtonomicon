@@ -5,6 +5,7 @@ const BODY := preload("res://oscar.glb")
 const LONG_EDGE := Color("ee4630")
 const SHORT_EDGE := Color("ffc52e")
 const TRAIL_SECONDS := 0.32
+const JOINTED := [["upper_arm.R", "forearm.R", "hand.R"], ["upper_arm.L", "forearm.L", "hand.L"], ["thigh.R", "shin.R", "foot.R"], ["thigh.L", "shin.L", "foot.L"]]
 
 var skeleton: Skeleton3D
 var tint := Color("e0a873")
@@ -15,6 +16,7 @@ var feder := -1
 var hips := -1
 var frames_drawn := 0
 var carry: Array = []
+var limbs: Array = []
 
 func setup(body: Color, joint: Color, ribbon: Color) -> Fencer:
 	tint = body
@@ -26,6 +28,7 @@ func setup(body: Color, joint: Color, ribbon: Color) -> Fencer:
 	skeleton = man.find_children("*", "Skeleton3D", true, false)[0]
 	feder = skeleton.find_bone("feder")
 	hips = skeleton.find_bone("hips")
+	limbs = JOINTED.map(func(limb: Array) -> Array: return limb.map(func(bone: String) -> int: return skeleton.find_bone(bone)))
 	paint(man, finish(body, 0.62, 0.0), finish(joint, 0.6, 0.0))
 	var ribbon_node := MeshInstance3D.new()
 	ribbon_node.mesh = trail_mesh
@@ -102,7 +105,64 @@ func carry_into(track: Dictionary, stepped: Vector3) -> void:
 		var p := Vector3(track.p[n * 3], track.p[n * 3 + 1], track.p[n * 3 + 2])
 		carry.append([(skeleton.get_bone_pose_rotation(n) * q.inverse()).normalized(), skeleton.get_bone_pose_position(n) - p - (step if skeleton.get_bone_parent(n) == base else Vector3.ZERO)])
 
-func pose(track: Dictionary, frames: int, at: float, carried := 0.0) -> void:
+func tail_of(track: Dictionary, seconds: float, next: Dictionary, stepped: Vector3) -> Array:
+	var f := clampf(seconds / track.length * (track.frames - 1), 0.0, track.frames - 1.0)
+	var i := mini(int(f), track.frames - 2)
+	var u := f - i
+	var count := skeleton.get_bone_count()
+	var base := skeleton.find_bone("root")
+	var step := skeleton.get_bone_global_pose(base).basis.inverse() * stepped
+	var out := []
+	for n in count:
+		var turn := bone_turn(track.q, (i * count + n) * 4).slerp(bone_turn(track.q, ((i + 1) * count + n) * 4), u)
+		var spot := bone_spot(track.p, (i * count + n) * 3).lerp(bone_spot(track.p, ((i + 1) * count + n) * 3), u)
+		out.append([bone_turn(next.q, n * 4).inverse() * turn, spot - bone_spot(next.p, n * 3) - (step if skeleton.get_bone_parent(n) == base else Vector3.ZERO)])
+	return out
+
+func ends() -> Array[Transform3D]:
+	var out: Array[Transform3D] = []
+	var hilt := skeleton.get_bone_global_pose(feder).affine_inverse()
+	for i in limbs.size():
+		var end := skeleton.get_bone_global_pose(limbs[i][2])
+		out.append(hilt * end if i < 2 else end)
+	return out
+
+func hold(before: Array[Transform3D], guard: Array[Transform3D], after: Array[Transform3D], stepped: Transform3D) -> void:
+	var hilt := skeleton.get_bone_global_pose(feder)
+	for i in limbs.size():
+		var from := before[i] if i < 2 else stepped * before[i]
+		var goal := Transform3D(after[i].basis * guard[i].basis.inverse() * from.basis, after[i].origin + from.origin - guard[i].origin)
+		stretch(limbs[i], hilt * goal if i < 2 else goal)
+
+func stretch(limb: Array, goal: Transform3D) -> void:
+	var top := skeleton.get_bone_global_pose(limb[0])
+	var mid := skeleton.get_bone_global_pose(limb[1])
+	var end := skeleton.get_bone_global_pose(limb[2])
+	var upper := mid.origin - top.origin
+	var lower := end.origin - mid.origin
+	var a := upper.length()
+	var b := lower.length()
+	var along := (goal.origin - top.origin).normalized()
+	var side := upper - along * upper.dot(along)
+	if side.length() < 0.001:
+		return
+	var far := clampf(goal.origin.distance_to(top.origin), absf(a - b) + 0.001, (a + b) * 0.9999)
+	var c := clampf((a * a + far * far - b * b) / (2.0 * a * far), -1.0, 1.0)
+	var joint := top.origin + (along * c + side.normalized() * sqrt(1.0 - c * c)) * a
+	var tip := top.origin + along * far
+	top.basis = Basis(Quaternion(upper / a, (joint - top.origin).normalized())) * top.basis
+	mid = Transform3D(Basis(Quaternion(lower / b, (tip - joint).normalized())) * mid.basis, joint)
+	skeleton.set_bone_global_pose(limb[0], top)
+	skeleton.set_bone_global_pose(limb[1], mid)
+	skeleton.set_bone_global_pose(limb[2], Transform3D(goal.basis, tip))
+
+func bone_turn(q: PackedFloat32Array, k: int) -> Quaternion:
+	return Quaternion(q[k], q[k + 1], q[k + 2], q[k + 3]).normalized()
+
+func bone_spot(p: PackedFloat32Array, k: int) -> Vector3:
+	return Vector3(p[k], p[k + 1], p[k + 2])
+
+func pose(track: Dictionary, frames: int, at: float, carried := 0.0, tail := []) -> void:
 	var f := clampf(at, 0.0, frames - 1.0)
 	var i := mini(int(f), frames - 2)
 	var u := f - i
@@ -121,6 +181,9 @@ func pose(track: Dictionary, frames: int, at: float, carried := 0.0) -> void:
 		if carried > 0.0 and not carry.is_empty():
 			turn = Quaternion.IDENTITY.slerp(carry[n][0], carried) * turn
 			spot += carry[n][1] * carried
+		if not tail.is_empty():
+			turn = (turn * tail[n][0]).normalized()
+			spot += tail[n][1]
 		skeleton.set_bone_pose_rotation(n, turn)
 		skeleton.set_bone_pose_position(n, spot)
 		a += 4

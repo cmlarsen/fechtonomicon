@@ -75,6 +75,12 @@ func go(to: int) -> void:
 	Input.vibrate_handheld(12, 0.35)
 	chosen.emit(int(goal))
 
+func slide_to(to: int) -> void:
+	if to != int(goal):
+		goal = to
+		gliding = not held
+		speed = 0.0
+
 func note(x: float) -> void:
 	var now := Time.get_ticks_usec() / 1e6
 	while trace.size() > 1 and now - trace[1].x > RECENT:
