@@ -16,6 +16,8 @@ var cut: Dictionary
 var you: Fencer
 var them: Fencer
 var camera := Camera3D.new()
+var sun := DirectionalLight3D.new()
+var fill := DirectionalLight3D.new()
 var ground: ShaderMaterial
 var slab_node: MeshInstance3D
 var air: Environment
@@ -90,7 +92,7 @@ func build_room() -> void:
 	env.background_color = wall
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("9fb6c4")
-	env.ambient_light_energy = 0.42
+	env.ambient_light_energy = 0.24
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
@@ -102,7 +104,6 @@ func build_room() -> void:
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
-	var sun := DirectionalLight3D.new()
 	sun.light_energy = 1.12
 	sun.light_color = Color("ffe9cf")
 	sun.shadow_enabled = true
@@ -111,6 +112,11 @@ func build_room() -> void:
 	sun.shadow_blur = 1.4
 	add_child(sun)
 	sun.look_at_from_position(Vector3.ZERO, Vector3(0.62, -0.78, -0.62))
+	fill.light_color = Color("d3e2ec")
+	fill.light_specular = 0.25
+	fill.light_cull_mask = 1
+	camera.add_child(fill)
+	fill.basis = Basis.looking_at(Vector3(-0.62, -0.5, -0.6))
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(60, 60)
 	ground = ShaderMaterial.new()
@@ -669,6 +675,7 @@ func move_camera(delta: float) -> void:
 	eye.y = maxf(eye.y, 0.12)
 	if not camera.global_position.is_equal_approx(eye):
 		camera.look_at_from_position(eye, focus, Vector3.UP if pitch < 1.4 else -Vector3(arm.x, 0, arm.z).normalized())
+		fill.light_energy = remap(camera.basis.z.dot(sun.basis.z), -0.75, 0.85, 0.85, 0.12)
 		slab_node.position = Vector3(focus.x, 0, focus.z)
 		ground.set_shader_parameter("pool", Vector2(focus.x, focus.z))
 		air.fog_depth_begin = far * fit + 0.3
