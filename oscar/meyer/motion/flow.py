@@ -14,6 +14,7 @@ from fit import rz,rv,seg,unit,cross,mv,V,D,X,Y,Z
 from limbs import inside,gap,pos,rad,rotdiff
 FLOW=WORK/'flow'; HERE=Path(__file__).resolve().parent; MEY=HERE.parent; FPS=30
 SETS=dict(Ochs='',Pflug='',Tag='',Alber='',Zornhut='',Langort='',Wechsel='',Nebenhut='',Nebenhut2='modern',Schrankhut='meyer2',Hangetort='meyer2',Schluessel='meyer2',Einhorn='meyer2',Eisenport='meyer3')
+SETS.update({n+'_other':'other' for n in list(SETS)}); plain_=lambda n:n.split('_')[0]; flip=lambda n:-1. if n.endswith('_other') else 1.
 HIGH=('Tag','Zornhut'); LOW=('Pflug','Alber','Wechsel','Nebenhut','Nebenhut2','Schrankhut','Eisenport')
 np_=lambda x:np.asarray(x,float); T_=lambda x:torch.tensor(np.asarray(x),dtype=D); wrap=lambda a:(a+math.pi)%(2*math.pi)-math.pi
 def drawn(n):
@@ -124,8 +125,12 @@ LINES={('Tag','Alber'):'Langort',('Tag','Wechsel'):'Langort',('Zornhut','Wechsel
  ('Wechsel','Zornhut'):'Langort',('Wechsel','Tag'):'Langort',('Nebenhut','Einhorn'):'Langort',('Nebenhut','Tag'):'Langort',('Alber','Tag'):'Langort',
  ('Schrankhut','Einhorn'):'Hangetort',('Eisenport','Einhorn'):'Hangetort',('Wechsel','Ochs'):'Hangetort',('Nebenhut','Ochs'):'Hangetort',('Schrankhut','Ochs'):'Hangetort',('Alber','Ochs'):'Hangetort'}
 LINES.update({tuple(x.replace('Nebenhut','Nebenhut2') for x in k):v for k,v in LINES.items()})
+LINES.update({(a+'_other',b+'_other'):v+'_other' for (a,b),v in LINES.items()})
 EDGE={'Wechsel':-1,'Alber':-1,'Nebenhut':1,'Nebenhut2':1}      # which edge goes first when a low guard strikes up: long +1, short -1
+EDGE.update({n+'_other':e for n,e in EDGE.items()})
 def kind(a,b):
+    a,b=plain_(a),plain_(b)
+    if a==b: return 'change'
     if a in HIGH and b in LOW+('Langort',): return 'cut'
     if a in EDGE and b in('Tag','Zornhut','Einhorn') and (a,b) in LINES or a[:8]=='Nebenhut' and b=='Langort': return 'rise'
     return 'thrust' if b=='Langort' else 'change'
@@ -179,21 +184,21 @@ def carried(q,air):
         left=(under(P,z+M@d)-z-M@d).norm(dim=-1)*on; return d,left
 def plan(a,b,A,B,back=False,way=0,spin=0,out=0.,plain=False,slow=1.):
     """when and where: times in seconds, the way of the feet, and the guard in between that the sword passes. The weight travels all the way, the chest is ahead of the sword, the foot lands with the stroke (Meyer, chapter 7)"""
-    k='change' if plain else kind(a,b); la,lb=lead(A),lead(B); PA,PB=pull(A),pull(B); step=la!=lb; m=dict(kind=k,**{'from':a,'to':b},through=None if plain else LINES.get((a,b)),step=('back' if back else 'pass') if step else 'gather' if k!='change' else 'none',lead=[la,lb]); far=float(torch.arccos((PA['Rs'][:,2]*PB['Rs'][:,2]).sum().clamp(-1,1)))
+    k='change' if plain else kind(a,b); a_,b_,turn_side=plain_(a),plain_(b),flip(b); la,lb=lead(A),lead(B); PA,PB=pull(A),pull(B); step=la!=lb; m=dict(kind=k,**{'from':a,'to':b},through=None if plain else LINES.get((a,b)),step=('back' if back else 'pass') if step else 'gather' if k!='change' else 'none',lead=[la,lb]); far=float(torch.arccos((PA['Rs'][:,2]*PB['Rs'][:,2]).sum().clamp(-1,1)))
     stay=(la if not back else 'RL'[la=='R']) if step else 'RL'[la=='R']; go='RL'[stay=='R']; adv=V(.28,0) if m['step']=='gather' else V(0.,0); shift=PA['ball'+stay]-PB['ball'+stay]+adv; mv2=torch.cat([shift,V(0.)]); keys=[]; end=PB['pel']+mv2
     if k in('cut','rise'):
-        T,hit=(1.05,.90) if b=='Langort' else (1.3,.80) if k=='cut' else (1.4,.80); m['hit']=hit; foot=(hit-.64,hit+.02); m['sweep']=[hit-.40,T-.12]; body=(0.,max(hit+.10,T-.18))
-        if b!='Langort':
-            if k=='cut': side=dict(Wechsel=.55,Pflug=.35,Eisenport=.35,Schrankhut=-.25,Alber=0.,Nebenhut=-.35,Nebenhut2=-.35)[b]; keys.append((hit,[.60,.12*side,.02],turned((.93,-.10*side,.30),(.25,side,-.85)).numpy()))
-            else: side=-.45 if a[:8]=='Nebenhut' else .5 if a=='Wechsel' else 0.; e=EDGE[a]; keys.append((hit,[.57,.14*side,-.06],turned((.93,.05*side,.22),(e*.25,-e*side,e*.85) if e>0 else (-.25,side,-.85)).numpy()))
+        T,hit=(1.05,.90) if b_=='Langort' else (1.3,.80) if k=='cut' else (1.4,.80); m['hit']=hit; foot=(hit-.64,hit+.02); m['sweep']=[hit-.40,T-.12]; body=(0.,max(hit+.10,T-.18))
+        if b_!='Langort':
+            if k=='cut': side=dict(Wechsel=.55,Pflug=.35,Eisenport=.35,Schrankhut=-.25,Alber=0.,Nebenhut=-.35,Nebenhut2=-.35)[b_]*turn_side; side=.35 if b=='Schrankhut_other' else side; keys.append((hit,[.60,.12*side,.02],turned((.93,-.10*side,.30),(.25,side,-.85)).numpy()))
+            else: side=(-.45 if a_[:8]=='Nebenhut' else .5 if a_=='Wechsel' else 0.)*flip(a); e=EDGE[a_]; keys.append((hit,[.57,.14*side,-.06],turned((.93,.05*side,.22),(e*.25,-e*side,e*.85) if e>0 else (-.25,side,-.85)).numpy()))
     elif k=='thrust':
         T=1.0; body=(0.,.95); foot=(.24,.90); m['line']=.45
         if PA['Rs'][0,2]<.6: T=1.25; body=(0.,1.18); foot=(.50,1.14); m['line']=.60; keys.append((.58,[.36,.15 if PA['cross'][1]>0 else -.12,-.42],turned((.95,.02,.24),(.25,.45,-.85)).numpy()))
         m['hit']=foot[1]
     else:
         T=(.95 if step else .75)+.2*max(0,far-1.4); foot=(.14,T-.14); body=(0.,T-.05)
-        if m['through']: T=max(T,1.1); foot=(.2,T-.2); body=(0.,T-.05); keys.append((T*.55,[.50,-.10,.10],turned((.80,-.05,-.55),(.60,.05,.80)).numpy()))
-    walk=float((PB['ball'+go]+shift-PA['ball'+go]).norm()); air=.20+.30*walk; end_=foot[1]; tail=.26 if b=='Langort' and k!='change' else .12 if step or m['step']=='gather' else 0.
+        if m['through']: T=max(T,1.1); foot=(.2,T-.2); body=(0.,T-.05); keys.append((T*.55,[.50,-.10*turn_side,.10],turned((.80,-.05*turn_side,-.55),(.60,.05*turn_side,.80)).numpy()))
+    walk=float((PB['ball'+go]+shift-PA['ball'+go]).norm()); air=.20+.30*walk; end_=foot[1]; tail=.26 if b_=='Langort' and k!='change' else .12 if step or m['step']=='gather' else 0.
     if k=='change': c=(foot[0]+foot[1])/2; T=max(T,air+(.56 if walk>.5 else .40)); c=T/2 if walk>.03 else c; foot=(c-air/2,c+air/2) if walk>.03 else foot; body=(0.,T-.05); tail=0.
     else: foot=(end_-air,end_); late=max(0.,.30-foot[0]); T+=late+tail; foot=tuple(x+late for x in foot); body=(0.,T-.05); keys=[(x+late,c,r_) for x,c,r_ in keys]; m.update({x:m[x]+late for x in('hit','line') if x in m}); m.update({'sweep':[x+late for x in m['sweep']]} if 'sweep' in m else {})
     T*=slow; foot=tuple(x*slow for x in foot); body=tuple(x*slow for x in body); tail*=slow; keys=[(x*slow,c,r_) for x,c,r_ in keys]; m.update({x:m[x]*slow for x in('hit','line') if x in m}); m.update({'sweep':[x*slow for x in m['sweep']]} if 'sweep' in m else {}); m['slow']=slow
@@ -287,7 +292,7 @@ def played(id,m,M):
         json.dump(dict(fps=FPS,guards={m['from']:dict(data=pack([M[0],M[0]]))},moves={id:{'from':m['from'],'to':m['to'],'length':m['T'],'shift':m['shift'],'data':pack(M)}}),f); f.flush(); r=subprocess.run(['node',str(HERE/'guards'/'run.js'),f.name,'60'],input=json.dumps([dict(ids=[id])]),capture_output=True,text=True)
     if r.returncode: raise RuntimeError(r.stderr[-800:])
     y=json.loads(r.stdout); x=y['men']; return test(dict(name=id,trim=[0,len(x[0])-1],fps=60,men=x),deep=12)[0]+['FORCES  '+f for f in verify.faults(verify.one(x[0],60,(),True,[y['start']+m['hit']] if m['kind'] in('cut','rise') else [],m['kind']=='thrust'))]
-POINT=('Ochs','Pflug','Langort','Einhorn','Schluessel','Hangetort','Alber','Eisenport')      # guards whose point is on the opponent or right below him
+POINT=('Ochs','Pflug','Langort','Einhorn','Schluessel','Hangetort','Alber','Eisenport'); POINT+=tuple(n+'_other' for n in POINT)      # guards whose point is on the opponent or right below him
 def stray(a,b,M):
     """between two guards that threaten with the point: how many degrees further it leaves the opponent on the way than in either of them"""
     if a not in POINT or b not in POINT: return 0.
@@ -360,7 +365,7 @@ def via(P,L):
         yield id,f_,cost,s,way
 GOOD=500; SIZE=dict(RT)
 def ids():
-    S=stations(); return [f'{a}-{b}{x}' for a in SETS for b in SETS if a!=b for x in(('','-back') if kind(a,b)=='change' and lead(S[a])!=lead(S[b]) else ('',))]
+    S=stations(); return [f'{a}-{b}{x}' for a in SETS for b in SETS if a!=b and (flip(a)==flip(b) or plain_(a)==plain_(b)) for x in(('','-back') if kind(a,b)=='change' and lead(S[a])!=lead(S[b]) else ('',))]
 if __name__=='__main__':
     FLOW.mkdir(parents=True,exist_ok=True); av=sys.argv[1:]; ctx=mp.get_context('spawn'); say=lambda f:''.join(f'\n     {x}' for x in f)
     if 'stations' in av:

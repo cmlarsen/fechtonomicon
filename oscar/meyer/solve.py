@@ -198,6 +198,13 @@ def resid(p,g,full=False):
     if g.get('square'):
         w_=g['square']; pf=r['Rpel']@-Y; wr_=lambda a:np.arctan2(np.sin(a),np.cos(a)); t(wr_(np.arctan2(cy[0],-cy[1])-rad(g['yaw'][1])),w_); t(wr_(np.arctan2(pf[0],-pf[1])-rad(g['yaw'][0])),w_); t((r['shL']-r['shR'])[2],w_); t(r['Rch'][2,0],w_*.3); out+=list(q['sp']*w_/3)
     if g.get('hipz'): t(P[2]-g['hipz'],40)
+    if g.get('clear'):
+        for s in 'RL':
+            for pt in seg(r['el'+s],r['wr'+s],5)+[r['ha'+s]]: t(hinge(1-ell(pt,r['C']([0,0,.25]),r['Rch'],np.array([.134,.098,.13])+.045+g['clear'])),60); t(hinge(1-ell(pt,r['C']([0,.005,.40]),r['Rch'],np.array([.135,.10,.19])+.045+g['clear'])),60)
+    for s,d_ in g.get('elow',{}).items(): t(hinge((r['el'+s]-r['sh'+s])[2]+d_),40)
+    if g.get('sight'):
+        for s in 'RL': t(hinge(g['sight']-segd(r['sh'+s]*.5+r['el'+s]*.5,r['el'+s],r['head'],r['head']+np.array([g['opp']*.5,0,0]))),80)
+    if g.get('level'): t(hinge(abs((r['shL']-r['shR'])[2])-g['level']),40)
     if g.get('side'): sb_=(r['Rpel'].T@r['Rch'])[0,2]; t(hinge(abs(np.arcsin(np.clip(sb_,-1,1)))-rad(g['side'])),60)
     if g.get('offthigh'):
         for s in 'RL':
