@@ -47,6 +47,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
       solvepairs.py             two men together: contacts, distance, no overlap
       feet.py                   the feet under the body, balance from side to side
       repair.py, limits.py      last step: every joint possible, both men of a play solved together; motion/still.py checks, motion/still_look.py shows four sides
+      set_other.py, other_side.py    every guard on its other side (set `other`, names GUARD_other); set_lefty.py, lefty.py: the left-handed fencer, exact mirror images of both sides (set `lefty`)
       editor/                   pose editor for the user: server.py, index.html, app.js, kin.js (the skeleton in JavaScript), make_rig.py, test.py
       edits.py, edits/          poses changed by hand there: the solvers leave them alone; edits/replaced/ keeps the user's own Schrankhut and Schluessel, no longer used
       variants.py, variants/    variations made there; set_variants.py turns them into the set `variants`
@@ -76,6 +77,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
 This overwrites that pose's final renders with quick ones; see steps 6 and 9 of the workflow. Tested from this folder on 2026-12-15.
 
 ## State on 2026-12-25
+- **Every guard now has its other side, and a left-handed fencer on both sides** (the user's wish). Sets `other` (14 poses) and `lefty` (28). Only some have a source: Ochs, Pflug, Langort and Schrankhut are described by Meyer, Zornhut, Wechsel and Nebenhut only named, Hangetort is an action of his (I.63v), Tag is in Mair, Alber in the Danzig manuscript; Eisenport, Schluessel and Einhorn are our own reconstruction. `SOURCE` in `motion/flow_page.py` holds this. Meyer says nothing about left-handers with the longsword. The user has not looked at these poses yet.
 - **Nebenhut was broken (the user's note) and is posed again after the plate; `Nebenhut2` in the new set `modern` is the upright form after a photo the user sent.** Both are in the guard page. The photo and the plate stay out of git and off every page. The public review page still shows the old pose; it belongs to another account.
 - **All still poses were repaired and compared with their plates** (`repair.py`, `limits.py`, `motion/still.py`; findings in `docs/LESSONS.md`). **The user chose the repaired Schrankhut and Schluessel everywhere** ("Yes use all repaired versions"): both are in the set `meyer2`, in the guard moves and on the app cards. Their own poses asked for impossible joints and lie in `edits/replaced/`: keep them, use them nowhere. The point of the Schrankhut hangs 27 cm above the floor, near the user's own height for it (25 cm); Meyer's text and plate F put it on the ground. Asked, not answered.
 - **All 35 app cards (`assets/figure/`) were built again from the repaired poses.** `scripts/figure/build_data.py oscar` needs `qa/3d` of every set (`build.py -- set:NAME norender nohit nosave mesh3d`). A single card cannot be replaced when the rig has changed.

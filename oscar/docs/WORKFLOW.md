@@ -58,6 +58,15 @@ Then make the body possible and check it:
 
 `repair.py` stays near the pose it starts from, so mend a wrong reading of the picture first (landmarks and fields, `solve.py`). It replaces `feet.py` for the poses it solves.
 
+### The other side, and a left-handed fencer
+
+    $PY other_side.py [GUARD ...]     # all guards to their other side for the right-handed Oscar: set `other`, names GUARD_other
+    $PY lefty.py                      # mirror images of both sides: set `lefty`, names GUARD_lefty and GUARD_other_lefty; run it after every change of `other`
+
+`_other` means the side that Meyer did not draw. Do not read it as "left": his drawn Wechsel is already the left one. A mirror image of a right-handed man is a left-handed man, so `other_side.py` mirrors only the body and then searches the arms again with the right hand at the cross, from 50 starts each. Where the mirrored sword does not fit the text, give its place in `PLACE` in `set_other.py`: `cross`, `way` (where the blade points) and `edge` as (towards the opponent, to his left, up), in metres from the hips. Compare the result with what the text says about foot, hilt, point and edge.
+
+Fields for this in `solve.py`: `clear` keeps forearms and hands off the chest, `elow` keeps an elbow so far below the shoulder, `level` keeps the shoulders level within so many metres.
+
 ## 6. Build fast and look
     $BL -b --factory-startup -P build.py -- set:NAME fast hands [POSE ...]
     $BL -b --factory-startup -P build.py -- set:NAME pairs fast              # two-man scenes

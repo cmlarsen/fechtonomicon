@@ -22,14 +22,26 @@ def turned(n):
     return dict(o,**HANDS)
 G={n+'_other':turned(n) for n in BASE}
 PLACE=dict(
+ Pflug_other=dict(cross=(.72,.18,.69),way=(.95,-.07,.31),edge=(.31,.0,-.95)),
+ Eisenport_other=dict(cross=(.54,-.06,.68),way=(.95,.03,.32),edge=(.32,.0,-.95)),
+ Schluessel_other=dict(cross=(.05,.27,1.22),way=(.985,-.11,.06),edge=(-.05,.25,.96),pull=30),
+ Ochs_other=dict(cross=(.22,.22,1.38),way=(.98,-.10,-.09),edge=(.20,-.05,.98)),
+ Zornhut_other=dict(cross=(-.36,.13,1.25),way=(-.50,-.70,-.50),edge=(-.30,-.40,.86)),
+ Tag_other=dict(cross=(-.10,-.06,1.68),way=(-.90,.02,.42),edge=(.42,.0,.90),pull=40),
  Schrankhut_other=dict(cross=(.55,.30,.74),way=(.66,.50,-.56),edge=(-.35,-.10,-.93)),
  Hangetort_other=dict(cross=(.55,-.20,1.42),way=(.78,.26,-.57),edge=(.55,-.15,.8)),
 )
 def world(n,v): s=np.sign(G[n]['opp']); return [v[0]*s,v[1]*s,v[2]]
 for n,o in PLACE.items():
-    c,w=world(n,o['cross']),np.array(world(n,o['way'])); w=w/np.linalg.norm(w); G[n].update(hy=c[1],hyw=10,tipy=float(c[1]+w[1]*.92),tw=8,edge=world(n,o['edge']),ew=6)
+    c,w=world(n,o['cross']),np.array(world(n,o['way'])); w=w/np.linalg.norm(w); G[n].update(hy=c[1],hyw=o.get('pull',10),tipy=float(c[1]+w[1]*.92),tw=8,edge=world(n,o['edge']),ew=6)
     r=source(n[:-6])[2]; k=r['s']*np.exp(r['cam'][0]); at=lambda v:(float((v[0]-r['cam'][1])*k),float(-(r['cam'][2]+v[2]*np.cos(np.radians(10))+v[1]*np.sin(np.radians(10)))*k))
     a=np.array(c)+[-r['pel'][0],r['pel'][1],0]; G[n]['px'].update(cross=at(a),tip=at(a+w*.94)); G[n].update(bw=2)
-R(G,'Wechsel_other',front=.02,ew=16,tw=3,clear=.012,elow=dict(L=.10))
+R(G,'Pflug_other',yaw=(65,78))
+R(G,'Eisenport_other',yaw=(65,78))
+R(G,'Schluessel_other',yaw=(-38,-38),rest='R',front=.05)
+R(G,'Tag_other',yaw=(-60,-70),sight=.15)
+R(G,'Ochs_other',yaw=(-40,-45),front=.05)
+R(G,'Zornhut_other',behind=None,front=-.1,clear=.005)
+R(G,'Wechsel_other',front=.02,ew=26,tw=5,clear=.012,elow=dict(L=.10),level=.14)
 R(G,'Schrankhut_other',front=.05,elow=dict(L=.06,R=.06),clear=.01)
-R(G,'Nebenhut2_other',elow=dict(L=.16),clear=.005)
+R(G,'Nebenhut2_other',elow=dict(L=.16),clear=.005,level=.06)
