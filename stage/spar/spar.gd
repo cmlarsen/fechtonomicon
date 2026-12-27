@@ -3,14 +3,14 @@ extends Node3D
 
 signal said(head: String, below: String)
 
-const NAMES := ["Beige", "Blue"]
-const INKS := [Color("e8b685"), Color("8fb1cc")]
 const SKILL := [{"name": "Novice", "see": 0.45, "care": 0.6}, {"name": "Skilled", "see": 0.3, "care": 0.24}, {"name": "Master", "see": 0.15, "care": 0.04}]
 const TARGETS := {"right arm": "arm", "left arm": "arm", "right forearm": "forearm", "left forearm": "forearm", "right hand": "hand", "left hand": "hand", "right leg": "leg", "left leg": "leg"}
 const WORK := {"winden": ["Winden", "winds up to the face"], "ort": ["Ort", "stays on the sword and thrusts"], "duplieren": ["Duplieren", "strikes behind the blade"], "umschlagen": ["Umschlagen", "leaves the bind, strikes the other side"], "mutieren": ["Mutieren", "goes over the blade, thrusts low"]}
 const SLOW := 0.35
 const STEP := 1.0 / 60.0
 
+var names := ["Beige", "Blue"]
+var inks := [Color("e8b685"), Color("8fb1cc")]
 var ring := SparRing.new()
 var panel := VBoxContainer.new()
 var told: Array[Label] = []
@@ -65,7 +65,7 @@ func build(screen: Control, plain: Font, strong: Font, act_names: Dictionary, gu
 		var words := Label.new()
 		words.add_theme_font_override("font", plain)
 		words.add_theme_font_size_override("font_size", 15)
-		words.add_theme_color_override("font_color", INKS[i])
+		words.add_theme_color_override("font_color", inks[i])
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -78,19 +78,32 @@ func build(screen: Control, plain: Font, strong: Font, act_names: Dictionary, gu
 		grade.custom_minimum_size = Vector2(86, 44)
 		grade.add_theme_font_override("font", strong)
 		grade.add_theme_font_size_override("font_size", 14)
-		grade.add_theme_color_override("font_color", INKS[i])
+		grade.add_theme_color_override("font_color", inks[i])
 		for state in ["normal", "hover", "pressed", "hover_pressed"]:
 			var box := StyleBoxFlat.new()
 			box.bg_color = Color(1, 1, 1, 0.13)
 			box.set_corner_radius_all(22)
 			grade.add_theme_stylebox_override(state, box)
 		for state in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
-			grade.add_theme_color_override(state, INKS[i])
+			grade.add_theme_color_override(state, inks[i])
 		grade.pressed.connect(next_skill.bind(i))
 		row.add_child(grade)
 		skills.append(grade)
 		panel.add_child(row)
 	return self
+
+func name_them(called: Array, coloured: Array) -> void:
+	if called == names and coloured == inks:
+		return
+	for words in told:
+		words.text = words.text.replace(names[0], "\u0001").replace(names[1], called[1]).replace("\u0001", called[0])
+	names = called
+	inks = coloured
+	for i in 2:
+		told[i].add_theme_color_override("font_color", inks[i])
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+			skills[i].add_theme_color_override(state, inks[i])
+	show_score()
 
 func wake() -> void:
 	if ring.men.is_empty():
@@ -133,7 +146,7 @@ func restart() -> void:
 	drag = 0.0
 	for i in 2:
 		grade_man(i)
-		told[i].text = "%s waits in %s" % [NAMES[i], guard_name(ring.men[i].line.guard)]
+		told[i].text = "%s waits in %s" % [names[i], guard_name(ring.men[i].line.guard)]
 	show_score()
 	said.emit("Spar", "Two fencers who choose for themselves")
 
@@ -147,7 +160,7 @@ func grade_man(i: int) -> void:
 	ring.men[i].care = SKILL[skill[i]].care
 
 func show_score() -> void:
-	tally.text = "Beige %d    Blue %d%s" % [score[0], score[1], "    Both %d" % score[2] if score[2] > 0 else ""]
+	tally.text = "%s %d    %s %d%s" % [names[0], score[0], names[1], score[1], "    Both %d" % score[2] if score[2] > 0 else ""]
 
 func step(delta: float, rate := 1.0) -> void:
 	var pace := rate * (SLOW if drag > 0.0 else 1.0)
@@ -181,26 +194,26 @@ func on_call(who: int, words: Dictionary) -> void:
 	var share := roundi(words.chance * 100)
 	var odds := "%d%%" % share if share > 0 else "under 1%"
 	if words.kind == "wind":
-		told[who].text = "%s in the bind: %s\n%s likely" % [NAMES[who], WORK[words.act][0], odds]
-		said.emit(WORK[words.act][0], "%s %s" % [NAMES[who], WORK[words.act][1]])
+		told[who].text = "%s in the bind: %s\n%s likely" % [names[who], WORK[words.act][0], odds]
+		said.emit(WORK[words.act][0], "%s %s" % [names[who], WORK[words.act][1]])
 		return
 	var what: String = acts[words.act].name if words.act != "" else ""
 	var line := ""
 	if words.kind == "attack":
-		line = "%s attacks: %s\n%s" % [NAMES[who], what, "to bind on the sword" if words.openings == 0 else "the only opening" if words.openings == 1 else "%d openings, this one %s" % [words.openings, odds]]
+		line = "%s attacks: %s\n%s" % [names[who], what, "to bind on the sword" if words.openings == 0 else "the only opening" if words.openings == 1 else "%d openings, this one %s" % [words.openings, odds]]
 	elif words.kind == "answer":
-		line = "%s answers: %s\n%s likely" % [NAMES[who], "steps back" if words.act == "back" else what if what else "into " + guard_name(words.to), odds]
+		line = "%s answers: %s\n%s likely" % [names[who], "steps back" if words.act == "back" else what if what else "into " + guard_name(words.to), odds]
 	elif words.act == "back":
-		line = "%s steps back" % NAMES[who]
+		line = "%s steps back" % names[who]
 	else:
-		line = "%s goes into %s" % [NAMES[who], guard_name(words.to)]
+		line = "%s goes into %s" % [names[who], guard_name(words.to)]
 	told[who].text = line
 	if words.kind != "guard":
-		said.emit(what if what else guard_name(words.to), "%s %s from %s" % [NAMES[who], "attacks" if words.kind == "attack" else "answers", guard_name(words.from)])
+		said.emit(what if what else guard_name(words.to), "%s %s from %s" % [names[who], "attacks" if words.kind == "attack" else "answers", guard_name(words.from)])
 
 func on_score(result: Dictionary) -> void:
 	score[result.won] += 1
 	show_score()
 	var h: Dictionary = result.hits[0]
 	var how := "%s to the %s%s" % [acts[h.act].name if acts.has(h.act) else WORK[h.act][0] if WORK.has(h.act) else "Hit", TARGETS.get(h.part, h.part), ", after a bind" if h.bind else ""]
-	said.emit("Both hit" if result.won == 2 else "%s hits" % NAMES[result.won], how)
+	said.emit("Both hit" if result.won == 2 else "%s hits" % names[result.won], how)

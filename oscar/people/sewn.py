@@ -16,7 +16,7 @@ def contour(P,z,c,n=48,half=.018):
     return r
 
 def plunder(P,J,two=('red','black')):
-    PAN,COL,ROWS=6,12,52; N=PAN*COL; zs=np.r_[np.linspace(1.012,.80,18),np.linspace(.785,.50,20),np.linspace(.488,.424,14)]; out=[]
+    PAN,COL=6,9; N=PAN*COL; zs=np.r_[np.linspace(1.012,.80,14),np.linspace(.78,.50,15),np.linspace(.485,.424,10)]; out=[]
     V=[];F=[];UV=[];W=[];M=[]
     prof=np.array([(.40,.070),(.424,.072),(.440,.100),(.462,.132),(.50,.156),(.56,.166),(.64,.160),(.72,.148),(.82,.132),(.92,.125),(1.02,.120)])
     hipc={z:contour(P,max(z,.86),np.array([0,.005])) for z in zs}
@@ -56,12 +56,12 @@ def plunder(P,J,two=('red','black')):
     c0=np.array([0,.005]); lv=np.linspace(.995,1.105,8); cs=[contour(P,z,c0) for z in lv]
     def waist(u,a):
         z=.998+.104*np.clip(u,0,1); d=np.array([np.cos(a),np.sin(a)]); r=np.interp(z,lv,[f(d) for f in cs])+.016-.007*abs(2*u-1)**6; r+=.0035*(abs(d[0]-.012)<.035 and d[1]<0); return np.array([*(c0+d*r),z])
-    ring(waist,8,96,lambda p:trunk(p[2]))
+    ring(waist,6,60,lambda p:trunk(p[2]))
     for s in('.L','.R'):
         sg=1 if s=='.L' else -1; KN,AN=J['shin'+s],J['foot'+s]; leg=P[P[:,0]*sg>0]; cen=lambda z:np.array([np.interp(z,[AN[2],KN[2]],[p[k] for p in(AN,KN)]) for k in(0,1)]); lz=np.linspace(.36,.44,5); fs=[contour(leg,z,cen(z)) for z in lz]
         def cuff(u,a,sg=sg,cen=cen,fs=fs):
             z=.374+.060*u; d=np.array([np.cos(a),np.sin(a)]); r=np.interp(z,lz,[f(d) for f in fs])+.011-.004*abs(2*u-1)**6; return np.array([*(cen(z)+d*r),z])
-        ring(cuff,6,40,lambda p,s=s:{'shin'+s:1})
+        ring(cuff,4,28,lambda p,s=s:{'shin'+s:1})
         for k in(-1,1):      # the ends of the drawcord
             p0=cuff(.2,(0 if sg>0 else np.pi)+.25*k*sg); b=len(V)
             for i in range(6):
@@ -104,18 +104,19 @@ def second_skin(name,P,F,W,UVS,pick,ease,rounds,mat):
     N/=np.maximum(np.linalg.norm(N,axis=1),1e-9)[:,None]; o=V.copy()
     for _ in range(rounds):
         s=np.zeros_like(V); np.add.at(s,E[:,0],V[E[:,1]]); np.add.at(s,E[:,1],V[E[:,0]]); q=s/deg; q[rim]=V[rim]; V=V*.5+q*.5
-    sink=((V-o)*N).sum(1); V+=N*np.maximum(0,-sink)[:,None]; V+=N*ease
+    lost=np.maximum(0,-((V-o)*N).sum(1))[:,None]
+    for _ in range(rounds): q=np.zeros_like(lost); np.add.at(q,E[:,0],lost[E[:,1]]); np.add.at(q,E[:,1],lost[E[:,0]]); lost=lost*.5+q/deg*.5      # evened out, or the cloth would trace every small bump under it
+    V+=N*lost; V+=N*ease
     return [dict(name=name,V=list(V),F=G,UV=None,loops=[UVS[k] for k in face],W=[W[i] for i in ids],M=[0]*len(G),mats=(mat,))]
 
 def collar(P):
     """a low stand-up collar that hides the edge of the shirt"""
-    c=np.array([0,.0]); n=64; lz=np.linspace(1.47,1.56,7); fs=[contour(P[(abs(P[:,0])<.075)],z,c,half=.010) for z in lz]; V=[];F=[];UV=[];W=[]; R=8
-    for i in range(R+1):
+    c=np.array([P[:,0].mean()*0,.5*(P[:,1].max()+P[:,1].min())]); n=48; lz=np.linspace(1.49,1.56,6); fs=[contour(P,z,c,half=.012) for z in lz]; B=Part('collar',('shirt',)); g=[]
+    for u,o in((0,.004),(.12,.0125),(.35,.0135),(.65,.0135),(.90,.0130),(1.,.0105),(.97,.0065),(.80,.0055)):      # up the outside, over the edge and a little way down the inside
+        g.append([])
         for j in range(n+1):
-            a=2*np.pi*(j%n)/n; d=np.array([np.cos(a),np.sin(a)]); u=i/R; low=1.478+.022*d[1]; z=low+u*.050; r=np.interp(z+.004,lz,[f(d) for f in fs])+.006-.003*abs(2*u-1)**6; r=max(r,.052); V.append(np.array([*(c+d*r),z])); UV.append((j/n*.4,z)); k=float(sm(1.475,1.54,z)); W.append({'chest':1-k,'neck':k})
-    for i in range(R):
-        for j in range(n): F.append([i*(n+1)+j,i*(n+1)+j+1,(i+1)*(n+1)+j+1,(i+1)*(n+1)+j])
-    return [dict(name='collar',V=V,F=F,UV=UV,W=W,M=[0]*len(F),mats=('shirt',))]
+            a=2*np.pi*(j%n)/n; d=np.array([np.cos(a),np.sin(a)]); z=1.490+.010*d[1]+u*(.046+.006*d[1]); r=min(max(np.interp(z,lz,[f(d) for f in fs]),.050),.078)+o; g[-1].append(np.array([*(c+d*r),z]))
+    B.grid(g,lambda i,j:(j/n*.4,i*.008),lambda p:(lambda k:{'chest':1-k,'neck':k})(float(sm(1.475,1.54,p[2])))); return [B.done()]
 
 class Part:
     def __init__(s,name,mats): s.name=name; s.mats=mats; s.V=[]; s.F=[]; s.UV=[]; s.W=[]; s.M=[]
@@ -147,7 +148,7 @@ def upper(p):
 def jacket(T,A,J):
     """quilted fencing jacket. T: points of the trunk with neck, A: {side: points of the arm}"""
     import bmesh
-    c=np.array([0,.005]); out=Part('jacket',('jacket','webbing','buckle')); CH=28; PER=5; N=CH*PER
+    c=np.array([0,.005]); out=Part('jacket',('jacket','webbing','buckle')); CH=28; PER=4; N=CH*PER
     lz=np.linspace(.90,1.30,17); fs=[contour(T,z,c) for z in lz]
     bm=bmesh.new(); [bm.verts.new(p) for p in T[(T[:,2]>1.18)&(T[:,2]<1.505)]]; bmesh.ops.convex_hull(bm,input=bm.verts); hull=BVHTree.FromBMesh(bm); mid=np.array([*c,1.28])
     def low(a): return .925-.028*np.exp(-((np.sin(a)+1)/.35)**2)+.010*np.sin(a)
@@ -157,16 +158,16 @@ def jacket(T,A,J):
             z=low(a)+(1.28-low(a))*u/.62; r=np.interp(z,lz,[f(d) for f in fs])+.018+.012*np.exp(-((z-1.12)/.08)**2)+.017*sm(1.13,.99,z)*(1-.3*sm(.99,.93,z)); return np.array([*(c+d*(r+off)),z])
         t=(u-.62)/.38; lo,hi=0,np.pi/2
         def hit(ph):
-            v=np.array([*(d*np.cos(ph)),np.sin(ph)]); h=hull.ray_cast(Vector(mid+v*.8),Vector(-v))[0]; return (np.array(h) if h else mid+v*.1),v
+            v=np.array([*(d*np.cos(ph)),np.sin(ph)]); h=next((h for e in(0,1e-3,-1e-3,3e-3) if (h:=hull.ray_cast(Vector(mid+v*.8+[e,e,0]),Vector(-v))[0])),None); return (np.array(h) if h else mid+v*.1),v
         for _ in range(16):
             m=(lo+hi)/2; p,_v=hit(m); lo,hi=(m,hi) if np.linalg.norm(p[:2]-c)>.066 else (lo,m)
         p,v=hit(lo*t); return p+v*(.018+off)
-    us=np.r_[np.linspace(0,.62,24),np.linspace(.645,1,16)]
+    us=np.r_[np.linspace(0,.62,17),np.linspace(.65,1,13)]
     left=-np.pi/2+.36      # the front edge, on his left
     def quilt(a,u): return .0050*(abs(np.sin(a*CH/2))**.4-.4)*(1-.7*sm(.90,1.,u))*sm(0,.03,u)
     pts=[[surf(a,u,quilt(a,u)+.004*float(-np.pi/2-.9<a<left)*sm(0,.05,u)) for a in np.linspace(-np.pi,np.pi,N+1)] for u in us]
     lip=[[p+(np.array([*c,p[2]])-p)*.10+[0,0,.012] for p in pts[0]]]; pts=lip+pts
-    out.grid(pts,lambda i,j:(j/N*1.0,i*.016),upper)
+    out.grid(pts,lambda i,j:(j/N*1.0,i*.022),upper)
     strip=[[surf(left+(k-1.5)*.030+.10*(1-u)*0+.05*(.5-u),u,.0085 if k in(1,2) else .002) for k in range(4)] for u in us]; out.grid(strip,lambda i,j:(j*.01,i*.016),upper,1)
     # belt at the back with its buckle
     zb=1.065; ub=lambda a:.62*(zb-low(a))/(1.28-low(a)); arc=np.linspace(np.pi/2-.95,np.pi/2+.95,26); belt=[[surf(a,ub(a)+(k-1.5)*.0135,.010 if k in(1,2) else .004) for a in arc] for k in range(4)]; out.grid(belt,lambda i,j:(j*.02,i*.007),upper,1)
@@ -178,12 +179,13 @@ def jacket(T,A,J):
     neck=lambda p:(lambda k:{'chest':1-k,'neck':k})(float(sm(1.48,1.56,p[2])))
     ring=[[col(a,u) for a in np.linspace(-np.pi,np.pi,K+1)] for u in rows]; ring+=[[p+(np.array([*c,p[2]])-p)*.16-[0,0,.001] for p in ring[-1]],[p+(np.array([*c,p[2]])-p)*.19-[0,0,.03] for p in ring[-1]]]
     out.grid(ring,lambda i,j:(j/K*.4,i*.008),neck); tab=[[col(a,.16+.68*k/3,.005 if k in(1,2) else .001) for a in np.linspace(left-.45,left+.55,12)] for k in range(4)]; out.grid(tab,lambda i,j:(j*.01,i*.01),neck,0)
-    # sleeves, quilted across
+    # sleeves, quilted across: a part of their own, for the hands may press on the trunk but not on their own cuffs
+    body=out; out=Part('sleeves',('jacket','webbing','buckle'))
     for s,sg in(('.L',1),('.R',-1)):
         SH,EL,WR=(J[k+s] for k in('upper_arm','forearm','hand')); y=WR-SH; L=np.linalg.norm(y); y/=L; x=np.array([1.,0,0]); x-=y*(x@y); x/=np.linalg.norm(x); zz=np.cross(x,y); R=np.c_[x,zz,y]; Q=(A[s]-SH)@R; bend=(EL-SH)@y
         hs=np.linspace(-.02,L-.01,30); cs=[]; fa=[]
         for h in hs: q=Q[abs(Q[:,2]-h)<.02][:,:2]; m=(q.max(0)+q.min(0))/2; cs.append(m); fa.append(contour(Q,h,m,half=.02))
-        cs=np.array(cs); ST=.031; end=L-.022; H=np.r_[np.linspace(-.072,-.01,9),np.linspace(0,end,int(end/ST)*5+1)]; NC=34
+        cs=np.array(cs); ST=.031; end=L-.022; H=np.r_[np.linspace(-.072,-.01,7),np.linspace(0,end,int(end/ST)*4+1)]; NC=24
         def tube(h,a,off=0.):
             d=np.array([np.cos(a),np.sin(a)]); hh=max(h,-.0); m=np.array([np.interp(hh,hs,cs[:,k]) for k in(0,1)]); r=np.interp(hh,hs,[f(d) for f in fa])+.0125+.004*np.exp(-((h-bend)/.06)**2)
             if h<.012: r*=np.sqrt(max(0,1-((.012-h)/.088)**2))
@@ -191,10 +193,10 @@ def jacket(T,A,J):
         def hang(p,s=s):
             h=(p-SH)@y; k=float(sm(bend-.045,bend+.045,h)); t=float(sm(bend+.10,L,h))*.85; return {'upper_arm'+s:1-k,'forearm'+s:k*(1-t),'wrist'+s:k*t}
         g=[[tube(h,a) for a in np.linspace(0,2*np.pi,NC+1)] for h in H]; ax=lambda h:SH+R@np.array([np.interp(h,hs,cs[:,0]),np.interp(h,hs,cs[:,1]),h]); g+=[[p+(ax(end)-p)*.18 for p in g[-1]],[p+(ax(end)-p)*.2-y*.04 for p in g[-1]]]
-        out.grid(g,lambda i,j:(i*.0062,j/NC*.36),hang); hc=end-.024
+        out.grid(g,lambda i,j:(i*.0078,j/NC*.36),hang); hc=end-.024
         out.grid([[tube(hc+k*.0085,a,.0065 if k in(1,2) else .001) for a in np.linspace(0,2*np.pi,NC+1)] for k in range(4)],lambda i,j:(j*.01,i*.008),hang,1)
         b0=np.pi/2; p=tube(hc+.012,b0,.009); n=p-ax(hc); n/=np.linalg.norm(n); out.box(p,np.cross(n,y),y,n,(.015,.010,.004),hang(p),2)
-    return [out.done()]
+    return [body.done(),out.done()]
 
 def mask(H):
     """fencing mask with bib. H: points of the bare head"""
@@ -229,7 +231,6 @@ def mask(H):
         p=(1-u)**2*a+2*u*(1-u)*m+u*u*low; seam=min(abs(e-q) for q in(-.62,-.22,.22,.62)); pad=.0075*sm(0,.09,seam)*sm(0,.10,u)*sm(1.,.90,u)*(1-.8*np.exp(-((u-.47)/.045)**2)); return p+np.array([np.sin(ang),-np.cos(ang),0])*float(pad)
     bw=lambda p:(lambda k:{'head':1-k,'neck':k})(.35*float(sm(zc-.15,zc-.28,p[2])))
     G=[[bibp(e,u) for e in SB] for u in np.linspace(0,1,RB)]; B.grid(G,lambda i,j:(j*.0075,i*.012),bw,2)
-    inner=[[p+np.array([-p[0],.0-p[1],0])/max(np.linalg.norm(p[:2]),1e-6)*.010 for p in row] for row in G]; B.grid(inner,lambda i,j:(j*.0075,i*.012),bw,2)
     edge=[G[k][-1] for k in range(RB)]; line=[G[k][0] for k in range(RB)]+G[-1][1:-1]+edge[::-1]; tube=[]      # piping
     for k in range(6):
         t=k*2*np.pi/5; row=[]

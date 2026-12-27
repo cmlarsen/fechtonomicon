@@ -20,6 +20,8 @@ var carry: Array = []
 var only_cuts := false
 var limbs: Array = []
 var figure: Node3D
+var look := {}
+var clay: Array[StandardMaterial3D] = []
 
 func setup(body: Color, joint: Color, ribbon: Color) -> Fencer:
 	tint = body
@@ -33,7 +35,8 @@ func setup(body: Color, joint: Color, ribbon: Color) -> Fencer:
 	feder = skeleton.find_bone("feder")
 	hips = skeleton.find_bone("hips")
 	limbs = JOINTED.map(func(limb: Array) -> Array: return limb.map(func(bone: String) -> int: return skeleton.find_bone(bone)))
-	paint(man, finish(body, 0.62, 0.0), finish(joint, 0.6, 0.0))
+	clay = [finish(body, 0.62, 0.0), finish(joint, 0.6, 0.0)]
+	paint(man, clay[0], clay[1])
 	var ribbon_node := MeshInstance3D.new()
 	ribbon_node.mesh = trail_mesh
 	ribbon_node.material_override = flat(Color.WHITE, true)
@@ -46,6 +49,11 @@ func setup(body: Color, joint: Color, ribbon: Color) -> Fencer:
 		trail_mesh.surface_add_vertex(point)
 	trail_mesh.surface_end()
 	return self
+
+func repaint(body: Color, joint: Color) -> void:
+	tint = body
+	clay[0].albedo_color = body
+	clay[1].albedo_color = joint
 
 func finish(color: Color, roughness: float, metallic: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()

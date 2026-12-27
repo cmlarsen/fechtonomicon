@@ -1,11 +1,11 @@
-"""blender -b -P make.py -- NAME OUT.glb : one person of people.json on Oscar's joints. MPFB (MakeHuman) must be installed in this Blender; MH_DATA is the folder with the unpacked asset packs."""
+"""blender -b -P make.py -- NAME OUT.glb : one person of people.json on Oscar's joints, with every piece of clothing. MPFB (MakeHuman) must be installed in this Blender; MH_DATA is the folder with the unpacked asset packs."""
 import bpy,json,os,re,sys,importlib
 import numpy as np
 from mathutils import Vector
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import sewn
-HERE=os.path.dirname(os.path.abspath(__file__)); name,out,*wear=sys.argv[sys.argv.index('--')+1:]
+HERE=os.path.dirname(os.path.abspath(__file__)); name,out=sys.argv[sys.argv.index('--')+1:]
 DATA=os.environ.get('MH_DATA',os.path.expanduser('~/Library/Caches/oscar-motion/makehuman/data'))
-CONF=json.load(open(HERE+'/people.json')); WHO=CONF['people'][name]; WHO['outfit']=wear[0] if wear else WHO['outfit']; SEW=[c for c in CONF['outfits'][WHO['outfit']] if '/' not in c]
+CONF=json.load(open(HERE+'/people.json')); WHO=CONF['people'][name]; WEAR=CONF['clothes']; SEW=CONF['sewn']
 J={k:np.array(v) for k,v in json.load(open(HERE+'/joints.json')).items()}
 bpy.ops.wm.read_homefile(use_empty=True,use_factory_startup=False)
 MP='bl_ext.blender_org.mpfb'
@@ -23,7 +23,7 @@ rig=HS.add_builtin_rig(human,'default')
 def find(folder):
     d=DATA+'/'+folder; return d+'/'+next(f for f in sorted(os.listdir(d)) if f.endswith('.mhclo'))
 things=[('eyes','Eyes',find('eyes/low-poly')),('hair','Hair',find(WHO['hair'])),('brows','Eyebrows',find(WHO['brows']))]
-things+=[(re.sub('.*_','',c),'Clothes',find(c)) for c in CONF['outfits'][WHO['outfit']] if '/' in c]
+things+=[(re.sub('.*[_/]','',c),'Clothes',find(c)) for c in WEAR]
 def free(file):
     t=open(file,errors='ignore').read()
     if 'CC0' not in t or 'AGPL' in t: raise SystemExit('NOT CC0 '+file)
@@ -77,7 +77,7 @@ def frame(a,b,side):
 def limb(a,b,side,A,B_,Side,wide=1.0):
     F,l=frame(a,b,side); G,L=frame(A,B_,Side); D=G@np.diag([S*wide,L/l,S*wide])@F.T; return lambda P:(np.atleast_2d(P)-a)@D.T+A
 MOVE={'torso':torso,'neck':torso,'head':torso}
-FRONT=np.array([0,-1.,0])
+FRONT=np.array([0,-1.,0]); FOOT={}
 for s in('.L','.R'):
     sh,el,wr=B['upperarm01'+s][0],B['lowerarm01'+s][0],B['wrist'+s][0]; SH,EL,WR=J['upper_arm'+s],J['forearm'+s],J['hand'+s]
     n=np.cross(el-sh,wr-el); N=np.cross(EL-SH,WR-EL); print('ELBOW',s,'bend %.1f'%np.degrees(np.arcsin(np.linalg.norm(n)/np.linalg.norm(el-sh)/np.linalg.norm(wr-el))),'length',(np.linalg.norm(EL-SH)/np.linalg.norm(el-sh)/S).round(3),(np.linalg.norm(WR-EL)/np.linalg.norm(wr-el)/S).round(3))
@@ -90,10 +90,13 @@ for s in('.L','.R'):
     MOVE['thigh'+s]=limb(hp,kn,FRONT,HP,KN,FRONT); MOVE['shin'+s]=limb(kn,an,FRONT,KN,AN,FRONT)
     toe=B['toe2-1'+s][0]; flat=lambda v:np.array([v[0],v[1],0.]); up=np.array([0,0,1.]); TOE=J['toes'+s]
     f,F_=flat(toe-an),flat(TOE-AN); f/=np.linalg.norm(f); F_/=np.linalg.norm(F_); A=np.c_[np.cross(f,up),f,up]; G=np.c_[np.cross(F_,up),F_,up]; l=(toe-an)@f; L=(TOE-AN)@F_
-    sole=min((V[[i for i,w in enumerate(W) if w.get('foot'+s,0)+w.get('toes'+s,0)>.5 and (k!='body' or skin[i])],2].min() for k,(V,W,_) in raw.items() if any(w.get('foot'+s,0)>.5 for w in W)))
-    D=G@np.diag([S,(S+L/l)/2,(AN[2]-.001)/(an[2]-sole)])@A.T; MOVE['foot'+s]=MOVE['toes'+s]=(lambda an,AN,D:lambda P:(np.atleast_2d(P)-an)@D.T+AN)(an,AN,D)
+    def foot(tag,s=s,an=an,AN=AN,G=G,A=A,ratio=(S+L/l)/2):
+        V,W,_=raw[tag]; on=[i for i,w in enumerate(W) if w.get('foot'+s,0)+w.get('toes'+s,0)>.5 and (tag!='body' or skin[i])]
+        D=G@np.diag([S,ratio,(AN[2]-.001)/(an[2]-V[on,2].min())])@A.T if on else np.eye(3)*S; return lambda P:(np.atleast_2d(P)-an)@D.T+AN
+    FOOT[s]=foot
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
-def fit(V,W,only=None,skirt=False):
+def fit(V,W,only=None,skirt=False,tag='body'):
+    for s in FOOT: MOVE['foot'+s]=MOVE['toes'+s]=FOOT[s](tag)
     keys=sorted(MOVE); w=np.array([[d.get(k,0) for k in keys] for d in W])
     if only: w[:]=0; w[:,keys.index(only)]=1
     w[w.sum(1)<1e-6,keys.index('torso')]=1; w/=w.sum(1)[:,None]; P=np.zeros_like(V)
@@ -129,24 +132,25 @@ def paint(tag,file,normal,size):
     if tag in('hair','brows'): t.links.new(n.outputs['Alpha'],p.inputs['Alpha'])
     if normal and os.path.exists(normal): q=load(normal,True); b=t.nodes.new('ShaderNodeNormalMap'); t.links.new(q.outputs['Color'],b.inputs['Color']); t.links.new(b.outputs['Normal'],p.inputs['Normal'])
     return m
-folder={'body':'skins/'+WHO['skin'],'hair':WHO['hair'],'brows':WHO['brows']}; folder.update({re.sub('.*_','',c):c for c in CONF['outfits'][WHO['outfit']] if '/' in c})
-done=[]; MASK=None
-if 'mask' in SEW:
-    V,W,_=raw['body']; P,names,w=fit(V,W); MASK=sewn.mask(P[skin&(w[:,names.index('head')]>.95)])
-for tag,o in objs.items():
-    V,W,other=raw[tag]; P,names,w=fit(V,W,'head' if tag in('hair','brows','eyes') else None,tag=='tunic')
-    if MASK and tag=='hair': P=MASK[1](P)
+folder={'body':'skins/'+WHO['skin'],'hair':WHO['hair'],'brows':WHO['brows']}; folder.update({re.sub('.*[_/]','',c):c for c in WEAR})
+done=[]; PAINT={}
+V,W,_=raw['body']; P,names,w=fit(V,W); MASK=sewn.mask(P[skin&(w[:,names.index('head')]>.95)])
+for part,tag,o in [(t,t,o) for t,o in objs.items()]+[('body cut','body',human),('hair tucked','hair',objs['hair'])]:
+    V,W,other=raw[tag]; P,names,w=fit(V,W,'head' if tag in('hair','brows','eyes') else None,tag=='tunic',tag)
+    if part=='hair tucked': P=MASK[1](P)
     gone=np.zeros(len(V),bool)
     if tag=='body': gone=~skin|np.array([any(g.startswith('Delete.') for g in s) for s in other])|np.array([d.get('hand.L',0)+d.get('hand.R',0)>.5*max(sum(d.values()),1e-9) for d in W])
-    if tag=='body' and SEW:      # only what the clothes leave bare
+    if tag=='body':      # only what the clothes leave bare: a wide neckline and the wrists, or for a collar less
         share=lambda *k:sum(w[:,names.index(n)] for n in k if n in names); wrist=np.zeros(len(V),bool)
         for q in('.L','.R'): a,b=J['forearm'+q],J['hand'+q]; wrist|=(share('forearm'+q,'wrist'+q)>.6)&((P-a)@(b-a)/((b-a)@(b-a))>.80)
-        gone|=~((share('head','neck')>.15)&(P[:,2]>1.53)&((abs(P[:,0])<.074)|(P[:,2]>1.575))|wrist)
-    src=o.data; ids=np.full(len(V),-1); faces=[p for p in src.polygons if not any(gone[i] for i in p.vertices)] if tag!='body' else [p for p in src.polygons if not (any if SEW else all)(gone[i] for i in p.vertices) and all(skin[i] for i in p.vertices)]
+        gone|=~(P[:,2]>1.30)&~wrist if part=='body' else ~((share('head','neck')>.15)&(P[:,2]>1.495)&((np.hypot(P[:,0],P[:,1])<.076)|(P[:,2]>1.53)&(abs(P[:,0])<.074)|(P[:,2]>1.575))|wrist)
+    if tag=='tunic':      # hemmed at the belt, for its skirt would cut through bent thighs
+        low=P[:,2]<.945; over=np.zeros(len(V),bool); [over.__setitem__(list(p.vertices),True) for p in o.data.polygons if not all(low[i] for i in p.vertices)]; gone|=~over; P[low&over,2]=.945
+    src=o.data; ids=np.full(len(V),-1); faces=[p for p in src.polygons if not any(gone[i] for i in p.vertices)] if tag!='body' else [p for p in src.polygons if not (any if part=='body cut' else all)(gone[i] for i in p.vertices) and all(skin[i] for i in p.vertices)]
     used=sorted({i for p in faces for i in p.vertices}); ids[used]=np.arange(len(used))
-    me=bpy.data.meshes.new(tag); me.from_pydata(P[used].tolist(),[],[[int(ids[i]) for i in p.vertices] for p in faces]); uv=me.uv_layers.new(name='UVMap'); su=src.uv_layers.active or src.uv_layers[0]
+    me=bpy.data.meshes.new(part); me.from_pydata(P[used].tolist(),[],[[int(ids[i]) for i in p.vertices] for p in faces]); uv=me.uv_layers.new(name='UVMap'); su=src.uv_layers.active or src.uv_layers[0]
     uv.data.foreach_set('uv',np.array([su.data[l].uv[:] for p in faces for l in p.loop_indices],float).ravel()); me.polygons.foreach_set('use_smooth',[True]*len(faces)); me.update()
-    n=bpy.data.objects.new(tag,me); bpy.context.scene.collection.objects.link(n)
+    n=bpy.data.objects.new(part,me); bpy.context.scene.collection.objects.link(n)
     for i,k in enumerate(names):
         idx=[int(ids[j]) for j in used if w[j,i]>.001]
         if idx:
@@ -155,12 +159,14 @@ for tag,o in objs.items():
                 if w[j,i]>.001: g.add([int(ids[j])],float(w[j,i]),'REPLACE')
     mod=n.modifiers.new('rig','ARMATURE'); mod.object=ao; n.parent=ao
     f=DATA+'/eyes/materials/%s_eye.png'%WHO['eyes'] if tag=='eyes' else picture(folder[tag]); nm=None if tag=='eyes' else picture(folder[tag],'normalmapTexture')
-    me.materials.append(paint(tag,f,nm,256 if tag in('eyes','brows') else 1024)); done.append(n)
-    print('PART',tag,'tris',sum(len(p.vertices)-2 for p in faces),'low %.3f high %.3f'%(P[used][:,2].min(),P[used][:,2].max()),os.path.basename(f))
+    me.materials.append(PAINT[tag] if tag in PAINT else PAINT.setdefault(tag,paint(tag,f,nm,256 if tag in('eyes','brows') else 1024))); done.append(n)
+    print('PART',part,'tris',sum(len(p.vertices)-2 for p in faces),'low %.3f high %.3f'%(P[used][:,2].min(),P[used][:,2].max()),os.path.basename(f))
 if SEW:
     V,W,other=raw['body']; P,names,w=fit(V,W); arms=np.array([d.get('hand.L',0)+d.get('hand.R',0)>.5*max(sum(d.values()),1e-9) for d in W]); ids=np.flatnonzero(skin&~arms); m=np.full(len(V),-1); m[ids]=np.arange(len(ids))
     Q=P[ids]; QW=[{names[k]:float(w[i,k]) for k in np.flatnonzero(w[i]>.001)} for i in ids]; su=human.data.uv_layers.active or human.data.uv_layers[0]; poly=[p for p in human.data.polygons if all(m[i]>=0 for i in p.vertices)]; QF=[[int(m[i]) for i in p.vertices] for p in poly]; QU=[[tuple(su.data[l].uv) for l in p.loop_indices] for p in poly]
-    import dress; done+=dress.sew(SEW,Q,QF,QU,QW,J,ao,CONF['colours'],MASK)
+    import dress; done+=dress.sew(SEW,Q,QF,QU,QW,J,ao,MASK)
+for o in done:      # how much each point belongs to an arm: the app presses cloth in with the arms, but not their own sleeves
+    own={g.index for g in o.vertex_groups if g.name.startswith(('upper_arm','forearm','wrist','hand','clavicle'))}; arm=np.array([min(1,2*sum(g.weight for g in v.groups if g.group in own)) for v in o.data.vertices]); uv=o.data.uv_layers.new(name='arm',do_init=False); uv.data.foreach_set('uv',np.array([(arm[l.vertex_index],1.) for l in o.data.loops],float).ravel())
 for o in bpy.context.scene.objects: o.select_set(o in done or o is ao)
 bpy.ops.export_scene.gltf(filepath=out,use_selection=True,export_animations=False,export_image_format='WEBP',export_image_quality=85,export_yup=True,export_all_influences=False)
 print('MADE',name,os.path.getsize(out)//1024,'KB scale',round(S,3))
