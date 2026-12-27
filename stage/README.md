@@ -32,7 +32,7 @@ The Steps tab plays the moves in `steps` over and over; `stood` carries his plac
 
 ## Meyer and Danzig
 
-The switch beside Left | Right changes `school`: `learn()` puts the guards after Ringeck, Danzig and Lew (`danzig` in `data/stage.dat`) in the place of Meyer's. They stand taller, so they have a view of their own (`DANZIG_VIEW`). There is a move from each to each other. Guards with one side only are marked `single`: Left | Right is dimmed there and keeps its choice for the next guard. The row of actions is hidden, because these guards have no strokes yet. Cuts, Steps, Duel and Spar are Meyer's. `SCHOOL=danzig` lets `test/flow.tscn` run through them.
+The switch beside Left | Right changes `school`: `learn()` puts the guards after Ringeck, Danzig and Lew (`danzig` in `data/stage.dat`) in the place of Meyer's. They stand taller, so they have a view of their own (`DANZIG_VIEW`). `TURN` swings the camera further round for a guard whose arms would hide the face from the usual side: only the right Ochs, by 24 degrees. There is a move from each to each other. Guards with one side only are marked `single`: Left | Right is dimmed there and keeps its choice for the next guard. The row of actions is hidden, because these guards have no strokes yet. Cuts, Steps, Duel and Spar are Meyer's. `SCHOOL=danzig` lets `test/flow.tscn` run through them.
 
 ## Sides and hands
 

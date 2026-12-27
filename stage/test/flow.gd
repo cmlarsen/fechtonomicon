@@ -6,6 +6,7 @@ var tops := {}
 var where := {}
 var old_focus := Vector3.ZERO
 var old_pan := Vector3.ZERO
+var old_turn := 0.0
 
 func _ready() -> void:
 	stage = load("res://stage.tscn").instantiate()
@@ -65,7 +66,8 @@ func watch(name: String, on: bool) -> void:
 		last[b] = p
 	var pan: Vector3 = stage.focus - old_focus
 	if on: top("camera", pan.length() * 100.0, name); top("camera jerk", (pan - old_pan).length() * 100.0, name)
-	old_focus = stage.focus; old_pan = pan
+	if on: top("camera turn", absf(stage.turn - old_turn) * stage.far * 100.0, name)
+	old_focus = stage.focus; old_pan = pan; old_turn = stage.turn
 
 func top(k: String, v: float, name: String) -> void:
 	if v > tops.get(k, -1.0): tops[k] = v; where[k] = name
@@ -73,4 +75,4 @@ func top(k: String, v: float, name: String) -> void:
 func report(what: String) -> void:
 	print("FLOW ", what, ", most moved in one frame:")
 	for k in tops: print("FLOW   %-12s %6.1f cm   %s" % [k, tops[k], where[k]])
-	print("FLOW   ", "JUMPS" if tops["hips"] > 6.0 or tops["camera"] > 6.0 else "smooth")
+	print("FLOW   ", "JUMPS" if tops["hips"] > 6.0 or tops["camera"] > 6.0 or tops["camera turn"] > 6.0 else "smooth")

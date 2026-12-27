@@ -3,6 +3,7 @@ extends Node3D
 const FACING := deg_to_rad(-45.0)
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
 const DANZIG_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.66}
+const TURN := {"OchsRDL": 0.42}
 const CUT_VIEW := {"yaw": -0.64, "left": -0.3, "pitch": 0.11, "far": 4.55, "fov": 49.0, "high": 0.92}
 const DUEL_VIEW := {"yaw": -0.98, "left": -0.98, "pitch": 0.14, "far": 5.2, "fov": 49.0, "high": 0.38}
 const SPAR_VIEW := {"yaw": -0.3, "left": -0.3, "pitch": 0.13, "far": 5.0, "fov": 49.0, "high": 0.5}
@@ -100,6 +101,8 @@ var pitch := 0.1
 var far := 4.7
 var view := {}
 var line := 0.0
+var turn := 0.0
+var turn_speed := 0.0
 var fit := 1.0
 var aside := 0.0
 var focus := Vector3(0, 0.82, 0)
@@ -662,6 +665,8 @@ func settle(at: int) -> void:
 	var n: int = data.guards.size()
 	var still := load_move(at, at / n * n + (at + 1) % n)
 	move = {}
+	turn = turn_wanted()
+	turn_speed = 0.0
 	put_down(Transform3D.IDENTITY)
 	you.carry = []
 	you.pose(still, still.frames, 0.0)
@@ -992,7 +997,15 @@ func advance(delta: float) -> void:
 		near = minf(near, smoothstep(0.03, 0.2, absf(clock - h[0])))
 	seek(clock + delta * rate * lerpf(0.3, 1.0, near))
 
+func turn_wanted() -> float:
+	if mode != "guards":
+		return 0.0
+	return TURN.get(move.get("to", called(guard)), 0.0) * (-1 if lefty else 1)
+
 func move_camera(delta: float) -> void:
+	var beat := minf(delta, 0.05)
+	turn_speed += (12.0 * (turn_wanted() - turn) - 7.0 * turn_speed) * beat
+	turn += turn_speed * beat
 	if touches.is_empty() and spin.length() > 0.001:
 		yaw -= spin.x * delta
 		pitch = clampf(pitch + spin.y * delta, -0.08, 1.45)
@@ -1005,7 +1018,7 @@ func move_camera(delta: float) -> void:
 	aside = lerpf(aside, 1.0 if looks.visible else 0.0, 1.0 - exp(-9.0 * delta))
 	camera.v_offset = -0.1 * far * aside
 	var back := far * fit * (1.0 + 0.28 * aside)
-	var arm := Basis(Vector3.UP, yaw + line) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, back)
+	var arm := Basis(Vector3.UP, yaw + line + turn) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, back)
 	var eye := focus + arm
 	eye.y = maxf(eye.y, 0.12)
 	if not camera.global_position.is_equal_approx(eye):
