@@ -31,6 +31,7 @@ const EASE := 3.2
 const HURRIES := 5.0
 const AHEAD := 0.1
 const BESIDE := 0.13
+const BEHIND := 0.05
 const HANGS := 0.01
 const ANKLE_HANG := deg_to_rad(27.0)
 const GATHERS := 0.6
@@ -478,6 +479,8 @@ func tidy(delta: float) -> void:
 			f = 0 if planted(0, time) == 0.0 else 1
 		elif drift.length() > 0.15:
 			f = 1 - last_foot if last_foot >= 0 else 0 if drift.dot(now.spots["foot.R"].origin - now.spots["foot.L"].origin) > 0.0 else 1
+			if feet[1 - f].length() > feet[f].length() + BEHIND:
+				f = 1 - f
 		else:
 			last_foot = -1
 		if tipped[1 - f] and not tipped[f] and feet[f].length() < 0.12 and feet[1 - f].length() > 0.03 and planted(1 - f, time) == 0.0:

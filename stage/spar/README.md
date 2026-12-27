@@ -75,3 +75,4 @@ Run from `stage/`, after `bake/bake.sh`:
 - Only whole moves: nobody breaks off a stroke outside the bind.
 - They work from the bind about once in 20 s; most phrases end with a direct blow, a parry or a step out of reach.
 - They strike more often than the men in the film: about 25 blows a minute with the pauses, against 18 there.
+- While a man walks, his rear foot is partly pulled along the floor instead of lifted.

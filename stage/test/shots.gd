@@ -6,6 +6,7 @@ func _ready() -> void:
 	for j in jobs:
 		if j.mode == "guards": stage.tab = 0 if j.get("side", "right") == "left" else 1
 		if bool(j.get("lefty", false)) != stage.lefty: stage.change_hands(); stage.cover.hide()
+		stage.take_school(j.get("school", stage.school))
 		stage.enter(j.mode)
 		if j.has("yaw"): stage.yaw = j.yaw
 		if j.has("pitch"): stage.pitch = j.pitch
@@ -13,7 +14,7 @@ func _ready() -> void:
 			var ids: Array = stage.data.guards.map(func(g: Dictionary) -> String: return g.id)
 			var from: int = ids.find(j.from); var to: int = ids.find(j.get("to", j.from))
 			from = stage.place(from); to = stage.place(to)
-			stage.settle(from); stage.focus = stage.aim(); stage.dial.rest_at(to % 13); stage.entitle(stage.data.guards[to % 13])
+			stage.settle(from); stage.focus = stage.aim(); stage.dial.rest_at(to % ids.size()); stage.entitle(stage.data.guards[to % ids.size()])
 			for act in j.get("acts", []): stage.perform(act)
 			if j.has("acts"):
 				stage.play(false)

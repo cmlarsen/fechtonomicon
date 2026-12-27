@@ -11,6 +11,7 @@ func _ready() -> void:
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	stage.set_process(false); stage.dial.set_process(false)
+	if OS.get_environment("SCHOOL") != "": stage.take_school(OS.get_environment("SCHOOL"))
 	var n: int = stage.data.guards.size()
 	for lefty in [false, true]:
 		for half in 2:
