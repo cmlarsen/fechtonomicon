@@ -63,6 +63,8 @@ var side_tabs: Array[Button] = []
 var schools := PanelContainer.new()
 var school_tabs: Array[Button] = []
 var hand := Button.new()
+var wardrobe := Button.new()
+var looks := Looks.new()
 var cover := TextureRect.new()
 var bout := Bout.new()
 var spar := Spar.new()
@@ -99,6 +101,7 @@ var far := 4.7
 var view := {}
 var line := 0.0
 var fit := 1.0
+var aside := 0.0
 var focus := Vector3(0, 0.82, 0)
 var touches := {}
 var spin := Vector2.ZERO
@@ -118,6 +121,9 @@ func _ready() -> void:
 	add_child(them)
 	them.setup(Color("6d8ba3"), Color("4d6a82"), Color(0.56, 0.78, 1.0, 0.4))
 	build_controls()
+	if get_tree().current_scene == self:
+		looks.recall()
+	dress()
 	enter("guards")
 	Input.vibrate_handheld(1, 0.0)
 	if OS.get_environment("STAGE_BENCH") != "":
@@ -242,6 +248,16 @@ func build_controls() -> void:
 	hand.anchor_top = 0.0
 	hand.anchor_bottom = 0.0
 	skin_button(hand, false, 22, true)
+	wardrobe.text = "Outfit"
+	wardrobe.focus_mode = Control.FOCUS_NONE
+	wardrobe.add_theme_font_override("font", medium)
+	wardrobe.add_theme_font_size_override("font_size", 14)
+	wardrobe.pressed.connect(open_wardrobe)
+	screen.add_child(wardrobe)
+	pin(wardrobe, 1.0, Rect2(-126, top + 126, 106, 44))
+	wardrobe.anchor_top = 0.0
+	wardrobe.anchor_bottom = 0.0
+	skin_button(wardrobe, false, 22, true)
 	timeline.scrubbed.connect(scrub)
 	timeline.grabbed.connect(func(on: bool) -> void: scrubbing = on)
 	acts.font = medium
@@ -277,8 +293,33 @@ func build_controls() -> void:
 	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	cover.visible = false
+	screen.add_child(looks.build(self, medium, strong))
+	looks.changed.connect(func(_side: int) -> void: dress())
+	looks.turned_to.connect(func(_side: int) -> void: dress())
+	looks.closed.connect(close_wardrobe)
 	screen.add_child(cover)
 	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+
+func open_wardrobe() -> void:
+	looks.open()
+
+func close_wardrobe() -> void:
+	dress()
+
+func dress() -> void:
+	var shown: int = looks.side if looks.visible and alone() else 0
+	put_on(you, looks.looks[shown])
+	put_on(them, looks.looks[1])
+	put_on(bout.play.a, looks.looks[0])
+	put_on(bout.play.b, looks.looks[1])
+	for i in spar.ring.men.size():
+		put_on(spar.ring.men[i], looks.looks[i])
+	spar.name_them(looks.names(), looks.inks())
+
+func put_on(man: Fencer, look: Dictionary) -> void:
+	if man.look != look:
+		man.look = look.duplicate()
+		Person.wear(man, look)
 
 func make_pair(screen: Control, box: PanelContainer, font: Font, wide: float, captions: Array, chosen: Callable) -> Array[Button]:
 	var out: Array[Button] = []
@@ -378,6 +419,7 @@ func enter(to: String) -> void:
 	if spar.visible or mode == "spar":
 		spar.mirror(lefty)
 		spar.open(mode == "spar")
+		dress()
 	dial.visible = not duel
 	timeline.visible = mode == "cuts" or mode == "steps"
 	slow.visible = timeline.visible or mode == "spar"
@@ -960,7 +1002,10 @@ func move_camera(delta: float) -> void:
 	elif not move.is_empty():
 		focus = pan_from + move.chain.pan(now()) + move.chain.lean(now())
 	fit = lerpf(fit, room_needed(), 1.0 - exp((-4.0 if mode == "guards" else -7.0) * delta))
-	var arm := Basis(Vector3.UP, yaw + line) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, far * fit)
+	aside = lerpf(aside, 1.0 if looks.visible else 0.0, 1.0 - exp(-9.0 * delta))
+	camera.v_offset = -0.1 * far * aside
+	var back := far * fit * (1.0 + 0.28 * aside)
+	var arm := Basis(Vector3.UP, yaw + line) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, back)
 	var eye := focus + arm
 	eye.y = maxf(eye.y, 0.12)
 	if not camera.global_position.is_equal_approx(eye):
@@ -968,8 +1013,8 @@ func move_camera(delta: float) -> void:
 		fill.light_energy = remap(camera.basis.z.dot(sun.basis.z), -0.75, 0.85, 0.85, 0.12)
 		slab_node.position = Vector3(focus.x, 0, focus.z)
 		ground.set_shader_parameter("pool", Vector2(focus.x, focus.z))
-		air.fog_depth_begin = far * fit + 0.3
-		air.fog_depth_end = far * fit + 7.8
+		air.fog_depth_begin = back + 0.3
+		air.fog_depth_end = back + 7.8
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
