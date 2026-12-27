@@ -30,12 +30,14 @@ const MOST := deg_to_rad(34.0)
 const EASE := 3.2
 const HURRIES := 5.0
 const AHEAD := 0.1
-const BESIDE := 0.13
+const BESIDE := 0.15
 const BEHIND := 0.05
 const HANGS := 0.01
 const ANKLE_HANG := deg_to_rad(27.0)
 const GATHERS := 0.6
 const GATHER := 0.15
+const BEAT := Vector2(0.25, 0.7)
+const PLAY := Vector2(0.07, 0.08)
 static var tracks := {}
 
 var line := SparLine.new()
@@ -70,9 +72,14 @@ var measure_till := 0.0
 var gives_till := 0.0
 var last_foot := -1
 var gathered := -INF
+var alive := 0.0
+var beat := 0.0
+var heads := Vector2.ZERO
+var swung := Vector2.ZERO
+var wander := Vector2.ZERO
 
 static func fetch(id: String) -> Dictionary:
-	return FileAccess.open_compressed("res://data/moves/%s.dat" % id, FileAccess.READ, FileAccess.COMPRESSION_ZSTD).get_var()
+	return SparStand.upright(FileAccess.open_compressed("res://data/moves/%s.dat" % id, FileAccess.READ, FileAccess.COMPRESSION_ZSTD).get_var(), SparLine.lib.bones)
 
 static func track(id: String) -> Dictionary:
 	if not tracks.has(id):
@@ -589,7 +596,7 @@ func bend() -> void:
 	stand_firm()
 	var hilt := skeleton.get_bone_global_pose(feder)
 	var shoulders := (skeleton.get_bone_global_pose(limbs[0][0]).origin + skeleton.get_bone_global_pose(limbs[1][0]).origin) / 2.0
-	var grip := (hilt * Vector3(0, 0, GRIP)).lerp(shoulders, YIELD)
+	var grip := (hilt * Vector3(0, 0, GRIP)).lerp(shoulders, YIELD * (1.0 - 0.5 * alive))
 	anchor = skeleton.global_transform * grip
 	var angle := give.length()
 	if angle < 0.0005:
@@ -676,34 +683,27 @@ func stretch(limb: Array, goal: Transform3D, soft := 0.0) -> void:
 	var top := skeleton.get_bone_global_pose(limb[0])
 	var mid := skeleton.get_bone_global_pose(limb[1])
 	var end := skeleton.get_bone_global_pose(limb[2])
-	var upper := mid.origin - top.origin
-	var lower := end.origin - mid.origin
-	var a := upper.length()
-	var b := lower.length()
-	var old := (end.origin - top.origin).normalized()
-	var along := (goal.origin - top.origin).normalized()
-	var side := upper - old * upper.dot(old)
-	if side.length() < 0.0005:
-		side = mid.basis.z - old * mid.basis.z.dot(old)
-	var swing := Quaternion(old, along)
-	side = (swing * side).normalized()
-	var far := clampf(goal.origin.distance_to(top.origin), absf(a - b) + 0.001, (a + b) * 0.9995)
-	var part := far / (a + b)
-	if part > 0.95:
-		far = lerpf(far, (a + b) * (0.95 + 0.049 * tanh((part - 0.95) / 0.049)), soft)
-	var c := clampf((a * a + far * far - b * b) / (2.0 * a * far), -1.0, 1.0)
-	var joint := top.origin + (along * c + side * sqrt(1.0 - c * c)) * a
-	var tip := top.origin + along * far
-	top.basis = Basis(Quaternion((swing * upper) / a, (joint - top.origin) / a) * swing) * top.basis
-	mid = Transform3D(Basis(Quaternion((swing * lower).normalized(), (tip - joint).normalized()) * swing) * mid.basis, joint)
-	skeleton.set_bone_global_pose(limb[0], top)
-	skeleton.set_bone_global_pose(limb[1], mid)
-	skeleton.set_bone_global_pose(limb[2], Transform3D(goal.basis, tip))
+	var bent := SparStand.two_bones(top, mid, end, goal, soft)
+	for k in 3:
+		skeleton.set_bone_global_pose(limb[k], bent[k])
 
-func ease_back(delta: float) -> void:
-	var angle := give.length()
+func ease_back(delta: float, to := Vector3.ZERO) -> void:
+	var off := give - to
+	var angle := off.length()
 	if angle > 0.0:
-		give *= maxf(0.0, angle - EASE * delta * clampf(angle / 0.15, 0.25, 1.0)) / angle
+		give = to + off * maxf(0.0, angle - EASE * delta * clampf(angle / 0.15, 0.02, 1.0)) / angle
+
+func play(delta: float, at_rest: bool, random: RandomNumberGenerator) -> Vector3:
+	alive = move_toward(alive, 1.0 if at_rest else 0.0, delta / (0.5 if at_rest else 0.12))
+	beat -= delta
+	if beat <= 0.0:
+		beat = lerpf(BEAT.x, BEAT.y, random.randf())
+		heads = Vector2(random.randfn(0.0, PLAY.x), random.randfn(0.0, PLAY.y)).limit_length(PLAY.y * 1.8)
+	swung += (heads - swung) * minf(1.0, delta * 9.0)
+	wander += (swung - wander) * minf(1.0, delta * 9.0)
+	var blade := SparPlan.level(now.tip - now.cross)
+	var across := Vector3.UP.cross(blade.normalized() if blade.length() > 0.1 else line.place.basis.x)
+	return (Vector3.UP * wander.x + across.normalized() * wander.y) * alive
 
 func lean_on(turn: Vector3) -> bool:
 	var a := Quaternion(turn.normalized(), turn.length()) if turn.length() > 1e-6 else Quaternion.IDENTITY
@@ -725,6 +725,10 @@ func may_rethink() -> bool:
 
 func acting() -> Dictionary:
 	return line.links[line.link_at(time)]
+
+func blow_on() -> bool:
+	var link := acting()
+	return link.act != "" and link.act != "back" and time < line.length - 0.1
 
 func off_track() -> bool:
 	return give.length() > 0.02 or maxf(feet[0].length(), feet[1].length()) > 0.02 or line.link_at(time) == 0 and line.melted(time) > 0.0

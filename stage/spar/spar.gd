@@ -3,7 +3,7 @@ extends Node3D
 
 signal said(head: String, below: String)
 
-const SKILL := [{"name": "Novice", "see": 0.45, "care": 0.6}, {"name": "Skilled", "see": 0.3, "care": 0.24}, {"name": "Master", "see": 0.15, "care": 0.04}]
+const SKILL := [{"name": "Novice", "see": 0.36, "care": 0.6}, {"name": "Skilled", "see": 0.2, "care": 0.24}, {"name": "Master", "see": 0.12, "care": 0.04}]
 const TARGETS := {"right arm": "arm", "left arm": "arm", "right forearm": "forearm", "left forearm": "forearm", "right hand": "hand", "left hand": "hand", "right leg": "leg", "left leg": "leg"}
 const WORK := {"winden": ["Winden", "winds up to the face"], "ort": ["Ort", "stays on the sword and thrusts"], "duplieren": ["Duplieren", "strikes behind the blade"], "umschlagen": ["Umschlagen", "leaves the bind, strikes the other side"], "mutieren": ["Mutieren", "goes over the blade, thrusts low"]}
 const SLOW := 0.35

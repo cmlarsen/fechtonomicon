@@ -4,6 +4,7 @@ Two fencers who choose for themselves. Nobody wrote the exchanges down: each fen
 
     bake.gd       every move of the library as cross, point and 14 body parts, 60 a second -> data/spar.dat
     line.gd       the moves one fencer has done and will do, with a turn and a change of stride for each step
+    stand.gd      stands a move up: people who spar stand higher and narrower than the figures of the book
     plan.gd       what a plan would hit, bind and suffer; openings, answers, what a blow can still turn out to be; choice by chance
     shell.gd      69 capsules fitted to the drawn body, and a rougher set for planning
     clear.gd      does steel, a limb or a wrist go where it may not between two frames
@@ -15,7 +16,7 @@ Two fencers who choose for themselves. Nobody wrote the exchanges down: each fen
 
 ## How a fencer decides
 
-1. They see the other as they were one reaction time ago (Novice 0.45 s, Skilled 0.30 s, Master 0.15 s; 0.13 s while the blades touch).
+1. They see the other as they were one reaction time ago (Novice 0.36 s, Skilled 0.20 s, Master 0.12 s; 0.13 s while the blades touch).
 2. If a blow is coming, they try every cut, thrust, step back and change of guard against it. A blow that could still be another one counts as each of them. An answer that ends on the other's sword is worth more than one that only gets out of the way.
 3. If not, they try the short strokes of their guard (`quick.py`: thrust, cut to the same side, cut round to the other side, feints), the seven cuts of the books and the thrust. Those that would land on the man are the openings; reaching his sword earns nothing. The best four are weighed against the other's answers and against the other starting at the same moment.
 4. The choice falls by chance, in proportion to the worth. `care` says how closely: 0.04 for a Master, 0.60 for a Novice. The percentage on the screen is this chance.
@@ -25,9 +26,13 @@ Two fencers who choose for themselves. Nobody wrote the exchanges down: each fen
 
 ## Distance
 
-Out of a phrase they stand 2.45 to 2.8 m apart, chest to chest, and step in to 1.9 to 2.2 m when they want to strike (`OUT_OF_REACH`, `IN_REACH`, `BOLD`). For a short stroke from too far the rear foot closes up first (`GATHER`, 0.15 s), then the front foot goes. While they walk apart after a phrase, two in three take another guard (`settle_in`, `RESTS`); guards that turn the back to the opponent are rare (`STRANGE`). Who is handled first is drawn for each exchange (`turns`), otherwise one of two equal fencers wins more.
+An exchange ends with a hit or after a time drawn at its start (`ENOUGH`). Then both step apart and rest for 0.7 to 4.2 s (`PAUSE`), 2.65 to 3.2 m apart, chest to chest (`OUT_OF_REACH`). One of them, drawn by chance (`bold`), then steps in to 1.95 to 2.2 m (`IN_REACH`); nobody begins a stroke from beyond 2.65 m. At rest the point keeps moving a little (`play`).
 
-`test/feel.gd` measures what a film of sparring was measured for: distance, how long hands are still, time from decision to hit, blows a minute. The film's numbers are in `oscar/meyer/motion/ENGINE.md`, finding 110.
+The moves of the library stand as deep as the figures of the book. `stand.gd` stands them up for Spar only: ways along the line times 0.55, hips higher, legs solved again, trunk, arms and sword as they were. Guards, Steps and Duel keep the poses of the book.
+
+ For a short stroke from too far the rear foot closes up first (`GATHER`, 0.15 s), then the front foot goes. While they walk apart after a phrase, two in three take another guard (`settle_in`, `RESTS`); guards that turn the back to the opponent are rare (`STRANGE`). Who is handled first is drawn for each exchange (`turns`), otherwise one of two equal fencers wins more.
+
+`test/feel.gd` measures what a film of sparring was measured for: distance, how long hands are still, time from decision to hit, blows a minute, stance. `test/bouts.gd` counts exchanges the way they were counted in four films. The films' numbers: `oscar/meyer/motion/ENGINE.md`, findings 110 and 123 to 128, and `oscar/meyer/motion/spar/exchanges/`.
 
 While the blades press, both slow down for up to 0.45 s and decide by feel: stay, or work at the sword. After a hit the other has 0.2 s to hit as well, which makes a double; a man who is hit stops his move, staggers and steps to catch himself. A man who runs onto a standing point is hit by it (`run_on`). The blade stays on the body, is drawn out, and both step back and begin again.
 
@@ -48,6 +53,7 @@ Run from `stage/`, after `bake/bake.sh`:
     SEED=1 N=6 godot --headless --path . -s res://spar/test/audit.gd        # blades, bodies, jumps, doubles over N x 40 s; SKILL=20 is Master against Novice
     SEED=1 godot --headless --path . -s res://spar/test/plan.gd             # how long thinking takes
     SEED=900 N=3 godot --headless --path . -s res://spar/test/feel.gd       # does it go like a fight: distance, still hands, decision to hit, blows a minute
+    SEED=900 N=4 godot --headless --path . -s res://spar/test/bouts.gd      # exchanges: length, pause, strokes, steps, first answer, binds, leaving after a hit; compare with film_tally.py
     godot --headless --path . -s res://spar/test/tick.gd                    # how long one step of the fight takes, with threads
     TELL=1 SEED=1 SECONDS_=30 godot --headless --path . -s res://spar/test/fight.gd
     SEED=300 N=1 godot --headless --path . -s res://spar/test/mesh.gd       # steel against the drawn mesh of the other man
@@ -69,10 +75,10 @@ Run from `stage/`, after `bake/bake.sh`:
 ## Known
 
 - In the approved Schluessel the crossguard stands up to 2.8 cm in the left upper arm. The pose is kept as it is.
-- Body, 240 s with two men, `human.py`: about 40 places where a joint is past its limit for some frames, one in ten of them by more than 5 degrees, mostly ankles to the side and wrists; about 45 to 57 where a joint turns too fast; 0 to 5 contacts of limbs of 16 to 19 mm by its own thicker shapes; at most 2 moments out of balance.
+- Body, 240 s with two men, `human.py`: about 14 places where a joint is past its limit for some frames, mostly wrists by 3 degrees; about 12 where a joint turns too fast; 1 to 4 contacts of limbs of 15 to 16 mm by its own thicker shapes; no moment out of balance.
 - A standing foot may slip along the floor, 3 to 6 cm per second on average, once 10, when a man is held back in a step.
 - After a hit one foot in about fifty stands 2 to 6 cm above the floor.
 - Only whole moves: nobody breaks off a stroke outside the bind.
 - They work from the bind about once in 20 s; most phrases end with a direct blow, a parry or a step out of reach.
-- They strike more often than the men in the film: about 25 blows a minute with the pauses, against 18 there.
+- They answer later than people (0.35 s after the attack, films 0.1 s), hit more often (about 60 percent of the exchanges, films 46) and feint less. The high hanging parry is missing.
 - While a man walks, his rear foot is partly pulled along the floor instead of lifted.

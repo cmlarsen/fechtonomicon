@@ -21,7 +21,7 @@ const HURT := 0.0
 const AFTER := 0.2
 const FEEL := 0.13
 const THINK := 0.05
-const HOLD := 0.35
+const HOLD := Vector2(0.05, 0.3)
 const STAY := 0.45
 const AFTERWARDS := 1.2
 const PRESS := 0.15
@@ -42,9 +42,16 @@ const TRAIL := 240
 const RETRACE := 60
 const SMOOTH := 0.06
 const FORWARD := 0.65
-const IN_REACH := Vector2(1.9, 2.2)
-const OUT_OF_REACH := Vector2(2.45, 2.8)
-const BOLD := 0.6
+const IN_REACH := Vector2(1.95, 2.2)
+const EDGE_OF_REACH := Vector2(2.35, 2.6)
+const OUT_OF_REACH := Vector2(2.65, 3.2)
+const PAUSE := Vector2(0.7, 4.2)
+const OVER := 0.3
+const STEALS_IN := 2.05
+const THROWS_FROM := 2.65
+const IMPATIENT := 0.2
+const ENOUGH := Vector2(0.35, 1.3)
+const LEAVES := 1.25
 const RESTS := {"Tag": 1.0, "Zornhut": 1.0, "Ochs": 0.7, "Alber": 0.7, "Langort": 0.5, "Einhorn": 0.3, "Schrankhut": 0.2, "Eisenport": 0.2, "Hangetort": 0.2, "Wechsel": 0.15, "Nebenhut": 0.1, "Schluessel": 0.1}
 const FRESH := 0.65
 
@@ -69,6 +76,10 @@ var last_broken := {}
 var locked := [0.0, 0.0]
 var jam := 0.0
 var yields := 0
+var lull := 0.0
+var busy := -INF
+var bold := 0
+var enough := INF
 var trail := []
 var marked := []
 var retracing := 0
@@ -104,6 +115,7 @@ func reset() -> void:
 	yields = random.randi() % 2
 	last_clash = -1.0
 	log_lines = []
+	rest_for(1.3)
 	for i in 2:
 		var at := Transform3D(Basis(Vector3.UP, PI * i), Vector3((i - 0.5) * START, 0, 0))
 		if i == 0 and lefty:
@@ -114,6 +126,9 @@ func reset() -> void:
 			guard = guards[random.randi() % guards.size()]
 		men[i].take_guard(guard, at)
 		men[i].think_at = 0.5 + random.randf() * 0.6
+
+func _exit_tree() -> void:
+	settle_jobs()
 
 func settle_jobs() -> void:
 	for man in jobs:
@@ -135,7 +150,7 @@ func tick(delta: float) -> void:
 		var man := men[i]
 		man.was = man.now
 		man.was_at = man.time
-		man.ease_back(delta)
+		man.ease_back(delta, man.play(delta, phase == "fight" and not man.landed and not man.blow_on() and not bind.has("on"), random))
 		var goal := 1.0
 		if phase == "held" or stuck or phase == "fight" and man.landed:
 			goal = 0.0
@@ -159,6 +174,7 @@ func tick(delta: float) -> void:
 	keep_apart(delta)
 	show_men()
 	settle()
+	keep_rhythm()
 	guarantee(clean)
 	match phase:
 		"fight":
@@ -168,7 +184,7 @@ func tick(delta: float) -> void:
 				consider(i)
 			if clock >= ends_at:
 				phase = "held"
-				again_at = clock + HOLD
+				again_at = clock + random.randf_range(HOLD.x, HOLD.y)
 				finish()
 			elif ends_at == INF and at_a_lock(delta):
 				phase = "part"
@@ -187,7 +203,7 @@ func tick(delta: float) -> void:
 				parting = clock
 				settling = [true, true]
 				for i in 2:
-					men[i].think_at = clock + (0.0 if struck(i) else 0.15)
+					men[i].think_at = clock + (0.12 * random.randf() if struck(i) else 0.05)
 		"part":
 			var done := true
 			for i in 2:
@@ -208,11 +224,32 @@ func tick(delta: float) -> void:
 				hits = []
 				ends_at = INF
 				bind = {}
-				var first := random.randi() % 2
 				yields = random.randi() % 2
+				rest_for(1.6)
 				for i in 2:
 					men[i].landed = false
-					men[i].think_at = clock + 0.25 + random.randf() * 0.4 + (0.0 if i == first else 0.7)
+					men[i].think_at = clock + 0.1 + random.randf() * 0.3
+
+func rest_for(most: float) -> void:
+	busy = -INF
+	enough = INF
+	bold = random.randi() % 2
+	lull = clock + minf(most, PAUSE.x + (PAUSE.y - PAUSE.x) * random.randf() ** 1.6)
+
+func keep_rhythm() -> void:
+	if phase != "fight" or ends_at < INF:
+		return
+	for man in men:
+		if man.blow_on():
+			if enough == INF:
+				enough = clock + random.randf_range(ENOUGH.x, ENOUGH.y)
+			busy = clock
+			man.measure_till = 0.0
+	if busy > lull - PAUSE.y and busy > -INF and clock - busy > OVER:
+		rest_for(PAUSE.y)
+
+func resting() -> bool:
+	return clock < lull and busy == -INF or clock > enough
 
 func settle_in(i: int) -> void:
 	var man := men[i]
@@ -231,13 +268,15 @@ func settle_in(i: int) -> void:
 func stroll(i: int) -> Vector3:
 	var man := men[i]
 	var other := men[1 - i]
+	var toward := SparPlan.level(other.centre() - man.centre()).normalized()
+	if phase == "part" and settling[i] and clock >= man.think_at and gap() < OUT_OF_REACH.x:
+		return -toward * LEAVES * clampf(1.5 - man.beyond() / 0.1, 0.0, 1.0)
 	if phase != "fight" or ends_at < INF or man.landed or bind.has("on") or not man.resting():
 		return Vector3.ZERO
-	var toward := SparPlan.level(other.centre() - man.centre()).normalized()
 	if clock < man.gives_till:
 		return -toward * SparPlan.BACKWARD
 	if clock > man.measure_till:
-		var from := IN_REACH if random.randf() < BOLD else OUT_OF_REACH
+		var from := OUT_OF_REACH if resting() else IN_REACH if i == bold else EDGE_OF_REACH
 		man.measure = random.randf_range(from.x, from.y)
 		man.measure_till = clock + 0.5 + random.randf() * 1.1
 	var far := gap() - man.measure
@@ -488,8 +527,8 @@ func consider(i: int) -> void:
 	var mine := man.line.fork()
 	if again:
 		mine.drop_last()
-	var ask := {"line": mine, "time": man.line.after(man.time, THINK), "other": seen.line, "at": seen.line.after(seen.time, THINK), "threat": seen.threat, "again": again, "elapsed": seen.elapsed + THINK, "late": other.see, "care": man.care, "clock": clock + THINK, "gap": gap(), "away": SparPlan.level(man.centre() - other.centre()).normalized(), "drift": other.drift, "quiet": man.measure > OUT_OF_REACH.x - 0.05,
-		"rolls": [random.randf(), random.randf(), random.randf()], "shy": -0.55}
+	var ask := {"line": mine, "time": man.line.after(man.time, THINK), "other": seen.line, "at": seen.line.after(seen.time, THINK), "threat": seen.threat, "again": again, "elapsed": seen.elapsed + THINK, "late": other.see, "care": man.care, "clock": clock + THINK, "gap": gap(), "away": SparPlan.level(man.centre() - other.centre()).normalized(), "drift": other.drift, "quiet": resting() or clock > lull + 1.5, "hold": clock > enough or resting() and gap() > STEALS_IN or gap() > THROWS_FROM,
+		"rolls": [random.randf(), random.randf(), random.randf()], "shy": -0.55 - IMPATIENT * maxf(0.0, clock - lull)}
 	var job := {"task": -1, "ask": ask, "got": {}, "due": clock + THINK, "id": man.line.links[-1].id}
 	jobs[man] = job
 	if threads:
@@ -570,7 +609,7 @@ static func decide(job: Dictionary) -> void:
 		bring(got)
 		job.got = got
 		return
-	if got.kind == "wait" and ask.gap < 3.25 and ask.gap > 0.9:
+	if got.kind == "wait" and not ask.hold and ask.gap > 0.9:
 		var blow := SparPlan.attack(ask.line, ask.time, ask.other, ask.at, ask.late, ask.care, rolls[0], ask.clock, ask.shy + rolls[1] * 0.75, ask.threat, ask.drift)
 		if blow.has("plan"):
 			got = blow
@@ -589,7 +628,7 @@ static func bring(got: Dictionary) -> void:
 
 static func shift(ask: Dictionary) -> Dictionary:
 	var line: SparLine = ask.line
-	if ask.time < line.length - 0.02 or ask.rolls[1] < 0.8 - SparPlan.strange(line.guard) or not ask.quiet:
+	if ask.time < line.length - 0.02 or ask.rolls[1] < 0.94 - SparPlan.strange(line.guard) or not ask.quiet:
 		return {"kind": "wait"}
 	var other := SparPlan.row(ask.other, ask.at)
 	var plans := []
@@ -604,7 +643,7 @@ static func shift(ask: Dictionary) -> Dictionary:
 		var chest: int = SparLine.lib.parts.find("chest") * 2 + 2
 		var d: Vector3 = row.shapes[-1][chest] - other.shapes[-1][chest]
 		var off := maxf(0.0, absf(Vector2(d.x, d.z).length() - 2.8) - 0.3)
-		plans.append([-off * 1.4 - (0.3 if plan.act == "back" else 0.0) - SparPlan.strange(next.guard), plan, next])
+		plans.append([-off * 1.4 - (0.3 if plan.act == "back" else 0.0) - 2.5 * SparPlan.strange(next.guard), plan, next])
 	if plans.is_empty():
 		return {"kind": "wait"}
 	var values := PackedFloat32Array()

@@ -19,6 +19,7 @@ const BACKWARD := 1.5
 const FADE := 0.3
 const AT_ONCE := 0.35
 const RUN := 0.55
+const YIELDS := 0.3
 const ACTS := ["oberhau", "zornhau", "mittelhau", "unterhau", "zwerchhau", "krumphau", "schielhau", "thrust"]
 const TARGET := {"head": 1.0, "neck": 1.0, "chest": 0.95, "body": 0.95}
 
@@ -225,7 +226,7 @@ static func pick(values: PackedFloat32Array, care: float, roll: float) -> Array:
 			return [i, shares[i] / sum]
 	return [shares.size() - 1, shares[-1] / sum]
 
-static func answer(me: SparLine, t: float, threats: Array, care: float, roll: float, begun: float, back: Vector3, stay := 0.15) -> Dictionary:
+static func answer(me: SparLine, t: float, threats: Array, care: float, roll: float, begun: float, back: Vector3, stay := 0.35) -> Dictionary:
 	var plans := moves(me.guard)
 	plans.append({"act": "", "ids": [], "void": true})
 	var values := PackedFloat32Array()
@@ -249,7 +250,8 @@ static func answer(me: SparLine, t: float, threats: Array, care: float, roll: fl
 			var w := worth(m)
 			if m.a == INF and m.b == INF:
 				w -= idle + strange(line.guard) * 0.4 if plans[i].act == "" and not plans[i].ids.is_empty() else 0.0
-				w += stay if m.bind < INF and plans[i].act in ACTS else 0.0
+				w += 0.0 if m.bind == INF or gives else stay if plans[i].act in ACTS else stay * 0.6 if not plans[i].ids.is_empty() else 0.0
+				w -= YIELDS if gives else 0.0
 				w -= 0.12 if plans[i].act == "back" else 0.0
 				w -= maxf(0.0, m.near - 2.6) * 0.2
 			v += w * threats[j][2]

@@ -11,8 +11,8 @@ func run() -> void:
 	man.setup(Color.WHITE, Color.WHITE, Color.WHITE)
 	var stage: Dictionary = open("res://data/stage.dat")
 	man.arm({"clips": {}, "fps": stage.fps}, false)
-	var out := {"rate": RATE, "acts": stage.acts, "quick": stage.quick, "tight": stage.tight, "guards": stage.guards, "parts": [], "radii": PackedFloat32Array(), "moves": {}}
-	var first := open("res://data/moves/Pflug-Tag_other.dat")
+	var out := {"rate": RATE, "acts": stage.acts, "quick": stage.quick, "bones": stage.bones, "tight": stage.tight, "guards": stage.guards, "parts": [], "radii": PackedFloat32Array(), "moves": {}}
+	var first := SparStand.upright(open("res://data/moves/Pflug-Tag_other.dat"), stage.bones)
 	man.pose(first, first.frames, 0.0)
 	out.shell = SparShell.fit(man, man.skeleton)
 	var rough := SparShell.coarse(out.shell)
@@ -30,6 +30,7 @@ func run() -> void:
 		var track := open("res://data/moves/" + path)
 		if not (at_home.has(track.from.trim_suffix("_other")) and at_home.has(track.to.trim_suffix("_other"))):
 			continue
+		track = SparStand.upright(track, stage.bones)
 		var frames: Array[PackedVector3Array] = []
 		var n := int(round(track.length * RATE)) + 1
 		for k in n:
