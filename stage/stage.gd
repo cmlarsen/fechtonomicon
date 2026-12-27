@@ -13,10 +13,11 @@ const STEP_PAUSE := 0.35
 const CHANGE_PACE := 1.2
 const HURRY := 1.5
 const TURNAROUND := 7.0
-const DRILL := ["oberhau", "thrust", "back"]
+const DRILLS := {"drill": ["oberhau", "thrust", "back"], "five": ["zornhau", "krumphau", "zwerchhau", "schielhau", "scheitelhau"]}
 const AHEAD := 6
 const ACTS := {
 	"drill": {"name": "Drill", "en": ""},
+	"five": {"name": "Five cuts", "en": ""},
 	"thrust": {"name": "Thrust", "en": "Into the long point"},
 	"back": {"name": "Step back", "en": "The withdrawal, or Abzug"},
 	"oberhau": {"name": "Oberhau", "en": "High cut"},
@@ -26,7 +27,13 @@ const ACTS := {
 	"zwerchhau": {"name": "Zwerchhau", "en": "Thwart cut"},
 	"krumphau": {"name": "Krumphau", "en": "Crooked cut"},
 	"schielhau": {"name": "Schielhau", "en": "Squinting cut"},
+	"scheitelhau": {"name": "Scheitelhau", "en": "Parting cut"},
 }
+const ROWS := {
+	"meyer": ["drill", "thrust", "back", "oberhau", "zornhau", "mittelhau", "unterhau", "zwerchhau", "krumphau", "schielhau"],
+	"danzig": ["five", "thrust", "oberhau", "zornhau", "krumphau", "zwerchhau", "schielhau", "scheitelhau"],
+}
+const CUT_ENDS := {"OrtRDL": "LangortRDL"}
 const STRIDES := {"pass": "with a passing step", "gather": "with a gathering step"}
 const STEPS := [
 	{"id": "pass", "coin": "Passing", "name": "Passing step", "en": "The back foot goes past the front foot"},
@@ -78,6 +85,7 @@ var guard := 2
 var tab := 1
 var lefty := false
 var school := "meyer"
+var post := ""
 var move := {}
 var along := 0.0
 var heading := 1
@@ -138,6 +146,9 @@ func learn() -> void:
 	for i in data.guards.size() * 2:
 		if not spots.has(called(i)):
 			spots[called(i)] = i
+	for end: String in CUT_ENDS:
+		if spots.has(CUT_ENDS[end]):
+			spots[end] = spots[CUT_ENDS[end]]
 
 func load_file(path: String) -> Dictionary:
 	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
@@ -264,7 +275,7 @@ func build_controls() -> void:
 	timeline.scrubbed.connect(scrub)
 	timeline.grabbed.connect(func(on: bool) -> void: scrubbing = on)
 	acts.font = medium
-	acts.fill(ACTS, ["drill"])
+	fill_acts()
 	acts.called.connect(perform)
 	place_control(screen, acts, Rect2(0, -290, 0, 46), true)
 	place_control(screen, timeline, Rect2(0, -244, 0, 40), true)
@@ -428,7 +439,7 @@ func enter(to: String) -> void:
 	slow.visible = timeline.visible or mode == "spar"
 	sides.visible = guards
 	schools.visible = guards
-	acts.visible = guards and school == "meyer"
+	acts.visible = guards
 	shade.offset_top = -390 if guards else -330
 	if duel:
 		halt()
@@ -507,8 +518,15 @@ func take_school(to: String) -> void:
 		if data[to][i].name == here and data[to][int(guard_dial[to])].name != here:
 			guard_dial[to] = float(i)
 	you.clear_trail()
+	fill_acts()
 	dial.coins.clear()
 	enter("guards")
+
+func fill_acts() -> void:
+	acts.fill(ROWS[school], ROWS[school].map(func(act: String) -> String: return ACTS[act].name), DRILLS.keys())
+
+func known() -> Dictionary:
+	return data.danzig_acts if school == "danzig" else data.acts
 
 func dissolve() -> void:
 	cover.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
@@ -659,6 +677,7 @@ func next_stop(from: int, to: int) -> int:
 
 func settle(at: int) -> void:
 	guard = at
+	post = ""
 	waiting = -1
 	pending.clear()
 	stood = Transform3D.IDENTITY
@@ -680,10 +699,15 @@ func facing() -> Basis:
 
 func way(from: int, to: int) -> PackedStringArray:
 	var by := next_stop(from, to)
-	var out := PackedStringArray(["%s-%s" % [called(from), called(by)]])
+	var out := PackedStringArray(["%s-%s" % [standing(), called(by)]])
 	if by != to:
 		out.append("%s-%s" % [called(by), called(to)])
 	return out
+
+func standing() -> String:
+	if move.is_empty():
+		return post if post != "" else called(guard)
+	return move.at if move.chain.links.is_empty() else move.chain.links[-1].track.to
 
 func now() -> float:
 	return along * move.length
@@ -723,10 +747,14 @@ func divert(to: int) -> void:
 			append(id)
 	arrive()
 
-func perform(act: String) -> void:
-	if act == "drill":
-		for one: String in DRILL:
-			perform(one)
+func busy() -> bool:
+	return not move.is_empty() and move.chain.links.size() - move.chain.link_at(now()) > AHEAD
+
+func perform(act: String, sure := false) -> void:
+	if DRILLS.has(act):
+		if not busy():
+			for one: String in DRILLS[act]:
+				perform(one, true)
 		return
 	if not move.is_empty() and waiting >= 0:
 		pending.append(act)
@@ -734,9 +762,9 @@ func perform(act: String) -> void:
 	if move.is_empty() or along >= 1.0 or along <= 0.0 and not playing:
 		open_chain(guard if move.is_empty() else (move.target if along >= 1.0 else move.origin))
 		tempo = rate * CHANGE_PACE
-	elif move.chain.links.size() - move.chain.link_at(now()) > AHEAD:
+	elif busy() and not sure:
 		return
-	var ids: Array = data.acts[act][called(move.target)]
+	var ids: Array = known()[act][standing()]
 	for i in ids.size():
 		append(ids[i], act, i < ids.size() - 1)
 	arrive()
@@ -756,13 +784,17 @@ func arrive() -> void:
 
 func open_chain(from: int) -> void:
 	var stepped := Vector3.ZERO
+	var at := post if post != "" else called(from)
+	if not move.is_empty():
+		at = standing() if along >= 1.0 else move.at
 	if not move.is_empty() and along >= 1.0:
 		stepped = move.chain.links[-1].track.shift
 		stood = stood * move.chain.whole
 	waiting = -1
 	heading = 1
 	pan_from = focus
-	move = {"chain": Chain.new(), "origin": from, "target": from, "length": 0.0, "stepped": stepped}
+	move = {"chain": Chain.new(), "origin": from, "target": from, "at": at, "length": 0.0, "stepped": stepped}
+	post = ""
 	along = 0.0
 
 func append(id: String, act := "", lead := false, pause := 0.0) -> void:
@@ -820,6 +852,7 @@ func begin(from: int, to: int) -> void:
 
 func open_step(i: int) -> void:
 	step_dial = i
+	post = ""
 	move = {}
 	stood = Transform3D.IDENTITY
 	prints.clear()
@@ -865,8 +898,8 @@ func announce(link: Dictionary) -> void:
 		subtitle.text = ACTS[link.act].en + (", " + STRIDES[link.track.step] if STRIDES.has(link.track.step) and link.act != "back" else "")
 
 func show_acts() -> void:
-	var here := called(guard)
-	var ready: Array = data.acts.keys().filter(func(act: String) -> bool: return data.acts[act][here].size() == 1)
+	var here := standing()
+	var ready: Array = known().keys().filter(func(act: String) -> bool: return known()[act][here].size() == 1)
 	var on := ""
 	var later := pending.duplicate()
 	if not move.is_empty() and move.chain.acting() and along < 1.0:
@@ -904,6 +937,7 @@ func step_change(delta: float) -> void:
 				perform(act)
 
 func settle_here(at: int) -> void:
+	post = standing() if along >= 1.0 else move.at
 	guard = at
 	waiting = -1
 	move = {}

@@ -120,6 +120,15 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
       $P flow_rdl.py flow via A-B ...              # what still has a fault, or throws the trunk far back (SchrankhutRDL-OchsRDL: 29 degrees)
       $P flow_rdl.py store save
 
+  Their cuts and thrusts (`acts_rdl.py` is `acts.py`, `strike.py` and `acts_joins.py` with other lists; results in `work/acts_rdl` and `work/strikes_rdl`, in git as `solved/acts_rdl.jsonl` and `solved/strikes_rdl.jsonl`):
+
+      $P acts_rdl.py restore; $P acts_rdl.py strike restore        # or solve them, about 8 minutes with 14 processes:
+      $P acts_rdl.py cuts; $P acts_rdl.py strike all
+      PACES=.8,.9,1.0 $P acts_rdl.py strike OchsRDL-LangortRDL     # this thrust turns the forearm far and needs more time
+      $P acts_rdl.py joins                                         # 273 joins, 1 minute, then whole sequences
+
+  Expected: no fault in the 14 strokes, 273 of 273 joins, 73 of 80 sequences. Five of the seven others go away with the shorter overlap in `SHORTER`, which the bake uses; in two the right elbow swings 31 degrees in a frame where 30 are possible.
+
   Fingers: a folder with a link `flow` to `flow_rdl` as `OSCAR_WORK` for `guards/man.py -- man glb`. `stage/bake/bake.sh` takes them in by `gather_danzig.py`.
 - A run can be stopped and started again: finished moves are kept as long as solver text and guards are the same.
 - `fix` and `point` always look at all moves, also when you name some. `flow.py A-B` solves one, `flow.py via A-B` one from routes.
