@@ -6,7 +6,7 @@
     blender -b --online-mode --command extension sync; blender -b --online-mode --command extension install --enable mpfb
     # unpack makehuman_system_assets, suits02 and hair01 from static.makehumancommunity.org/assets/assetpacks.html into $W/data
     blender -b -P make.py -- man-a ../../stage/people/man-a.glb
-    zsh ../../stage/test/people.sh man-a,woman-a      # pictures in stage/build/people
+    zsh ../../stage/test/people.sh man-a      # pictures in stage/build/people; one person a run, runs may go side by side
 
 Only CC0: `make.py` stops at any piece whose own file does not say so. The pack's label is not enough (rehmanpolanski_hair_bun_brown is in a CC0 pack and says AGPL3).
 Used: Viking tunic, pants and boots by RehmanPolanski; everything else from the MakeHuman system assets.
