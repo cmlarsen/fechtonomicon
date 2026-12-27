@@ -62,14 +62,14 @@ You get the old guard beside the new one, from the app's camera, from the front 
 
 ### 2. A remark becomes a limit for all guards
 
-One table, checked by `heads.py`, which already prints most of it:
+One table, checked by `heads.py limits` on the pose as drawn and as eased for the moves (agreed by the user on 27 December 2026; built the same day):
 
-| Limit | Proposed | Miss it today |
+| Limit | Value | Miss it (10 of 42 guards, with the new Zornhut) |
 |---|---|---|
-| Head tilted sideways | at most 5 degrees | Zornhut, Nebenhut, Schrankhut on both sides; Einhorn, other-side Alber and Hangetort by 1 to 3 degrees |
-| Wrist to the middle of the head | at least 20 cm | other-side Zornhut (14 cm); right Zornhut and RDL Tag by half a centimetre |
-| Sword above the ground | never touches | to be measured |
-| Hands on the side the guard is named for | always | to be measured |
+| Head tilted sideways | at most 5 degrees | Nebenhut 10, Nebenhut_other 20, Schrankhut 10, Schrankhut_other 10, Einhorn 6, Alber_other 7, Hangetort_other 6 |
+| Wrist to the middle of the head | at least 20 cm | TagRDL 19.2 |
+| Lowest point of the sword | at least 1 cm above the ground | none |
+| Hands on the named side of the line from the hips to the opponent | always | Alber_other, AlberRDL, AlberRDL_other, by 0.4 to 2.5 cm: a guard held in the middle |
 
 A guard that misses a limit is **listed, never changed by itself**. You approved some of these poses, and a plate can ask for a leaning head. Such a guard gets an exception with the reason. This is the rules part, and it stays this small: rules say well that something is wrong, and badly what the pose should be.
 

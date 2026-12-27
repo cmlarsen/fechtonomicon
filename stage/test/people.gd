@@ -19,7 +19,7 @@ func _ready() -> void:
 				if stage.you.skeleton.has_node("Worn give"):
 					stage.you.skeleton.get_node("Worn give").fresh = true
 			else:
-				stage.settle(stage.place(ids.find(shot.guard)))
+				stage.settle(ids.find(shot.guard) + (ids.size() if shot.get("left", false) else 0))
 			stage.you.clear_trail()
 			at = stage.you.centre()
 			if shot.has("bone"):
