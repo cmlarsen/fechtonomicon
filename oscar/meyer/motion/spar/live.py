@@ -15,7 +15,7 @@ def man(B):
     for s,sg in(('R',-1),('L',1)):
         d=unit((np.array(SHO)-np.array(CLAV))*[sg,1,1]); x=unit(np.cross(d,[0,0,1.])); F=np.stack([x,d,np.cross(x,d)],1); r['Rcl'+s]=R('clavicle.'+s)@F.T; r['cl'+s]=p('clavicle.'+s); r['sh'+s]=p('upper_arm.'+s); r['el'+s]=p('forearm.'+s); r['wr'+s]=p('hand.'+s); r['Rh'+s]=R('hand.'+s); r['ha'+s]=r['wr'+s]+r['Rh'+s][:,1]*.085
         L=R('upper_arm.'+s); r['en'+s]=np.cross(L[:,0],L[:,1]); r['hi'+s]=p('thigh.'+s); r['kn'+s]=p('shin.'+s); r['an'+s]=p('foot.'+s); L=R('thigh.'+s); r['kp'+s]=-np.cross(L[:,0],L[:,1])
-        f=np.cross([0,0,1.],R('foot.'+s)[:,0]); f[2]=0; f=unit(f); r['ft'+s]=f; r['lf'].append(math.atan2(-R('foot.'+s)[2,1],R('foot.'+s)[2,2])); r['to'+s]=p('toes.'+s)+f*(.15-.118)+[0,0,-(.05-.0535)]
+        f=np.cross([0,0,1.],R('foot.'+s)[:,0]); f[2]=0; f=unit(f); r['ft'+s]=f; r['fx'+s]=R('foot.'+s)[:,0]; r['lf'].append(math.atan2(-R('foot.'+s)[2,1],R('foot.'+s)[2,2])); r['to'+s]=p('toes.'+s)+f*(.15-.118)+[0,0,-(.05-.0535)]
     return {k:([np.array(a).tolist() for a in v] if isinstance(v,list) else v.tolist()) for k,v in r.items()}
 if __name__=='__main__':
     long=float(next((a for a in sys.argv[1:] if a.replace('.','').isdigit()),4))

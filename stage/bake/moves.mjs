@@ -135,6 +135,7 @@ const wanted = [
     ...new Set([
       ...Object.values(acts.plan).flatMap((x) => Object.values(x).flat()),
       ...Object.values(STEPS).flat(),
+      ...Object.values(acts.quick).flatMap((x) => x.map((y) => y[1])),
     ]),
   ].filter((id) => !(id.split('-').length === 2 && linked(...id.split('-'))) && named(id) === id),
   extra = [];
@@ -182,6 +183,7 @@ fs.writeFileSync(
         Object.fromEntries(Object.entries(x).map(([g, i]) => [g, i.map(named)])),
       ])
     ),
+    quick: acts.quick,
     tight: Object.fromEntries(
       Object.entries(acts.tight).map(([k, v]) => [k.split('>').map(named).join('>'), v])
     ),

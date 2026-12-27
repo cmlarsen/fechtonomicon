@@ -39,7 +39,7 @@ Run from `oscar/meyer/motion/` with `../../.venv/bin/python -W ignore`. The syst
 | Tracks, fits, simulations | `~/Library/Caches/oscar-motion/work/NAME/` | section 4, from clip and spec |
 | The 766 solved moves (both sides, changes of side, and the legs between them), stations, joins | `~/Library/Caches/oscar-motion/work/flow/` | **`flow_store.py restore`, 4 seconds**, from `motion/solved/flow.jsonl`, which is in git; or section 5, hours of computing |
 | The 13 strokes of the exchange out of Alber | `~/Library/Caches/oscar-motion/work/duel/` | **`duel.py restore`, under a minute**, from `motion/solved/duel.jsonl`; then `stage/duel/README.md` |
-| The nine actions at the sword | `~/Library/Caches/oscar-motion/work/winds/` | nothing to restore: `stage/spar/bake/bake.sh` reads `motion/solved/winds.jsonl`. To solve again: `winds.py positions`, `moves`, `choice`, `save` |
+| The fifteen actions at the sword (nine, and six of them with the other foot in front) | `~/Library/Caches/oscar-motion/work/winds/` | nothing to restore: `stage/spar/bake/bake.sh` reads `motion/solved/winds.jsonl`. To solve again: `winds.py positions`, `moves`, `choice`, `save`. `nOrtR` and `nDuplR` are stored from an earlier try than the poses in `positions.json`; they are clean and complete in themselves |
 | What two free fencers need: the shape of every move, `stage/data/spar.dat` | `stage/data/` | **`stage/bake/bake.sh` makes it at the end**, 2 s; alone with `stage/spar/bake.gd`. Tests in `stage/spar/README.md` |
 | Films, models, pages | `~/Desktop/Oscar motions` | `export.sh`, `page.sh`, `guards/page.sh` |
 | Plates and scans | nowhere on this machine as of 25 December 2026, except `meyer/refs/1.jpg` | links in the two `research/CATALOGUE.md` |
@@ -99,6 +99,7 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
     $P flow_store.py save                        # when all is well: into git with it
     $P acts.py restore                           # the strokes and steps of one man; `acts.py cuts` and `acts.py steps` solve them anew
     $P strike.py restore                         # the same strokes, and the cuts and thrusts of flow.py, with the timing of a blow; anew: `acts_joins.py page; strike.py all`, 15 minutes
+    $P quick.py restore                          # 52 short strokes and feints for Spar; anew: `quick.py base; quick.py feints; quick.py time; quick.py save`, 66 tried, those with a fault are left out
     $P acts_joins.py; $P acts_joins.py whole     # their overlaps and the plan for the stage, 3 minutes with whole sequences; `whole` alone tests only those
 
 - Expected on 26 December 2026: 752 of 752 stored moves pass `verify.py`, 0 of 21,025 joins with a fault (56 minutes with ten processes), 150 of 150 chains. 34 of the 566 moves of `ids()` stay open, all at Nebenhut2. `flow_live.py` was last run with the older 255 moves: about 75 of 80.

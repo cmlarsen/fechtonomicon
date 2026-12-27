@@ -5,10 +5,12 @@ const STRIKE_PACE := 1.2
 const MOVE_PACE := 1.5
 const WINDOW := Vector2(0.3, 0.25)
 const MELT := 0.16
-const WINDS := {"WindR": "winden", "WindL": "winden", "OrtR": "ort", "OrtL": "ort", "DuplR": "duplieren", "UmschlagR": "umschlagen", "UmschlagL": "umschlagen", "MutR": "mutieren", "MutL": "mutieren"}
+const WINDS := {"WindR": "winden", "WindL": "winden", "OrtR": "ort", "OrtL": "ort", "DuplR": "duplieren", "UmschlagR": "umschlagen", "UmschlagL": "umschlagen", "MutR": "mutieren", "MutL": "mutieren",
+	"nOrtR": "ort", "nOrtL": "ort", "nDuplR": "duplieren", "nUmschlagR": "umschlagen", "nUmschlagL": "umschlagen", "nMutL": "mutieren"}
 
 static var lib: Dictionary
 static var from_guard := {}
+static var short := {}
 
 var place := Transform3D.IDENTITY
 var before := Transform3D.IDENTITY
@@ -18,6 +20,9 @@ static func load_library() -> void:
 	if not lib.is_empty():
 		return
 	lib = FileAccess.open_compressed("res://data/spar.dat", FileAccess.READ, FileAccess.COMPRESSION_ZSTD).get_var()
+	for g: String in lib.get("quick", {}):
+		for pair: Array in lib.quick[g]:
+			short[pair[1]] = true
 	for id: String in lib.moves:
 		var m: Dictionary = lib.moves[id]
 		if id == "%s-%s" % [m.from, m.to] or id == "%s-%s-back" % [m.from, m.to]:

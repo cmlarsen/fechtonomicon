@@ -29,10 +29,12 @@ func strip(job: Dictionary) -> void:
 	var want: String = job.want
 	while ring.clock < 60.0:
 		stage._process(1.0 / 60.0)
-		stage.fit = stage.room_needed()
+		stage.fit = stage.room_needed() * 0.62
 		if ring.log_lines.size() > 0 and ring.log_lines[-1].contains(want) and ring.clock > 1.8:
 			from = ring.clock - job.get("before", 0.9)
 			break
+	if from == 0.0:
+		print("STRIP %s never came to '%s'" % [job.name, want])
 	ring.random.seed = int(job.seed)
 	stage.spar.restart()
 	stage.spar.drag = 0.0
@@ -41,7 +43,7 @@ func strip(job: Dictionary) -> void:
 	while shot < 12:
 		stage.spar.drag = 0.0
 		stage._process(1.0 / 60.0)
-		stage.fit = stage.room_needed()
+		stage.fit = stage.room_needed() * 0.62
 		stage.spar.spark.visible = false
 		if ring.clock < from:
 			continue

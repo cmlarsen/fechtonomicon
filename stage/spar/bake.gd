@@ -11,7 +11,7 @@ func run() -> void:
 	man.setup(Color.WHITE, Color.WHITE, Color.WHITE)
 	var stage: Dictionary = open("res://data/stage.dat")
 	man.arm({"clips": {}, "fps": stage.fps}, false)
-	var out := {"rate": RATE, "acts": stage.acts, "tight": stage.tight, "guards": stage.guards, "parts": [], "radii": PackedFloat32Array(), "moves": {}}
+	var out := {"rate": RATE, "acts": stage.acts, "quick": stage.quick, "tight": stage.tight, "guards": stage.guards, "parts": [], "radii": PackedFloat32Array(), "moves": {}}
 	var first := open("res://data/moves/Pflug-Tag_other.dat")
 	man.pose(first, first.frames, 0.0)
 	out.shell = SparShell.fit(man, man.skeleton)

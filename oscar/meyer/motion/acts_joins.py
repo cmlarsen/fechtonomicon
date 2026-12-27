@@ -43,8 +43,14 @@ def plan(m):
             u=on(g,s); point=on('Langort',not s); w=WIND.get(g); out.setdefault('thrust',{})[u]=[same(u,on(w,s)),struck(f"{on(w,s)}-{point}")] if w else [struck(f'{u}-{point}')]
             to=on('Pflug' if g=='Langort' else g,not s); out.setdefault('back',{})[u]=[next(k for k in(f'{u}-{to}-back',f'{u}-{to}') if k in m and m[k]['shift'][0]<0)]
     bad=[(c,g) for c,x in out.items() for g,i in x.items() if None in i or any(k not in m for k in i)]; assert not bad,bad; return out
+def quick(m):
+    """{guard: [[action, id], ...]}: the short strokes of quick.py, without a passing step"""
+    out={}
+    for k,x in m.items():
+        if 'fps' in x and x['step']=='gather': out.setdefault(x['from'],[]).append([dict(thrust='thrust',rise='unterhau').get(x['kind']) or ('zornhau' if k.startswith('Zornhut') else 'oberhau'),k])
+    return out
 def pairs(m,p):
-    real={x[-1] for c in p.values() for x in c.values()}; plain={k for a in GUARDS for b in GUARDS for s in(False,True) if a!=b for k in [next((k for k in(f'{on(a,s)}-{on(b,s)}',f'{on(a,s)}-{on(b,s)}-back') if k in m),None)] if k}
+    real={x[-1] for c in p.values() for x in c.values()}|{k for x in quick(m).values() for _,k in x}; plain={k for a in GUARDS for b in GUARDS for s in(False,True) if a!=b for k in [next((k for k in(f'{on(a,s)}-{on(b,s)}',f'{on(a,s)}-{on(b,s)}-back') if k in m),None)] if k}
     return [[a,b] for a in sorted(real|plain) for b in sorted(real|plain) if m[a]['to']==m[b]['from'] and (a in real or b in real)]
 WHOLE=[('oberhau','thrust','back'),('zornhau','thrust','back'),('schielhau','thrust','back'),('zwerchhau','thrust','back'),('krumphau','thrust','back'),('mittelhau','back','oberhau'),('unterhau','thrust','back'),('oberhau','unterhau','zwerchhau'),('zornhau','zornhau','back'),('thrust','back','thrust'),('zwerchhau','zwerchhau','back'),('schielhau','oberhau','mittelhau')]
 def chain(m,p,g,acts):
@@ -53,7 +59,7 @@ def chain(m,p,g,acts):
     return ids
 if __name__=='__main__':
     m={**moves(),**strokes()}; S=stations(); p=plan(m); page=dict(fps=FPS,guards={k:dict(data=pack([q,q])) for k,q in S.items()},moves=m)
-    json.dump({**page,'tight':{}},open(ACTS/'page.json','w')); json.dump(p,open(ACTS/'plan.json','w'),indent=0)
+    json.dump({**page,'tight':{}},open(ACTS/'page.json','w')); json.dump(p,open(ACTS/'plan.json','w'),indent=0); json.dump(quick(m),open(ACTS/'quick.json','w'),indent=0)
     if sys.argv[1:] not in(['whole'],['page']):
         L=pairs(m,p); only=[a for a in m if a in sys.argv[1:] or 'fps' in m[a] and 'strikes' in sys.argv]; L=[x for x in L if not only or set(x)&set(only)]; print(len(L),'joins of',len({x for y in L for x in y}),'moves',flush=True); parts=[L[i:i+10] for i in range(0,len(L),10)]; tight={}; no=[]
         with ProcessPoolExecutor(int(os.environ.get('POOL',12)),mp_context=mp.get_context('spawn')) as P:

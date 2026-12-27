@@ -184,10 +184,15 @@ func on_call(who: int, words: Dictionary) -> void:
 		told[who].text = "%s in the bind: %s\n%s likely" % [NAMES[who], WORK[words.act][0], odds]
 		said.emit(WORK[words.act][0], "%s %s" % [NAMES[who], WORK[words.act][1]])
 		return
+	if words.act == "void":
+		told[who].text = "%s steps out of reach\n%s likely" % [NAMES[who], odds]
+		return
 	var what: String = acts[words.act].name if words.act != "" else ""
+	if words.ids and words.ids[-1].get_slice("_", 0) in SparPlan.FEINTS:
+		what = "Feint, then " + what
 	var line := ""
 	if words.kind == "attack":
-		line = "%s attacks: %s\n%s" % [NAMES[who], what, "to bind on the sword" if words.openings == 0 else "the only opening" if words.openings == 1 else "%d openings, this one %s" % [words.openings, odds]]
+		line = "%s attacks: %s\n%s" % [NAMES[who], what, "the only opening" if words.openings == 1 else "%d openings, this one %s" % [words.openings, odds]]
 	elif words.kind == "answer":
 		line = "%s answers: %s\n%s likely" % [NAMES[who], "steps back" if words.act == "back" else what if what else "into " + guard_name(words.to), odds]
 	elif words.act == "back":
@@ -203,4 +208,6 @@ func on_score(result: Dictionary) -> void:
 	show_score()
 	var h: Dictionary = result.hits[0]
 	var how := "%s to the %s%s" % [acts[h.act].name if acts.has(h.act) else WORK[h.act][0] if WORK.has(h.act) else "Hit", TARGETS.get(h.part, h.part), ", after a bind" if h.bind else ""]
+	if h.act == "point":
+		how = "%s ran onto the point" % NAMES[1 - h.by]
 	said.emit("Both hit" if result.won == 2 else "%s hits" % NAMES[result.won], how)
