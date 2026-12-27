@@ -57,6 +57,7 @@ def ell(p,c,R,ax): return np.linalg.norm((R.T@(p-c))/ax)
 def headrot(g,r):
     f=unit(np.array([g['opp'],-.22,-.10])); loc=r['Rch'].T@f
     yaw=np.arctan2(loc[0],-loc[1]); yaw=np.clip(yaw,-rad(78),rad(78)); pit=np.clip(np.arcsin(np.clip(loc[2],-1,1)),-.6,.6)
+    if g.get('upright'): y_=-unit(np.array([g['opp'],-.22,-.10])); x_=unit(np.cross(y_,Z)); return np.c_[x_,y_,np.cross(x_,y_)],yaw,pit
     Rh=r['Rch']@rz(yaw)@rv(np.array([pit*-1,0,0])); return Rh@rv(np.array(g['headturn'],float)) if g.get('headturn') else Rh,yaw,pit
 def seg(a,b,n): return [a+(b-a)*t for t in np.linspace(0,1,n)]
 def segd(a,b,c,d):

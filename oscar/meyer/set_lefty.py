@@ -6,7 +6,7 @@ def source(n):
         d=f'{L.H}/sets/other/'; read=lambda f:json.load(open(d+f)); return L.G[n],read('params.json')[n],read('poses.json')[n],'other',n
     return L.source(n)
 def mirrored(n):
-    g=source(n)[0]; o={k:copy.deepcopy(g[k]) for k in('k','s','img','text','hy','tipy','ground','behind','front','over','textonly') if k in g}
+    g=source(n)[0]; o={k:copy.deepcopy(g[k]) for k in('k','s','img','text','hy','tipy','ground','behind','front','over','textonly','upright') if k in g}
     if not isinstance(o['img'],str): o['img']=f"refs/{o['img']}.jpg"
     import gripuse as gu
     hands=g.get('hands') or ('thumb' if n in gu.THUMB else 'handshake','pommel')
