@@ -196,7 +196,15 @@ const share = (name, clips, parts) => {
 const planned = (plan) => Object.values(plan).flatMap((x) => Object.values(x).flat());
 const between = (a, b) => danzigOrder.includes(a.replace('_other', '')) && a !== b;
 const named = known(d, linked);
-const extra = strokes(d, [...planned(acts.plan), ...Object.values(STEPS).flat()], linked);
+const extra = strokes(
+  d,
+  [
+    ...planned(acts.plan),
+    ...Object.values(STEPS).flat(),
+    ...Object.values(acts.quick).flatMap((x) => x.map((y) => y[1])),
+  ],
+  linked
+);
 const after = strokes(danzig, planned(danzig.plan), between);
 share('acts', extra, 6);
 share('danzig', after, 3);
@@ -209,6 +217,7 @@ fs.writeFileSync(
         Object.fromEntries(Object.entries(x).map(([g, i]) => [g, i.map(named)])),
       ])
     ),
+    quick: acts.quick,
     danzig_acts: danzig.plan,
     tight: {
       ...danzig.tight,

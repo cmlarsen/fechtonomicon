@@ -3,7 +3,7 @@ extends Node3D
 
 signal said(head: String, below: String)
 
-const SKILL := [{"name": "Novice", "see": 0.45, "care": 0.6}, {"name": "Skilled", "see": 0.3, "care": 0.24}, {"name": "Master", "see": 0.15, "care": 0.04}]
+const SKILL := [{"name": "Novice", "see": 0.36, "care": 0.6}, {"name": "Skilled", "see": 0.2, "care": 0.24}, {"name": "Master", "see": 0.12, "care": 0.04}]
 const TARGETS := {"right arm": "arm", "left arm": "arm", "right forearm": "forearm", "left forearm": "forearm", "right hand": "hand", "left hand": "hand", "right leg": "leg", "left leg": "leg"}
 const WORK := {"winden": ["Winden", "winds up to the face"], "ort": ["Ort", "stays on the sword and thrusts"], "duplieren": ["Duplieren", "strikes behind the blade"], "umschlagen": ["Umschlagen", "leaves the bind, strikes the other side"], "mutieren": ["Mutieren", "goes over the blade, thrusts low"]}
 const SLOW := 0.35
@@ -197,10 +197,15 @@ func on_call(who: int, words: Dictionary) -> void:
 		told[who].text = "%s in the bind: %s\n%s likely" % [names[who], WORK[words.act][0], odds]
 		said.emit(WORK[words.act][0], "%s %s" % [names[who], WORK[words.act][1]])
 		return
+	if words.act == "void":
+		told[who].text = "%s steps out of reach\n%s likely" % [names[who], odds]
+		return
 	var what: String = acts[words.act].name if words.act != "" else ""
+	if words.ids and words.ids[-1].get_slice("_", 0) in SparPlan.FEINTS:
+		what = "Feint, then " + what
 	var line := ""
 	if words.kind == "attack":
-		line = "%s attacks: %s\n%s" % [names[who], what, "to bind on the sword" if words.openings == 0 else "the only opening" if words.openings == 1 else "%d openings, this one %s" % [words.openings, odds]]
+		line = "%s attacks: %s\n%s" % [names[who], what, "the only opening" if words.openings == 1 else "%d openings, this one %s" % [words.openings, odds]]
 	elif words.kind == "answer":
 		line = "%s answers: %s\n%s likely" % [names[who], "steps back" if words.act == "back" else what if what else "into " + guard_name(words.to), odds]
 	elif words.act == "back":
@@ -216,4 +221,6 @@ func on_score(result: Dictionary) -> void:
 	show_score()
 	var h: Dictionary = result.hits[0]
 	var how := "%s to the %s%s" % [acts[h.act].name if acts.has(h.act) else WORK[h.act][0] if WORK.has(h.act) else "Hit", TARGETS.get(h.part, h.part), ", after a bind" if h.bind else ""]
+	if h.act == "point":
+		how = "%s ran onto the point" % names[1 - h.by]
 	said.emit("Both hit" if result.won == 2 else "%s hits" % names[result.won], how)

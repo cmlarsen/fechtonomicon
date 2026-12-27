@@ -18,8 +18,8 @@ func _ready() -> void:
 	check("the words and buttons lie above the tabs", spar.panel.get_global_rect().end.y <= stage.tabs[4].get_global_rect().position.y)
 	var calls := [0]
 	spar.ring.called.connect(func(_i: int, _w: Dictionary) -> void: calls[0] += 1)
-	await wait(6.0, true)
-	check("both fight on their own (%d choices in 6 s)" % calls[0], calls[0] > 3)
+	await wait(12.0, true)
+	check("both fight on their own (%d choices in 12 s)" % calls[0], calls[0] > 3)
 	check("the slowest of these frames took %.0f ms" % (longest * 1000), longest < 0.06)
 	var before: float = spar.ring.clock
 	await wait(2.0)

@@ -10,7 +10,8 @@ const ARCS := [0.0, 0.07, 0.14]
 const YIELD := 0.7
 const LOOSE := 0.06
 const ANKLE := deg_to_rad(43.0)
-const ANKLE_SIDE := deg_to_rad(35.0)
+const ANKLE_SIDE := deg_to_rad(31.0)
+const ANKLE_REST := deg_to_rad(35.0)
 const SHIN_IN := Vector2(deg_to_rad(-32.0), deg_to_rad(42.0))
 const HIP_WIDE := Vector2(sin(deg_to_rad(-29.0)), sin(deg_to_rad(57.0)))
 const HIP_BACK := deg_to_rad(-28.0)
@@ -24,9 +25,21 @@ const STRAIGHT := 0.96
 const CATCH := 0.16
 const HURRY := 2.4
 const HIP_IN := Vector2(deg_to_rad(-42.0), deg_to_rad(54.0))
-const SHUFFLE := 0.28
+const SHUFFLE := 0.18
 const MOST := deg_to_rad(34.0)
 const EASE := 3.2
+const HURRIES := 5.0
+const AHEAD := 0.1
+const BESIDE := 0.15
+const BEHIND := 0.05
+const FOOT_WIDE := 0.145
+const AROUND := 1.5
+const HANGS := 0.01
+const ANKLE_HANG := deg_to_rad(27.0)
+const GATHERS := 0.6
+const GATHER := 0.15
+const BEAT := Vector2(0.25, 0.7)
+const PLAY := Vector2(0.07, 0.08)
 static var tracks := {}
 
 var line := SparLine.new()
@@ -43,10 +56,12 @@ var anchor := Vector3.ZERO
 var shuffle := {}
 var landing := {}
 var strain := [false, false]
+var tipped := [false, false]
 var stuck := 0.0
 var undo := 0.0
 var felt := -1.0
 var barred: Array[String] = []
+var refused: Array[String] = []
 var grips: Array[Transform3D] = []
 var bound := -1.0
 var slow_hand := 0.0
@@ -54,9 +69,20 @@ var past := {}
 var own_feet := []
 var rough_bones := PackedInt32Array()
 var stagger := Vector3.ZERO
+var drift := Vector3.ZERO
+var measure := 2.7
+var measure_till := 0.0
+var gives_till := 0.0
+var last_foot := -1
+var gathered := -INF
+var alive := 0.0
+var beat := 0.0
+var heads := Vector2.ZERO
+var swung := Vector2.ZERO
+var wander := Vector2.ZERO
 
 static func fetch(id: String) -> Dictionary:
-	return FileAccess.open_compressed("res://data/moves/%s.dat" % id, FileAccess.READ, FileAccess.COMPRESSION_ZSTD).get_var()
+	return SparStand.upright(FileAccess.open_compressed("res://data/moves/%s.dat" % id, FileAccess.READ, FileAccess.COMPRESSION_ZSTD).get_var(), SparLine.lib.bones)
 
 static func track(id: String) -> Dictionary:
 	if not tracks.has(id):
@@ -82,11 +108,14 @@ func shape() -> Dictionary:
 	return out
 
 func keep() -> Dictionary:
-	return {"time": time, "haste": haste, "give": give, "feet": feet.duplicate(), "shuffle": shuffle.duplicate(), "landing": landing.duplicate(true), "place": line.place, "stagger": stagger, "strain": strain.duplicate(), "now": now, "landed": landed, "line": line}
+	return {"time": time, "haste": haste, "give": give, "feet": feet.duplicate(), "shuffle": shuffle.duplicate(), "landing": landing.duplicate(true), "place": line.place, "stagger": stagger, "strain": strain.duplicate(), "now": now, "landed": landed, "line": line, "grips": grips.duplicate(), "past": past, "carry": carry}
 
 func go_back(to: Dictionary) -> void:
 	time = to.time
 	haste = to.haste
+	grips = to.grips.duplicate()
+	past = to.past
+	carry = to.carry
 	give = to.give
 	feet = to.feet.duplicate()
 	shuffle = to.shuffle.duplicate()
@@ -95,6 +124,18 @@ func go_back(to: Dictionary) -> void:
 	stagger = to.stagger
 	strain = to.strain.duplicate()
 	landed = landed or to.landed
+
+func far_from(to: Dictionary) -> float:
+	var moved: Vector3 = to.place.origin - line.place.origin
+	return maxf(maxf(moved.length(), give.distance_to(to.give) * 0.6), maxf((to.feet[0] - feet[0] + moved).length(), (to.feet[1] - feet[1] + moved).length())) if to.line == line else 0.0
+
+func toward(to: Dictionary, share: float) -> Dictionary:
+	var out := to.duplicate()
+	out.time = lerpf(time, to.time, share)
+	out.give = give.lerp(to.give, share)
+	out.feet = [(feet[0] as Vector3).lerp(to.feet[0], share), (feet[1] as Vector3).lerp(to.feet[1], share)]
+	out.place = Transform3D(to.place.basis, line.place.origin.lerp(to.place.origin, share))
+	return out
 
 func retrace(to: Dictionary) -> void:
 	line = to.line
@@ -124,9 +165,26 @@ func take_guard(guard: String, at: Transform3D) -> void:
 	shuffle = {}
 	landing = {}
 	stagger = Vector3.ZERO
+	drift = Vector3.ZERO
+	measure_till = 0.0
+	gives_till = 0.0
+	last_foot = -1
 	stuck = 0.0
 	undo = 0.0
 	felt = -1.0
+	bound = -1.0
+	barred.clear()
+	refused.clear()
+	grips.clear()
+	slow_hand = 0.0
+	gathered = -INF
+	alive = 0.0
+	beat = 0.0
+	heads = Vector2.ZERO
+	swung = Vector2.ZERO
+	wander = Vector2.ZERO
+	strain = [false, false]
+	tipped = [false, false]
 	past = {}
 	put_at(0.0)
 	bend()
@@ -164,7 +222,21 @@ func grasp(id: String, toward: Vector3) -> Dictionary:
 	var there := at * first
 	for k in here.size():
 		off.append(here[k] - there[k])
-	return {"id": id, "at": at, "off": off, "hilt": off[0].length(), "bent": (here[1] - here[0]).angle_to(there[1] - there[0])}
+	var hips := func(of: PackedVector3Array) -> Vector3: return SparPlan.level(of[thigh("L")] - of[thigh("R")])
+	return {"id": id, "at": at, "off": off, "hilt": off[0].length(), "spin": hips.call(here).angle_to(hips.call(there)), "stride": stride(there), "bent": (here[1] - here[0]).angle_to(there[1] - there[0])}
+
+func stride(there: PackedVector3Array) -> float:
+	var out := 0.0
+	for side in ["R", "L"]:
+		var at := thigh(side, "foot.")
+		out = maxf(out, SparPlan.level(now.spots["foot." + side].origin - there[at]).length())
+	return out
+
+static func thigh(side: String, bone := "thigh.") -> int:
+	for i in SparLine.lib.rough.size():
+		if SparLine.lib.rough[i].bone == bone + side:
+			return 2 + 2 * i
+	return 2
 
 func can_take(plan: SparLine) -> bool:
 	for arc: float in ARCS:
@@ -283,14 +355,14 @@ func walk() -> void:
 	var i := line.link_at(was_at)
 	var j := line.link_at(time)
 	var moved := line.slid(j, time) - line.slid(i, was_at)
-	if i != j:
-		moved += line.slid(i, INF)
+	for k in range(mini(i, j), maxi(i, j)):
+		moved += line.slid(k, INF) * signf(j - i)
 	for f in 2:
 		var left := planted(f, time)
 		if left == 0.0:
 			feet[f] -= moved
 		else:
-			feet[f] = feet[f].move_toward(feet[f] * maxf(0.0, 1.0 - (time - was_at) / (left + time - was_at)), HURRY / 60.0)
+			feet[f] = feet[f].move_toward(feet[f] * clampf(1.0 - (time - was_at) / maxf(left + time - was_at, 0.001), 0.0, 1.0), HURRY / 60.0)
 
 func bears() -> float:
 	var most := 0.0
@@ -418,14 +490,28 @@ func tidy(delta: float) -> void:
 			for f in 2:
 				feet[f] = landing.from[f].lerp(landing.goal[f], smoothstep(0.0, 1.0, landing.u))
 			return
+	if not shuffle.has("gather"):
+		var ahead := gathers()
+		if not ahead.is_empty():
+			shuffle = ahead
+			last_foot = ahead.foot
 	if shuffle.is_empty():
 		if haste > 0.0 and stepping():
 			return
 		var f := 0 if feet[0].length() > feet[1].length() else 1
 		if stepping():
 			f = 0 if planted(0, time) == 0.0 else 1
-		if feet[f].length() > (LOOSE if time >= line.length - 0.1 or haste == 0.0 else 0.14):
-			shuffle = {"foot": f, "u": 0.0, "long": (CATCH if landed and haste == 0.0 else SHUFFLE) + feet[f].length() * 0.3}
+		elif drift.length() > 0.15:
+			f = 1 - last_foot if last_foot >= 0 else 0 if drift.dot(now.spots["foot.R"].origin - now.spots["foot.L"].origin) > 0.0 else 1
+			if feet[1 - f].length() > feet[f].length() + BEHIND:
+				f = 1 - f
+		else:
+			last_foot = -1
+		if tipped[1 - f] and not tipped[f] and feet[f].length() < 0.12 and feet[1 - f].length() > 0.03 and planted(1 - f, time) == 0.0:
+			f = 1 - f
+		if feet[f].length() > (0.03 if tipped[f] else LOOSE if time >= line.length - 0.1 or haste == 0.0 else 0.14):
+			shuffle = {"foot": f, "u": 0.0, "long": (CATCH if landed and haste == 0.0 else SHUFFLE) + feet[f].length() * 0.3, "to": drift * AHEAD}
+			last_foot = f
 		return
 	var foot: int = shuffle.foot
 	if planted(foot, time) > 0.0:
@@ -433,10 +519,59 @@ func tidy(delta: float) -> void:
 		return
 	var u: float = shuffle.u
 	var next := minf(1.0, u + delta / shuffle.long)
-	feet[foot] = feet[foot].move_toward(feet[foot] * (1.0 - smoothstep(0.0, 1.0, next)) / maxf(1e-4, 1.0 - smoothstep(0.0, 1.0, u)), HURRY * delta)
+	var to: Vector3 = shuffle.to
+	var goes: Vector3 = feet[foot].move_toward(to + (feet[foot] - to) * (1.0 - smoothstep(0.0, 1.0, next)) / maxf(1e-4, 1.0 - smoothstep(0.0, 1.0, u)), HURRY * delta)
+	if not collides(foot, goes - feet[foot]):
+		feet[foot] = goes
 	shuffle.u = next
 	if next >= 1.0:
 		shuffle = {}
+
+func gathers() -> Dictionary:
+	var i := line.link_at(time)
+	var link := line.links[i]
+	if i == 0 or not SparLine.short.has(link.id) or gathered == link.begun or time > link.swing.x or link.slide.length() < 0.08:
+		return {}
+	gathered = link.begun
+	var middle: float = (link.swing.x + link.swing.y) / 2.0
+	var foot := 1 if planted(0, middle) > 0.0 else 0
+	return {"foot": foot, "u": 0.0, "long": GATHER, "gather": true, "to": line.place.basis * link.before.basis * link.slide * GATHERS}
+
+func collides(foot: int, by: Vector3) -> bool:
+	var side := "RL"[foot]
+	var other := "RL"[1 - foot]
+	var here := toe_line(side)
+	var there := toe_line(other)
+	var next := Geometry3D.get_closest_points_between_segments(here[0] + by, here[1] + by, there[0], there[1])
+	var before := Geometry3D.get_closest_points_between_segments(here[0], here[1], there[0], there[1])
+	var far := next[0].distance_to(next[1])
+	return far < BESIDE and far < before[0].distance_to(before[1])
+
+func step_around(delta: float) -> void:
+	if feet[0].length() + feet[1].length() < 0.02 or not landing.is_empty():
+		return
+	var off := between_feet()
+	if off.length() < FOOT_WIDE:
+		feet_apart(minf(FOOT_WIDE - off.length(), AROUND * delta), moving_foot())
+
+func between_feet() -> Vector3:
+	var right := toe_line("R")
+	var left := toe_line("L")
+	var c := Geometry3D.get_closest_points_between_segments(right[0], right[1], left[0], left[1])
+	return SparPlan.level(c[0] - c[1])
+
+func moving_foot() -> int:
+	return 0 if planted(0, time) > 0.0 else 1 if planted(1, time) > 0.0 else int(shuffle.get("foot", 0 if feet[0].length() > feet[1].length() else 1))
+
+func feet_apart(far: float, foot: int) -> void:
+	var off := between_feet()
+	if off.length() > 0.001:
+		feet[foot] += off.normalized() * far * (1.0 if foot == 0 else -1.0)
+
+func toe_line(side: String) -> Array[Vector3]:
+	var foot := SparPlan.level(now.spots["foot." + side].origin)
+	var ball := SparPlan.level(now.spots["toes." + side].origin)
+	return [foot, ball + (ball - foot) * 0.25]
 
 func reel(delta: float) -> void:
 	if stagger.length() < 0.001:
@@ -444,6 +579,15 @@ func reel(delta: float) -> void:
 	var part := stagger * minf(1.0, delta * 9.0)
 	stagger -= part
 	shove(part)
+
+func drive(goal: Vector3, delta: float) -> void:
+	var held := 0.5 if tipped[0] or tipped[1] else 1.0
+	drift = drift.move_toward(goal * held, HURRIES * delta)
+	if drift.length() > 0.001:
+		shove(drift * delta)
+
+func resting() -> bool:
+	return time >= line.length - 0.02 or line.links[line.link_at(time)].act == "" and not stepping()
 
 func shove(way: Vector3) -> void:
 	line.place.origin += way
@@ -459,6 +603,7 @@ func stand_firm() -> void:
 	for f in 2:
 		var lift := 0.05 * sin(PI * shuffle.u) if shuffle.get("foot", -1) == f else 0.0
 		strain[f] = false
+		tipped[f] = false
 		if feet[f].length() > 0.002 or lift > 0.0 or not own_feet.is_empty():
 			var foot := skeleton.get_bone_global_pose(limbs[2 + f][2])
 			if not own_feet.is_empty():
@@ -468,7 +613,7 @@ func stand_firm() -> void:
 			if low > 0.0:
 				foot.origin += into * Vector3.UP * low
 			stretch(limbs[2 + f], foot, clampf(feet[f].length() / 0.08, 0.0, 1.0))
-			mend(f)
+			mend(f, lift)
 			level_toes(f)
 
 func level_toes(f: int) -> void:
@@ -489,7 +634,7 @@ func bend() -> void:
 	stand_firm()
 	var hilt := skeleton.get_bone_global_pose(feder)
 	var shoulders := (skeleton.get_bone_global_pose(limbs[0][0]).origin + skeleton.get_bone_global_pose(limbs[1][0]).origin) / 2.0
-	var grip := (hilt * Vector3(0, 0, GRIP)).lerp(shoulders, YIELD)
+	var grip := (hilt * Vector3(0, 0, GRIP)).lerp(shoulders, YIELD * (1.0 - 0.5 * alive))
 	anchor = skeleton.global_transform * grip
 	var angle := give.length()
 	if angle < 0.0005:
@@ -504,11 +649,13 @@ func bend() -> void:
 	for k in 2:
 		stretch(limbs[k], ends_now[k])
 
-func mend(f: int) -> void:
+func mend(f: int, lift := 0.0) -> void:
 	var limb: Array = limbs[2 + f]
 	var toes := skeleton.find_bone("toes." + "RL"[f])
 	var outward := -1.0 if f == 0 else 1.0
 	var up := (skeleton.global_transform.basis.inverse() * Vector3.UP).normalized()
+	var off: float = feet[f].length() + (0.05 * sin(PI * shuffle.u) if shuffle.get("foot", -1) == f else 0.0)
+	var most := lerpf(ANKLE_REST, ANKLE_SIDE, smoothstep(0.0, 0.03, off))
 	for k in 2:
 		var hip := skeleton.get_bone_global_pose(hips)
 		var top := skeleton.get_bone_global_pose(limb[0])
@@ -543,10 +690,18 @@ func mend(f: int) -> void:
 				foot.basis = spin * foot.basis
 				ball = Transform3D(spin * ball.basis, foot.origin + spin * (ball.origin - foot.origin))
 		var side := asin(clampf(-shin.dot(foot.basis.x.normalized()), -1.0, 1.0))
-		if absf(side) > ANKLE_SIDE:
-			var spin := Basis(up, -(side - signf(side) * ANKLE_SIDE) * 1.2)
+		if absf(side) > most:
+			var spin := Basis(up, -(side - signf(side) * most) * 1.3)
 			foot.basis = spin * foot.basis
 			ball = Transform3D(spin * ball.basis, foot.origin + spin * (ball.origin - foot.origin))
+		if lift > 0.0:
+			side = asin(clampf(-shin.dot(foot.basis.x.normalized()), -1.0, 1.0))
+			if absf(side) > ANKLE_HANG:
+				var hang := Basis(foot.basis.y.normalized(), (absf(side) - ANKLE_HANG) * signf(side) * minf(1.0, lift / HANGS))
+				if absf(shin.dot(hang * foot.basis.x.normalized())) > absf(shin.dot(foot.basis.x.normalized())):
+					hang = hang.inverse()
+				foot.basis = hang * foot.basis
+				ball = Transform3D(hang * ball.basis, foot.origin + hang * (ball.origin - foot.origin))
 		var toe := foot.basis.y.normalized()
 		var bent := atan2(-shin.dot(toe), -shin.dot(foot.basis.z.normalized()))
 		if bent > ANKLE:
@@ -559,40 +714,34 @@ func mend(f: int) -> void:
 		if k == 1:
 			var q := hip.basis.inverse() * (knee - top.origin).normalized()
 			var wide := q.x * outward
+			tipped[f] = absf(asin(clampf(-(foot.origin - knee).normalized().dot(foot.basis.x.normalized()), -1.0, 1.0))) > ANKLE_SIDE
 			strain[f] = wide > HIP_WIDE.y or wide < HIP_WIDE.x or atan2(q.z, -q.y) < HIP_BACK
 
 func stretch(limb: Array, goal: Transform3D, soft := 0.0) -> void:
 	var top := skeleton.get_bone_global_pose(limb[0])
 	var mid := skeleton.get_bone_global_pose(limb[1])
 	var end := skeleton.get_bone_global_pose(limb[2])
-	var upper := mid.origin - top.origin
-	var lower := end.origin - mid.origin
-	var a := upper.length()
-	var b := lower.length()
-	var old := (end.origin - top.origin).normalized()
-	var along := (goal.origin - top.origin).normalized()
-	var side := upper - old * upper.dot(old)
-	if side.length() < 0.0005:
-		side = mid.basis.z - old * mid.basis.z.dot(old)
-	var swing := Quaternion(old, along)
-	side = (swing * side).normalized()
-	var far := clampf(goal.origin.distance_to(top.origin), absf(a - b) + 0.001, (a + b) * 0.9995)
-	var part := far / (a + b)
-	if part > 0.95:
-		far = lerpf(far, (a + b) * (0.95 + 0.049 * tanh((part - 0.95) / 0.049)), soft)
-	var c := clampf((a * a + far * far - b * b) / (2.0 * a * far), -1.0, 1.0)
-	var joint := top.origin + (along * c + side * sqrt(1.0 - c * c)) * a
-	var tip := top.origin + along * far
-	top.basis = Basis(Quaternion((swing * upper) / a, (joint - top.origin) / a) * swing) * top.basis
-	mid = Transform3D(Basis(Quaternion((swing * lower).normalized(), (tip - joint).normalized()) * swing) * mid.basis, joint)
-	skeleton.set_bone_global_pose(limb[0], top)
-	skeleton.set_bone_global_pose(limb[1], mid)
-	skeleton.set_bone_global_pose(limb[2], Transform3D(goal.basis, tip))
+	var bent := SparStand.two_bones(top, mid, end, goal, soft)
+	for k in 3:
+		skeleton.set_bone_global_pose(limb[k], bent[k])
 
-func ease_back(delta: float) -> void:
-	var angle := give.length()
+func ease_back(delta: float, to := Vector3.ZERO) -> void:
+	var off := give - to
+	var angle := off.length()
 	if angle > 0.0:
-		give *= maxf(0.0, angle - EASE * delta * clampf(angle / 0.15, 0.25, 1.0)) / angle
+		give = to + off * maxf(0.0, angle - EASE * delta * clampf(angle / 0.15, 0.02, 1.0)) / angle
+
+func play(delta: float, at_rest: bool, random: RandomNumberGenerator) -> Vector3:
+	alive = move_toward(alive, 1.0 if at_rest else 0.0, delta / (0.5 if at_rest else 0.12))
+	beat -= delta
+	if beat <= 0.0:
+		beat = lerpf(BEAT.x, BEAT.y, random.randf())
+		heads = Vector2(random.randfn(0.0, PLAY.x), random.randfn(0.0, PLAY.y)).limit_length(PLAY.y * 1.8)
+	swung += (heads - swung) * minf(1.0, delta * 9.0)
+	wander += (swung - wander) * minf(1.0, delta * 9.0)
+	var blade := SparPlan.level(now.tip - now.cross)
+	var across := Vector3.UP.cross(blade.normalized() if blade.length() > 0.1 else line.place.basis.x)
+	return (Vector3.UP * wander.x + across.normalized() * wander.y) * alive
 
 func lean_on(turn: Vector3) -> bool:
 	var a := Quaternion(turn.normalized(), turn.length()) if turn.length() > 1e-6 else Quaternion.IDENTITY
@@ -614,6 +763,10 @@ func may_rethink() -> bool:
 
 func acting() -> Dictionary:
 	return line.links[line.link_at(time)]
+
+func blow_on() -> bool:
+	var link := acting()
+	return link.act != "" and link.act != "back" and time < line.length - 0.1
 
 func off_track() -> bool:
 	return give.length() > 0.02 or maxf(feet[0].length(), feet[1].length()) > 0.02 or line.link_at(time) == 0 and line.melted(time) > 0.0
