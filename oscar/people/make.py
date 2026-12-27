@@ -141,7 +141,7 @@ for tag,o in objs.items():
     if tag=='body' and SEW:      # only what the clothes leave bare
         share=lambda *k:sum(w[:,names.index(n)] for n in k if n in names); wrist=np.zeros(len(V),bool)
         for q in('.L','.R'): a,b=J['forearm'+q],J['hand'+q]; wrist|=(share('forearm'+q,'wrist'+q)>.6)&((P-a)@(b-a)/((b-a)@(b-a))>.80)
-        gone|=~((share('head','neck')>.15)&(P[:,2]>1.53)&(abs(P[:,0])<.074)|wrist)
+        gone|=~((share('head','neck')>.15)&(P[:,2]>1.53)&((abs(P[:,0])<.074)|(P[:,2]>1.575))|wrist)
     src=o.data; ids=np.full(len(V),-1); faces=[p for p in src.polygons if not any(gone[i] for i in p.vertices)] if tag!='body' else [p for p in src.polygons if not (any if SEW else all)(gone[i] for i in p.vertices) and all(skin[i] for i in p.vertices)]
     used=sorted({i for p in faces for i in p.vertices}); ids[used]=np.arange(len(used))
     me=bpy.data.meshes.new(tag); me.from_pydata(P[used].tolist(),[],[[int(ids[i]) for i in p.vertices] for p in faces]); uv=me.uv_layers.new(name='UVMap'); su=src.uv_layers.active or src.uv_layers[0]
