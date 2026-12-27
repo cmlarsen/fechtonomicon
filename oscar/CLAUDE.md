@@ -7,6 +7,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
 | File | Read it when |
 |---|---|
 | `docs/REPRODUCE.md` | **You are to do any of this again**: setup, what is not in git, video to clips to motions, guard moves from nothing, a changed guard carried through to everything, the app's cards, which check finds what, traps. |
+| `docs/GUARD_CHANGES.md` | You change a guard, or build the tool for it: the design (27 December 2026, not built yet), what followed and what did not in five real changes. |
 | `docs/WORKFLOW.md` | You add, fix or re-render a pose. Step by step, with commands. |
 | `docs/REFERENCE.md` | You edit a set file, `solve.py`, `solvepairs.py` or `build.py`. Every field, option, frame and output. |
 | `docs/LESSONS.md` | Before changing the method, and when something looks wrong. Failures, causes, fixes, known weak spots. |
