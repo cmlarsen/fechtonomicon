@@ -241,7 +241,7 @@ func build_controls() -> void:
 	place_control(screen, title, Rect2(20, top, -40, 44), false)
 	place_control(screen, subtitle, Rect2(20, top + 42, -40, 24), false)
 	side_tabs = make_pair(screen, sides, medium, 64, ["Left", "Right"], take_side)
-	school_tabs = make_pair(screen, schools, medium, 72, ["Meyer", "Danzig"], func(i: int) -> void: take_school(["meyer", "danzig"][i]))
+	school_tabs = make_pair(screen, schools, medium, 72, ["Meyer", "RDL"], func(i: int) -> void: take_school(["meyer", "danzig"][i]))
 	add_child(bout)
 	bout.build(screen, plain, strong)
 	bout.open(false)
