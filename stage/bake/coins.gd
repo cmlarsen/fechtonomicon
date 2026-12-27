@@ -13,10 +13,11 @@ func _ready() -> void:
 	stage.air.background_color = Color("dfe6e6"); stage.air.fog_enabled = false; stage.air.ambient_light_energy = 0.6
 	camera = stage.camera
 	camera.fov = 24.0
-	var n: int = stage.data.guards.size()
-	for i in n * 2:
-		stage.settle(i)
-		await shoot(stage.you, 0.0, "t-" + stage.called(i))
+	for school in ["danzig", "meyer"]:
+		stage.school = school; stage.learn()
+		for i in stage.data.guards.size() * 2:
+			stage.settle(i)
+			await shoot(stage.you, 0.0, "t-" + stage.called(i))
 	stage.enter("cuts")
 	stage.title.get_parent().visible = false
 	stage.them.visible = false

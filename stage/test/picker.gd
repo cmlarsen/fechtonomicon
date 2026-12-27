@@ -10,7 +10,7 @@ func _ready() -> void:
 	check("Oscar is as he was, with nothing on", worn(stage.you).is_empty() and stage.you.clay[0].albedo_color.is_equal_approx(Color("e0a873")) and stage.them.clay[0].albedo_color.is_equal_approx(Color("6d8ba3")))
 	check("and Spar still says Beige and Blue", stage.spar.names == ["Beige", "Blue"])
 	check("a test never writes the saved look", not looks.kept)
-	check("the Outfit button is clear of Left-handed", not stage.wardrobe.get_global_rect().intersects(stage.hand.get_global_rect()) and not stage.wardrobe.get_global_rect().intersects(stage.sides.get_global_rect()))
+	check("the Outfit button is clear of Left-handed", not stage.wardrobe.get_global_rect().intersects(stage.hand.get_global_rect()) and not stage.wardrobe.get_global_rect().intersects(stage.sides.get_global_rect()) and not stage.wardrobe.get_global_rect().intersects(stage.schools.get_global_rect()))
 	await tap(mid(stage.wardrobe)); await wait(0.3)
 	check("the Outfit button opens the sheet", looks.visible and looks.side == 0)
 	check("it stays on the screen", looks.sheet.get_global_rect().end.y <= 845 and looks.sheet.get_global_rect().position.y > 380 and looks.sheet.size.x <= 391)

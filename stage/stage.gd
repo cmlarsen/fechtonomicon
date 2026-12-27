@@ -2,6 +2,7 @@ extends Node3D
 
 const FACING := deg_to_rad(-45.0)
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
+const DANZIG_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.66}
 const CUT_VIEW := {"yaw": -0.64, "left": -0.3, "pitch": 0.11, "far": 4.55, "fov": 49.0, "high": 0.92}
 const DUEL_VIEW := {"yaw": -0.98, "left": -0.98, "pitch": 0.14, "far": 5.2, "fov": 49.0, "high": 0.38}
 const SPAR_VIEW := {"yaw": -0.3, "left": -0.3, "pitch": 0.13, "far": 5.0, "fov": 49.0, "high": 0.5}
@@ -59,6 +60,8 @@ var tabs: Array[Button] = []
 var slow := Button.new()
 var sides := PanelContainer.new()
 var side_tabs: Array[Button] = []
+var schools := PanelContainer.new()
+var school_tabs: Array[Button] = []
 var hand := Button.new()
 var wardrobe := Button.new()
 var looks := Looks.new()
@@ -73,6 +76,7 @@ var mode := "guards"
 var guard := 2
 var tab := 1
 var lefty := false
+var school := "meyer"
 var move := {}
 var along := 0.0
 var heading := 1
@@ -82,7 +86,7 @@ var stood := Transform3D.IDENTITY
 var spots := {}
 var pending: Array[String] = []
 var pan_from := Vector3.ZERO
-var guard_dial := 2.0
+var guard_dial := {"meyer": 2.0, "danzig": 0.0}
 var cut_dial := 2.0
 var step_dial := 0.0
 var clock := 0.0
@@ -106,8 +110,8 @@ var last_tap := 0.0
 func _ready() -> void:
 	data = load_file("res://data/stage.dat")
 	cut_list = load_file("res://data/cuts.dat").cuts
-	for i in data.guards.size() * 2:
-		spots[called(i)] = i
+	data.meyer = data.guards
+	learn()
 	build_room()
 	add_child(prints)
 	you = Fencer.new()
@@ -124,6 +128,13 @@ func _ready() -> void:
 	Input.vibrate_handheld(1, 0.0)
 	if OS.get_environment("STAGE_BENCH") != "":
 		add_child(load("res://bench.gd").new())
+
+func learn() -> void:
+	data.guards = data[school if mode == "guards" else "meyer"]
+	spots.clear()
+	for i in data.guards.size() * 2:
+		if not spots.has(called(i)):
+			spots[called(i)] = i
 
 func load_file(path: String) -> Dictionary:
 	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
@@ -215,17 +226,8 @@ func build_controls() -> void:
 		top = maxf(top, safe.position.y * 390.0 / DisplayServer.window_get_size().x + 4.0)
 	place_control(screen, title, Rect2(20, top, -40, 44), false)
 	place_control(screen, subtitle, Rect2(20, top + 42, -40, 24), false)
-	sides.add_theme_stylebox_override("panel", rounded(Color(1, 1, 1, 0.13), 22, 3))
-	var pair := HBoxContainer.new()
-	pair.add_theme_constant_override("separation", 0)
-	sides.add_child(pair)
-	for i in 2:
-		var tab := make_tab(medium, 14, Vector2(64, 38))
-		tab.text = ["Left", "Right"][i]
-		tab.pressed.connect(take_side.bind(i))
-		pair.add_child(tab)
-		side_tabs.append(tab)
-	screen.add_child(sides)
+	side_tabs = make_pair(screen, sides, medium, 64, ["Left", "Right"], take_side)
+	school_tabs = make_pair(screen, schools, medium, 72, ["Meyer", "Danzig"], func(i: int) -> void: take_school(["meyer", "danzig"][i]))
 	add_child(bout)
 	bout.build(screen, plain, strong)
 	bout.open(false)
@@ -235,6 +237,7 @@ func build_controls() -> void:
 	spar.open(false)
 	spar.said.connect(func(head: String, below: String) -> void: title.text = head; subtitle.text = below)
 	sides.position = Vector2(20, top + 76)
+	schools.position = Vector2(164, top + 76)
 	hand.text = "Left-handed"
 	hand.focus_mode = Control.FOCUS_NONE
 	hand.add_theme_font_override("font", medium)
@@ -318,6 +321,21 @@ func put_on(man: Fencer, look: Dictionary) -> void:
 		man.look = look.duplicate()
 		Person.wear(man, look)
 
+func make_pair(screen: Control, box: PanelContainer, font: Font, wide: float, captions: Array, chosen: Callable) -> Array[Button]:
+	var out: Array[Button] = []
+	box.add_theme_stylebox_override("panel", rounded(Color(1, 1, 1, 0.13), 22, 3))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	box.add_child(row)
+	for i in captions.size():
+		var tab := make_tab(font, 14, Vector2(wide, 38))
+		tab.text = captions[i]
+		tab.pressed.connect(chosen.bind(i))
+		row.add_child(tab)
+		out.append(tab)
+	screen.add_child(box)
+	return out
+
 func make_tab(font: Font, size: int, box: Vector2) -> Button:
 	var tab := Button.new()
 	tab.custom_minimum_size = box
@@ -363,10 +381,10 @@ func rounded(color: Color, radius: int, pad: int) -> StyleBoxFlat:
 func skin_button(button: Button, on: bool, radius: int, glass: bool) -> void:
 	var off := Color(1, 1, 1, 0.13 if glass else 0.0)
 	var fill := (Color.WHITE if glass else Color(1, 1, 1, 0.24)) if on else off
-	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		button.add_theme_stylebox_override(state, rounded(fill, radius, 0))
 	var ink := Color("14222a") if on and glass else Color(1, 1, 1, 1.0 if on else 0.84)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_disabled_color"]:
 		button.add_theme_color_override(state, ink)
 
 func alone() -> bool:
@@ -378,12 +396,13 @@ func shelf() -> Array:
 func enter(to: String) -> void:
 	if not dial.coins.is_empty():
 		if mode == "guards":
-			guard_dial = dial.goal
+			guard_dial[school] = dial.goal
 		elif mode == "cuts":
 			cut_dial = dial.goal
 		elif mode == "steps":
 			step_dial = dial.goal
 	mode = to
+	learn()
 	var guards := mode == "guards"
 	var duel := mode == "duel" or mode == "spar"
 	for i in tabs.size():
@@ -405,7 +424,8 @@ func enter(to: String) -> void:
 	timeline.visible = mode == "cuts" or mode == "steps"
 	slow.visible = timeline.visible or mode == "spar"
 	sides.visible = guards
-	acts.visible = guards
+	schools.visible = guards
+	acts.visible = guards and school == "meyer"
 	shade.offset_top = -390 if guards else -330
 	if duel:
 		halt()
@@ -419,8 +439,8 @@ func enter(to: String) -> void:
 		names.append(item.get("coin", item.name))
 	dial.flipped = alone() and lefty
 	dial.show_play = false
-	dial.fill(faces(), names, {"guards": guard_dial, "cuts": cut_dial, "steps": step_dial}[mode])
-	look({"guards": GUARD_VIEW, "cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
+	dial.fill(faces(), names, {"guards": guard_dial[school], "cuts": cut_dial, "steps": step_dial}[mode])
+	look({"guards": DANZIG_VIEW if school == "danzig" else GUARD_VIEW, "cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
 	if mode == "cuts":
 		open_cut(dial.index())
 	else:
@@ -461,6 +481,9 @@ func entitle(item: Dictionary) -> void:
 	subtitle.text = item.en
 	for i in 2:
 		skin_button(side_tabs[i], i == tab, 19, false)
+		skin_button(school_tabs[i], ["meyer", "danzig"][i] == school, 19, false)
+		side_tabs[i].disabled = item.has("single")
+	sides.modulate.a = 0.4 if item.has("single") else 1.0
 
 func take_side(i: int) -> void:
 	if i == tab:
@@ -469,6 +492,20 @@ func take_side(i: int) -> void:
 	dial.swap(faces())
 	entitle(data.guards[int(dial.goal)])
 	change_to(place(int(dial.goal)))
+
+func take_school(to: String) -> void:
+	if to == school:
+		return
+	dissolve()
+	var here: String = data.guards[int(dial.goal)].name
+	guard_dial[school] = dial.goal
+	school = to
+	for i in data[to].size():
+		if data[to][i].name == here and data[to][int(guard_dial[to])].name != here:
+			guard_dial[to] = float(i)
+	you.clear_trail()
+	dial.coins.clear()
+	enter("guards")
 
 func dissolve() -> void:
 	cover.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
@@ -601,11 +638,19 @@ func load_move(from: int, to: int) -> Dictionary:
 
 func called(at: int) -> String:
 	var item: Dictionary = data.guards[at % data.guards.size()]
+	if item.has("single"):
+		return item.id
 	return item.id + ("_other" if item.sides[0].begins_with("left") != (at >= data.guards.size()) else "")
+
+func spot(id: String) -> int:
+	return place(spots[id]) if data.guards[spots[id] % data.guards.size()].has("single") else spots[id]
+
+func same(a: int, b: int) -> bool:
+	return a == b or a >= 0 and b >= 0 and called(a) == called(b)
 
 func next_stop(from: int, to: int) -> int:
 	var n: int = data.guards.size()
-	if from / n == to / n or from % n == to % n:
+	if school == "danzig" or from / n == to / n or from % n == to % n:
 		return to
 	return from / n * n + to % n
 
@@ -641,24 +686,27 @@ func now() -> float:
 func change_to(to: int) -> void:
 	pending.clear()
 	if move.is_empty():
-		if to != guard:
+		if same(to, guard):
+			guard = to
+		else:
 			begin(guard, to)
 	elif move.chain.acting() and along > 0.0 and along < 1.0:
 		divert(to)
-	elif to == move.target:
+	elif same(to, move.target):
+		move.target = to
 		waiting = -1
 		heading = 1
 		if along < 1.0:
 			play(true)
 	elif along >= 1.0:
 		begin(move.target, to)
-	elif along <= 0.0 and to == move.origin:
+	elif along <= 0.0 and same(to, move.origin):
 		settle_here(to)
 	elif along <= 0.0:
 		begin(move.origin, to)
 	else:
 		waiting = to
-		heading = -1 if to == move.origin or along < 0.5 and (next_stop(move.origin, to) == to or next_stop(move.target, to) != to) else 1
+		heading = -1 if same(to, move.origin) or along < 0.5 and (next_stop(move.origin, to) == to or next_stop(move.target, to) != to) else 1
 		play(true)
 
 func divert(to: int) -> void:
@@ -746,7 +794,7 @@ func survey(link: Dictionary) -> void:
 
 func measure(t: float) -> void:
 	move.length = move.chain.length
-	move.target = spots[move.chain.links[-1].track.to]
+	move.target = spot(move.chain.links[-1].track.to)
 	along = t / move.length
 
 func show_line() -> void:
@@ -759,7 +807,7 @@ func begin(from: int, to: int) -> void:
 	open_chain(from)
 	guard = next_stop(from, to)
 	append(way(from, to)[0])
-	waiting = -1 if guard == to else to
+	waiting = -1 if same(guard, to) else to
 	show_line()
 	walk(0.0)
 	play(true)
@@ -804,7 +852,7 @@ func walk(u: float) -> void:
 
 func announce(link: Dictionary) -> void:
 	if link.is_empty() or link.lead or link.act == "":
-		var item: Dictionary = data.guards[(spots[link.track.to] if not link.is_empty() else move.target) % data.guards.size()]
+		var item: Dictionary = data.guards[(spot(link.track.to) if not link.is_empty() else move.target) % data.guards.size()]
 		title.text = item.name
 		subtitle.text = item.en
 	else:
@@ -838,7 +886,7 @@ func step_change(delta: float) -> void:
 			lay_step()
 			return
 		var here: int = move.target if heading > 0 else move.origin
-		if waiting == here:
+		if same(waiting, here):
 			settle_here(here)
 		elif waiting >= 0:
 			begin(here, waiting)
@@ -912,7 +960,8 @@ func _process(delta: float) -> void:
 	if alone():
 		step_change(delta)
 		if mode == "guards":
-			show_acts()
+			if acts.visible:
+				show_acts()
 	elif mode == "duel":
 		bout.step(delta)
 	elif mode == "spar":

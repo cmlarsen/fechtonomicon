@@ -14,16 +14,17 @@ func _ready() -> void:
 		act()
 		for i in rng.randi_range(0, 4): await get_tree().process_frame
 		check()
-	print("FUZZ seed ", rng.seed, ": ", count, " touches, mode ", stage.mode, ", side ", ["left", "right"][stage.tab], ", left-handed ", stage.lefty, ", nodes ", get_tree().get_node_count(), ", memory ", OS.get_static_memory_usage() / 1048576, " MB")
+	print("FUZZ seed ", rng.seed, ": ", count, " touches, mode ", stage.mode, ", ", stage.school, ", side ", ["left", "right"][stage.tab], ", left-handed ", stage.lefty, ", nodes ", get_tree().get_node_count(), ", memory ", OS.get_static_memory_usage() / 1048576, " MB")
 	get_tree().quit()
 
 func spot() -> Vector2:
-	match rng.randi_range(0, 14):
+	match rng.randi_range(0, 15):
 		0, 1, 2, 3: return Vector2(rng.randf_range(0, 390), rng.randf_range(650, 725))
 		4: return Vector2(rng.randf_range(0, 390), rng.randf_range(600, 640))
 		5: return Vector2([57, 123, 189, 255, 344][rng.randi_range(0, 4)], 790)
 		6: return Vector2([50, 110, 150][rng.randi_range(0, 2)], 155)
 		7: return Vector2(320, 80)
+		15: return Vector2([202, 275][rng.randi_range(0, 1)], 155)
 		8: return Vector2([110, 280][rng.randi_range(0, 1)], [600, 655, 720][rng.randi_range(0, 2)])
 		9, 10: return Vector2(rng.randf_range(0, 390), 577)
 		_: return Vector2(rng.randf_range(-20, 410), rng.randf_range(-20, 864))

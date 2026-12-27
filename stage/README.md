@@ -30,6 +30,10 @@ A cut must look different from a change of guard, because it often goes the same
 
 The Steps tab plays the moves in `steps` over and over; `stood` carries his place on. A white outline is the next footfall, gold is a foot that stands. `bake/prints.py` draws the soles and the round pictures from the same data.
 
+## Meyer and Danzig
+
+The switch beside Left | Right changes `school`: `learn()` puts the guards after Ringeck, Danzig and Lew (`danzig` in `data/stage.dat`) in the place of Meyer's. They stand taller, so they have a view of their own (`DANZIG_VIEW`). There is a move from each to each other. Guards with one side only are marked `single`: Left | Right is dimmed there and keeps its choice for the next guard. The row of actions is hidden, because these guards have no strokes yet. Cuts, Steps, Duel and Spar are Meyer's. `SCHOOL=danzig` lets `test/flow.tscn` run through them.
+
 ## Sides and hands
 
 A place on the stage is a guard on one side: the thirteen guards on the right, then the same on the left (`place()`). The side is the side of the body the sword is on (the user's rule), whichever foot leads; it comes out the same for all thirteen: right side with the left foot in front, left side with the right foot in front. Meyer drew Langort, Pflug, Hangetort, Eisenport and Wechsel on the left, the others on the right; `called()` finds out whether a place is his drawing or `GUARD_other` in `oscar/`. The side the user picks stays (`tab`), whatever guard or hand comes next. There is a move between any two guards of one side and between the two sides of one guard. A wish for another guard on the other side goes through one stop (`next_stop`).
