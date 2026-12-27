@@ -251,7 +251,7 @@ func build_controls() -> void:
 	wardrobe.add_theme_font_size_override("font_size", 14)
 	wardrobe.pressed.connect(open_wardrobe)
 	screen.add_child(wardrobe)
-	pin(wardrobe, 1.0, Rect2(-126, top + 74, 106, 44))
+	pin(wardrobe, 1.0, Rect2(-126, top + 126, 106, 44))
 	wardrobe.anchor_top = 0.0
 	wardrobe.anchor_bottom = 0.0
 	skin_button(wardrobe, false, 22, true)
