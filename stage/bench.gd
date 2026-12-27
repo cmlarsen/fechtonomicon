@@ -19,6 +19,9 @@ func _ready() -> void:
 		stage.dial.go(i)
 		await measure("cut %d" % i, 2.5, func() -> void: stage.spin = Vector2(0.6, 0))
 		await snap("cut%d" % i)
+	stage.enter("spar")
+	await wait(1.0)
+	await measure("spar", 30.0, func() -> void: pass)
 	note("done")
 
 func wander() -> void:
