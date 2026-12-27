@@ -25,7 +25,9 @@ Shared abbreviations: R = Dresden C 487 (or Glasgow E.1939.65.341), D = Rome 44 
 
 Verdicts are the research files'.
 
-**Done, 26 December 2026: ten guards as still poses** (`oscar/meyer/set_rdl.py`): Tag at the shoulder and overhead, Ochs, Pflug and Schrankhut on both sides, Alber (R and D), Langort. All were made new on one stance, taller than Meyer's, because his deep stance did not suit the hands. That stance is ours, not the glosses'. Every joint is possible, the points of Alber and Schrankhut are 12 to 13 cm off the ground. Known differences from the text: the long edge of the right Schrankhut is 39 degrees off straight up, the edges of the left Ochs 28 degrees off level, the point of the right Ochs passes 17 cm to the right of the middle line. Open: Krone, Alber after Lew, all moves.
+**Done, 26 December 2026: ten guards as still poses** (`oscar/meyer/set_rdl.py`): Tag at the shoulder and overhead, Ochs, Pflug and Schrankhut on both sides, Alber (R and D), Langort. All were made new on one stance, taller than Meyer's, because his deep stance did not suit the hands. That stance is ours, not the glosses'. Every joint is possible, the points of Alber and Schrankhut are 12 to 13 cm off the ground. Known differences from the text: the long edge of the right Schrankhut is 39 degrees off straight up, the edges of both Ochs about 30 degrees off level, the point of the right Ochs is 12 cm to the right of the middle line.
+
+**Done, 26 December 2026: a move from each of the ten to each other** (`oscar/meyer/motion/flow_rdl.py`, 90 moves, no fault in `human.py` and `verify.py`), and a switch Meyer | Danzig on the Guards screen of the app. The glosses describe the guards, not the way between them, so the moves are ours. Tag (both), Alber and Langort have one side only. Open: Krone, Alber after Lew, the cuts and thrusts from these guards.
 
 **Guards**
 

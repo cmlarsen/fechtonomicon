@@ -17,8 +17,17 @@ const order = [
   'Nebenhut',
   'Wechsel',
 ];
-const places = [...order, ...order.map((g) => `${g}_other`)],
-  left = (g) => d.guards[g].side.startsWith('left');
+const danzig = JSON.parse(fs.readFileSync(new URL('./in/danzig.json', import.meta.url)));
+const danzigOrder = [
+  'TagShoulder',
+  'TagRDL',
+  'OchsRDL',
+  'LangortRDL',
+  'PflugRDL',
+  'AlberRDL',
+  'SchrankhutRDL',
+];
+const left = (g) => d.guards[g].side.startsWith('left');
 const linked = (a, b) =>
   a !== b && (left(a) === left(b) || a.replace('_other', '') === b.replace('_other', ''));
 const round = (x) => Math.round(x * 1e6) / 1e6;
@@ -57,76 +66,84 @@ const turned = (v, a) => [
 const dir = new URL('./clips/', import.meta.url);
 fs.rmSync(dir, { recursive: true, force: true });
 fs.mkdirSync(dir);
-for (const a of places) {
-  const clips = [];
-  for (const b of places) {
-    if (!linked(a, b)) continue;
-    const id = [`${a}-${b}`, `${a}-${b}-back`].find((k) => d.moves[k]);
-    let n,
-      at,
-      shift,
-      length,
-      via = null;
-    if (id) {
-      const m = d.moves[id],
-        f = P.decode(m);
-      kinds[id.endsWith('-back') ? 'back' : 'direct']++;
-      n = f.length / P.SIZE;
-      length = m.length;
-      shift = m.shift;
-      at = (k) => P.sample(f, k / d.fps, d.fps);
-    } else if (!d.routes[`${a}-${b}`]) {
-      kinds.missing.push(`${a}-${b}`);
-      continue;
-    } else {
-      const ids = d.routes[`${a}-${b}`],
-        c = P.chain(d, a, ids),
-        t0 = c.clips[0].start;
-      via = ids[0].split('-')[1];
-      kinds.routed.push(`${a} to ${b} by ${via}`);
-      length = c.length - t0;
-      n = Math.round(length * d.fps) + 1;
-      shift = c.end;
-      at = (k) => P.numbers(c, t0 + (length * k) / (n - 1), d.fps);
-    }
-    const start = at(0),
-      end = P.moved(at(n - 1), -shift[0], -shift[1]);
-    for (const [g, p] of [
-      [a, start],
-      [b, end],
-    ]) {
-      rest[g] ??= p;
-      if (gap(rest[g], p) > worst) {
-        worst = gap(rest[g], p);
-        at_ = `${a}-${b}`;
+const lay = (d, order, joined) => {
+  const places = [...order, ...order.map((g) => `${g}_other`)].filter((g) => d.guards[g]);
+  for (const a of places) {
+    const clips = [];
+    for (const b of places) {
+      if (!joined(a, b)) continue;
+      const id = [`${a}-${b}`, `${a}-${b}-back`].find((k) => d.moves[k]);
+      let n,
+        at,
+        shift,
+        length,
+        via = null;
+      if (id) {
+        const m = d.moves[id],
+          f = P.decode(m);
+        kinds[id.endsWith('-back') ? 'back' : 'direct']++;
+        n = f.length / P.SIZE;
+        length = m.length;
+        shift = m.shift;
+        at = (k) => P.sample(f, k / d.fps, d.fps);
+      } else if (!d.routes[`${a}-${b}`]) {
+        kinds.missing.push(`${a}-${b}`);
+        continue;
+      } else {
+        const ids = d.routes[`${a}-${b}`],
+          c = P.chain(d, a, ids),
+          t0 = c.clips[0].start;
+        via = ids[0].split('-')[1];
+        kinds.routed.push(`${a} to ${b} by ${via}`);
+        length = c.length - t0;
+        n = Math.round(length * d.fps) + 1;
+        shift = c.end;
+        at = (k) => P.numbers(c, t0 + (length * k) / (n - 1), d.fps);
       }
+      const start = at(0),
+        end = P.moved(at(n - 1), -shift[0], -shift[1]);
+      for (const [g, p] of [
+        [a, start],
+        [b, end],
+      ]) {
+        rest[g] ??= p;
+        if (gap(rest[g], p) > worst) {
+          worst = gap(rest[g], p);
+          at_ = `${a}-${b}`;
+        }
+      }
+      const poses = Array.from({ length: n }, (_, k) => at(k));
+      clips.push({
+        file: `${a}-${b}`,
+        from: a,
+        to: b,
+        via,
+        length,
+        shift,
+        ...told(id ? d.moves[id] : {}, poses.map(P.skeleton), d.fps),
+        frames: poses.map(flat),
+      });
     }
-    const poses = Array.from({ length: n }, (_, k) => at(k));
-    clips.push({
-      file: `${a}-${b}`,
-      from: a,
-      to: b,
-      via,
-      length,
-      shift,
-      ...told(id ? d.moves[id] : {}, poses.map(P.skeleton), d.fps),
-      frames: poses.map(flat),
-    });
+    fs.writeFileSync(
+      new URL(`./${a}.json`, dir),
+      JSON.stringify({
+        order,
+        sides: Object.fromEntries(
+          order.map((g) => [
+            g,
+            [d.guards[g], d.guards[`${g}_other`] ?? d.guards[g]].map((x) => ({
+              side: x.side,
+              source: x.source,
+            })),
+          ])
+        ),
+        clips,
+      })
+    );
   }
-  fs.writeFileSync(
-    new URL(`./${a}.json`, dir),
-    JSON.stringify({
-      order,
-      sides: Object.fromEntries(
-        order.map((g) => [
-          g,
-          [d.guards[g], d.guards[`${g}_other`]].map((x) => ({ side: x.side, source: x.source })),
-        ])
-      ),
-      clips,
-    })
-  );
-}
+};
+lay(d, order, linked);
+lay(danzig, danzigOrder, (a, b) => a !== b);
 const named = (id) =>
   id.endsWith('-back') && !d.moves[id.slice(0, -5)] && linked(...id.slice(0, -5).split('-'))
     ? id.slice(0, -5)

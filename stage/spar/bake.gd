@@ -25,8 +25,11 @@ func run() -> void:
 	for c: Dictionary in rough:
 		out.parts.append(c.part)
 		out.radii.append(c.r)
+	var at_home: Array = stage.guards.map(func(g: Dictionary) -> String: return g.id)
 	for path in DirAccess.get_files_at("res://data/moves"):
 		var track := open("res://data/moves/" + path)
+		if not (at_home.has(track.from.trim_suffix("_other")) and at_home.has(track.to.trim_suffix("_other"))):
+			continue
 		var frames: Array[PackedVector3Array] = []
 		var n := int(round(track.length * RATE)) + 1
 		for k in n:
