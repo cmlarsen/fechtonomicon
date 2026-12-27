@@ -204,6 +204,11 @@ def resid(p,g,full=False):
     for s,d_ in g.get('elow',{}).items(): t(hinge((r['el'+s]-r['sh'+s])[2]+d_),40)
     if g.get('sight'):
         for s in 'RL': t(hinge(g['sight']-segd(r['sh'+s]*.5+r['el'+s]*.5,r['el'+s],r['head'],r['head']+np.array([g['opp']*.5,0,0]))),80)
+    if g.get('bare'):      # the opponent sees the whole face: no arm or hand in front of it
+        for s in 'RL':
+            for pt in seg(r['el'+s],r['ha'+s],7): d_=pt-r['head']; t(np.clip(d_[0]*g['opp']/.05,0,1)*hinge(1-np.hypot(d_[1]/(.09+g['bare']),d_[2]/(.12+g['bare']))),60)
+    for s,d_ in g.get('crook',{}).items():      # this elbow bent by at least so many degrees
+        t(hinge(unit(r['el'+s]-r['sh'+s])@unit(r['wr'+s]-r['el'+s])-np.cos(rad(d_))),40)
     if g.get('level'): t(hinge(abs((r['shL']-r['shR'])[2])-g['level']),40)
     if g.get('side'): sb_=(r['Rpel'].T@r['Rch'])[0,2]; t(hinge(abs(np.arcsin(np.clip(sb_,-1,1)))-rad(g['side'])),60)
     if g.get('offthigh'):

@@ -144,53 +144,74 @@ const lay = (d, order, joined) => {
 };
 lay(d, order, linked);
 lay(danzig, danzigOrder, (a, b) => a !== b);
-const named = (id) =>
-  id.endsWith('-back') && !d.moves[id.slice(0, -5)] && linked(...id.slice(0, -5).split('-'))
+const known = (d, joined) => (id) =>
+  id.endsWith('-back') && !d.moves[id.slice(0, -5)] && joined(...id.slice(0, -5).split('-'))
     ? id.slice(0, -5)
     : id;
-const wanted = [
-    ...new Set([
-      ...Object.values(acts.plan).flatMap((x) => Object.values(x).flat()),
-      ...Object.values(STEPS).flat(),
-      ...Object.values(acts.quick).flatMap((x) => x.map((y) => y[1])),
-    ]),
-  ].filter((id) => !(id.split('-').length === 2 && linked(...id.split('-'))) && named(id) === id),
-  extra = [];
-for (const id of wanted) {
-  const home = id.endsWith('<'),
-    m = d.moves[home ? id.slice(0, -1) : id],
-    f = P.decode(m),
-    n = f.length / P.SIZE,
-    go = (k) => P.sample(f, (home ? n - 1 - k : k) / d.fps, d.fps);
-  const frames = Array.from({ length: n }, (_, k) => go(k)),
-    R = frames.map(P.skeleton),
-    turn = ((m.moves && !home ? (m.turn ?? 0) : 0) * Math.PI) / 180,
-    first = home ? R[n - 1] : R[0],
-    last = home ? R[0] : R[n - 1];
-  const spun = turned(first.pel, turn),
-    shift =
-      home || id === 'triangle'
-        ? [0, 0]
-        : turn
-          ? [last.pel[0] - spun[0], last.pel[1] - spun[1]]
-          : m.shift;
-  extra.push({
-    file: id.replace('<', '-home'),
-    from: m.from,
-    to: m.to,
-    via: null,
-    length: m.length,
-    shift,
-    ...told(m, R, d.fps),
-    turn,
-    frames: frames.map(flat),
-  });
-}
-for (let k = 0; k < 6; k++)
-  fs.writeFileSync(
-    new URL(`./acts${k}.json`, dir),
-    JSON.stringify({ clips: extra.filter((_, i) => i % 6 === k) })
+const strokes = (d, ids, joined) => {
+  const named = known(d, joined),
+    out = [];
+  const wanted = [...new Set(ids)].filter(
+    (id) => !(id.split('-').length === 2 && joined(...id.split('-'))) && named(id) === id
   );
+  for (const id of wanted) {
+    const home = id.endsWith('<'),
+      m = d.moves[home ? id.slice(0, -1) : id],
+      f = P.decode(m),
+      n = f.length / P.SIZE,
+      go = (k) => P.sample(f, (home ? n - 1 - k : k) / d.fps, d.fps);
+    const frames = Array.from({ length: n }, (_, k) => go(k)),
+      R = frames.map(P.skeleton),
+      turn = ((m.moves && !home ? (m.turn ?? 0) : 0) * Math.PI) / 180,
+      first = home ? R[n - 1] : R[0],
+      last = home ? R[0] : R[n - 1];
+    const spun = turned(first.pel, turn),
+      shift =
+        home || id === 'triangle'
+          ? [0, 0]
+          : turn
+            ? [last.pel[0] - spun[0], last.pel[1] - spun[1]]
+            : m.shift;
+    out.push({
+      file: id.replace('<', '-home'),
+      from: m.from,
+      to: m.to,
+      via: null,
+      length: m.length,
+      shift,
+      ...told(m, R, d.fps),
+      turn,
+      frames: frames.map(flat),
+    });
+  }
+  return out;
+};
+const share = (name, clips, parts) => {
+  for (let k = 0; k < parts; k++)
+    fs.writeFileSync(
+      new URL(`./${name}${k}.json`, dir),
+      JSON.stringify({ clips: clips.filter((_, i) => i % parts === k) })
+    );
+};
+const planned = (plan) => Object.values(plan).flatMap((x) => Object.values(x).flat());
+const between = (a, b) => danzigOrder.includes(a.replace('_other', '')) && a !== b;
+const named = known(d, linked);
+const extra = strokes(
+  d,
+  [
+    ...planned(acts.plan),
+    ...Object.values(STEPS).flat(),
+    ...Object.values(acts.quick).flatMap((x) => x.map((y) => y[1])),
+  ],
+  linked
+);
+const after = strokes(
+  danzig,
+  [...planned(danzig.plan), ...Object.keys(danzig.moves).filter((id) => id.startsWith('OrtRDL-'))],
+  between
+);
+share('acts', extra, 6);
+share('danzig', after, 3);
 fs.writeFileSync(
   new URL('./plan.json', dir),
   JSON.stringify({
@@ -201,15 +222,19 @@ fs.writeFileSync(
       ])
     ),
     quick: acts.quick,
-    tight: Object.fromEntries(
-      Object.entries(acts.tight).map(([k, v]) => [k.split('>').map(named).join('>'), v])
-    ),
+    danzig_acts: danzig.plan,
+    tight: {
+      ...danzig.tight,
+      ...Object.fromEntries(
+        Object.entries(acts.tight).map(([k, v]) => [k.split('>').map(named).join('>'), v])
+      ),
+    },
     steps: Object.fromEntries(
       Object.entries(STEPS).map(([k, v]) => [k, v.map((i) => named(i).replace('<', '-home'))])
     ),
   })
 );
-console.log(extra.length, 'strokes, thrusts and steps');
+console.log(extra.length, 'strokes, thrusts and steps,', after.length, 'after Danzig');
 console.log(
   kinds.direct,
   'direct,',

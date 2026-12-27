@@ -25,9 +25,20 @@ Shared abbreviations: R = Dresden C 487 (or Glasgow E.1939.65.341), D = Rome 44 
 
 Verdicts are the research files'.
 
-**Done, 26 December 2026: ten guards as still poses** (`oscar/meyer/set_rdl.py`): Tag at the shoulder and overhead, Ochs, Pflug and Schrankhut on both sides, Alber (R and D), Langort. All were made new on one stance, taller than Meyer's, because his deep stance did not suit the hands. That stance is ours, not the glosses'. Every joint is possible, the points of Alber and Schrankhut are 12 to 13 cm off the ground. Known differences from the text: the long edge of the right Schrankhut is 39 degrees off straight up, the edges of both Ochs about 30 degrees off level, the point of the right Ochs is 12 cm to the right of the middle line.
+**Done, 26 December 2026: ten guards as still poses** (`oscar/meyer/set_rdl.py`): Tag at the shoulder and overhead, Ochs, Pflug and Schrankhut on both sides, Alber (R and D), Langort. All were made new on one stance, taller than Meyer's, because his deep stance did not suit the hands. That stance is ours, not the glosses'. Every joint is possible, the points of Alber and Schrankhut are 12 to 13 cm off the ground. Known differences from the text: the long edge of the right Schrankhut is 39 degrees off straight up, the edges of both Ochs about 30 degrees off level.
 
-**Done, 26 December 2026: a move from each of the ten to each other** (`oscar/meyer/motion/flow_rdl.py`, 90 moves, no fault in `human.py` and `verify.py`), and a switch Meyer | Danzig on the Guards screen of the app. The glosses describe the guards, not the way between them, so the moves are ours. Tag (both), Alber and Langort have one side only. Open: Krone, Alber after Lew, the cuts and thrusts from these guards.
+**Changed the same day, after the user saw them on the phone:** Tag overhead and the right Ochs. In the first Tag the left forearm hid the face; in the first Ochs the hands were far in front of the head. Both now follow the drawings in Bill Grandy's [Call to Arms](https://myarmoury.com/feature_arms_gls.html) (Tag: hands just above the head, elbows bent on both sides of it, blade leaning back; Ochs: hilt beside the head, left forearm across the chest, right elbow bent and out to the side). They are modern readings: the glosses name neither the elbows nor the lean of the blade.
+
+**Done, 26 December 2026: a move from each of the ten to each other** (`oscar/meyer/motion/flow_rdl.py`, 90 moves, no fault in `human.py` and `verify.py`), and a switch Meyer | Danzig on the Guards screen of the app. The glosses describe the guards, not the way between them, so the moves are ours. Tag (both), Alber and Langort have one side only. Open: Krone, Alber after Lew.
+
+**Done, 27 December 2026: the five hidden cuts, the plain Oberhau and the thrusts** (`oscar/meyer/motion/acts_rdl.py`), in a row under the guards. All cuts come from the right. What is ours and not the glosses': where the hands are on the way, the length of the steps, and the guard at the end.
+
+- **Zornhau**: cut from the shoulder, the blade stops at the height of the head, then the point goes in from there.
+- **Krumphau**: from the shoulder or straight up from the right Schrankhut, long edge, right foot well to the right; ends in the left Schrankhut, point off the ground. The one from the left Schrankhut (short edge, left foot) is not built: the arms crossed the wrong way in every try.
+- **Zwerchhau**: right foot to the right, short edge, thumb below, hilt before the head; ends in the left Ochs.
+- **Schielhau**: short edge, down onto the right shoulder. It also ends in the left Ochs, which is higher than CUTS.md 5.7 asks for.
+- **Scheitelhau**: from the Tag overhead, hands stay high, then the point sinks to face and breast.
+- **Thrusts**: from Ochs, Pflug and Alber on their own; from Tag, Langort and the right Schrankhut through the Pflug.
 
 **Guards**
 

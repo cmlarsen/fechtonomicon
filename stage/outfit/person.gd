@@ -32,6 +32,7 @@ const DYES := [
 ]
 const FLESH := ["body", "body cut", "eyes", "hair", "hair tucked", "brows"]
 const BARE := ["head", "neck", "hand"]
+const FIRM := ["head", "neck"]
 const DYED := ["red", "tunic"]
 const CLOTH := {
 	"red": ["b5161c", "herringbone", 0.62], "black": ["0d0d10", "herringbone", 0.6], "shirt": ["b9b5aa", "linen", 0.9], "stockings": ["141418", "wool", 0.95],
@@ -154,8 +155,25 @@ static func open(id: String) -> Dictionary:
 				var skull := bounds(mi.mesh, s, 1.62)
 				out.crown = skull.end.y + 0.008
 				out.middle = skull.get_center().z
-		out.parts[name] = {"mesh": mi.mesh, "bones": bones}
+		out.parts[name] = {"mesh": firm(mi.mesh, bones) if name == "body" else mi.mesh, "bones": bones}
 	scene.free()
+	return out
+
+static func firm(mesh: Mesh, bones: Array) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for s in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(s)
+		var by: PackedInt32Array = a[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+		var count: int = a[Mesh.ARRAY_VERTEX].size()
+		var each := by.size() / count
+		var hold: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+		for i in by.size():
+			if bones[by[i]] in FIRM:
+				hold[i / each].x = minf(1.0, hold[i / each].x + weights[i])
+		a[Mesh.ARRAY_TEX_UV2] = hold
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if each == 8 else 0)
+		out.surface_set_material(s, mesh.surface_get_material(s))
 	return out
 
 static func bounds(mesh: Mesh, surface: int, above: float) -> AABB:

@@ -11,12 +11,14 @@ func _ready() -> void:
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	stage.set_process(false); stage.dial.set_process(false); stage.acts.set_process(false)
+	if OS.get_environment("SCHOOL") != "": stage.take_school(OS.get_environment("SCHOOL"))
+	var n: int = stage.data.guards.size()
 	man = stage.you; rest = stage.data.rest
 	var rng := RandomNumberGenerator.new(); rng.seed = int(OS.get_environment("SEED"))
-	var acts: Array = stage.ACTS.keys()
+	var acts: Array = stage.ROWS[stage.school]
 	for i in int(OS.get_environment("N")):
 		stage.lefty = rng.randf() < 0.3
-		stage.settle(rng.randi_range(0, 25)); stage.focus = stage.aim()
+		stage.settle(rng.randi_range(0, 2 * n - 1)); stage.focus = stage.aim()
 		var last := {}
 		var calls := rng.randi_range(1, 5); var ends := 0
 		stage.perform(acts[rng.randi_range(0, acts.size() - 1)])
@@ -24,22 +26,22 @@ func _ready() -> void:
 			ends += 1
 			if calls > 0 and (rng.randf() < 0.02 or not stage.playing):
 				calls -= 1
-				if rng.randf() < 0.3: pick(rng.randi_range(0, 25))
+				if rng.randf() < 0.3: pick(rng.randi_range(0, 2 * n - 1))
 				else: stage.perform(acts[rng.randi_range(0, acts.size() - 1)])
 			stage.step_change(STEP); stage.move_camera(STEP)
 			if stage.move.is_empty(): last = {}; continue
 			look(last)
 		if stage.playing: print("CHAIN STUCK ", i)
 		if not stage.move.is_empty() and stage.guard != stage.move.target: print("CHAIN guard is not the end of the chain ", stage.guard, " ", stage.move.target)
-		if stage.dial.index() != stage.guard % 13 or stage.place(stage.dial.index()) != stage.guard: print("CHAIN dial shows another guard ", stage.dial.index(), " ", stage.guard)
-		if stage.title.text != stage.data.guards[stage.guard % 13].name: print("CHAIN title ", stage.title.text, " in guard ", stage.guard)
+		if stage.dial.index() != stage.guard % n or not stage.same(stage.place(stage.dial.index()), stage.guard): print("CHAIN dial shows another guard ", stage.dial.index(), " ", stage.guard)
+		if stage.title.text != stage.data.guards[stage.guard % n].name: print("CHAIN title ", stage.title.text, " in guard ", stage.guard)
 	for k in most: print("CHAIN %-28s %7.2f   %s" % [k, most[k], where[k]])
 	print("CHAIN lowest foot bone %.1f cm" % (low * 100))
 	get_tree().quit()
 
 func pick(at: int) -> void:
-	stage.tab = 0 if (at >= 13) != stage.lefty else 1
-	stage.dial.rest_at(at % 13); stage.entitle(stage.data.guards[at % 13]); stage.change_to(at)
+	stage.tab = 0 if (at >= stage.data.guards.size()) != stage.lefty else 1
+	stage.dial.rest_at(at % stage.data.guards.size()); stage.entitle(stage.data.guards[at % stage.data.guards.size()]); stage.change_to(at)
 
 func spot(b: String) -> Vector3:
 	return man.skeleton.global_transform * man.skeleton.get_bone_global_pose(man.skeleton.find_bone(b)).origin
