@@ -111,25 +111,27 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
       $P flow.py stage drawn_in; $P flow.py stage straight; $P flow.py stage undo; $P flow.py stage fair
 
   Then `guards/man.py` for the fingers and `stage/bake/bake.sh`.
-- The guards after Ringeck, Danzig and Lew: `rdl_side.py` (about 2 minutes for all ten, or name some), then `still.py rdl`: 10 of 10 without a fault. Their moves, all 90 (`flow_rdl.py` is `flow.py` with other lists; its results lie in `work/flow_rdl`, in git as `solved/flow_rdl.jsonl`):
+- The guards after Ringeck, Danzig and Lew: `rdl_side.py` (about 2 minutes for all fourteen, or name some), then `still.py rdl`: 14 of 14 without a fault. Their moves, all 182 (`flow_rdl.py` is `flow.py` with other lists; its results lie in `work/flow_rdl`, in git as `solved/flow_rdl.jsonl`):
 
-      $P flow_rdl.py store restore                 # or solve them, about 45 minutes with 11 processes:
+      $P flow_rdl.py store restore                 # or solve them, about 90 minutes with 11 processes:
       $P flow_rdl.py flow stations; $P flow_rdl.py flow stage
       $P flow_rdl.py flow stage undo               # then straight, drawn_in, undo, fair, undo
       $P flow_rdl.py mend A-B ...                  # a limit missed by a little: the same way with more time
-      $P flow_rdl.py flow via A-B ...              # what still has a fault, or throws the trunk far back (SchrankhutRDL-OchsRDL: 29 degrees)
+      $P flow_rdl.py flow via A-B ...              # what still has a fault, or throws the trunk far back; it is also the quickest (1 minute)
       $P flow_rdl.py store save
 
-  Their cuts and thrusts (`acts_rdl.py` is `acts.py`, `strike.py` and `acts_joins.py` with other lists; results in `work/acts_rdl` and `work/strikes_rdl`, in git as `solved/acts_rdl.jsonl` and `solved/strikes_rdl.jsonl`):
+  Their cuts and thrusts (`acts_rdl.py` is `acts.py`, `strike.py` and `acts_joins.py` with other lists; results in `work/acts_rdl` and `work/strikes_rdl`, in git as `solved/acts_rdl.jsonl` and `solved/strikes_rdl.jsonl`). The cuts from the left start from moves of `flow_rdl.py`, so these must be there first:
 
-      $P acts_rdl.py restore; $P acts_rdl.py strike restore        # or solve them, about 8 minutes with 14 processes:
+      $P acts_rdl.py restore; $P acts_rdl.py strike restore        # or solve them, about 15 minutes with 10 processes:
       $P acts_rdl.py cuts; $P acts_rdl.py strike all
+      STARTS=14 $P acts_rdl.py strike zwerchhau_other              # most beginnings turn this into a cut from above
       PACES=.8,.9,1.0 $P acts_rdl.py strike OchsRDL-LangortRDL     # this thrust turns the forearm far and needs more time
-      $P acts_rdl.py joins                                         # 273 joins, 1 minute, then whole sequences
+      $P acts_rdl.py joins                                         # 531 joins, 2 minutes, then whole sequences
 
-  Expected: no fault in the 14 strokes, 273 of 273 joins, 73 of 80 sequences. Five of the seven others go away with the shorter overlap in `SHORTER`, which the bake uses; in two the right elbow swings 31 degrees in a frame where 30 are possible.
+  Expected: no fault in the 21 strokes, 531 of 531 joins, 108 of 112 sequences. In the other four the right elbow swings 31 degrees in a frame where 30 are possible: the Krumphau from the right is at that limit by itself.
 
   Fingers: a folder with a link `flow` to `flow_rdl` as `OSCAR_WORK` for `guards/man.py -- man glb`. `stage/bake/bake.sh` takes them in by `gather_danzig.py`.
+- The filmed exchanges from the other side (after `limbs.py` and `physics.py` have made `work/NAME`): `$P film_other.py zornhau-a zwerch-a mittelhau-a sturzhau-a windhau-a`, 3 to 6 minutes each; the six in `TRY` need another beginning: `$P film_other.py oberhau-a try=1,0,0,0,0,0,1,1`, then `$P film_other.py keep oberhau-a_other-1_0_0_0_0_0_1_1`. All eleven without a fault, the blow lands at the time of the film. `prellhau2-a` has none yet: 20 tries left the forearms through each other at the second blow or the upper arm 15 mm in the head. Then `anim.py -- NAME-a_other glb` in Blender and `stage/bake/pair.py ~/Library/Caches/oscar-motion/work NAME-a_other ...`.
 - A run can be stopped and started again: finished moves are kept as long as solver text and guards are the same.
 - `fix` and `point` always look at all moves, also when you name some. `flow.py A-B` solves one, `flow.py via A-B` one from routes.
 - `POOL=5` limits the processes. Look at `uptime` first: other sessions work on this machine.
