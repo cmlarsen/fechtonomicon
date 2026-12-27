@@ -13,11 +13,12 @@ const STEP_PAUSE := 0.35
 const CHANGE_PACE := 1.2
 const HURRY := 1.5
 const TURNAROUND := 7.0
-const DRILLS := {"drill": ["oberhau", "thrust", "back"], "five": ["zornhau", "krumphau", "zwerchhau", "schielhau", "scheitelhau"]}
+const DRILLS := {"drill": ["oberhau", "thrust", "back"], "five": ["zornhau", "krumphau", "zwerchhau", "schielhau", "scheitelhau"], "openings": ["zwerch_low", "zwerchhau", "zwerchhau", "zwerch_low"]}
 const AHEAD := 6
 const ACTS := {
 	"drill": {"name": "Drill", "en": ""},
 	"five": {"name": "Five cuts", "en": ""},
+	"openings": {"name": "Four openings", "en": ""},
 	"thrust": {"name": "Thrust", "en": "Into the long point"},
 	"back": {"name": "Step back", "en": "The withdrawal, or Abzug"},
 	"oberhau": {"name": "Oberhau", "en": "High cut"},
@@ -28,12 +29,19 @@ const ACTS := {
 	"krumphau": {"name": "Krumphau", "en": "Crooked cut"},
 	"schielhau": {"name": "Schielhau", "en": "Squinting cut"},
 	"scheitelhau": {"name": "Scheitelhau", "en": "Parting cut"},
+	"zwerch_low": {"name": "Low Zwerchhau", "en": "Thwart cut to the hip"},
+	"fehler": {"name": "Fehler", "en": "The feint"},
+	"verkehrer": {"name": "Verkehrer", "en": "Half cut, hand turned"},
+	"krone": {"name": "Krone", "en": "The crown, a parry"},
+	"slice_over": {"name": "Upper slice", "en": "Edge on the arms"},
+	"slice_under": {"name": "Lower slice", "en": "Edge under the hands"},
+	"press": {"name": "Händedrücken", "en": "Pressing the hands"},
 }
 const ROWS := {
 	"meyer": ["drill", "thrust", "back", "oberhau", "zornhau", "mittelhau", "unterhau", "zwerchhau", "krumphau", "schielhau"],
-	"danzig": ["five", "thrust", "oberhau", "zornhau", "krumphau", "zwerchhau", "schielhau", "scheitelhau"],
+	"danzig": ["five", "openings", "thrust", "oberhau", "zornhau", "krumphau", "zwerchhau", "zwerch_low", "schielhau", "scheitelhau", "fehler", "verkehrer", "krone", "slice_over", "slice_under", "press"],
 }
-const OURS := ["zornhau_other", "schielhau_other", "scheitelhau_other"]
+const OURS := ["zornhau_other", "schielhau_other", "scheitelhau_other", "fehler_other", "verkehrer_other", "krone_other"]
 const STRIDES := {"pass": "with a passing step", "gather": "with a gathering step"}
 const STEPS := [
 	{"id": "pass", "coin": "Passing", "name": "Passing step", "en": "The back foot goes past the front foot"},
