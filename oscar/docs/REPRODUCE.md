@@ -126,11 +126,12 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
 
       $P acts_rdl.py restore; $P acts_rdl.py strike restore        # or solve them, about 15 minutes with 10 processes:
       $P acts_rdl.py cuts; $P acts_rdl.py strike all
+      STARTS=26 $P acts_rdl.py strike zwerch_low_other             # with 8 beginnings the point wobbles
       STARTS=14 $P acts_rdl.py strike zwerchhau_other              # most beginnings turn this into a cut from above
       PACES=.8,.9,1.0 $P acts_rdl.py strike OchsRDL-LangortRDL     # this thrust turns the forearm far and needs more time
-      $P acts_rdl.py joins                                         # 531 joins, 2 minutes, then whole sequences
+      $P acts_rdl.py joins                                         # about 950 joins, 6 minutes, then whole sequences; with names only the pairs that hold these
 
-  Expected: no fault in the 21 strokes, 531 of 531 joins, 108 of 112 sequences. In the other four the right elbow swings 31 degrees in a frame where 30 are possible: the Krumphau from the right is at that limit by itself.
+  `more_rdl.py` holds the list of the later moves (low Zwerchhau, Fehler, Verkehrer, Krone, slices, pressing the hands); `acts_rdl.py` reads it. Expected: no fault in the 25 strokes of `acts_rdl` and the 25 of `strikes_rdl`, all joins, 192 of 196 sequences. In the other four the right elbow swings 31 degrees in a frame where 30 are possible: the Krumphau from the right is at that limit by itself.
 
   Fingers: a folder with a link `flow` to `flow_rdl` as `OSCAR_WORK` for `guards/man.py -- man glb`. `stage/bake/bake.sh` takes them in by `gather_danzig.py`.
 - The filmed exchanges from the other side (after `limbs.py` and `physics.py` have made `work/NAME`): `$P film_other.py zornhau-a zwerch-a mittelhau-a sturzhau-a windhau-a`, 3 to 6 minutes each; the six in `TRY` need another beginning: `$P film_other.py oberhau-a try=1,0,0,0,0,0,1,1`, then `$P film_other.py keep oberhau-a_other-1_0_0_0_0_0_1_1`. All eleven without a fault, the blow lands at the time of the film. `prellhau2-a` has none yet: 20 tries left the forearms through each other at the second blow or the upper arm 15 mm in the head. Then `anim.py -- NAME-a_other glb` in Blender and `stage/bake/pair.py ~/Library/Caches/oscar-motion/work NAME-a_other ...`.
