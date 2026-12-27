@@ -29,7 +29,7 @@ const ACTS := {
 	"krumphau": {"name": "Krumphau", "en": "Crooked cut"},
 	"schielhau": {"name": "Schielhau", "en": "Squinting cut"},
 	"scheitelhau": {"name": "Scheitelhau", "en": "Parting cut"},
-	"zwerch_low": {"name": "Low Zwerchhau", "en": "Thwart cut to the hip"},
+	"zwerch_low": {"name": "Low Zwerch", "en": "Thwart cut to the hip"},
 	"fehler": {"name": "Fehler", "en": "The feint"},
 	"verkehrer": {"name": "Verkehrer", "en": "Half cut, hand turned"},
 	"krone": {"name": "Krone", "en": "The crown, a parry"},
