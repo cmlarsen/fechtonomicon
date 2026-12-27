@@ -1,6 +1,6 @@
 # Changing a guard without redoing everything
 
-Status: design, after two rounds of independent review, 27 December 2026. Not built yet. [M] was measured, [I] is a judgement.
+Status: design, after two rounds of independent review, 27 December 2026. Tried on the Zornhut the same day: the limits (`heads.py limits`), the list of what no longer fits (`guard.py stale`, `who`) and the test that a motion still means the same (`guard.py same`) are built; one command that runs all steps is not. [M] was measured, [I] is a judgement.
 
 **You say what is wrong with a guard. You approve a picture of the new one. Its moves follow, and you hear only about those that could not. Until everything has followed, the app keeps the old guard.**
 
@@ -118,6 +118,14 @@ It is done when: today's Ochs change, replayed, names all 54 moves and the 12 st
 Then we look at what was slow or went wrong, and build more only for that. Nebenhut and Schrankhut come next and will show whether it holds.
 
 The picture should come within minutes of the remark [I]. For the rest I give no time: Zornhut has 48 moves, four of the seven cuts start there, and cuts have only been carried through small changes. Its run will give the first real figure.
+
+## What the Zornhut showed
+
+- **Followed by themselves:** 92 of 93 moves without a fault in ten minutes, 11 processes [M]. The last one is its own `-back` twin again. Two came out clearly rougher.
+- **What no old check saw:** seven moves with other feet, two with another route, a Krumphau that missed the hands (ENGINE.md, 170 and 171). The test of the meaning found all of them.
+- **Strokes took longer than moves:** six followed, the right Zwerchhau needed the film again. Their timed versions and the overlaps after them took about an hour, most of the whole run.
+- **The full pair test at the guard** (3,726 joins, 17 minutes) found no fault. It can go, as planned in part 4.
+- **Hand-typed steps remained**, so the goal "without a hand-typed step in between" is not reached.
 
 ## Left out on purpose
 
