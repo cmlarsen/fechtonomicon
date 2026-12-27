@@ -205,11 +205,7 @@ const extra = strokes(
   ],
   linked
 );
-const after = strokes(
-  danzig,
-  [...planned(danzig.plan), ...Object.keys(danzig.moves).filter((id) => id.startsWith('OrtRDL-'))],
-  between
-);
+const after = strokes(danzig, planned(danzig.plan), between);
 share('acts', extra, 6);
 share('danzig', after, 3);
 fs.writeFileSync(

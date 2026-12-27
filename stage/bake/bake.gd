@@ -2,6 +2,8 @@ extends SceneTree
 
 const GUARDS := {"Zornhut": ["Zornhut", "Wrath guard"], "Tag": ["Vom Tag", "From the roof"], "Ochs": ["Ochs", "Ox"], "Langort": ["Langort", "Long point"], "Pflug": ["Pflug", "Plow"], "Alber": ["Alber", "Fool"], "Einhorn": ["Einhorn", "Unicorn"], "Schluessel": ["Schlüssel", "Key"], "Hangetort": ["Hengetort", "Hanging point"], "Eisenport": ["Eisenport", "Iron gate"], "Schrankhut": ["Schrankhut", "Barrier guard"], "Nebenhut": ["Nebenhut", "Side guard"], "Wechsel": ["Wechsel", "Change guard"]}
 const SOURCES := {"Zornhut": ["Drawn by Meyer", "Named by Meyer, arms are ours"], "Tag": ["Drawn by Meyer", "Drawn by Mair"], "Ochs": ["Drawn by Meyer", "Described by Meyer"], "Langort": ["Drawn by Meyer", "Described by Meyer"], "Pflug": ["Drawn by Meyer", "After present-day practice"], "Alber": ["Drawn by Meyer", "In the Danzig manuscript"], "Einhorn": ["Drawn by Meyer", "Our reconstruction"], "Schluessel": ["Drawn by Meyer", "Our reconstruction"], "Hangetort": ["Drawn by Meyer", "From an action in Meyer"], "Eisenport": ["From Meyer's words, no picture", "Our reconstruction"], "Schrankhut": ["Drawn by Meyer", "Described by Meyer"], "Nebenhut": ["After a period picture", "Named by Meyer, shape is ours"], "Wechsel": ["Drawn by Meyer", "Named by Meyer, foot is ours"]}
+const FROM_LEFT := ["gluetzhau", "windhau"]
+const BY_SIDE := {"TagShoulder": ["From the roof, at the shoulder, ours", "From the roof, at the shoulder"], "TagRDL": ["From the roof, overhead, ours", "From the roof, overhead"], "AlberRDL": ["Fool, right foot in front", "Fool, left foot in front, after Lew"]}
 const DANZIG := {"TagShoulder": ["Vom Tag", "From the roof, at the shoulder"], "TagRDL": ["Vom Tag", "From the roof, overhead"], "OchsRDL": ["Ochs", "Ox"], "LangortRDL": ["Langort", "Long point"], "PflugRDL": ["Pflug", "Plow"], "AlberRDL": ["Alber", "Fool"], "SchrankhutRDL": ["Schrankhut", "Barrier guard"]}
 const CUTS := [["oberhau", "Oberhau", "High cut"], ["zornhau", "Zornhau", "Wrath cut"], ["krumphau", "Krumphau", "Crooked cut"], ["zwerch", "Zwerchhau", "Thwart cut"], ["schielhau", "Schielhau", "Squinting cut"], ["kronhau", "Kronhau", "Crown cut"], ["mittelhau", "Mittelhau", "Middle cut"], ["kurzhau", "Kurzhau", "Short cut"], ["gluetzhau", "Glützhau", "Glancing cut"], ["sturzhau", "Sturzhau", "Plunge cut"], ["windhau", "Windhau", "Winding cut"], ["prellhau2", "Prellhau", "Rebound cut"]]
 var sk: Skeleton3D
@@ -40,18 +42,20 @@ func _initialize() -> void:
 	for id: String in after.order:
 		var both: Array = after.sides[id]
 		pack.danzig.append({"id": id, "name": DANZIG[id][0], "en": DANZIG[id][1], "sides": [both[0].side, both[1].side], "sources": [both[0].source, both[1].source]})
-		if both[0].side == both[1].side: pack.danzig[-1].single = true
+		if BY_SIDE.has(id): pack.danzig[-1].ens = BY_SIDE[id]
 		if id.begins_with("Tag"): pack.danzig[-1].coin = {"TagShoulder": "Tag, shoulder", "TagRDL": "Tag, overhead"}[id]
 	pack.merge(read("res://bake/clips/plan.json"))
 	save(pack, "%s/data/stage.dat" % out)
 	var list := []
 	for c in CUTS:
-		var j: Dictionary = read("res://bake/in/%s-a.json" % c[0]); var men := []
-		for m in j.men: men.append(track(m, int(j.frames)))
-		var hits := []
-		for h in j.impacts: hits.append([h.t, h.kind])
-		save({"frames": int(j.frames), "fps": float(j.fps), "length": float(j.length), "azimuth": float(j.azimuth), "hits": hits, "men": men}, "%s/data/%s.dat" % [out, c[0]])
-		list.append({"id": c[0], "name": c[1], "en": c[2]})
+		var both := FileAccess.file_exists("res://bake/in/%s-a_other.json" % c[0])
+		for side: String in ["", "_other"] if both else [""]:
+			var j: Dictionary = read("res://bake/in/%s-a%s.json" % [c[0], side]); var men := []
+			for m in j.men: men.append(track(m, int(j.frames)))
+			var hits := []
+			for h in j.impacts: hits.append([h.t, h.kind])
+			save({"frames": int(j.frames), "fps": float(j.fps), "length": float(j.length), "hits": hits, "men": men}, "%s/data/%s%s.dat" % [out, c[0], side])
+		list.append({"id": c[0], "name": c[1], "en": c[2], "left": c[0] in FROM_LEFT, "both": both})
 	save({"cuts": list}, "%s/data/cuts.dat" % out)
 	icon()
 	quit()

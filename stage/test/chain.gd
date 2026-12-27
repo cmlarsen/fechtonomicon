@@ -33,7 +33,7 @@ func _ready() -> void:
 			look(last)
 		if stage.playing: print("CHAIN STUCK ", i)
 		if not stage.move.is_empty() and stage.guard != stage.move.target: print("CHAIN guard is not the end of the chain ", stage.guard, " ", stage.move.target)
-		if stage.dial.index() != stage.guard % n or not stage.same(stage.place(stage.dial.index()), stage.guard): print("CHAIN dial shows another guard ", stage.dial.index(), " ", stage.guard)
+		if stage.dial.index() != stage.guard % n or stage.place(stage.dial.index()) != stage.guard: print("CHAIN dial shows another guard ", stage.dial.index(), " ", stage.guard)
 		if stage.title.text != stage.data.guards[stage.guard % n].name: print("CHAIN title ", stage.title.text, " in guard ", stage.guard)
 	for k in most: print("CHAIN %-28s %7.2f   %s" % [k, most[k], where[k]])
 	print("CHAIN lowest foot bone %.1f cm" % (low * 100))
