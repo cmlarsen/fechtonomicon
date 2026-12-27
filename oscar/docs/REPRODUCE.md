@@ -116,7 +116,8 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
       $P flow_rdl.py store restore                 # or solve them, about 45 minutes with 11 processes:
       $P flow_rdl.py flow stations; $P flow_rdl.py flow stage
       $P flow_rdl.py flow stage undo               # then straight, drawn_in, undo, fair, undo
-      $P flow_rdl.py flow via SchrankhutRDL-OchsRDL   # the direct way throws the trunk 29 degrees back
+      $P flow_rdl.py mend A-B ...                  # a limit missed by a little: the same way with more time
+      $P flow_rdl.py flow via A-B ...              # what still has a fault, or throws the trunk far back (SchrankhutRDL-OchsRDL: 29 degrees)
       $P flow_rdl.py store save
 
   Fingers: a folder with a link `flow` to `flow_rdl` as `OSCAR_WORK` for `guards/man.py -- man glb`. `stage/bake/bake.sh` takes them in by `gather_danzig.py`.
