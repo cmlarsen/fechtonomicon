@@ -2,9 +2,10 @@
 import bpy,json,os,re,sys,importlib
 import numpy as np
 from mathutils import Vector
-HERE=os.path.dirname(os.path.abspath(__file__)); name,out=sys.argv[sys.argv.index('--')+1:][:2]
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import sewn
+HERE=os.path.dirname(os.path.abspath(__file__)); name,out,*wear=sys.argv[sys.argv.index('--')+1:]
 DATA=os.environ.get('MH_DATA',os.path.expanduser('~/Library/Caches/oscar-motion/makehuman/data'))
-CONF=json.load(open(HERE+'/people.json')); WHO=CONF['people'][name]
+CONF=json.load(open(HERE+'/people.json')); WHO=CONF['people'][name]; WHO['outfit']=wear[0] if wear else WHO['outfit']; SEW=[c for c in CONF['outfits'][WHO['outfit']] if '/' not in c]
 J={k:np.array(v) for k,v in json.load(open(HERE+'/joints.json')).items()}
 bpy.ops.wm.read_homefile(use_empty=True,use_factory_startup=False)
 MP='bl_ext.blender_org.mpfb'
@@ -22,7 +23,7 @@ rig=HS.add_builtin_rig(human,'default')
 def find(folder):
     d=DATA+'/'+folder; return d+'/'+next(f for f in sorted(os.listdir(d)) if f.endswith('.mhclo'))
 things=[('eyes','Eyes',find('eyes/low-poly')),('hair','Hair',find(WHO['hair'])),('brows','Eyebrows',find(WHO['brows']))]
-things+=[(re.sub('.*_','',c),'Clothes',find(c)) for c in CONF['outfits'][WHO['outfit']]]
+things+=[(re.sub('.*_','',c),'Clothes',find(c)) for c in CONF['outfits'][WHO['outfit']] if '/' in c]
 def free(file):
     t=open(file,errors='ignore').read()
     if 'CC0' not in t or 'AGPL' in t: raise SystemExit('NOT CC0 '+file)
@@ -128,13 +129,20 @@ def paint(tag,file,normal,size):
     if tag in('hair','brows'): t.links.new(n.outputs['Alpha'],p.inputs['Alpha'])
     if normal and os.path.exists(normal): q=load(normal,True); b=t.nodes.new('ShaderNodeNormalMap'); t.links.new(q.outputs['Color'],b.inputs['Color']); t.links.new(b.outputs['Normal'],p.inputs['Normal'])
     return m
-folder={'body':'skins/'+WHO['skin'],'hair':WHO['hair'],'brows':WHO['brows']}; folder.update({re.sub('.*_','',c):c for c in CONF['outfits'][WHO['outfit']]})
-done=[]
+folder={'body':'skins/'+WHO['skin'],'hair':WHO['hair'],'brows':WHO['brows']}; folder.update({re.sub('.*_','',c):c for c in CONF['outfits'][WHO['outfit']] if '/' in c})
+done=[]; MASK=None
+if 'mask' in SEW:
+    V,W,_=raw['body']; P,names,w=fit(V,W); MASK=sewn.mask(P[skin&(w[:,names.index('head')]>.95)])
 for tag,o in objs.items():
     V,W,other=raw[tag]; P,names,w=fit(V,W,'head' if tag in('hair','brows','eyes') else None,tag=='tunic')
+    if MASK and tag=='hair': P=MASK[1](P)
     gone=np.zeros(len(V),bool)
     if tag=='body': gone=~skin|np.array([any(g.startswith('Delete.') for g in s) for s in other])|np.array([d.get('hand.L',0)+d.get('hand.R',0)>.5*max(sum(d.values()),1e-9) for d in W])
-    src=o.data; ids=np.full(len(V),-1); faces=[p for p in src.polygons if not any(gone[i] for i in p.vertices)] if tag!='body' else [p for p in src.polygons if not all(gone[i] for i in p.vertices) and all(skin[i] for i in p.vertices)]
+    if tag=='body' and SEW:      # only what the clothes leave bare
+        share=lambda *k:sum(w[:,names.index(n)] for n in k if n in names); wrist=np.zeros(len(V),bool)
+        for q in('.L','.R'): a,b=J['forearm'+q],J['hand'+q]; wrist|=(share('forearm'+q,'wrist'+q)>.6)&((P-a)@(b-a)/((b-a)@(b-a))>.80)
+        gone|=~((share('head','neck')>.15)&(P[:,2]>1.53)&(abs(P[:,0])<.074)|wrist)
+    src=o.data; ids=np.full(len(V),-1); faces=[p for p in src.polygons if not any(gone[i] for i in p.vertices)] if tag!='body' else [p for p in src.polygons if not (any if SEW else all)(gone[i] for i in p.vertices) and all(skin[i] for i in p.vertices)]
     used=sorted({i for p in faces for i in p.vertices}); ids[used]=np.arange(len(used))
     me=bpy.data.meshes.new(tag); me.from_pydata(P[used].tolist(),[],[[int(ids[i]) for i in p.vertices] for p in faces]); uv=me.uv_layers.new(name='UVMap'); su=src.uv_layers.active or src.uv_layers[0]
     uv.data.foreach_set('uv',np.array([su.data[l].uv[:] for p in faces for l in p.loop_indices],float).ravel()); me.polygons.foreach_set('use_smooth',[True]*len(faces)); me.update()
@@ -149,6 +157,10 @@ for tag,o in objs.items():
     f=DATA+'/eyes/materials/%s_eye.png'%WHO['eyes'] if tag=='eyes' else picture(folder[tag]); nm=None if tag=='eyes' else picture(folder[tag],'normalmapTexture')
     me.materials.append(paint(tag,f,nm,256 if tag in('eyes','brows') else 1024)); done.append(n)
     print('PART',tag,'tris',sum(len(p.vertices)-2 for p in faces),'low %.3f high %.3f'%(P[used][:,2].min(),P[used][:,2].max()),os.path.basename(f))
+if SEW:
+    V,W,other=raw['body']; P,names,w=fit(V,W); arms=np.array([d.get('hand.L',0)+d.get('hand.R',0)>.5*max(sum(d.values()),1e-9) for d in W]); ids=np.flatnonzero(skin&~arms); m=np.full(len(V),-1); m[ids]=np.arange(len(ids))
+    Q=P[ids]; QW=[{names[k]:float(w[i,k]) for k in np.flatnonzero(w[i]>.001)} for i in ids]; su=human.data.uv_layers.active or human.data.uv_layers[0]; poly=[p for p in human.data.polygons if all(m[i]>=0 for i in p.vertices)]; QF=[[int(m[i]) for i in p.vertices] for p in poly]; QU=[[tuple(su.data[l].uv) for l in p.loop_indices] for p in poly]
+    import dress; done+=dress.sew(SEW,Q,QF,QU,QW,J,ao,CONF['colours'],MASK)
 for o in bpy.context.scene.objects: o.select_set(o in done or o is ao)
 bpy.ops.export_scene.gltf(filepath=out,use_selection=True,export_animations=False,export_image_format='WEBP',export_image_quality=85,export_yup=True,export_all_influences=False)
 print('MADE',name,os.path.getsize(out)//1024,'KB scale',round(S,3))

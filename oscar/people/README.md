@@ -11,3 +11,11 @@
 Only CC0: `make.py` stops at any piece whose own file does not say so. The pack's label is not enough (rehmanpolanski_hair_bun_brown is in a CC0 pack and says AGPL3).
 Used: Viking tunic, pants and boots by RehmanPolanski; everything else from the MakeHuman system assets.
 The models stay out of git.
+
+## Clothes made here
+
+`sewn.py` cuts plunderhosen with braces, a shirt, stockings, a quilted fencing jacket and a fencing mask with bib around each person's own measurements; `dress.py` gives them cloth and binds them. The outfits are lists in `people.json` (`plunder`, `jacket`, `fencer`, `norse`), the colours are there too. Under sewn clothes only head, neck and wrists are kept of the body. Modelled after product photos, without the makers' marks.
+
+    zsh try.sh fencer man-a woman-a      # builds stage/people/man-a-fencer.glb and so on, and takes pictures
+
+In the app `Person.wear(figure, skeleton, "man-a-fencer")` dresses a fencer, `"oscar-fencer"` puts man-a's clothes on Oscar, `""` gives plain Oscar back.

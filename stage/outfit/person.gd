@@ -1,5 +1,8 @@
 class_name Person
 
+const FLESH := ["body", "eyes", "hair", "brows"]
+const BARE := ["head", "neck", "hand"]
+
 static var loaded := {}
 
 static func wear(man: Node3D, skeleton: Skeleton3D, id: String) -> void:
@@ -8,11 +11,16 @@ static func wear(man: Node3D, skeleton: Skeleton3D, id: String) -> void:
 			skeleton.remove_child(old)
 			old.queue_free()
 	var hand: Material = null
+	var oscar := id.begins_with("oscar-")
+	if oscar:
+		id = id.replace("oscar-", "man-a-")
 	if id != "":
 		if not loaded.has(id):
 			loaded[id] = open(id)
 		var binds := {}
 		for part: Dictionary in loaded[id].parts:
+			if oscar and part.name in FLESH:
+				continue
 			var node := MeshInstance3D.new()
 			node.name = "Worn " + part.name
 			node.mesh = part.mesh
@@ -23,10 +31,11 @@ static func wear(man: Node3D, skeleton: Skeleton3D, id: String) -> void:
 			node.skin = skin
 			skeleton.add_child(node, true)
 			node.skeleton = NodePath("..")
-		hand = loaded[id].hand
+		hand = null if oscar else loaded[id].hand
 	for mi: MeshInstance3D in man.find_children("Oscar*", "MeshInstance3D", true, false):
 		var is_hand := String(mi.name).begins_with("Oscar hand")
-		mi.visible = id == "" or is_hand
+		var kind := String(mi.name).trim_prefix("Oscar ").trim_suffix("_R").trim_suffix("_L")
+		mi.visible = id == "" or is_hand or (oscar and kind in BARE)
 		mi.material_override = hand if is_hand else null
 
 static func open(id: String) -> Dictionary:
@@ -39,6 +48,14 @@ static func open(id: String) -> Dictionary:
 		for i in mi.skin.get_bind_count():
 			bones.append(String(mi.skin.get_bind_name(i)))
 		var m := mi.mesh.surface_get_material(0) as StandardMaterial3D
+		if mi.mesh.surface_get_material(0).resource_name.begins_with("sewn"):
+			for s in mi.mesh.get_surface_count():
+				var cloth := mi.mesh.surface_get_material(s) as StandardMaterial3D
+				cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+				if cloth.resource_name == "sewn wire":
+					cloth.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					cloth.cull_mode = BaseMaterial3D.CULL_BACK
+					cloth.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		if mi.name in ["hair", "brows"]:
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 			m.alpha_scissor_threshold = 0.35
