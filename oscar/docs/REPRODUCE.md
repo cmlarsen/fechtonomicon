@@ -111,7 +111,15 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
       $P flow.py stage drawn_in; $P flow.py stage straight; $P flow.py stage undo; $P flow.py stage fair
 
   Then `guards/man.py` for the fingers and `stage/bake/bake.sh`.
-- The guards after Ringeck, Danzig and Lew: `rdl_side.py` (about 2 minutes for all ten, or name some), then `still.py rdl`: 10 of 10 without a fault. Still poses only; no moves yet.
+- The guards after Ringeck, Danzig and Lew: `rdl_side.py` (about 2 minutes for all ten, or name some), then `still.py rdl`: 10 of 10 without a fault. Their moves, all 90 (`flow_rdl.py` is `flow.py` with other lists; its results lie in `work/flow_rdl`, in git as `solved/flow_rdl.jsonl`):
+
+      $P flow_rdl.py store restore                 # or solve them, about 45 minutes with 11 processes:
+      $P flow_rdl.py flow stations; $P flow_rdl.py flow stage
+      $P flow_rdl.py flow stage undo               # then straight, drawn_in, undo, fair, undo
+      $P flow_rdl.py flow via SchrankhutRDL-OchsRDL   # the direct way throws the trunk 29 degrees back
+      $P flow_rdl.py store save
+
+  Fingers: a folder with a link `flow` to `flow_rdl` as `OSCAR_WORK` for `guards/man.py -- man glb`. `stage/bake/bake.sh` takes them in by `gather_danzig.py`.
 - A run can be stopped and started again: finished moves are kept as long as solver text and guards are the same.
 - `fix` and `point` always look at all moves, also when you name some. `flow.py A-B` solves one, `flow.py via A-B` one from routes.
 - `POOL=5` limits the processes. Look at `uptime` first: other sessions work on this machine.
