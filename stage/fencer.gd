@@ -19,12 +19,14 @@ var frames_drawn := 0
 var carry: Array = []
 var only_cuts := false
 var limbs: Array = []
+var figure: Node3D
 
 func setup(body: Color, joint: Color, ribbon: Color) -> Fencer:
 	tint = body
 	trail_tint = ribbon
 	var man := BODY.instantiate()
 	add_child(man)
+	figure = man
 	for player in man.find_children("*", "AnimationPlayer", true, false):
 		player.queue_free()
 	skeleton = man.find_children("*", "Skeleton3D", true, false)[0]

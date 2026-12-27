@@ -1,0 +1,11 @@
+{
+	"outfits": {
+		"norse": ["clothes/rehmanpolanski_viking_tunic", "clothes/rehmanpolanski_viking_pants", "clothes/rehmanpolanski_viking_boots"]
+	},
+	"people": {
+		"man-a": {"macro": {"gender": 1.0, "age": 0.52, "muscle": 0.72, "weight": 0.48, "height": 0.55, "proportions": 0.6, "race": {"caucasian": 1.0, "african": 0.0, "asian": 0.0}}, "face": {"head/head-rectangular": 0.6, "chin/chin-width-incr": 0.4, "nose/nose-hump-incr": 0.5, "nose/nose-scale-vert-incr": 0.3}, "skin": "young_caucasian_male", "hair": "hair/short02", "brows": "eyebrows/eyebrow001", "eyes": "blue", "outfit": "norse"},
+		"man-b": {"macro": {"gender": 1.0, "age": 0.68, "muscle": 0.65, "weight": 0.56, "height": 0.55, "proportions": 0.5, "race": {"caucasian": 0.0, "african": 1.0, "asian": 0.0}}, "face": {"head/head-oval": 0.7, "chin/chin-prominent-incr": 0.4}, "skin": "middleage_african_male", "hair": "hair/short04", "brows": "eyebrows/eyebrow006", "eyes": "brown", "outfit": "norse"},
+		"woman-a": {"macro": {"gender": 0.0, "age": 0.5, "muscle": 0.62, "weight": 0.48, "height": 0.6, "proportions": 0.6, "cupsize": 0.4, "firmness": 0.6, "race": {"caucasian": 1.0, "african": 0.0, "asian": 0.0}}, "face": {"head/head-oval": 0.5, "cheek/l-cheek-bones-incr": 0.4, "cheek/r-cheek-bones-incr": 0.4}, "skin": "young_caucasian_female", "hair": "hair/braid01", "brows": "eyebrows/eyebrow010", "eyes": "green", "outfit": "norse"},
+		"woman-b": {"macro": {"gender": 0.0, "age": 0.62, "muscle": 0.6, "weight": 0.5, "height": 0.6, "proportions": 0.5, "cupsize": 0.35, "firmness": 0.6, "race": {"caucasian": 0.0, "african": 0.0, "asian": 1.0}}, "face": {"head/head-round": 0.4}, "skin": "middleage_asian_female", "hair": "hair/ponytail01", "brows": "eyebrows/eyebrow008", "eyes": "brown", "outfit": "norse"}
+	}
+}
