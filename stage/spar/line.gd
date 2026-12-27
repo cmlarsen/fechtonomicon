@@ -46,11 +46,11 @@ func rest_in(id: String) -> void:
 	length = 0.0
 	whole = Transform3D.IDENTITY
 
-static func at_sword(id: String, at: Transform3D, off: PackedVector3Array, begun: float) -> SparLine:
+static func at_sword(id: String, at: Transform3D, off: PackedVector3Array, begun: float, act := "") -> SparLine:
 	var out := SparLine.new()
 	var m: Dictionary = lib.moves[id]
 	out.place = at
-	out.add(id, m, 0.0, WINDS[id])
+	out.add(id, m, 0.0, act if act else WINDS[id])
 	out.links[0].merge({"pivot": m.pivot, "turning": 0.0, "slide": Vector3.ZERO, "swing": m.swing, "before": Transform3D.IDENTITY, "begun": begun, "off": off, "melt": MELT + 0.25 * off[0].length()})
 	out.guard = m.to
 	return out

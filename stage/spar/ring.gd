@@ -39,7 +39,7 @@ const ALONE := ["own", "limbs", "wrist"]
 const JAMMED := 0.25
 const HOPELESS := 0.4
 const TRAIL := 240
-const RETRACE := 60
+const RETRACE := 24
 const SMOOTH := 0.06
 const FORWARD := 0.65
 const IN_REACH := Vector2(1.95, 2.2)
@@ -52,6 +52,16 @@ const THROWS_FROM := 2.65
 const IMPATIENT := 0.2
 const ENOUGH := Vector2(0.35, 1.3)
 const LEAVES := 1.25
+const TANGLED := 2.5
+const UNTANGLES := 0.5
+const CLEAR_OF := 0.12
+const CLEARS := 0.5
+const FARTHEST := 3.8
+const WIDENS := 0.002
+const BLOCKED := 0.1
+const UNHURRIED := 1.7
+const NEAR_REST := {"hilt": 0.75, "stride": 0.6, "spin": 1.2}
+const ANY_REST := 1.8
 const RESTS := {"Tag": 1.0, "Zornhut": 1.0, "Ochs": 0.7, "Alber": 0.7, "Langort": 0.5, "Einhorn": 0.3, "Schrankhut": 0.2, "Eisenport": 0.2, "Hangetort": 0.2, "Wechsel": 0.15, "Nebenhut": 0.1, "Schluessel": 0.1}
 const FRESH := 0.65
 
@@ -75,6 +85,8 @@ var kinds := {}
 var last_broken := {}
 var locked := [0.0, 0.0]
 var jam := 0.0
+var tangle := 0.0
+var widest := 0.0
 var yields := 0
 var lull := 0.0
 var busy := -INF
@@ -109,6 +121,8 @@ func reset() -> void:
 	phase = "fight"
 	locked = [0.0, 0.0]
 	jam = 0.0
+	tangle = 0.0
+	last_broken = {}
 	trail = []
 	retracing = 0
 	backs = 0
@@ -171,6 +185,7 @@ func tick(delta: float) -> void:
 		man.reel(delta)
 		man.drive(stroll(i), delta)
 		man.tidy(delta)
+		man.step_around(delta)
 	keep_apart(delta)
 	show_men()
 	settle()
@@ -184,12 +199,15 @@ func tick(delta: float) -> void:
 				consider(i)
 			if clock >= ends_at:
 				phase = "held"
+				tangle = 0.0
 				again_at = clock + random.randf_range(HOLD.x, HOLD.y)
 				finish()
-			elif ends_at == INF and at_a_lock(delta):
+			elif ends_at == INF and (at_a_lock(delta) or tangled(delta)):
 				phase = "part"
 				parting = clock
 				settling = [true, true]
+				for man in men:
+					man.refused.clear()
 				note("they break off")
 				for man in men:
 					man.think_at = clock
@@ -202,10 +220,17 @@ func tick(delta: float) -> void:
 				phase = "part"
 				parting = clock
 				settling = [true, true]
+				for man in men:
+					man.refused.clear()
 				for i in 2:
 					men[i].think_at = clock + (0.12 * random.randf() if struck(i) else 0.05)
 		"part":
 			var done := true
+			for i: int in turns():
+				if men[i].stuck > BLOCKED and men[i].time < men[i].line.length - 0.05:
+					recover(i)
+				if men[i].stuck > 0.0 and men[i].haste == 0.0 and men[i].undo <= 0.0:
+					men[i].come_down()
 			for i in 2:
 				if settling[i] and men[i].open_to_act() and clock >= men[i].think_at and gap() < 3.0 and not men[i].line.links[-1].act == "back":
 					var line := men[i].line.fork()
@@ -229,6 +254,43 @@ func tick(delta: float) -> void:
 				for i in 2:
 					men[i].landed = false
 					men[i].think_at = clock + 0.1 + random.randf() * 0.3
+
+func recover(i: int) -> bool:
+	var man := men[i]
+	var other := men[1 - i]
+	var holds := []
+	var wide := ANY_REST if man.stuck > 2.5 * BLOCKED else 1.0
+	for guard: String in SparLine.lib.acts["back"]:
+		var id: String = SparLine.lib.acts["back"][guard][0]
+		if id in man.refused:
+			continue
+		var hold := man.grasp(id, other.centre())
+		if hold.hilt < NEAR_REST.hilt * wide and hold.stride < NEAR_REST.stride * wide and hold.spin < NEAR_REST.spin * wide:
+			hold.far = hold.hilt + 0.5 * hold.stride + 0.25 * hold.spin + 0.2 * hold.bent
+			holds.append(hold)
+	if holds.is_empty():
+		count("cannot recover")
+		if man.stuck > 5.0 * BLOCKED:
+			man.refused.clear()
+			man.give *= 0.8
+		return false
+	var best: Dictionary = holds.reduce(func(a: Dictionary, b: Dictionary) -> Dictionary: return a if a.far < b.far else b)
+	man.refused.append(best.id)
+	var line := SparLine.at_sword(best.id, best.at, best.off, clock, "back")
+	SparPlan.aim(line, 0.0, SparPlan.row(other.line, other.time), false)
+	line.links[0].melt = maxf(SparLine.MELT + 0.25 * best.hilt, best.spin / TURNS) * UNHURRIED
+	if not man.can_take(line):
+		count("no way to recover")
+		return false
+	man.take_up(line)
+	man.now = man.shape()
+	man.stuck = 0.0
+	man.undo = 0.0
+	man.landing = {}
+	settling[i] = true
+	count("recovers")
+	note("%s recovers into %s" % ["AB"[i], best.id])
+	return true
 
 func rest_for(most: float) -> void:
 	busy = -INF
@@ -269,8 +331,8 @@ func stroll(i: int) -> Vector3:
 	var man := men[i]
 	var other := men[1 - i]
 	var toward := SparPlan.level(other.centre() - man.centre()).normalized()
-	if phase == "part" and settling[i] and clock >= man.think_at and gap() < OUT_OF_REACH.x:
-		return -toward * LEAVES * clampf(1.5 - man.beyond() / 0.1, 0.0, 1.0)
+	if phase == "part" and (settling[i] and clock >= man.think_at and gap() < OUT_OF_REACH.x or gap() < FARTHEST and blades_near()):
+		return -toward * (LEAVES if gap() < OUT_OF_REACH.x else CLEARS) * steady(man)
 	if phase != "fight" or ends_at < INF or man.landed or bind.has("on") or not man.resting():
 		return Vector3.ZERO
 	if clock < man.gives_till:
@@ -288,6 +350,7 @@ func back_out() -> bool:
 			return false
 		backs += 1
 		retracing = RETRACE * backs
+		count("rewinds")
 		jam = 0.0
 	var clean := [men[0].keep(), men[1].keep()]
 	for i in 2:
@@ -307,6 +370,13 @@ func back_out() -> bool:
 		men[i].retrace(to[i])
 	if retracing <= 0:
 		parting = clock
+		widest = 0.0
+		for i in 2:
+			men[i].refused.clear()
+			if men[i].line.links[-1].act != "back" and men[i].time < men[i].line.length - 0.05:
+				for k in 3:
+					if recover(i):
+						break
 	return true
 
 func remember(clean: Array) -> void:
@@ -317,6 +387,19 @@ func remember(clean: Array) -> void:
 	trail.append(clean)
 	if trail.size() > TRAIL:
 		trail.pop_front()
+
+static func steady(man: SparMan) -> float:
+	return clampf(1.5 - man.beyond() / 0.1, 0.0, 1.0)
+
+func blades_near() -> bool:
+	return SparClear.gap(men[0].now.cross, men[0].now.tip, men[1].now.cross, men[1].now.tip) < CLEAR_OF
+
+func tangled(delta: float) -> bool:
+	tangle = tangle + delta if bind.has("on") or jam > 0.0 else maxf(0.0, tangle - delta * UNTANGLES)
+	if tangle < TANGLED:
+		return false
+	tangle = 0.0
+	return true
 
 func at_a_lock(delta: float) -> bool:
 	for i in 2:
@@ -354,6 +437,9 @@ func broken(clean: Array) -> Dictionary:
 				out.by = i
 	return out
 
+static func on_leg(shape: int) -> bool:
+	return SparClear.homes[shape].get_slice(".", 0) in ["foot", "toes", "shin"]
+
 func as_solved(i: int, part: int) -> bool:
 	var man := men[i]
 	var give := man.give
@@ -371,7 +457,10 @@ func guarantee(clean: Array) -> void:
 			man.stuck = maxf(0.0, man.stuck - STEP)
 		jam = maxf(0.0, jam - STEP)
 		return
-	jam += STEP
+	var far := SparPlan.level(clean[1].now.middle - clean[0].now.middle).length()
+	if phase != "part" or far < widest + WIDENS or out.kind in ["limbs", "own"]:
+		jam += STEP
+	widest = maxf(widest, far) if phase == "part" else 0.0
 	var by: int = out.get("by", yields if is_equal_approx(men[0].haste, men[1].haste) else 0 if men[0].haste < men[1].haste else 1)
 	var tried := [men[0].keep(), men[1].keep()]
 	var axis := SparPlan.level(men[1].centre() - men[0].centre()).normalized()
@@ -385,6 +474,9 @@ func guarantee(clean: Array) -> void:
 	var order := range(WAYS if long or jam > JAMMED else 5)
 	if jam > JAMMED:
 		order = order.slice(2) + [0, 1]
+	var legs: bool = out.kind == "limbs" and on_leg(out.shape) and on_leg(out.other)
+	if legs:
+		order = [2, 3] + order.filter(func(way: int) -> bool: return way != 2 and way != 3)
 	for way: int in order:
 		for i in 2:
 			men[i].go_back(clean[i])
@@ -392,10 +484,17 @@ func guarantee(clean: Array) -> void:
 			0, 1:
 				var goes := 1 - by if way == 0 else by
 				men[goes].go_back(tried[goes])
+			2, 3 when legs:
+				men[1 - by].go_back(tried[1 - by])
+				var foot := men[by].moving_foot()
+				men[by].feet_apart(PART, foot if way == 2 else 1 - foot)
 			2, 3 when out.kind in ALONE:
 				if way == 2:
 					men[by].time = minf(men[by].line.length, men[by].time + STEP)
 				men[by].give *= 0.9
+				if way == 3 and phase == "part" and out.kind == "wrist":
+					men[0].shove(-axis * PART * steady(men[0]))
+					men[1].shove(axis * PART * steady(men[1]))
 			2, 3:
 				var off := (normal if way == 2 else (normal + axis).normalized()) * PART
 				men[0].shove(-off)
@@ -741,7 +840,7 @@ func blade(man: SparMan) -> Dictionary:
 	return {"grip": man.anchor, "cross": man.now.cross, "tip": man.now.tip}
 
 func cross_blades(a: SparMan, b: SparMan) -> void:
-	var sign: float = bind.get("side", 0.0)
+	var sign: float = side_of(a.was, b.was, bind.get("side", 0.0))
 	var steps := clampi(ceili(maxf(a.was.tip.distance_to(a.now.tip), b.was.tip.distance_to(b.now.tip)) / 0.03), 1, 12)
 	var close := false
 	var apart := INF
@@ -818,6 +917,14 @@ func cross_blades(a: SparMan, b: SparMan) -> void:
 			for man: SparMan in [a, b]:
 				man.haste = maxf(man.haste - 0.25, 0.25)
 		show_men()
+
+static func side_of(a: Dictionary, b: Dictionary, or_else: float) -> float:
+	var c := Geometry3D.get_closest_points_between_segments(a.cross, a.tip, b.cross, b.tip)
+	var al := c[0].distance_to(a.cross) / Man.BLADE
+	var bl := c[1].distance_to(b.cross) / Man.BLADE
+	if minf(al, bl) < 0.004 or maxf(al, bl) > 0.996:
+		return or_else
+	return signf(Steel.side(a.cross, a.tip, b.cross, b.tip))
 
 func push(man: SparMan, it: Dictionary, at: Vector3, way: Vector3) -> Vector3:
 	var arm: Vector3 = at - it.grip

@@ -32,6 +32,8 @@ const HURRIES := 5.0
 const AHEAD := 0.1
 const BESIDE := 0.15
 const BEHIND := 0.05
+const FOOT_WIDE := 0.145
+const AROUND := 1.5
 const HANGS := 0.01
 const ANKLE_HANG := deg_to_rad(27.0)
 const GATHERS := 0.6
@@ -59,6 +61,7 @@ var stuck := 0.0
 var undo := 0.0
 var felt := -1.0
 var barred: Array[String] = []
+var refused: Array[String] = []
 var grips: Array[Transform3D] = []
 var bound := -1.0
 var slow_hand := 0.0
@@ -105,13 +108,14 @@ func shape() -> Dictionary:
 	return out
 
 func keep() -> Dictionary:
-	return {"time": time, "haste": haste, "give": give, "feet": feet.duplicate(), "shuffle": shuffle.duplicate(), "landing": landing.duplicate(true), "place": line.place, "stagger": stagger, "strain": strain.duplicate(), "now": now, "landed": landed, "line": line, "grips": grips.duplicate(), "past": past}
+	return {"time": time, "haste": haste, "give": give, "feet": feet.duplicate(), "shuffle": shuffle.duplicate(), "landing": landing.duplicate(true), "place": line.place, "stagger": stagger, "strain": strain.duplicate(), "now": now, "landed": landed, "line": line, "grips": grips.duplicate(), "past": past, "carry": carry}
 
 func go_back(to: Dictionary) -> void:
 	time = to.time
 	haste = to.haste
 	grips = to.grips.duplicate()
 	past = to.past
+	carry = to.carry
 	give = to.give
 	feet = to.feet.duplicate()
 	shuffle = to.shuffle.duplicate()
@@ -168,6 +172,19 @@ func take_guard(guard: String, at: Transform3D) -> void:
 	stuck = 0.0
 	undo = 0.0
 	felt = -1.0
+	bound = -1.0
+	barred.clear()
+	refused.clear()
+	grips.clear()
+	slow_hand = 0.0
+	gathered = -INF
+	alive = 0.0
+	beat = 0.0
+	heads = Vector2.ZERO
+	swung = Vector2.ZERO
+	wander = Vector2.ZERO
+	strain = [false, false]
+	tipped = [false, false]
 	past = {}
 	put_at(0.0)
 	bend()
@@ -529,6 +546,27 @@ func collides(foot: int, by: Vector3) -> bool:
 	var before := Geometry3D.get_closest_points_between_segments(here[0], here[1], there[0], there[1])
 	var far := next[0].distance_to(next[1])
 	return far < BESIDE and far < before[0].distance_to(before[1])
+
+func step_around(delta: float) -> void:
+	if feet[0].length() + feet[1].length() < 0.02 or not landing.is_empty():
+		return
+	var off := between_feet()
+	if off.length() < FOOT_WIDE:
+		feet_apart(minf(FOOT_WIDE - off.length(), AROUND * delta), moving_foot())
+
+func between_feet() -> Vector3:
+	var right := toe_line("R")
+	var left := toe_line("L")
+	var c := Geometry3D.get_closest_points_between_segments(right[0], right[1], left[0], left[1])
+	return SparPlan.level(c[0] - c[1])
+
+func moving_foot() -> int:
+	return 0 if planted(0, time) > 0.0 else 1 if planted(1, time) > 0.0 else int(shuffle.get("foot", 0 if feet[0].length() > feet[1].length() else 1))
+
+func feet_apart(far: float, foot: int) -> void:
+	var off := between_feet()
+	if off.length() > 0.001:
+		feet[foot] += off.normalized() * far * (1.0 if foot == 0 else -1.0)
 
 func toe_line(side: String) -> Array[Vector3]:
 	var foot := SparPlan.level(now.spots["foot." + side].origin)
