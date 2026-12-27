@@ -197,11 +197,7 @@ const planned = (plan) => Object.values(plan).flatMap((x) => Object.values(x).fl
 const between = (a, b) => danzigOrder.includes(a.replace('_other', '')) && a !== b;
 const named = known(d, linked);
 const extra = strokes(d, [...planned(acts.plan), ...Object.values(STEPS).flat()], linked);
-const after = strokes(
-  danzig,
-  [...planned(danzig.plan), ...Object.keys(danzig.moves).filter((id) => id.startsWith('OrtRDL-'))],
-  between
-);
+const after = strokes(danzig, planned(danzig.plan), between);
 share('acts', extra, 6);
 share('danzig', after, 3);
 fs.writeFileSync(
