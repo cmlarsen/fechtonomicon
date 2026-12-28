@@ -21,9 +21,9 @@ const MESSER := [
 const MESSER_STATIONS := ["Luginsland", "Wacht", "StierR", "StierL", "EberR", "EberL", "Bastei", "BasteiL", "SchrankhutR", "SchrankhutL", "LangerOrt", "Sprechfenster", "HangenderOrt", "GewappneteHand"]
 const MESSER_PLAYS := [
 	["messer_oberhau_bind-a", "Versetzen", "Horizontal parry & high bind"],
-	["messer_bastei_winden-a", "Bastei Winden", "Low entry & winding bind"],
+	["messer_bastei_winden-a", "Bastei Winden", "Low entry & winding bind", "Winden"],
 	["messer_leckuechner_counter-a", "Stier Counter", "High hanging catch (fol. 158r)"],
-	["messer_hauptstueck-a", "Bind & Absetzen", "High bind to chest thrust"],
+	["messer_hauptstueck-a", "Absetzen", "High bind to chest thrust"],
 	["messer_sources-a", "Bind & Over-Cut", "Parry to head counter"],
 	["messer_unterhau_thrust-a", "Eber Beat & Stich", "Low beat displacement to chest thrust"],
 	["messer_kal_thrust-a", "Kal Wrist Trap", "Bind, wrist trap & face thrust"],
@@ -87,6 +87,7 @@ func _initialize() -> void:
 	for c in MESSER_PLAYS:
 		if FileAccess.file_exists("res://bake/in/%s.json" % c[0]):
 			messer_plays.append({"id": c[0], "name": c[1], "en": c[2], "left": false, "both": exchange(c[0], c[0])})
+			if c.size() > 3: messer_plays[-1].coin = c[3]
 	save({"meyer": list, "danzig": plays, "messer": messer_plays}, "%s/data/cuts.dat" % out)
 	icon()
 	quit()
