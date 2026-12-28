@@ -4,17 +4,22 @@ import os,sys,time
 from duel import *
 import duel
 import flow as F
-OUT=duel.OUT=WORK/'plays'; R_=json.load(open(WORK/'flow_rdl'/'stations.json')); S=duel.S={k:v['pose'] for k,v in R_.items()}
+OUT=duel.OUT=WORK/'plays'; R_=json.load(open(WORK/'flow_rdl'/'stations.json')); S=duel.S={**{k:duel.S[k] for k in('Ochs','Ochs_other')},**{k:v['pose'] for k,v in R_.items()}}
 PLAYS=dict(
  absetzen=dict(a='PflugRDL',b='PflugRDL',room=1.48,other=dict(A=dict(at=(-.06,.0,-.03),edge=(.15,-.90,-.40),short=-1,mid=None,spin=(0,1),free=.03),B=dict(goal=(.14,.03,1.16),way=(.90,.42,-.02),press=5.),room=1.44),
   A=dict(up='PflugRDL_other',low='PflugRDL_other',free=.03,cross=(.45,.27,1.05),at=(-.03,.0,-.03),edge=(-.20,-.95,.15),T=.82,start=.10,foot=(.16,.70),mid=(.45,[.44,.0,-.30],(.93,-.02,.37),(.15,-.85,-.45))),
-  B=dict(up='LangortRDL_other',low='LangortRDL_other',on=(.17,.34),way=(.86,-.50,-.02),press=2.2,edge=(.2,.3,-.93),goal=(.10,-.07,1.16),T=.92,foot=(.16,.70),touch=.66,line=.34)))
+  B=dict(up='LangortRDL_other',low='LangortRDL_other',on=(.17,.34),way=(.86,-.50,-.02),press=2.2,edge=(.2,.3,-.93),goal=(.10,-.07,1.16),T=.92,foot=(.16,.70),touch=.66,line=.34)),
+ absetzen_cut=dict(a='PflugRDL',b='TagShoulder',room=1.48,other=dict(A=dict(up='Ochs',edge=(.08,-.83,.56),short=-1,like=None,spin=(1,),place=(.33,.42)),B=dict(on=(.12,.40),way=(.85,.25,.46),edge=(.45,-.75,-.48),press=4.),room=1.42),
+  A=dict(up='OchsRDL_other',low='OchsRDL_other',like='PflugRDL-OchsRDL_other',free=.03,cross=(.45,.24,1.52),at=(-.03,.0,-.03),edge=(-.12,-.87,.49),T=.82,start=.28,foot=(.16,.70),place=(.33,.45)),
+  B=dict(up='LangortRDL_other',low='LangortRDL_other',lib='TagShoulder-AlberRDL',on=(.14,.44),way=(.85,-.25,.46),press=6.,edge=(.45,.75,-.48),land=.10,after=.47)))
 def other(p):
     """the same play from the other side: guards, places and ways in the mirror; the hands keep their hold on the sword"""
-    sw=lambda g:g[:-6] if g.endswith('_other') else g+'_other'; f=lambda v:(v[0],-v[1],v[2]); o={**p,'a':sw(p['a']),'b':sw(p['b'])}
-    for w in 'AB': m=p[w]; o[w]={**m,'up':sw(m['up']),'low':sw(m['low']),**{k:f(m[k]) for k in('cross','at','edge','way','goal') if k in m},**({'mid':(m['mid'][0],*map(f,m['mid'][1:]))} if 'mid' in m else {}),'side':-1,'spin':(0,)}
+    sw=lambda g:g[:-6] if g.endswith('_other') else g+'_other'; f=lambda v:(v[0],-v[1],v[2]); o={**p,'a':sw(p['a']),'b':sw(p['b'])}; c=lambda n:'-'.join(map(sw,n.split('-')))
+    for w in 'AB': m=p[w]; o[w]={**m,'up':sw(m['up']),'low':sw(m['low']),**{k:f(m[k]) for k in('cross','at','edge','way','goal') if k in m},**({'mid':(m['mid'][0],*map(f,m['mid'][1:]))} if 'mid' in m else {}),**{k:c(m[k]) for k in('lib','like') if m.get(k)},'side':-1,'spin':(0,)}
     t=p.get('other',{}); o.update({k:v for k,v in t.items() if k not in 'AB'}); [o[w].update(t.get(w,{})) for w in 'AB']; return o
 PLAYS.update({n+'_other':other(p) for n,p in list(PLAYS.items())})
+for p in PLAYS.values():
+    if 'lib' in p['B']: x=json.load(open(WORK/'strikes_rdl'/f"{p['B']['lib']}.json"))['plan']; p['B'].update(touch=x['hit'],T=x['hit']+p['B']['after'])
 def far(p,q): return np.linalg.norm(np.linspace(on(p,0),on(p,BLADE),200)[:,None]-np.linspace(on(q,0),on(q,BLADE),200)[None],axis=-1)
 def ends(P,want):
     f=OUT/'positions.json'; o=json.load(open(f)) if f.exists() else {}
@@ -29,10 +34,12 @@ def away(D,m,half=False):
     """adds to possible() that sword and arms keep off the other man's moving sword (D: his poses, one for every frame), on the side he is to be set aside to; bind: (from, to) in seconds, when the blades lie on each other"""
     own=possible; g=lambda f:T_(np.array([f(p) for p in D],float)).float(); c0,c1=g(lambda p:p['cross']),g(lambda p:p['tip']); pm=g(lambda p:p['pommel']); gu=[g(lambda p,e=e:np_(p['cross'])+np_(p['Rs'])[:,0]*e) for e in(-.11,.11)]; n=len(D); t=torch.arange(n)/FPS; b0,b1=m['bind']; on_=((t>=b0)&(t<=b1)).float(); near_=ramp(t,b0-.10,b0)
     line_=ramp(t,.0,.12)
+    pl=m.get('place'); mark=torch.exp(-((t-b0)/.035)**2)
     A_={(a+s):g(lambda p,k=a+s:p[k]) for a in('sh','el','wr','ha') for s in 'RL'}; hd=g(lambda p:p['head']); ch=g(lambda p:p['Jsp'][2])
     def f(q,add,quick=False,arm=''):
         a=own(q,add,quick,arm)
         if quick or len(q['pel'])!=n: return a
+        if pl: add('place',(((q['cross']+unit(q['tip']-q['cross'])*pl[0])-(c0+unit(c1-c0)*pl[1])).norm(dim=-1)/.03)**2*mark,1.)
         for u in(0.,.33,.67):
             k=(lambda x:x) if u==0 else (lambda x:x[:-1]*(1-u)+x[1:]*u); w=k(on_); wn=k(near_); p0,p1,q0,q1=k(q['cross']),k(q['tip']),k(c0),k(c1); A=seg(k(q['pommel']),p1,40); B=seg(k(pm),q1,40); d=(A[:,:,None]-B[:,None]).norm(dim=-1).flatten(1).amin(1)
             add('apart',(pos(.020+.05*(1-wn)-d)/.005)**2*(.1+.9*wn),2.); add('bind',(pos(d-.026)/.010)**2*w,1.)
@@ -44,14 +51,28 @@ def away(D,m,half=False):
             for x,r in((k(q['head']),.15),(k(q['neck']),.10),((k(q['neck'])+k(q['pel']))/2,.20),(k(q['pel']),.20)): add('body',(pos(r-(his-x[:,None]).norm(dim=-1).amin(1))/.02)**2,1.)
         return a
     return f
+def between(p,q,f):
+    o={}
+    for k in p:
+        if isinstance(p[k],str): o[k]=p[k]; continue
+        a,b=np_(p[k]),np_(q[k]); v=a+(b-a)*f
+        if k[0]=='R': U,_,W=np.linalg.svd(v); v=U@W
+        o[k]=v.tolist()
+    return o
+def sped(n,m,early):
+    """a solved change of guard in the time of the play; early: the part of the time by which half of it is done"""
+    x=json.load(open(WORK/'flow_rdl'/f"{m['lib']}.json")); M=x['men'][0]; N=round(m['T']*FPS)+1; t=np.arange(N)/(N-1); u=(t**(math.log(.5)/math.log(early)))*(len(M)-1); f=OUT/f'lib_{n}_{early}_{os.getpid()}.json'; json.dump(dict(plan={**x['plan'],'n':N,'T':(N-1)/FPS,'hit':m['hit'],'foot':list(m['foot']),'sweep':None},men=[[between(M[min(int(k),len(M)-2)],M[min(int(k),len(M)-2)+1],k-min(int(k),len(M)-2)) for k in u]]),open(f,'w')); return str(f)[:-5]
+def struck(n,m,stop):
+    """a solved blow as far as the touch, at its own speed; after it the way still to go is `stop` seconds long and runs out"""
+    x=json.load(open(WORK/'strikes_rdl'/f"{m['lib']}.json")); h=m['hit']; t=np.arange(round(m['T']*FPS)+1)/FPS; u=np.where(t<h,t,h+stop*(1-np.exp(-(t-h).clip(0)/stop))); M=x['men'][0]; f=OUT/f'lib_{n}_{stop}_{os.getpid()}.json'; json.dump(dict(plan={**x['plan'],'n':len(t),'T':float(t[-1])},men=[[M[min(len(M)-1,round(k*x['fps']))] for k in u]]),open(f,'w')); return str(f)[:-5]
 def one(a):
-    n,m,PA,PB,D,spin,out=a; t0=time.time(); m,base,t=route(dict(m),PA,PB,spin,out)
+    n,m,PA,PB,D,spin,out=a; t0=time.time(); m,base,t=bend_to(dict(m),PA,PB,(sped if D is not None else struck)(n,m,out)) if 'lib' in m else route(dict(m),PA,PB,spin,out)
     if D is not None: k=m['n']; i=np.clip(np.arange(k)+round(m['start']*FPS),0,len(D)-1); D=[D[j] for j in i]
-    d0=search(base,m['n'],(-50,-25,0,25,50),(-50,0,50))[0]; own=F.possible
+    d0=None if 'lib' in m and not spin else search(base,m['n'],(-50,-25,0,25,50),(-50,0,50))[0]; own=F.possible
     if D is not None: F.possible=away(D,m)
     try: m,M,E=move(m['a'],m['b'],PA,PB,m,base,t,d0,380)
     finally: F.possible=own
-    f=test(dict(name=n,trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0]+held(M); return len(f)*1000+sum(E.values()),(spin,out),m,M,{k:round(v,1) for k,v in E.items() if v>=1},f,time.time()-t0
+    f=test(dict(name=n,trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0]+held(M); import verify; v=verify.judge([M],FPS,[])[0]['slip']; f+=[f'SLIP a foot that carries him slides {v[0]:.0f} cm at {v[1]:.2f} s'] if v[0]>verify.MAX['slip'][0] else []; return len(f)*1000+sum(E.values()),(spin,out),m,M,{k:round(v,1) for k,v in E.items() if v>=1},f,time.time()-t0
 def take(P,n,J):
     R=sorted((x.result() for x in J),key=lambda x:x[0]); c,way,m,M,E,f,s=R[0]; keep_move(n,m,f,M); json.dump([dict(way=x[1],cost=x[0],faults=x[5],men=[x[3]]) for x in R],open(OUT/f'all_{n}.json','w')); print(f'{n:12s} way {way} {len(f)} faults {E} {s:.0f} s; others {[(x[1],round(x[0])) for x in R[1:]]}'+''.join('\n     '+x for x in f),flush=True); [print('     other',x[1],x[5][:3]) for x in R[1:4] if x[5] and not f]; e=np.array([np_(p['Rs'])[:,0] for p in M]); z=np.array([np_(p['Rs'])[:,2] for p in M]); r=np.cross(e[:-1],e[1:]); print('     the sword rolls',round(float(np.degrees(np.arcsin(np.clip((r*z[1:]).sum(1),-1,1)).sum()))),'degrees'); return M
 def begun(p,o,w,n):
@@ -60,7 +81,9 @@ def begun(p,o,w,n):
 def b(P,want):
     o=json.load(open(OUT/'positions.json')); J={}
     for n in want:
-        p=PLAYS[n]; w=p['B']; A,B,go=begun(p,o,'B',n); g=np.array(w['goal'],float); tb=w['touch']; sh=np_(B['neck'])*[1,1,0]+[0,0,np_(B['shR'])[2]]; goal=ROUND@g+[p['room'],0,0]
+        p=PLAYS[n]; w=p['B']; A,B,go=begun(p,o,'B',n); tb=w['touch']
+        if 'lib' in w: J[n]=[P.submit(one,(n+'.B',dict(a=p['b'],b=n+'.B',kind='cut',T=w['T'],hit=tb,lib=w['lib'],clear=None),A,B,None,k,stop)) for k in(0,1) for stop in(.03,.06,.09)]; continue
+        g=np.array(w['goal'],float); sh=np_(B['neck'])*[1,1,0]+[0,0,np_(B['shR'])[2]]; goal=ROUND@g+[p['room'],0,0]
         for dy in(0.,.04):
             for ahead in(.62,.70):
                 c=np.array([.46,(-.03+dy)*w.get('side',1),-.20]); tip=c+sh-[.08,0,0]; z=nrm(goal-tip); m=dict(a=p['b'],b=n+'.B',kind='thrust',T=w['T'],go=go,foot=w['foot'],keys=[(tb-.02,c,z)],hit=tb,line=w['line'],clear=None)
@@ -70,7 +93,8 @@ def b(P,want):
 def a(P,want):
     o=json.load(open(OUT/'positions.json')); J={}
     for n in want:
-        p=PLAYS[n]; w=p['A']; A,B,go=begun(p,o,'A',n); D=[across(q,p['room']) for q in json.load(open(OUT/f'{n}.B.json'))['men'][0]]; T=w['T']; s=w['start']; m=dict(a=p['a'],b=n+'.A',kind='change',T=T,go=go,foot=w['foot'],keys=[],hit=T-.06,start=s,side=w.get('side',1),short=w.get('short',1),free=w.get('free',0.),bind=(p['B']['touch']-s,T),clear=None)
+        p=PLAYS[n]; w=p['A']; A,B,go=begun(p,o,'A',n); D=[across(q,p['room']) for q in json.load(open(OUT/f'{n}.B.json'))['men'][0]]; T=w['T']; s=w['start']; m=dict(a=p['a'],b=n+'.A',kind='change',T=T,go=go,foot=w['foot'],keys=[],hit=T-.06,start=s,side=w.get('side',1),short=w.get('short',1),free=w.get('free',0.),bind=(p['B']['touch']+p['B'].get('land',0.)-s,T),clear=None,place=w.get('place'))
+        if w.get('like'): J.setdefault(n,[]).extend(P.submit(one,(n+'.A',dict(m,lib=w['like']),A,B,D,k,early)) for early in w.get('early',(.35,.42,.5)) for k in(0,1))
         for keys in([],[(T*w['mid'][0],w['mid'][1],turned(*w['mid'][2:]).numpy())] if w.get('mid') else None):
             if keys is None: continue
             for spin in w.get('spin',(1,)):
@@ -90,7 +114,7 @@ def restore(want):
     json.dump(pos,open(f,'w'))
 def together(n):
     """both men on one clock, 30 poses a second; seconds of the first touch and of the hit"""
-    p=PLAYS[n]; A,B=(json.load(open(OUT/f'{n}.{w}.json'))['men'][0] for w in 'AB'); B=[across(q,p['room']) for q in B]; s=p['A']['start']; T=LEAD+max(s+p['A']['T'],p['B']['T'])+HOLD; k=np.arange(round(T*FPS)+1); at=lambda M,u:[M[int(i)] for i in np.clip(k-round(u*FPS),0,len(M)-1)]; return at(A,LEAD+s),at(B,LEAD),LEAD+p['B']['touch'],LEAD+s+p['A']['T']-.06
+    p=PLAYS[n]; A,B=(json.load(open(OUT/f'{n}.{w}.json'))['men'][0] for w in 'AB'); B=[across(q,p['room']) for q in B]; s=p['A']['start']; T=LEAD+max(s+p['A']['T'],p['B']['T'])+HOLD; k=np.arange(round(T*FPS)+1); at=lambda M,u:[M[int(i)] for i in np.clip(k-round(u*FPS),0,len(M)-1)]; return at(A,LEAD+s),at(B,LEAD),LEAD+p['B']['touch']+p['B'].get('land',0.),LEAD+s+p['A']['T']-.06
 def pressing(B,A,touch,deg):
     """the man who is set aside does not give way by himself: from the touch on his hands turn the sword against the blade that turns it away, and only the steel holds it off"""
     o=[]

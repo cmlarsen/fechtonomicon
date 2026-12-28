@@ -232,7 +232,7 @@ func _ready() -> void:
 	await tap(mid(stage.school_tabs[0])); await wait(0.6)
 	check("Meyer brings his cuts back", stage.mode == "cuts" and stage.school == "meyer" and stage.title.text == "Schielhau" and stage.dial.coins.size() == 12)
 	await tap(mid(stage.school_tabs[1])); await wait(0.6)
-	check("and RDL the plays", stage.title.text == "Absetzen" and stage.dial.coins.size() == 1)
+	check("and RDL the plays", stage.title.text == "Absetzen" and stage.dial.coins.size() == 2)
 	await tap(mid(stage.tabs[0])); await wait(0.6)
 	check("Guards is still in Vom Tag overhead", stage.mode == "guards" and stage.called(stage.guard) == "TagRDL")
 	await tap(mid(stage.school_tabs[0])); await wait(0.6)

@@ -6,7 +6,7 @@ const FROM_LEFT := ["gluetzhau", "windhau"]
 const BY_SIDE := {"TagShoulder": ["From the roof, at the shoulder, ours", "From the roof, at the shoulder"], "TagRDL": ["From the roof, overhead, ours", "From the roof, overhead"], "AlberRDL": ["Fool, right foot in front", "Fool, left foot in front, after Lew"]}
 const DANZIG := {"TagShoulder": ["Vom Tag", "From the roof, at the shoulder"], "TagRDL": ["Vom Tag", "From the roof, overhead"], "OchsRDL": ["Ochs", "Ox"], "LangortRDL": ["Langort", "Long point"], "PflugRDL": ["Pflug", "Plow"], "AlberRDL": ["Alber", "Fool"], "SchrankhutRDL": ["Schrankhut", "Barrier guard"]}
 const CUTS := [["oberhau", "Oberhau", "High cut"], ["zornhau", "Zornhau", "Wrath cut"], ["krumphau", "Krumphau", "Crooked cut"], ["zwerch", "Zwerchhau", "Thwart cut"], ["schielhau", "Schielhau", "Squinting cut"], ["kronhau", "Kronhau", "Crown cut"], ["mittelhau", "Mittelhau", "Middle cut"], ["kurzhau", "Kurzhau", "Short cut"], ["gluetzhau", "Glützhau", "Glancing cut"], ["sturzhau", "Sturzhau", "Plunge cut"], ["windhau", "Windhau", "Winding cut"], ["prellhau2", "Prellhau", "Rebound cut"]]
-const PLAYS := [["absetzen", "Absetzen", "Setting a thrust aside", "ours on this side"]]
+const PLAYS := [["absetzen", "Absetzen", "Setting a thrust aside", "ours on this side", "Thrust aside"], ["absetzen_cut", "Absetzen", "Setting a cut aside", "ours on this side", "Cut aside"]]
 var sk: Skeleton3D
 var names: PackedStringArray
 var fix := {}
@@ -53,7 +53,7 @@ func _initialize() -> void:
 		list.append({"id": c[0], "name": c[1], "en": c[2], "left": c[0] in FROM_LEFT, "both": both})
 	var plays := []
 	for c in PLAYS:
-		plays.append({"id": c[0], "name": c[1], "en": c[2], "turned": c[3], "left": false, "both": exchange(c[0], c[0])})
+		plays.append({"id": c[0], "name": c[1], "en": c[2], "turned": c[3], "coin": c[4], "left": false, "both": exchange(c[0], c[0])})
 	save({"meyer": list, "danzig": plays}, "%s/data/cuts.dat" % out)
 	icon()
 	quit()
