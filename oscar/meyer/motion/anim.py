@@ -6,6 +6,7 @@ import numpy as np
 from mathutils import Matrix,Vector
 HERE=os.path.dirname(os.path.abspath(__file__)); MEY=os.path.dirname(HERE); sys.path[:0]=[MEY,HERE]; sys.dont_write_bytecode=True
 from left import left
+import weapon as wp
 ARG=sys.argv[sys.argv.index('--')+1:]; OPT={'arms','look','close','film','blend','glb','fit'}&set(ARG); NAMES=[a for a in ARG if a not in OPT and ':' not in a]; FR=next(([int(x) for x in a[7:].split(',')] for a in ARG if a.startswith('frames:')),None)
 WORKD=os.environ.get('OSCAR_WORK',os.path.expanduser('~/Library/Caches/oscar-motion/work'))
 OUTD=next((a[4:] for a in ARG if a.startswith('out:')),WORKD)
@@ -13,7 +14,42 @@ src=open(MEY+'/build.py').read(); cut=src.index("Ts={'Rest':target(REST,False)}"
 sys.argv=['blender','--','set:meyer2','just:Schluessel',*([] if 'blend' in OPT else ['fast'])]; ns={'__file__':MEY+'/build.py','__name__':'oscar'}; exec(compile(src[:cut],'build.py','exec'),ns)
 g=ns; sc=bpy.context.scene; rig=g['rig']; ar=g['ar']; print('rig built %.0fs'%(time.time()-t0))
 hands={s:bpy.data.objects['Oscar hand.'+s] for s in 'RL'}
-JOINTS=[.14,.26,.38,.50,.62,.74,.86]; SPRING=['blade.%d'%(k+1) for k in range(len(JOINTS))]
+_first_mo=json.load(open(os.path.join(WORKD,NAMES[0],'motion.json'))) if NAMES and os.path.exists(os.path.join(WORKD,NAMES[0],'motion.json')) else {}
+WK=wp.get(_first_mo); JOINTS=WK['joints']; BL_LEN=WK['blade']; SPRING=['blade.%d'%(k+1) for k in range(len(JOINTS))]
+def make_messer():
+    """Replace the feder meshes in cF with a single-edged Langes Messer (curved clip blade, crossguard + nagel, short grip)."""
+    for o in list(g['cF'].objects): bpy.data.objects.remove(o,do_unlink=True)
+    obj_,lathe_,zl_,attach_=g['obj'],g['lathe'],g['zl'],g['attach']; STEEL,BLACK,LEATHER,RED=g['STEEL'],g['BLACK'],g['LEATHER'],g['RED']; cF=g['cF']
+    # blade: single-edged Langes Messer, +X true edge, -X blunt spine, subtle sweep near the clip point
+    # rows: (z, x_edge, x_spine, thickness_half)
+    brows=[(0.00,.018,-.018,.0028),(.06,.019,-.019,.0027),(.20,.019,-.018,.0025),(.40,.019,-.017,.0022),
+           (.54,.0195,-.015,.0019),(.62,.019,-.012,.0017),(.67,.016,-.006,.0014),(.70,.011,.001,.0012),(BL_LEN,.002,.000,.0009)]
+    vf=[]; F=[]; k=6
+    for z_,xe,xs,t in brows:
+        xm=xs+(xe-xs)*.35
+        vf+=[(xe,-t*.22,z_),(xe,t*.22,z_),(xm,t,z_),(xs,t*.85,z_),(xs,-t*.85,z_),(xm,-t,z_)]
+    for j in range(len(brows)-1): F+=[(j*k+a,j*k+(a+1)%k,(j+1)*k+(a+1)%k,(j+1)*k+a) for a in range(k)]
+    F+=[tuple(range(k))[::-1],tuple(range(len(vf)-k,len(vf)))]
+    fo=[obj_('Feder blade',(np.array(vf),F),STEEL,cF)]; fo[0].data.shade_flat()
+    # red strip along the true edge (+X)
+    V=[(xe+dx,y_,z_) for z_,xe,xs,t in brows[1:] for dx,y_ in((-.0038,-.0028),(.0010,-.0028),(.0010,.0028),(-.0038,.0028))]; nk=len(brows)-1
+    fo.append(obj_('True edge',(np.array(V),[(4*j+a,4*j+(a+1)%4,4*j+4+(a+1)%4,4*j+4+a) for j in range(nk-1) for a in range(4)]+[(3,2,1,0),(4*nk-4,4*nk-3,4*nk-2,4*nk-1)]),RED,cF)); fo[-1].data.shade_flat()
+    # crossguard along X
+    ch=WK['cross_half']
+    xl=(lambda q:(np.c_[q[0][:,1],q[0][:,2],q[0][:,0]-.004],q[1]))(lathe_([(-ch,.003,.003),(-ch+.003,.007,.0065),(-.02,.006,.006),(0,.0095,.010),(.02,.006,.006),(ch-.003,.007,.0065),(ch,.003,.003)],k=24))
+    fo.append(obj_('Feder cross',xl,BLACK,cF))
+    # nagel protruding along -Y (back of the right hand)
+    ng=WK['nagel']
+    nl=(lambda q:(np.c_[q[0][:,0],-q[0][:,1],q[0][:,2]-.004],q[1]))(lathe_([(0,.0055,.0055),(ng*.75,.0048,.0048),(ng*.90,.011,.011),(ng,.011,.011),(ng+.003,.003,.003)],k=24))
+    fo.append(obj_('Feder nagel',nl,BLACK,cF))
+    # single-handed riveted messer grip with slight pommel flare
+    h=g['HANDLE_R']; gl=WK['grip']; pm=WK['pommel']
+    gr=zl_([(-gl,h*1.05,h*.82),(-gl*.55,h*1.02,h*.80),(-.010,h*.98,h*.82)],k=32,sub=24)
+    fo.append(obj_('Feder grip',gr,LEATHER,cF))
+    cap=zl_([(-pm,.005,.005),(-pm+.005,h*1.12,h*.88),(-gl,h*1.08,h*.84)],k=32)
+    fo.append(obj_('Feder pommel',cap,BLACK,cF))
+    for o in fo: attach_(o,'feder')
+if WK['name']=='messer': make_messer()
 def shift(z): m=np.eye(4); m[2,3]=z; return m
 def bendy():
     """a chain of bones up the blade, so that it can bend over its flat"""
@@ -21,10 +57,10 @@ def bendy():
     for k,(n,z) in enumerate(zip(SPRING,JOINTS)): g['eb'](n,g['REST_B']['feder']@shift(z),.03,SPRING[k-1] if k else 'feder')
     ar.edit_bones['feder'].use_deform=True; bpy.ops.object.mode_set(mode='OBJECT')
     for n in SPRING: rig.pose.bones[n].rotation_mode='QUATERNION'; g['bc']['Fingers'].assign(ar.bones[n])
-    edge=[0.,*JOINTS,.96]; mid=[(a+b)/2 for a,b in zip(edge,edge[1:])]; names=['feder',*SPRING]
+    edge=[0.,*JOINTS,BL_LEN]; mid=[(a+b)/2 for a,b in zip(edge,edge[1:])]; names=['feder',*SPRING]
     for o in [o for o in g['cF'].objects if 'blade' in o.name or 'edge' in o.name]:
         bm=bmesh.new(); bm.from_mesh(o.data)
-        for z in np.arange(.16,.95,.02): bmesh.ops.bisect_plane(bm,geom=[*bm.verts,*bm.edges,*bm.faces],plane_co=(0,0,z),plane_no=(0,0,1),dist=1e-5)
+        for z in np.arange(JOINTS[0]+.02,BL_LEN-.01,.02): bmesh.ops.bisect_plane(bm,geom=[*bm.verts,*bm.edges,*bm.faces],plane_co=(0,0,z),plane_no=(0,0,1),dist=1e-5)
         bm.to_mesh(o.data); bm.free(); o.data.transform(Matrix(g['REST_B']['feder'].tolist())); o.parent_type='OBJECT'; o.parent_bone=''; o.matrix_parent_inverse.identity(); G=[o.vertex_groups.new(name=n) for n in names]; inv=np.linalg.inv(g['REST_B']['feder'])
         for v in o.data.vertices:
             z=float((inv@np.array([*v.co,1]))[2]); k=int(np.clip(np.searchsorted(mid,z)-1,0,len(mid)-2)); f=min(1,max(0,(z-mid[k])/(mid[k+1]-mid[k]))) if z>JOINTS[0]-.05 else 0

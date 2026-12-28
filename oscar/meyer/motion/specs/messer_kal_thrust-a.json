@@ -1,0 +1,21 @@
+{
+  "clip": "messer-kal-thrust.mp4",
+  "weapon": "messer",
+  "side": "left",
+  "trim": [12, 110],
+  "depthsq": 1,
+  "nopass": 1,
+  "close": 1,
+  "azimuth": -18,
+  "balance": 16,
+  "bind": [[18, 46]],
+  "nearer": [[18, 42, "B"]],
+  "hit": [{"f": [80, 110], "by": "A", "on": "head"}],
+  "A": {
+    "cut": [[12, 24, "long"]]
+  },
+  "B": {
+    "cut": [[12, 26, "long"]]
+  },
+  "note": "Paulus Kal Langes Messer parry, bind, and straight thrust to head/throat from Four Sources on Messer Combat."
+}

@@ -7,6 +7,28 @@ const BY_SIDE := {"TagShoulder": ["From the roof, at the shoulder, ours", "From 
 const DANZIG := {"TagShoulder": ["Vom Tag", "From the roof, at the shoulder"], "TagRDL": ["Vom Tag", "From the roof, overhead"], "OchsRDL": ["Ochs", "Ox"], "LangortRDL": ["Langort", "Long point"], "PflugRDL": ["Pflug", "Plow"], "AlberRDL": ["Alber", "Fool"], "SchrankhutRDL": ["Schrankhut", "Barrier guard"]}
 const CUTS := [["oberhau", "Oberhau", "High cut"], ["zornhau", "Zornhau", "Wrath cut"], ["krumphau", "Krumphau", "Crooked cut"], ["zwerch", "Zwerchhau", "Thwart cut"], ["schielhau", "Schielhau", "Squinting cut"], ["kronhau", "Kronhau", "Crown cut"], ["mittelhau", "Mittelhau", "Middle cut"], ["kurzhau", "Kurzhau", "Short cut"], ["gluetzhau", "Glützhau", "Glancing cut"], ["sturzhau", "Sturzhau", "Plunge cut"], ["windhau", "Windhau", "Winding cut"], ["prellhau2", "Prellhau", "Rebound cut"]]
 const PLAYS := [["absetzen", "Absetzen", "Setting a thrust aside", "ours on this side", "Thrust aside"], ["absetzen_cut", "Absetzen", "Setting a cut aside", "ours on this side", "Cut aside"]]
+const MESSER := [
+	{"id": "Luginsland", "ids": ["Luginsland", "Luginsland"], "both": false, "name": "Luginsland", "en": "Watchtower — right foot forward", "sources": ["Lecküchner Cgm 582 fol. 33r/33v", "Lecküchner Cgm 582 fol. 33r/33v"]},
+	{"id": "Wacht", "ids": ["Wacht", "Wacht"], "both": false, "name": "Wacht", "en": "The Watch — high chambered guard", "sources": ["Lecküchner Cgm 582 fol. 63v/186r", "Lecküchner Cgm 582 fol. 63v/186r"]},
+	{"id": "Stier", "ids": ["StierR", "StierL"], "both": true, "name": "Stier", "en": "Bull", "ens": ["Bull on the left — left foot forward", "Bull on the right — right foot forward"], "sources": ["Lecküchner Cgm 582 fol. 34r (right)", "Lecküchner Cgm 582 fol. 34r (left)"]},
+	{"id": "Eber", "ids": ["EberR", "EberL"], "both": true, "name": "Eber", "en": "Boar", "ens": ["Boar on the left — right foot forward", "Boar on the right — left foot forward"], "sources": ["Lecküchner Cgm 582 fol. 33v (left)", "Lecküchner Cgm 582 fol. 33v (right)"]},
+	{"id": "Bastei", "ids": ["Bastei", "BasteiL"], "both": true, "name": "Bastei", "en": "Bastion", "ens": ["Bastion — left foot forward (fol. 200r/202v)", "Bastion — right foot forward (fol. 33r)"], "sources": ["Lecküchner Cgm 582 fol. 33r", "Lecküchner Cgm 582 fol. 200r/202v"]},
+	{"id": "SchrankhutM", "ids": ["SchrankhutR", "SchrankhutL"], "both": true, "name": "Schrankhut", "en": "Barrier guard", "ens": ["Left barrier — right foot forward (fol. 17r)", "Right barrier — left foot forward (fol. 17v)"], "sources": ["Lecküchner Cgm 582 fol. 17v", "Lecküchner Cgm 582 fol. 17r"]},
+	{"id": "LangerOrt", "ids": ["LangerOrt", "Sprechfenster"], "both": true, "name": "Langer Ort", "en": "Long point", "ens": ["Sprechfenster — left foot forward (fol. 64r)", "Long point — right foot forward (fol. 4r/200v)"], "sources": ["Lecküchner Cgm 582 fol. 4r/200v", "Lecküchner Cgm 582 fol. 64r"]},
+	{"id": "HangenderOrt", "ids": ["HangenderOrt", "HangenderOrt"], "both": false, "name": "Hangender Ort", "en": "Hanging point — point sunk to chest (fol. 5v)", "sources": ["Lecküchner Cgm 582 fol. 5v", "Lecküchner Cgm 582 fol. 5v"]},
+	{"id": "GewappneteHand", "ids": ["GewappneteHand", "GewappneteHand"], "both": false, "name": "Gewappnete Hand", "coin": "Half-Messer", "en": "Armed hand — left hand on blade (fol. 140r)", "sources": ["Lecküchner Cgm 582 fol. 140r", "Lecküchner Cgm 582 fol. 140r"]},
+]
+const MESSER_STATIONS := ["Luginsland", "Wacht", "StierR", "StierL", "EberR", "EberL", "Bastei", "BasteiL", "SchrankhutR", "SchrankhutL", "LangerOrt", "Sprechfenster", "HangenderOrt", "GewappneteHand"]
+const MESSER_PLAYS := [
+	["messer_oberhau_bind-a", "Versetzen", "Horizontal parry & high bind"],
+	["messer_bastei_winden-a", "Bastei Winden", "Low entry & winding bind"],
+	["messer_leckuechner_counter-a", "Stier Counter", "High hanging catch (fol. 158r)"],
+	["messer_hauptstueck-a", "Bind & Absetzen", "High bind to chest thrust"],
+	["messer_sources-a", "Bind & Over-Cut", "Parry to head counter"],
+	["messer_unterhau_thrust-a", "Eber Beat & Stich", "Low beat displacement to chest thrust"],
+	["messer_kal_thrust-a", "Kal Wrist Trap", "Bind, wrist trap & face thrust"],
+	["messer_uebergreyffen-a", "Übergreyffen", "Beat, arm wrap & hand pin (Kal 73v)"],
+]
 var sk: Skeleton3D
 var names: PackedStringArray
 var fix := {}
@@ -45,6 +67,13 @@ func _initialize() -> void:
 		pack.danzig.append({"id": id, "name": DANZIG[id][0], "en": DANZIG[id][1], "sides": [both[0].side, both[1].side], "sources": [both[0].source, both[1].source]})
 		if BY_SIDE.has(id): pack.danzig[-1].ens = BY_SIDE[id]
 		if id.begins_with("Tag"): pack.danzig[-1].coin = {"TagShoulder": "Tag, shoulder", "TagRDL": "Tag, overhead"}[id]
+	if FileAccess.file_exists("res://bake/clips/Luginsland.json"):
+		pack.messer = []
+		for guard in MESSER:
+			var item := {"id": guard.id, "ids": guard.ids, "both": guard.both, "name": guard.name, "en": guard.en, "sides": ["right", "left"], "sources": guard.sources}
+			if guard.has("ens"): item.ens = guard.ens
+			if guard.has("coin"): item.coin = guard.coin
+			pack.messer.append(item)
 	pack.merge(read("res://bake/clips/plan.json"))
 	save(pack, "%s/data/stage.dat" % out)
 	var list := []
@@ -54,7 +83,11 @@ func _initialize() -> void:
 	var plays := []
 	for c in PLAYS:
 		plays.append({"id": c[0], "name": c[1], "en": c[2], "turned": c[3], "coin": c[4], "left": false, "both": exchange(c[0], c[0])})
-	save({"meyer": list, "danzig": plays}, "%s/data/cuts.dat" % out)
+	var messer_plays := []
+	for c in MESSER_PLAYS:
+		if FileAccess.file_exists("res://bake/in/%s.json" % c[0]):
+			messer_plays.append({"id": c[0], "name": c[1], "en": c[2], "left": false, "both": exchange(c[0], c[0])})
+	save({"meyer": list, "danzig": plays, "messer": messer_plays}, "%s/data/cuts.dat" % out)
 	icon()
 	quit()
 
@@ -92,7 +125,8 @@ func change(c: Dictionary) -> Dictionary:
 		for h in 2:
 			var s := (got[names.find("feder")] as Transform3D).affine_inverse() * (got[names.find(["hand.R", "hand.L"][h])] as Transform3D).origin
 			hold[h].append(Vector2(s.x, s.y).length())
-	for h in 2:
+	var one_hand: bool = c.from in MESSER_STATIONS
+	for h in (1 if one_hand else 2):
 		var top := maxf(hold[h][0], hold[h][-1])
 		for i in n:
 			if hold[h][i] - top > slip: slip = hold[h][i] - top; slip_at = "%s-%s frame %d hand %s" % [c.from, c.to, i, "RL"[h]]

@@ -8,6 +8,7 @@ import gripuse as gu
 from lean import PARTS
 from track import WORK,FPS,spec
 from through import through,KEYS,HAND
+import weapon as wp
 """fit.py NAME ... : Oscar's skeleton through time, fitted to the tracked joints and blades of a clip. Both men and all frames are solved together."""
 torch.set_num_threads(4); D=torch.float32; X,Y,Z=torch.eye(3); rad=math.radians
 V=lambda *a:torch.tensor(a,dtype=D)
@@ -38,18 +39,29 @@ class Grip:
         x=(torch.rad2deg(tau).clamp(s.lo,s.hi)-s.lo).clamp(0,len(s.t)-1.001); i=x.floor().long(); f=(x-i)[...,None]; r=s.t[i]*(1-f)+s.t[i+1]*f
         C,a,e,z=r[...,:3],unit(r[...,3:6]),r[...,6:9],r[...,9]; e=unit(e-a*(e*a).sum(-1,True)); R=rz(phi)@torch.stack([e,cross(a,e),a],-2)
         return R,Z*z[...,None]-mv(R,C),z
-def fk(p,grips):
+def free_hand(S,E,W,en,sg,hL):
+    """Hand rotation matrix from forearm (E->W) + hinge normal + (flex, dev, pron) angles hL (...,3)."""
+    f=unit(W-E); h=unit(cross(unit(E-S),f)+1e-3*en); n0=-sg*h
+    do=mv(rv(-sg*hL[...,2:3]*f),n0); do=unit(do-f*(do*f).sum(-1,True))
+    R0=cols(cross(f,do),f,do); fl,dv=hL[...,0],hL[...,1]
+    return R0@rv(torch.stack([-fl,torch.zeros_like(fl),sg*dv],-1))
+def fk(p,grips,blade=BLADE,pommel=POMMEL,onehand=False):
     r={}; Rp=rz(p['py'][...,0])@rv(torch.cat([p['pt'],torch.zeros_like(p['pt'][...,:1])],-1)); P=p['pel']; r['Rpel'],r['pel']=Rp,P
     st=rv(p['sp']/3); R=Rp; pt=P; prev=0; r['Rsp']=[]; r['Jsp']=[]
     for j in J: pt=pt+R[...,2]*(j-prev); prev=j; R=R@st; r['Rsp'].append(R); r['Jsp'].append(pt)
     C=lambda v:pt+mv(R,(torch.as_tensor(np.asarray(v),dtype=D)-Z*J[2]).expand(pt.shape))
-    r['Rch']=R; r['neck']=C([0,0,NECK]); r['C']=C; Rs=quat(p['q']); r['Rs']=Rs; z=Rs[...,2]; sw=p['sw']; r['cross']=sw; r['tip']=sw+z*BLADE; r['pommel']=sw-z*POMMEL
+    r['Rch']=R; r['neck']=C([0,0,NECK]); r['C']=C; Rs=quat(p['q']); r['Rs']=Rs; z=Rs[...,2]; sw=p['sw']; r['cross']=sw; r['tip']=sw+z*blade; r['pommel']=sw-z*pommel
     Rh=R@rz(p['hd'][...,0])@rv(p['hd'][...,1:2]*X); r['Rhead']=Rh; r['headj']=r['neck']+unit(R[...,2]+Rh[...,2])*(HEADJ-NECK); r['head']=r['headj']+Rh[...,2]*(HEADC-HEADJ)
     for i,(s,sg) in enumerate((('R',-1),('L',1))):
         m=V(sg,1,1); c0=C(CLAV*m.numpy()); up,fw=p['cl'][...,2*i],p['cl'][...,2*i+1]; Rc=R@rv(-sg*up[...,None]*Y)@rz(-sg*fw); r['Rcl'+s]=Rc; r['cl'+s]=c0
         off=torch.tensor(SHO-CLAV,dtype=D)*m; S=c0+mv(Rc,off.expand(c0.shape)); r['sh'+s]=S
-        G,w0,zz=grips[i](p['tau'][...,i],p['phi'][...,i]); r['Rh'+s]=Rs@G; W=sw+mv(Rs,w0); r['wr'+s]=W; r['ha'+s]=sw+z*zz[...,None]
-        r['el'+s],r['en'+s],r['ov'+s]=ik(S,W,UARM,FARM,mv(R,V(sg*.5,.45,-.75).expand(S.shape)),p['eth'][...,i])
+        if onehand and s=='L':
+            W=p['wrL']; r['wrL']=W
+            r['elL'],r['enL'],r['ovL']=ik(S,W,UARM,FARM,mv(R,V(sg*.5,.45,-.75).expand(S.shape)),p['eth'][...,i])
+            r['RhL']=free_hand(S,r['elL'],W,r['enL'],sg,p['hL']); r['haL']=W+r['RhL'][...,1]*.08
+        else:
+            G,w0,zz=grips[i](p['tau'][...,i],p['phi'][...,i]); r['Rh'+s]=Rs@G; W=sw+mv(Rs,w0); r['wr'+s]=W; r['ha'+s]=sw+z*zz[...,None]
+            r['el'+s],r['en'+s],r['ov'+s]=ik(S,W,UARM,FARM,mv(R,V(sg*.5,.45,-.75).expand(S.shape)),p['eth'][...,i])
         hp=P+Rp[...,0]*sg*HIP_X; ft=-rz(p['fy'][...,i])[...,1]; a=p['lf'][...,i]; c,sn=a.cos()[...,None],a.sin()[...,None]; x=cross(ft,Z.expand(ft.shape)); Rf=cols(x,c*ft-sn*Z,c*Z+sn*ft)
         ball=mv(Rf,V(0,TOE_Y,TOE_Z).expand(ft.shape)); heel=mv(Rf,V(0,-.055,-ANKLE_Z).expand(ft.shape)); A=torch.cat([p['foot'][...,2*i:2*i+2],(torch.maximum(TOE_F-ball[...,2],-heel[...,2])+p['air'][...,i])[...,None]],-1)
         r['hi'+s]=hp; r['an'+s]=A; r['ft'+s]=ft; r['to'+s]=A+ball+ft*(.15-TOE_Y)-Z*(.05+TOE_Z); r['he'+s]=A+heel
@@ -99,7 +111,7 @@ def smooth(a,k=5):
     p=np.pad(a,[(k//2,k//2)]+[(0,0)]*(a.ndim-1),mode='edge'); return np.stack([np.median(p[i:i+k],0) for i in range(len(a))])
 def fit(name,iters=1100,verbose=True):
     import cv2
-    sp=spec(name); z=np.load(WORK/name/'track.npz'); lo,hi=sp.get('trim',[0,len(z['K'])-1]); K=z['K'][lo:hi+1].astype(np.float32); B=z['blade'][lo:hi+1].astype(np.float32); ok=z['ok'][lo:hi+1]; T,n=K.shape[:2]
+    sp=spec(name); wk=wp.get(sp); BL,PM,OH=wk['blade'],wk['pommel'],wk['onehand']; z=np.load(WORK/name/'track.npz'); lo,hi=sp.get('trim',[0,len(z['K'])-1]); K=z['K'][lo:hi+1].astype(np.float32); B=z['blade'][lo:hi+1].astype(np.float32); ok=z['ok'][lo:hi+1]; T,n=K.shape[:2]
     H,W=cv2.imread(str(WORK/name/'bg.jpg')).shape[:2]; men='AB'[:n]; sh=lambda d:{str(int(k)-lo):v for k,v in d.items() if lo<=int(k)<=hi}; rg=lambda L:[[max(0,x[0]-lo),min(T-1,x[1]-lo),*x[2:]] for x in L if x[1]>=lo and x[0]<=hi]
     K[~ok,:,:,2]*=.3
     for i,m in enumerate(men):
@@ -132,7 +144,7 @@ def fit(name,iters=1100,verbose=True):
             j=1-i; e=smooth(ears[:,j],7); c_=np.where((cw[:,i]>0)[:,None],cx[:,i],np.where(np.isnan(bl[:,i,:2]),K[:,i,10,:2],bl[:,i,:2])); t_=bl[:,i,2:4]; d_=t_-c_; d_=d_/(np.linalg.norm(d_,axis=1,keepdims=True)+1e-6); ov_t[:,i]=np.nan_to_num((t_-e)/scale[j]); ov_l[:,i]=np.nan_to_num(((e-c_)[:,0]*d_[:,1]-(e-c_)[:,1]*d_[:,0])/scale[j]); over[:,i]*=(bw[:,i]>0)
     vel_=np.linalg.norm(np.gradient(smooth(K[:,:,5:17,:2],7),axis=0),axis=-1).mean(-1)*FPS/scale[None]; still=np.stack([np.convolve(np.pad((vel_[:,i]<.12).astype(float),4,mode='edge'),np.ones(9)/9,'valid') for i in range(n)],1); still=torch.tensor(np.clip(still*2-1,0,1),dtype=D); ovT,ovt,ovl=(torch.tensor(a,dtype=D) for a in(over,ov_t,ov_l))
     # ---- first guess
-    k=smooth(K[...,:2],5); m2=lambda q,i:(q-np.array([W/2,H/2]))/scale[0]; feet=np.maximum(K[:,:,24,1],K[:,:,25,1]).max(1); gy=np.median(feet); p={a:torch.zeros(T,n,b) for a,b in SIZE.items()}
+    k=smooth(K[...,:2],5); m2=lambda q,i:(q-np.array([W/2,H/2]))/scale[0]; feet=np.maximum(K[:,:,24,1],K[:,:,25,1]).max(1); gy=np.median(feet); sz=dict(SIZE,**(dict(wrL=3,hL=3) if OH else {})); p={a:torch.zeros(T,n,b) for a,b in sz.items()}
     cam.p.data[1]=float(math.atan(1.5/cam.d)-math.atan((gy-H/2)/cam.F))
     def lift(u,v,y=0.): a=float(cam.p[1]); t=(cam.d+y); X_=(u-W/2)/cam.F; Q=(H/2-v)/cam.F; zz=1.5+t*(Q*math.cos(a)-math.sin(a))/(math.cos(a)+Q*math.sin(a)); dep=t*math.cos(a)-(zz-1.5)*math.sin(a); return X_*dep,zz
     for i in range(n):
@@ -151,8 +163,10 @@ def fit(name,iters=1100,verbose=True):
             q=sorted((int(a)-lo,b) for a,b in M(men[i],'foot'+c_,{}).items())
             if q: p['foot'][:,i,2*s+1]=torch.tensor(np.interp(np.arange(T),[a for a,_ in q],[b for _,b in q]),dtype=D); p['pel'][:,i,1]=p['foot'][:,i,[1,3]].mean(1)
         wx,wz=lift(k[:,i,10,0],k[:,i,10,1]); dy0=np.where(dc[:,i,10]>.3,dz[:,i,10]-dz[:,i,[11,12]].mean(1),0*wx); p['sw'][:,i]=torch.tensor(np.c_[wx,dy0,wz/r_],dtype=D)
+        if OH:
+            wLx,wLz=lift(k[:,i,9,0],k[:,i,9,1]); dyL=np.where(dc[:,i,9]>.3,dz[:,i,9]-dz[:,i,[11,12]].mean(1),0*wLx); p['wrL'][:,i]=torch.tensor(np.c_[wLx,dyL,wLz/r_],dtype=D)
         d2=np.where((bw[:,i]>0)[:,None],bl[:,i,2:4]-np.where(np.isnan(bl[:,i,:2]),k[:,i,10],bl[:,i,:2]),(k[:,i,10]-k[:,i,9])); d2=d2/np.linalg.norm(d2,axis=1,keepdims=True)
-        lp=np.linalg.norm(bl[:,i,2:4]-k[:,i,10],axis=1)/scale[i]; dy=np.where(dw[:,i]>0,dv[:,i]/BLADE,0.); dy=np.clip(dy,-.97,.97); zd=np.c_[d2[:,0]*np.sqrt(1-dy**2),dy,-d2[:,1]*np.sqrt(1-dy**2)]
+        lp=np.linalg.norm(bl[:,i,2:4]-k[:,i,10],axis=1)/scale[i]; dy=np.where(dw[:,i]>0,dv[:,i]/BL,0.); dy=np.clip(dy,-.97,.97); zd=np.c_[d2[:,0]*np.sqrt(1-dy**2),dy,-d2[:,1]*np.sqrt(1-dy**2)]
         from scipy.spatial.transform import Rotation as Ro
         want=np.c_[opp[:,i],np.zeros(T),np.full(T,-.8)]; e=want-zd*(want*zd).sum(1,keepdims=True); bad=np.linalg.norm(e,axis=1)<.15; e[bad]=np.cross(zd[bad],[0,1,0]); e/=np.linalg.norm(e,axis=1,keepdims=True)
         for t in range(1,T):
@@ -240,8 +254,12 @@ def fit(name,iters=1100,verbose=True):
             add('reach',r['ov'+s]**2,250); add('reach',r['kov'+s]**2,200); fl,dv_,pr_,al=wrist(r,s,sg)
             lz=loose*i; add('wrist',fl**2*(1-.8*lz),1.2); add('wrist',pos(fl.abs()-rad(35)-rad(20)*lz)**2,10); add('wrist',(dv_-rad(6))**2*(1-.8*lz),1.2); add('wrist',pos(dv_-rad(36))**2+pos(-rad(18)-rad(14)*lz-dv_)**2,12); sn_=cross(unit(r['el'+s]-r['sh'+s]),unit(r['wr'+s]-r['el'+s])).norm(dim=-1); add('wrist',pr_**2*sn_,.6); add('wrist',pos(pr_.abs()-rad(75))**2*sn_,3); add('wrist',pos(.3-al)**2,8)
             over=overarm(*shoulder(r,s,sg)); add('shoulder',over[0]**2+over[1]**2,16); add('shoulder',over[0]+over[1],1.5); add('shoulder',over[2]**2,7); add('shoulder',over[3]**2,14)
-            g=[grips[j][i].g for j in range(n)]; fr=torch.tensor([1. if x in('pommel','loose') else 0. for x in g]); ph=p['phi'][...,i]; add('wrist',(2*(ph/2).sin())**2*fr,.5); add('wrist',(ph**2*9+pos(ph.abs()-rad(15))**2*100)*(1-fr))
-            lo_,hi_=hands[0][i],hands[1][i]; td=torch.rad2deg(p['tau'][...,i]); lo_=torch.where((lz<1)&torch.tensor([x=='loose' for x in g]),torch.tensor(float(gu.RANGE['pommel'][1]),dtype=lo_.dtype),lo_) if i else lo_; add('wrist',(pos(td-hi_)+pos(lo_-td))**2,.4); add('wrist',(p['tau'][...,i]-rad(30))**2*(1-.95*lz),1.5)
+            g=[grips[j][i].g for j in range(n)]; fr=torch.tensor([1. if x in('pommel','loose') else 0. for x in g]); ph=p['phi'][...,i]
+            if not (OH and i==1):
+                add('wrist',(2*(ph/2).sin())**2*fr,.5); add('wrist',(ph**2*9+pos(ph.abs()-rad(15))**2*100)*(1-fr))
+                lo_,hi_=hands[0][i],hands[1][i]; td=torch.rad2deg(p['tau'][...,i]); lo_=torch.where((lz<1)&torch.tensor([x=='loose' for x in g]),torch.tensor(float(gu.RANGE['pommel'][1]),dtype=lo_.dtype),lo_) if i else lo_; add('wrist',(pos(td-hi_)+pos(lo_-td))**2,.4); add('wrist',(p['tau'][...,i]-rad(30))**2*(1-.95*lz),1.5)
+            else:
+                add('wrist',p['hL']**2,1.2)
             add('body',p['eth'][...,i]**2,.25); add('body',p['kth'][...,i]**2,2.); add('body',pos(p['kth'][...,i].abs()-.6)**2,10)
             pf=-r['Rpel'][...,1]; a=torch.atan2(pf[...,0],-pf[...,1]); dd=sg*(p['fy'][...,i]-a); dd=torch.atan2(dd.sin(),dd.cos()); add('body',(dd-rad(22))**2,.8); add('body',pos(dd-rad(85))**2+pos(-rad(20)-dd)**2,8)
             pl=plant[...,i]; add('feet',p['air'][...,i]**2*(pl*900+4)); add('feet',pos(-p['air'][...,i])**2,60); lf=p['lf'][...,i]; add('feet',lf**2,1.5); add('feet',pos(lf-rad(60))**2+pos(-rad(25)-lf)**2,20)
@@ -299,6 +317,17 @@ def fit(name,iters=1100,verbose=True):
             for i in(0,1):
                 j=1-i; bd=seg(r['cross'][:,i],r['tip'][:,i],30); add('apart',pos(1-ell(bd,r['head'][:,j],r['Rhead'][:,j],(.088,.108,.138)))**2,16); add('apart',pos(1-ell(bd,r['C']([0,.005,.40])[:,j],r['Rch'][:,j],(.165,.12,.21)))**2,14); add('apart',pos(1-ell(bd,r['pel'][:,j],r['Rpel'][:,j],(.17,.13,.16)))**2,14)
                 for s in 'RL': add('apart',pos(.05-dist(bd,seg(r['el'+s][:,j],r['wr'+s][:,j],8)))**2,60); add('apart',pos(.055-dist(bd,seg(r['sh'+s][:,j],r['el'+s][:,j],8)))**2,60)
+            if sp.get('close'):
+                L0=[(seg(r[a][:,0],r[b][:,0],6),ra) for a,b,ra in(('knL','anL',.064),('anL','toL',.064),('hiL','knL',.084),('elL','wrL',.060),('wrL','haL',.068),('shL','elL',.060),('elR','wrR',.056),('wrR','haR',.064),('knR','anR',.064))]
+                L1=[(seg(r[a][:,1],r[b][:,1],6),ra) for a,b,ra in(('knR','anR',.064),('anR','toR',.064),('hiR','knR',.084),('elR','wrR',.060),('wrR','haR',.068),('shR','elR',.060),('elL','wrL',.056),('wrL','haL',.068),('knL','anL',.064))]
+                for P0,r0 in L0:
+                    for P1,r1 in L1: add('apart',pos(r0+r1-dist(P0,P1))**2,110)
+                for i in(0,1):
+                    j=1-i; ch=r['C']([0,.005,.40])[:,j]; Rch=r['Rch'][:,j]; pel=r['pel'][:,j]; Rpel=r['Rpel'][:,j]
+                    for a,b in(('elR','wrR'),('wrR','haR'),('elL','wrL'),('wrL','haL')):
+                        P=seg(r[a][:,i],r[b][:,i],6)
+                        add('apart',pos(1-ell(P,ch,Rch,(.22,.175,.245)))**2,65)
+                        add('apart',pos(1-ell(P,pel,Rpel,(.21,.165,.195)))**2,65)
         if T>4:
             sm=sp.get('smooth',1.)
             for a,w in(('pel',2),('neck',1.5),('head',1),('shR',1),('shL',1),('elR',1),('elL',1),('wrR',1),('wrL',1),('knR',1),('knL',1),('anR',.7),('anL',.7),('tip',.55),('cross',1)): acc=r[a][2:]-2*r[a][1:-1]+r[a][:-2]; add('smooth',rho(acc.norm(dim=-1)/.006),w*.55*sm)
@@ -308,17 +337,20 @@ def fit(name,iters=1100,verbose=True):
             for a,w in(('elR',14),('elL',14),('wrR',14),('wrL',14),('tip',7),('head',10),('pel',10)): add('speed',(r[a][1:]-r[a][:-1]).pow(2).sum(-1)*q,w)
             acc=ex[2:]-2*ex[1:-1]+ex[:-2]; add('smooth',acc.pow(2).sum(-1),7*sm)
             add('speed',pos((p['phi'][1:]-p['phi'][:-1]).abs()-rad(12))**2,60)
-            for a in('tau','phi','kth','eth','fy','lf','hd'): add('smooth',(p[a][1:]-p[a][:-1])**2,{'phi':10,'tau':18}.get(a,3)*sm)
+            for a in('tau','phi','kth','eth','fy','lf','hd')+(() if not OH else ('hL',)): add('smooth',(p[a][1:]-p[a][:-1])**2,{'phi':10,'tau':18,'hL':6}.get(a,3)*sm)
         return sum(L.values()),L,r
     def fk_all(p):
-        R=[fk({a:b[:,i:i+1] for a,b in p.items()},grips[i]) for i in range(n)]; out={a:torch.cat([x[a] for x in R],1) for a in R[0] if a not in('Rsp','Jsp','C')}; out['Rsp']=[torch.cat([x['Rsp'][j] for x in R],1) for j in range(3)]; out['Jsp']=[torch.cat([x['Jsp'][j] for x in R],1) for j in range(3)]
+        R=[fk({a:b[:,i:i+1] for a,b in p.items()},grips[i],BL,PM,OH) for i in range(n)]; out={a:torch.cat([x[a] for x in R],1) for a in R[0] if a not in('Rsp','Jsp','C')}; out['Rsp']=[torch.cat([x['Rsp'][j] for x in R],1) for j in range(3)]; out['Jsp']=[torch.cat([x['Jsp'][j] for x in R],1) for j in range(3)]
         out['C']=lambda v:torch.cat([x['C'](v) for x in R],1); return out
     def mul(a,b): w,x,y,z_=a.unbind(-1); W_,X_,Y_,Z_=b.unbind(-1); return torch.stack([w*W_-x*X_-y*Y_-z_*Z_,w*X_+x*W_+y*Z_-z_*Y_,w*Y_-x*Z_+y*W_+z_*X_,w*Z_+x*Y_-y*X_+z_*W_],-1)
     def reroll(k=36):
         """The picture does not show the blade's roll. Price every roll in every frame, take the cheapest smooth path (the left hand turns back round the pommel)."""
         with torch.no_grad():
             A=torch.arange(k)*2*math.pi/k; C=torch.zeros(k,T,n); turn=lambda a:torch.stack([(a/2).cos(),0*a,0*a,(a/2).sin()],-1)
-            for j,a in enumerate(A): q_=dict(p); q_['q']=mul(p['q'],turn(a).expand(T,n,4)); ph=p['phi'].clone(); ph[...,1]-=a; q_['phi']=ph; loss(1,q_,C[j])
+            for j,a in enumerate(A):
+                q_=dict(p); q_['q']=mul(p['q'],turn(a).expand(T,n,4))
+                if not OH: ph=p['phi'].clone(); ph[...,1]-=a; q_['phi']=ph
+                loss(1,q_,C[j])
             ex=quat(p['q'])[...,0]; zz=quat(p['q'])[...,2]; now=torch.zeros(T,n); moved=[]
             for i in range(n):
                 e=ex[1:,i]-zz[1:,i]*(ex[1:,i]*zz[1:,i]).sum(-1,True); f=ex[:-1,i]; ax=cross(zz[:-1,i],zz[1:,i]); c_=(zz[:-1,i]*zz[1:,i]).sum(-1,True); f=f+cross(ax,f)+cross(ax,cross(ax,f))/(1+c_).clamp(.05); own=torch.atan2((cross(f,ex[1:,i])*zz[1:,i]).sum(-1),(f*ex[1:,i]).sum(-1))
@@ -326,7 +358,9 @@ def fit(name,iters=1100,verbose=True):
                 for t in range(1,T): d=torch.atan2((dA.T+own[t-1]).sin(),(dA.T+own[t-1]).cos()); v,b=(c[:,None]+40*d**2).min(0); B_.append(b); c=v+C[:,t,i]
                 j=int(c.argmin()); path=[j]
                 for b in B_[::-1]: j=int(b[j]); path.append(j)
-                a=A[path[::-1]]; p['q'].data[:,i]=mul(p['q'][:,i],turn(a)); p['phi'].data[:,i,1]-=a; ph=p['phi'].data[:,i,1]; ph.copy_(torch.tensor(np.unwrap(ph.numpy()))); ph-=2*math.pi*torch.round(ph.mean()/(2*math.pi)); moved.append(float((a>.01).float().mean()))
+                a=A[path[::-1]]; p['q'].data[:,i]=mul(p['q'][:,i],turn(a))
+                if not OH: p['phi'].data[:,i,1]-=a; ph=p['phi'].data[:,i,1]; ph.copy_(torch.tensor(np.unwrap(ph.numpy()))); ph-=2*math.pi*torch.round(ph.mean()/(2*math.pi))
+                moved.append(float((a>.01).float().mean()))
                 for t in range(1,T):
                     if (p['q'][t,i]*p['q'][t-1,i]).sum()<0: p['q'].data[t,i]*=-1
             opt.state.clear(); return moved
@@ -353,7 +387,7 @@ def fit(name,iters=1100,verbose=True):
         moved=[]
         with torch.no_grad():
             A=torch.arange(k)*2*math.pi/k; dA=A[:,None]-A[None]; dA=torch.atan2(dA.sin(),dA.cos()).abs(); pen=20*dA**2+400*pos(dA-rad(11))**2
-            for s_ in(0,1):
+            for s_ in((0,) if OH else (0,1)):
                 own=[i for i in range(n) if grips[i][s_].g in('pommel','loose')]
                 if not own: continue
                 C=torch.zeros(k,T,n)
@@ -369,10 +403,12 @@ def fit(name,iters=1100,verbose=True):
         return moved
     def borrow(off=(0,-16,-10,-6,-3,3,6,10,16)):
         """A frame stuck in a bad pose may take the pose of a frame near it, if that explains its own picture better: price every offer, take the cheapest smooth path."""
-        names=('py','pt','sp','cl','q','phi','tau','eth','hd'); snap={a:b.detach().clone() for a,b in p.items()}; ti=torch.arange(T); offers=[]; C=torch.zeros(len(off),T,n); G=[]; moved=[]
+        names=('py','pt','sp','cl','q','phi','tau','eth','hd')+(() if not OH else ('hL',)); snap={a:b.detach().clone() for a,b in p.items()}; ti=torch.arange(T); offers=[]; C=torch.zeros(len(off),T,n); G=[]; moved=[]
         with torch.no_grad():
             for j,o in enumerate(off):
-                ix=(ti+o).clamp(0,T-1); q_={a:(snap[a][ix] if a in names else snap[a]) for a in snap}; q_['sw']=snap['pel']+snap['sw'][ix]-snap['pel'][ix]; offers.append(q_); _,_,r=loss(1,q_,C[j]); G.append(torch.cat([r[a] for a in('elR','elL','wrR','wrL','head','cross','tip')],-1))
+                ix=(ti+o).clamp(0,T-1); q_={a:(snap[a][ix] if a in names else snap[a]) for a in snap}; q_['sw']=snap['pel']+snap['sw'][ix]-snap['pel'][ix]
+                if OH: q_['wrL']=snap['pel']+snap['wrL'][ix]-snap['pel'][ix]
+                offers.append(q_); _,_,r=loss(1,q_,C[j]); G.append(torch.cat([r[a] for a in('elR','elL','wrR','wrL','head','cross','tip')],-1))
             G=torch.stack(G); w=torch.ones(21); w[-3:]=.15
             for i in range(n):
                 c=C[:,0,i].clone(); B_=[]
@@ -380,7 +416,7 @@ def fit(name,iters=1100,verbose=True):
                 j=int(c.argmin()); path=[j]
                 for b in B_[::-1]: j=int(b[j]); path.append(j)
                 path=path[::-1]; moved.append(round(sum(x>0 for x in path)/T,2))
-                for a in(*names,'sw'):
+                for a in(*names,'sw')+(() if not OH else ('wrL',)):
                     for t,j in enumerate(path): p[a].data[t,i]=offers[j][a][t,i]
                 for t in range(1,T):
                     if (p['q'][t,i]*p['q'][t-1,i]).sum()<0: p['q'].data[t,i]*=-1
@@ -401,7 +437,7 @@ def fit(name,iters=1100,verbose=True):
         err=torch.stack([E2(a,KP[a][0]) for a in KP]); print(name,f'{T} frames {time.time()-t0:.0f}s total {float(l):.0f}',{a:round(float(b)) for a,b in L.items()},'| joint error cm',(err.mean((0,1))*100).numpy().round(1),'max',(err.amax((0,1))*100).numpy().round(),'| camera',cam.p.numpy().round(2))
         f2={a:pr2(r[a]).numpy() for a in('shR','shL','elR','elL','wrR','wrL','hiR','hiL','knR','knL','anR','anL','toR','toL','pel','neck','head','cross','tip','pommel')}; f2['edge']=pr2(r['cross']+r['Rs'][...,0]*.14).numpy(); N0=len(z['K']); full=lambda a:np.concatenate([a[:1].repeat(lo,0),a,a[-1:].repeat(N0-hi-1,0)]); np.savez(WORK/name/'fit2d.npz',**{a:full(b) for a,b in f2.items()})
         mw=lambda a:[int(x)+lo for x in a]
-        if 'gap' in r: b=mask(T,rg(sp['bind'])).bool(); print('  bind gap mm',(r['gap'][b]*1000).numpy().round().tolist()[::3],'place on A,B',(r['at'][b]*BLADE).numpy().round(2).tolist()[::6])
+        if 'gap' in r: b=mask(T,rg(sp['bind'])).bool(); print('  bind gap mm',(r['gap'][b]*1000).numpy().round().tolist()[::3],'place on A,B',(r['at'][b]*BL).numpy().round(2).tolist()[::6])
         if 'hit' in r: h=sp['hit'][-1]; m_=mask(T,rg([h['f']])).bool(); print('  hit',h['on'],r['hit'][m_].numpy().round(2).tolist()[::3])
         worst=(p['tau'],); wa=[[torch.rad2deg(torch.stack(wrist(r,s,sg)[:3],-1)).abs().amax(0)[i].numpy().round().tolist() for s,sg in(('R',-1),('L',1))] for i in range(n)]; print('  worst wrist flex,dev,pron R/L',wa,'| reach cm',[round(float(r[a].max()*100),1) for a in('ovR','ovL','kovR','kovL')])
         runs=lambda b:[[int(lo+a[0]),int(lo+a[-1])] for a in np.split(np.flatnonzero(b),np.flatnonzero(np.diff(np.flatnonzero(b))>1)+1) if len(a)]; bad=0
@@ -414,7 +450,7 @@ def fit(name,iters=1100,verbose=True):
                     j0=5 if s=='L' else 6; d=(r[a+s][:,i,1]-r['sh'+s][:,i,1]).numpy()-(dz[:,i,j]-dz[:,i,j0]); b=(abs(d)>.22)&(np.minimum(dc[:,i,j],dc[:,i,j0])>.5)
                     if b.sum()>3: print('  LOOK',men[i]+'.'+a+s,'depth differs from the second model by over 22 cm, clip frames',runs(b))
         for i in range(n):
-            for s in 'RL':
+            for s in (('R',) if OH else 'RL'):
                 q_=r['Rs'][:,i].transpose(-1,-2)@r['Rh'+s][:,i]; q_=q_[:-1].transpose(-1,-2)@q_[1:]; a_=np.degrees(np.arccos(np.clip((q_.diagonal(dim1=-2,dim2=-1).sum(-1).numpy()-1)/2,-1,1))); b_=np.r_[False,a_>25]
                 if b_.any(): bad+=1; print('  SNAP',men[i]+'.'+s,'the hand turns %.0f degrees on the sword in one frame'%a_.max(),'clip frames',runs(b_))
         for a,b,(i,u),(j,v) in front:
@@ -436,8 +472,9 @@ def fit(name,iters=1100,verbose=True):
             fr=[]
             for t in range(T):
                 o={a:np.round(r[a][t,i].numpy(),5).tolist() for a in keys}; o['Rsp']=[np.round(x[t,i].numpy(),5).tolist() for x in r['Rsp']]; o['Jsp']=[np.round(x[t,i].numpy(),5).tolist() for x in r['Jsp']]
-                o['tau']=np.round(p['tau'][t,i].numpy(),4).tolist(); o['phi']=np.round(p['phi'][t,i].numpy(),4).tolist(); o['lf']=np.round(p['lf'][t,i].numpy(),4).tolist(); o['hR'],o['hL']=grips[i][0].g,grips[i][1].g; fr.append(o)
+                o['tau']=np.round(p['tau'][t,i].numpy(),4).tolist(); o['phi']=np.round(p['phi'][t,i].numpy(),4).tolist(); o['lf']=np.round(p['lf'][t,i].numpy(),4).tolist(); o['hR'],o['hL']=grips[i][0].g,('free' if OH else grips[i][1].g); fr.append(o)
             out.append(fr)
-        json.dump(dict(name=name,faults=bad,fps=FPS,men=out,trim=[lo,hi],camera=dict(F=cam.F,c=cam.c,d=cam.d,p=cam.p.tolist(),rel=rel.tolist(),size=[W,H])),open(WORK/name/'motion.json','w'))
+        extra=dict(weapon=wk['name']) if wk['name']!='feder' else {}
+        json.dump(dict(name=name,faults=bad,fps=FPS,men=out,trim=[lo,hi],camera=dict(F=cam.F,c=cam.c,d=cam.d,p=cam.p.tolist(),rel=rel.tolist(),size=[W,H]),**extra),open(WORK/name/'motion.json','w'))
 if __name__=='__main__':
     for a in sys.argv[1:]: fit(a)

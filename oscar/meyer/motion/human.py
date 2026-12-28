@@ -41,7 +41,8 @@ def sway(r):
     com=sum(w*(r[a]+r[b])/2 for a,b,w in PARTS)[...,:2]/sum(w for *_,w in PARTS); A,B=[(r['an'+s]*.45+r['to'+s]*.55)[...,:2] for s in 'RL']; u=B-A; t=((com-A)*u).sum(-1)/(u*u).sum(-1).clamp(1e-3); return (com-A-u*t.clamp(0,1)[...,None]).pow(2).sum(-1).add(1e-8).sqrt()
 def through(men,sub):
     """how deep limbs stand in each other, in mm: {pair: {time: depth}}"""
-    X=model(len(men)); D=mj.MjData(X); T=Track(men); ts=np.arange(0,(T.T-1)*sub+1)/sub; q=T.at(ts); g=[X.geom(i).name for i in range(X.ngeom)]; fl=[(i,x) for i,x in enumerate(g) if x[1]=='.']; P=[]; part=lambda x:x[2:].rsplit('.',1)[0] if x[-2:] in('.R','.L') else x[2:]
+    import weapon as wp
+    w=wp.get(dict(men=men)); X=model(len(men),w); D=mj.MjData(X); T=Track(men,w); ts=np.arange(0,(T.T-1)*sub+1)/sub; q=T.at(ts); g=[X.geom(i).name for i in range(X.ngeom)]; fl=[(i,x) for i,x in enumerate(g) if x[1]=='.']; P=[]; part=lambda x:x[2:].rsplit('.',1)[0] if x[-2:] in('.R','.L') else x[2:]
     for n,(i,a) in enumerate(fl):
         for j,b in fl[n+1:]:
             if a[0]!=b[0] or not(frozenset((part(a),part(b))) in NEXT and (a[-2:]==b[-2:] or a[-2:] not in('.R','.L') or b[-2:] not in('.R','.L') or part(a)==part(b)=='yoke' or part(a)==part(b)=='hand')): P.append((i,j))

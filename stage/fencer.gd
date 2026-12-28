@@ -22,6 +22,9 @@ var limbs: Array = []
 var figure: Node3D
 var look := {}
 var clay: Array[StandardMaterial3D] = []
+var one_hand := false
+var feder_meshes: Array[MeshInstance3D] = []
+var messer_node: Node3D
 
 func setup(body: Color, joint: Color, ribbon: Color) -> Fencer:
 	tint = body
@@ -37,6 +40,7 @@ func setup(body: Color, joint: Color, ribbon: Color) -> Fencer:
 	limbs = JOINTED.map(func(limb: Array) -> Array: return limb.map(func(bone: String) -> int: return skeleton.find_bone(bone)))
 	clay = [finish(body, 0.62, 0.0), finish(joint, 0.6, 0.0)]
 	paint(man, clay[0], clay[1])
+	build_messer()
 	var ribbon_node := MeshInstance3D.new()
 	ribbon_node.mesh = trail_mesh
 	ribbon_node.material_override = flat(Color.WHITE, true)
@@ -79,9 +83,12 @@ func paint(man: Node, body: Material, joint: Material) -> void:
 			match mesh.mesh.surface_get_material(s).resource_name:
 				"Oscar clay", "Oscar face": mesh.set_surface_override_material(s, body)
 				"Oscar joint", "Left side blue", "Right side green": mesh.set_surface_override_material(s, joint)
-				"Feder steel": mesh.set_surface_override_material(s, steel)
+				"Feder steel":
+					mesh.set_surface_override_material(s, steel)
+					if not feder_meshes.has(mesh): feder_meshes.append(mesh)
 				"True edge red":
 					mesh.set_surface_override_material(s, flat(LONG_EDGE))
+					if not feder_meshes.has(mesh): feder_meshes.append(mesh)
 					add_short_edge(mesh, s)
 
 func add_short_edge(edge: MeshInstance3D, surface: int) -> void:
@@ -107,6 +114,45 @@ func add_short_edge(edge: MeshInstance3D, surface: int) -> void:
 	twin.material_override = flat(SHORT_EDGE)
 	edge.get_parent().add_child(twin)
 	twin.skeleton = twin.get_path_to(skeleton)
+	feder_meshes.append(twin)
+
+func build_messer() -> void:
+	var attach := BoneAttachment3D.new()
+	attach.name = "MesserAttachment"
+	attach.bone_name = "feder"
+	skeleton.add_child(attach)
+	var root := Node3D.new()
+	root.name = "MesserMesh"
+	root.visible = false
+	attach.add_child(root)
+	var steel := finish(Color("dfe4ea"), 0.28, 0.75)
+	var wood := finish(Color("4e3622"), 0.75, 0.05)
+	var parts := [
+		[Vector3(0.036, 0.005, 0.72), Vector3(0.0, 0.0, 0.36), steel],
+		[Vector3(0.005, 0.006, 0.72), Vector3(0.018, 0.0, 0.36), flat(LONG_EDGE)],
+		[Vector3(0.005, 0.006, 0.22), Vector3(-0.018, 0.0, 0.61), flat(SHORT_EDGE)],
+		[Vector3(0.15, 0.014, 0.012), Vector3(0.0, 0.0, 0.0), steel],
+		[Vector3(0.014, 0.052, 0.014), Vector3(0.0, -0.028, 0.0), steel],
+		[Vector3(0.028, 0.018, 0.145), Vector3(-0.003, 0.0, -0.075), wood],
+		[Vector3(0.038, 0.020, 0.022), Vector3(-0.008, 0.0, -0.148), steel],
+	]
+	for p in parts:
+		var box := BoxMesh.new()
+		box.size = p[0]
+		var mi := MeshInstance3D.new()
+		mi.mesh = box
+		mi.material_override = p[2]
+		mi.position = p[1]
+		root.add_child(mi)
+	messer_node = root
+
+func set_weapon(kind: String) -> void:
+	var is_messer := kind == "messer"
+	one_hand = is_messer
+	for m in feder_meshes:
+		m.visible = not is_messer
+	if messer_node != null:
+		messer_node.visible = is_messer
 
 func carry_into(track: Dictionary, stepped: Vector3) -> void:
 	carry = []
@@ -134,17 +180,19 @@ func tail_of(track: Dictionary, seconds: float, next: Dictionary, stepped: Vecto
 func ends() -> Array[Transform3D]:
 	var out: Array[Transform3D] = []
 	var hilt := skeleton.get_bone_global_pose(feder).affine_inverse()
+	var hands := 1 if one_hand else 2
 	for i in limbs.size():
 		var end := skeleton.get_bone_global_pose(limbs[i][2])
-		out.append(hilt * end if i < 2 else end)
+		out.append(hilt * end if i < hands else end)
 	return out
 
 func hold(before: Array[Transform3D], guard: Array[Transform3D], after: Array[Transform3D], stepped: Transform3D) -> void:
 	var hilt := skeleton.get_bone_global_pose(feder)
+	var hands := 1 if one_hand else 2
 	for i in limbs.size():
-		var from := before[i] if i < 2 else stepped * before[i]
+		var from := before[i] if i < hands else stepped * before[i]
 		var goal := Transform3D(after[i].basis * guard[i].basis.inverse() * from.basis, after[i].origin + from.origin - guard[i].origin)
-		stretch(limbs[i], hilt * goal if i < 2 else goal)
+		stretch(limbs[i], hilt * goal if i < hands else goal)
 
 func stretch(limb: Array, goal: Transform3D) -> void:
 	var top := skeleton.get_bone_global_pose(limb[0])
@@ -223,10 +271,10 @@ func draw_trail(delta: float, pace := 1.0) -> void:
 		t[2] += delta
 	while not trail.is_empty() and trail[0][2] > TRAIL_SECONDS:
 		trail.pop_front()
-	var tip := on_blade(0.955)
+	var tip := on_blade(0.72 if one_hand else 0.955)
 	if trail.is_empty() or tip.distance_to(trail[-1][1]) > 0.004:
 		var speed := tip.distance_to(trail[-1][1]) / maxf(trail[-1][2] * pace, 0.001) if not trail.is_empty() else 0.0
-		trail.append([on_blade(0.42), tip, 0.0, smoothstep(CUT_SPEED.x, CUT_SPEED.y, speed) if only_cuts else 1.0])
+		trail.append([on_blade(0.30 if one_hand else 0.42), tip, 0.0, smoothstep(CUT_SPEED.x, CUT_SPEED.y, speed) if only_cuts else 1.0])
 	if trail.size() < 3:
 		if frames_drawn > 3:
 			trail_mesh.clear_surfaces()

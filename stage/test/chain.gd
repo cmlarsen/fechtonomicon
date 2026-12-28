@@ -79,6 +79,6 @@ func look(last: Dictionary) -> void:
 		for b in got: s[b] = spot(b)
 		seen.append(s); hold.append([grip("hand.R"), grip("hand.L")])
 	for b in got: note("overlap: off by cm " + b, (got[b] - (seen[1][b] + seen[3][b] - (seen[0][b] + seen[2][b]) / 2)).length() * 100, name)
-	for h in 2: note("overlap: grip slip mm " + "RL"[h], (g[h] - maxf(hold[1][h], hold[3][h])) * 1000, name)
+	for h in (1 if man.one_hand else 2): note("overlap: grip slip mm " + "RL"[h], (g[h] - maxf(hold[1][h], hold[3][h])) * 1000, name)
 	note("guards meet: cm hips", seen[0]["hips"].distance_to(seen[2]["hips"]) * 100, name)
 	stage.walk(stage.along)

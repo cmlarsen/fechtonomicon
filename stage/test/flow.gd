@@ -22,9 +22,12 @@ func _ready() -> void:
 			report("all %d changes in a row, %s side, %s" % [path.size() - 1, ["right", "left"][half], "left-handed" if lefty else "right-handed"])
 	tops.clear()
 	var turns := []
-	for i in n: turns.append_array([i, i + n, i])
-	run(turns.slice(0, 3), false)
-	for i in range(1, n): run(turns.slice(i * 3, i * 3 + 3), false)
+	for i in n:
+		if stage.called(i) != stage.called(i + n):
+			turns.append_array([i, i + n, i])
+	if turns.size() >= 3:
+		run(turns.slice(0, 3), false)
+		for i in range(1, turns.size() / 3): run(turns.slice(i * 3, i * 3 + 3), false)
 	report("every guard to its other side and back")
 	var rng := RandomNumberGenerator.new(); rng.seed = 4; tops.clear()
 	for i in 250:
@@ -43,7 +46,7 @@ func run(path: Array, lefty: bool) -> void:
 		var guard := 0
 		while stage.playing and guard < 900:
 			tick("%s-%s" % [stage.move.from, stage.move.to]); guard += 1
-		if stage.guard != path[i]: print("FLOW LOST on the way to ", path[i])
+		if stage.called(stage.guard) != stage.called(path[i]): print("FLOW LOST on the way to ", path[i])
 
 func tour(n: int) -> Array:
 	var left := []

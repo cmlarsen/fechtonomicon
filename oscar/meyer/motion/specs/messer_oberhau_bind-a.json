@@ -1,0 +1,21 @@
+{
+  "clip": "messer-oberhau-bind.mp4",
+  "weapon": "messer",
+  "side": "left",
+  "trim": [12, 64],
+  "depthsq": 1,
+  "nopass": 1,
+  "azimuth": -18,
+  "balance": 24,
+  "bind": [[43, 64]],
+  "nearer": [[40, 64, "B"]],
+  "nodepth": [[12, 40, "B"]],
+  "A": {
+    "noblade": [[42, 43]],
+    "cut": [[26, 44, "long"]]
+  },
+  "B": {
+    "cut": [[24, 44, "long"]]
+  },
+  "note": "Two-man Langes Messer high Oberhau from Luginsland into a horizontal parry/bind from Project Hauptstück 00."
+}
