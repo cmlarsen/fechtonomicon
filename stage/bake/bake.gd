@@ -6,7 +6,7 @@ const FROM_LEFT := ["gluetzhau", "windhau"]
 const BY_SIDE := {"TagShoulder": ["From the roof, at the shoulder, ours", "From the roof, at the shoulder"], "TagRDL": ["From the roof, overhead, ours", "From the roof, overhead"], "AlberRDL": ["Fool, right foot in front", "Fool, left foot in front, after Lew"]}
 const DANZIG := {"TagShoulder": ["Vom Tag", "From the roof, at the shoulder"], "TagRDL": ["Vom Tag", "From the roof, overhead"], "OchsRDL": ["Ochs", "Ox"], "LangortRDL": ["Langort", "Long point"], "PflugRDL": ["Pflug", "Plow"], "AlberRDL": ["Alber", "Fool"], "SchrankhutRDL": ["Schrankhut", "Barrier guard"]}
 const CUTS := [["oberhau", "Oberhau", "High cut"], ["zornhau", "Zornhau", "Wrath cut"], ["krumphau", "Krumphau", "Crooked cut"], ["zwerch", "Zwerchhau", "Thwart cut"], ["schielhau", "Schielhau", "Squinting cut"], ["kronhau", "Kronhau", "Crown cut"], ["mittelhau", "Mittelhau", "Middle cut"], ["kurzhau", "Kurzhau", "Short cut"], ["gluetzhau", "Glützhau", "Glancing cut"], ["sturzhau", "Sturzhau", "Plunge cut"], ["windhau", "Windhau", "Winding cut"], ["prellhau2", "Prellhau", "Rebound cut"]]
-const PLAYS := [["absetzen", "Absetzen", "Setting a thrust aside", "ours on this side", "Thrust aside"], ["absetzen_cut", "Absetzen", "Setting a cut aside", "ours on this side", "Cut aside"]]
+const PLAYS := [["absetzen", "Absetzen", "Setting a thrust aside", "ours on this side", "Thrust aside"], ["absetzen_cut", "Absetzen", "Setting a cut aside", "ours on this side", "Cut aside"], ["zornhau", "Zornhau", "Point to the face", "ours on this side", "Zornhau", "zornhau_rdl", 2.0], ["abnehmen", "Abnehmen", "Up, off, and to the head", "ours on this side", "Abnehmen", "abnehmen", 2.05], ["winden", "Winden", "Wind up, thrust from above", "ours on this side", "Winden", "winden", 2.55]]
 const MESSER := [
 	{"id": "Luginsland", "ids": ["Luginsland", "Luginsland"], "both": false, "name": "Luginsland", "en": "Watchtower — right foot forward", "sources": ["Lecküchner Cgm 582 fol. 33r/33v", "Lecküchner Cgm 582 fol. 33r/33v"]},
 	{"id": "Wacht", "ids": ["Wacht", "Wacht"], "both": false, "name": "Wacht", "en": "The Watch — high chambered guard", "sources": ["Lecküchner Cgm 582 fol. 63v/186r", "Lecküchner Cgm 582 fol. 63v/186r"]},
@@ -82,7 +82,9 @@ func _initialize() -> void:
 		list.append({"id": c[0], "name": c[1], "en": c[2], "left": c[0] in FROM_LEFT, "both": both})
 	var plays := []
 	for c in PLAYS:
-		plays.append({"id": c[0], "name": c[1], "en": c[2], "turned": c[3], "coin": c[4], "left": false, "both": exchange(c[0], c[0])})
+		var id: String = c[5] if c.size() > 5 else c[0]
+		plays.append({"id": id, "name": c[1], "en": c[2], "turned": c[3], "coin": c[4], "left": false, "both": exchange(c[0], id)})
+		if c.size() > 6: plays[-1].shown = c[6]
 	var messer_plays := []
 	for c in MESSER_PLAYS:
 		if FileAccess.file_exists("res://bake/in/%s.json" % c[0]):

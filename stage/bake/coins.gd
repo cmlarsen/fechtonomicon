@@ -34,7 +34,7 @@ func _ready() -> void:
 				stage.lefty = l == 1; stage.tab = t
 				for i in stage.cut_list.size():
 					stage.open_cut(i); stage.play(false)
-					stage.seek(stage.cut.hits[0][0] if not stage.cut.hits.is_empty() else stage.cut.length * 0.5)
+					stage.seek(stage.cut_list[i].shown if stage.cut_list[i].has("shown") else stage.cut.hits[0][0] if not stage.cut.hits.is_empty() else stage.cut.length * 0.5)
 					await shoot(stage.you, stage.yaw + stage.line, "c-%s%s" % [stage.take(stage.cut_list[i]), "_lefty" if l == 1 else ""])
 		stage.lefty = false; stage.tab = 1
 	get_tree().quit()
