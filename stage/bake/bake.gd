@@ -24,10 +24,10 @@ const MESSER_PLAYS := [
 	["messer_bastei_winden-a", "Bastei Winden", "Low entry & winding bind", "Winden"],
 	["messer_leckuechner_counter-a", "Stier Counter", "High hanging catch (fol. 158r)"],
 	["messer_hauptstueck-a", "Absetzen", "High bind to chest thrust"],
-	["messer_sources-a", "Bind & Over-Cut", "Parry to head counter"],
-	["messer_unterhau_thrust-a", "Eber Beat & Stich", "Low beat displacement to chest thrust"],
-	["messer_kal_thrust-a", "Kal Wrist Trap", "Bind, wrist trap & face thrust"],
-	["messer_uebergreyffen-a", "Übergreyffen", "Beat, arm wrap & hand pin (Kal 73v)"],
+	["messer_sources-a", "Over-Cut", "Parry, bind & short-edge cut to the head"],
+	["messer_unterhau_thrust-a", "Eber Beat", "Low beat & thrust to the chest"],
+	["messer_kal_thrust-a", "Wrist Trap", "Bind, wrist trap & cut to the head (Kal)"],
+	["messer_uebergreyffen-a", "Übergreyffen", "Bind, arm wrap & cut to the head (Kal 73v)"],
 ]
 var sk: Skeleton3D
 var names: PackedStringArray
