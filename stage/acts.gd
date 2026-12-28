@@ -28,14 +28,20 @@ var trace := PackedVector2Array()
 var wide := PackedFloat32Array()
 var left := PackedFloat32Array()
 
-func fill(names: Dictionary, special: PackedStringArray) -> void:
+func fill(names: Array, words: Array, special: Array) -> void:
 	marked = special
+	ids.clear()
+	labels.clear()
+	left.clear()
+	wide.clear()
+	at = 0.0
+	speed = 0.0
 	var x := EDGE
-	for id: String in names:
-		ids.append(id)
-		labels.append(names[id].name)
+	for i in names.size():
+		ids.append(names[i])
+		labels.append(words[i])
 		left.append(x)
-		wide.append(font.get_string_size(names[id].name, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE).x + PAD * 2 + (15.0 if id in special else 0.0))
+		wide.append(font.get_string_size(words[i], HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE).x + PAD * 2 + (15.0 if names[i] in special else 0.0))
 		x += wide[-1] + GAP
 	queue_redraw()
 

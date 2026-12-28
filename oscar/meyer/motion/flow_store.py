@@ -1,5 +1,5 @@
 """flow_store.py save | restore : the solved moves between guards, small enough for git, since work/flow lies in a cache folder that the system may empty.
-save: writes solved/flow.jsonl, one line for the stations, one for the overlaps of the joins (tight.json), one for every move without a fault: how it was found, its plan, 76 numbers a frame as on the page (flow_page.pack: places to a fifth of a millimetre) and the point about which each hand turns on the hilt. Run it after new moves have passed everything.
+save: writes solved/flow.jsonl (a move that has not changed keeps its line, for packing it again would shift the last digit), one line for the stations, one for the overlaps of the joins (tight.json), one for every move without a fault: how it was found, its plan, 76 numbers a frame as on the page (flow_page.pack: places to a fifth of a millimetre) and the point about which each hand turns on the hilt. Run it after new moves have passed everything.
 restore: writes them back to work/flow. Files that are there already stay as they are. The moves keep their stamps, so flow.py goes on using them as long as its solver text and the stations are the same; otherwise it says how many no longer fit."""
 import base64,subprocess,tempfile
 from flow import *
@@ -11,6 +11,7 @@ def save():
     m=moves(); L=[line(dict(stations=json.load(open(FLOW/'stations.json')))),line(dict(tight=json.load(open(FLOW/'tight.json')) if (FLOW/'tight.json').exists() else {}))]
     for k in sorted(m):
         x=json.load(open(FLOW/f'{k}.json')); M=x['men'][0]; assert all(p[h]==M[0][h] for p in M for h in HOLD),k; L.append(line(dict(name=k,key=x['key'],way=x['way'],plan=x['plan'],cost=x['cost'],hold={h:M[0][h] for h in HOLD},hands=base64.b64encode(np.round(np.concatenate([np.einsum('tji,tj->ti',g(M,'Rs'),g(M,'ha'+s)-g(M,'cross')) for s in 'RL'],1)*5000).astype('<i2').tobytes()).decode(),data=m[k]['data'])))
+    SAME=('name','key','way','plan','cost','hold'); had={x['name']:x for x in map(json.loads,STORE.read_text().splitlines()[2:])} if STORE.exists() else {}; kept=lambda l:(y:=json.loads(l),x:=had.get(y.get('name')))[1] and all(x[k]==y[k] for k in SAME); L=L[:2]+[line(had[json.loads(l)['name']]) if kept(l) else l for l in L[2:]]
     STORE.parent.mkdir(exist_ok=True); STORE.write_text('\n'.join(L)+'\n'); lost=[x for x in ids() if x not in m]; print(len(m),'moves saved,',STORE.stat().st_size//1024,'kB'+('; not saved: '+' '.join(lost) if lost else ''))
 def restore():
     L=[json.loads(x) for x in STORE.read_text().splitlines()]; FLOW.mkdir(parents=True,exist_ok=True); n=0

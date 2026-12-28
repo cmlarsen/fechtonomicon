@@ -28,7 +28,7 @@ func _ready() -> void:
 	await snap("kit-cut")
 	stage.enter("spar")
 	await wait(1.0)
-	await measure("spar in full kit", 8.0, func() -> void: pass)
+	await measure("spar in full kit", 30.0, func() -> void: pass)
 	await snap("kit-spar")
 	note("done")
 

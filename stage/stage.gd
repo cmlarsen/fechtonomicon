@@ -3,6 +3,7 @@ extends Node3D
 const FACING := deg_to_rad(-45.0)
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
 const DANZIG_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.66}
+const TURN := {"OchsRDL": 0.42}
 const CUT_VIEW := {"yaw": -0.64, "left": -0.3, "pitch": 0.11, "far": 4.55, "fov": 49.0, "high": 0.92}
 const DUEL_VIEW := {"yaw": -0.98, "left": -0.98, "pitch": 0.14, "far": 5.2, "fov": 49.0, "high": 0.38}
 const SPAR_VIEW := {"yaw": -0.3, "left": -0.3, "pitch": 0.13, "far": 5.0, "fov": 49.0, "high": 0.5}
@@ -12,10 +13,12 @@ const STEP_PAUSE := 0.35
 const CHANGE_PACE := 1.2
 const HURRY := 1.5
 const TURNAROUND := 7.0
-const DRILL := ["oberhau", "thrust", "back"]
+const DRILLS := {"drill": ["oberhau", "thrust", "back"], "five": ["zornhau", "krumphau", "zwerchhau", "schielhau", "scheitelhau"], "openings": ["zwerch_low", "zwerchhau", "zwerchhau", "zwerch_low"]}
 const AHEAD := 6
 const ACTS := {
 	"drill": {"name": "Drill", "en": ""},
+	"five": {"name": "Five cuts", "en": ""},
+	"openings": {"name": "Four openings", "en": ""},
 	"thrust": {"name": "Thrust", "en": "Into the long point"},
 	"back": {"name": "Step back", "en": "The withdrawal, or Abzug"},
 	"oberhau": {"name": "Oberhau", "en": "High cut"},
@@ -25,7 +28,20 @@ const ACTS := {
 	"zwerchhau": {"name": "Zwerchhau", "en": "Thwart cut"},
 	"krumphau": {"name": "Krumphau", "en": "Crooked cut"},
 	"schielhau": {"name": "Schielhau", "en": "Squinting cut"},
+	"scheitelhau": {"name": "Scheitelhau", "en": "Parting cut"},
+	"zwerch_low": {"name": "Low Zwerch", "en": "Thwart cut to the hip"},
+	"fehler": {"name": "Fehler", "en": "The feint"},
+	"verkehrer": {"name": "Verkehrer", "en": "Half cut, hand turned"},
+	"krone": {"name": "Krone", "en": "The crown, a parry"},
+	"slice_over": {"name": "Upper slice", "en": "Edge on the arms"},
+	"slice_under": {"name": "Lower slice", "en": "Edge under the hands"},
+	"press": {"name": "Händedrücken", "en": "Pressing the hands"},
 }
+const ROWS := {
+	"meyer": ["drill", "thrust", "back", "oberhau", "zornhau", "mittelhau", "unterhau", "zwerchhau", "krumphau", "schielhau"],
+	"danzig": ["five", "openings", "thrust", "oberhau", "zornhau", "krumphau", "zwerchhau", "zwerch_low", "schielhau", "scheitelhau", "fehler", "verkehrer", "krone", "slice_over", "slice_under", "press"],
+}
+const OURS := ["zornhau_other", "schielhau_other", "scheitelhau_other", "fehler_other", "verkehrer_other", "krone_other"]
 const STRIDES := {"pass": "with a passing step", "gather": "with a gathering step"}
 const STEPS := [
 	{"id": "pass", "coin": "Passing", "name": "Passing step", "en": "The back foot goes past the front foot"},
@@ -76,6 +92,7 @@ var mode := "guards"
 var guard := 2
 var tab := 1
 var lefty := false
+var flipped := false
 var school := "meyer"
 var move := {}
 var along := 0.0
@@ -100,6 +117,8 @@ var pitch := 0.1
 var far := 4.7
 var view := {}
 var line := 0.0
+var turn := 0.0
+var turn_speed := 0.0
 var fit := 1.0
 var aside := 0.0
 var focus := Vector3(0, 0.82, 0)
@@ -133,8 +152,7 @@ func learn() -> void:
 	data.guards = data[school if mode == "guards" else "meyer"]
 	spots.clear()
 	for i in data.guards.size() * 2:
-		if not spots.has(called(i)):
-			spots[called(i)] = i
+		spots[called(i)] = i
 
 func load_file(path: String) -> Dictionary:
 	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
@@ -227,7 +245,7 @@ func build_controls() -> void:
 	place_control(screen, title, Rect2(20, top, -40, 44), false)
 	place_control(screen, subtitle, Rect2(20, top + 42, -40, 24), false)
 	side_tabs = make_pair(screen, sides, medium, 64, ["Left", "Right"], take_side)
-	school_tabs = make_pair(screen, schools, medium, 72, ["Meyer", "Danzig"], func(i: int) -> void: take_school(["meyer", "danzig"][i]))
+	school_tabs = make_pair(screen, schools, medium, 72, ["Meyer", "RDL"], func(i: int) -> void: take_school(["meyer", "danzig"][i]))
 	add_child(bout)
 	bout.build(screen, plain, strong)
 	bout.open(false)
@@ -261,7 +279,7 @@ func build_controls() -> void:
 	timeline.scrubbed.connect(scrub)
 	timeline.grabbed.connect(func(on: bool) -> void: scrubbing = on)
 	acts.font = medium
-	acts.fill(ACTS, ["drill"])
+	fill_acts()
 	acts.called.connect(perform)
 	place_control(screen, acts, Rect2(0, -290, 0, 46), true)
 	place_control(screen, timeline, Rect2(0, -244, 0, 40), true)
@@ -423,9 +441,9 @@ func enter(to: String) -> void:
 	dial.visible = not duel
 	timeline.visible = mode == "cuts" or mode == "steps"
 	slow.visible = timeline.visible or mode == "spar"
-	sides.visible = guards
+	sides.visible = guards or mode == "cuts"
 	schools.visible = guards
-	acts.visible = guards and school == "meyer"
+	acts.visible = guards
 	shade.offset_top = -390 if guards else -330
 	if duel:
 		halt()
@@ -460,17 +478,24 @@ func faces() -> Array[Texture2D]:
 		if mode == "guards":
 			file = "t-%s" % called(place(out.size()))
 		elif mode == "cuts":
-			file = "c-%s%s" % [item.id, "_lefty" if lefty else ""]
+			file = "c-%s%s" % [take(item), "_lefty" if lefty else ""]
 		out.append(load("res://tex/%s.png" % file))
 	return out
 
 func place(i: int) -> int:
-	return i + (data.guards.size() if (tab == 0) != lefty else 0)
+	return i + (data.guards.size() if on_left() else 0)
+
+func on_left() -> bool:
+	return (tab == 0) != lefty
+
+func take(item: Dictionary) -> String:
+	return item.id + ("_other" if item.both and on_left() != item.left else "")
 
 func look(to: Dictionary) -> void:
 	view = to
 	fit = 1.0
-	yaw = to.left if lefty else to.yaw
+	yaw = to.left if lefty and mode != "cuts" else to.yaw
+	flipped = false
 	pitch = to.pitch
 	far = to.far
 	camera.fov = to.fov
@@ -478,18 +503,24 @@ func look(to: Dictionary) -> void:
 
 func entitle(item: Dictionary) -> void:
 	title.text = item.name
-	subtitle.text = item.en
+	subtitle.text = words(item, on_left()) + (", the film mirrored" if mode == "cuts" and take(item) != item.id else "")
 	for i in 2:
 		skin_button(side_tabs[i], i == tab, 19, false)
 		skin_button(school_tabs[i], ["meyer", "danzig"][i] == school, 19, false)
-		side_tabs[i].disabled = item.has("single")
-	sides.modulate.a = 0.4 if item.has("single") else 1.0
+		side_tabs[i].disabled = not item.get("both", true)
+	sides.modulate.a = 1.0 if item.get("both", true) else 0.4
+
+func words(item: Dictionary, on_left: bool) -> String:
+	return item.ens[0 if on_left else 1] if item.has("ens") else item.en
 
 func take_side(i: int) -> void:
 	if i == tab:
 		return
 	tab = i
 	dial.swap(faces())
+	if mode == "cuts":
+		open_cut(int(dial.goal))
+		return
 	entitle(data.guards[int(dial.goal)])
 	change_to(place(int(dial.goal)))
 
@@ -504,8 +535,15 @@ func take_school(to: String) -> void:
 		if data[to][i].name == here and data[to][int(guard_dial[to])].name != here:
 			guard_dial[to] = float(i)
 	you.clear_trail()
+	fill_acts()
 	dial.coins.clear()
 	enter("guards")
+
+func fill_acts() -> void:
+	acts.fill(ROWS[school], ROWS[school].map(func(act: String) -> String: return ACTS[act].name), DRILLS.keys())
+
+func known() -> Dictionary:
+	return data.danzig_acts if school == "danzig" else data.acts
 
 func dissolve() -> void:
 	cover.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
@@ -530,8 +568,9 @@ func change_hands() -> void:
 	dial.queue_redraw()
 	entitle(shelf()[dial.index()])
 	if mode == "cuts":
-		yaw += (view.left - view.yaw) * (1 if lefty else -1)
-		stand_pair()
+		var at := clock
+		load_cut(dial.index())
+		seek(at)
 	else:
 		yaw = -yaw
 		if mode == "steps":
@@ -546,15 +585,22 @@ func change_hands() -> void:
 func level(v: Vector3) -> Vector3:
 	return Vector3(v.x, 0, v.z)
 
+func load_cut(i: int) -> void:
+	cut = load_file("res://data/%s.dat" % take(cut_list[i]))
+	var from_left: bool = cut_list[i].both and (tab == 0) != cut_list[i].left or not cut_list[i].both and lefty
+	if from_left != flipped:
+		flipped = from_left
+		yaw += (view.left - view.yaw) * (1 if flipped else -1)
+	stand_pair()
+
 func open_cut(i: int) -> void:
-	cut = load_file("res://data/%s.dat" % cut_list[i].id)
+	load_cut(i)
 	entitle(cut_list[i])
 	var ticks := PackedFloat32Array()
 	for h in cut.hits:
 		ticks.append(h[0] / cut.length)
 	timeline.marks = ticks
 	timeline.queue_redraw()
-	stand_pair()
 	seek(0.0)
 	fit = room_needed()
 	focus = aim()
@@ -638,15 +684,7 @@ func load_move(from: int, to: int) -> Dictionary:
 
 func called(at: int) -> String:
 	var item: Dictionary = data.guards[at % data.guards.size()]
-	if item.has("single"):
-		return item.id
 	return item.id + ("_other" if item.sides[0].begins_with("left") != (at >= data.guards.size()) else "")
-
-func spot(id: String) -> int:
-	return place(spots[id]) if data.guards[spots[id] % data.guards.size()].has("single") else spots[id]
-
-func same(a: int, b: int) -> bool:
-	return a == b or a >= 0 and b >= 0 and called(a) == called(b)
 
 func next_stop(from: int, to: int) -> int:
 	var n: int = data.guards.size()
@@ -662,6 +700,8 @@ func settle(at: int) -> void:
 	var n: int = data.guards.size()
 	var still := load_move(at, at / n * n + (at + 1) % n)
 	move = {}
+	turn = turn_wanted()
+	turn_speed = 0.0
 	put_down(Transform3D.IDENTITY)
 	you.carry = []
 	you.pose(still, still.frames, 0.0)
@@ -675,10 +715,15 @@ func facing() -> Basis:
 
 func way(from: int, to: int) -> PackedStringArray:
 	var by := next_stop(from, to)
-	var out := PackedStringArray(["%s-%s" % [called(from), called(by)]])
+	var out := PackedStringArray(["%s-%s" % [standing(), called(by)]])
 	if by != to:
 		out.append("%s-%s" % [called(by), called(to)])
 	return out
+
+func standing() -> String:
+	if move.is_empty():
+		return called(guard)
+	return called(move.origin) if move.chain.links.is_empty() else move.chain.links[-1].track.to
 
 func now() -> float:
 	return along * move.length
@@ -686,27 +731,24 @@ func now() -> float:
 func change_to(to: int) -> void:
 	pending.clear()
 	if move.is_empty():
-		if same(to, guard):
-			guard = to
-		else:
+		if to != guard:
 			begin(guard, to)
 	elif move.chain.acting() and along > 0.0 and along < 1.0:
 		divert(to)
-	elif same(to, move.target):
-		move.target = to
+	elif to == move.target:
 		waiting = -1
 		heading = 1
 		if along < 1.0:
 			play(true)
 	elif along >= 1.0:
 		begin(move.target, to)
-	elif along <= 0.0 and same(to, move.origin):
+	elif along <= 0.0 and to == move.origin:
 		settle_here(to)
 	elif along <= 0.0:
 		begin(move.origin, to)
 	else:
 		waiting = to
-		heading = -1 if same(to, move.origin) or along < 0.5 and (next_stop(move.origin, to) == to or next_stop(move.target, to) != to) else 1
+		heading = -1 if to == move.origin or along < 0.5 and (next_stop(move.origin, to) == to or next_stop(move.target, to) != to) else 1
 		play(true)
 
 func divert(to: int) -> void:
@@ -718,10 +760,14 @@ func divert(to: int) -> void:
 			append(id)
 	arrive()
 
-func perform(act: String) -> void:
-	if act == "drill":
-		for one: String in DRILL:
-			perform(one)
+func busy() -> bool:
+	return not move.is_empty() and move.chain.links.size() - move.chain.link_at(now()) > AHEAD
+
+func perform(act: String, sure := false) -> void:
+	if DRILLS.has(act):
+		if not busy():
+			for one: String in DRILLS[act]:
+				perform(one, true)
 		return
 	if not move.is_empty() and waiting >= 0:
 		pending.append(act)
@@ -729,9 +775,9 @@ func perform(act: String) -> void:
 	if move.is_empty() or along >= 1.0 or along <= 0.0 and not playing:
 		open_chain(guard if move.is_empty() else (move.target if along >= 1.0 else move.origin))
 		tempo = rate * CHANGE_PACE
-	elif move.chain.links.size() - move.chain.link_at(now()) > AHEAD:
+	elif busy() and not sure:
 		return
-	var ids: Array = data.acts[act][called(move.target)]
+	var ids: Array = known()[act][standing()]
 	for i in ids.size():
 		append(ids[i], act, i < ids.size() - 1)
 	arrive()
@@ -794,7 +840,7 @@ func survey(link: Dictionary) -> void:
 
 func measure(t: float) -> void:
 	move.length = move.chain.length
-	move.target = spot(move.chain.links[-1].track.to)
+	move.target = spots[move.chain.links[-1].track.to]
 	along = t / move.length
 
 func show_line() -> void:
@@ -807,7 +853,7 @@ func begin(from: int, to: int) -> void:
 	open_chain(from)
 	guard = next_stop(from, to)
 	append(way(from, to)[0])
-	waiting = -1 if same(guard, to) else to
+	waiting = -1 if guard == to else to
 	show_line()
 	walk(0.0)
 	play(true)
@@ -852,16 +898,17 @@ func walk(u: float) -> void:
 
 func announce(link: Dictionary) -> void:
 	if link.is_empty() or link.lead or link.act == "":
-		var item: Dictionary = data.guards[(spot(link.track.to) if not link.is_empty() else move.target) % data.guards.size()]
+		var at: int = spots[link.track.to] if not link.is_empty() else move.target
+		var item: Dictionary = data.guards[at % data.guards.size()]
 		title.text = item.name
-		subtitle.text = item.en
+		subtitle.text = words(item, at >= data.guards.size())
 	else:
 		title.text = ACTS[link.act].name
-		subtitle.text = ACTS[link.act].en + (", " + STRIDES[link.track.step] if STRIDES.has(link.track.step) and link.act != "back" else "")
+		subtitle.text = ACTS[link.act].en + (", " + STRIDES[link.track.step] if STRIDES.has(link.track.step) and link.act != "back" else "") + (", ours from the left" if link.id in OURS else "")
 
 func show_acts() -> void:
-	var here := called(guard)
-	var ready: Array = data.acts.keys().filter(func(act: String) -> bool: return data.acts[act][here].size() == 1)
+	var here := standing()
+	var ready: Array = known().keys().filter(func(act: String) -> bool: return known()[act][here].size() == 1)
 	var on := ""
 	var later := pending.duplicate()
 	if not move.is_empty() and move.chain.acting() and along < 1.0:
@@ -886,7 +933,7 @@ func step_change(delta: float) -> void:
 			lay_step()
 			return
 		var here: int = move.target if heading > 0 else move.origin
-		if same(waiting, here):
+		if waiting == here:
 			settle_here(here)
 		elif waiting >= 0:
 			begin(here, waiting)
@@ -992,7 +1039,15 @@ func advance(delta: float) -> void:
 		near = minf(near, smoothstep(0.03, 0.2, absf(clock - h[0])))
 	seek(clock + delta * rate * lerpf(0.3, 1.0, near))
 
+func turn_wanted() -> float:
+	if mode != "guards":
+		return 0.0
+	return TURN.get(move.get("to", called(guard)), 0.0) * (-1 if lefty else 1)
+
 func move_camera(delta: float) -> void:
+	var beat := minf(delta, 0.05)
+	turn_speed += (12.0 * (turn_wanted() - turn) - 7.0 * turn_speed) * beat
+	turn += turn_speed * beat
 	if touches.is_empty() and spin.length() > 0.001:
 		yaw -= spin.x * delta
 		pitch = clampf(pitch + spin.y * delta, -0.08, 1.45)
@@ -1005,7 +1060,7 @@ func move_camera(delta: float) -> void:
 	aside = lerpf(aside, 1.0 if looks.visible else 0.0, 1.0 - exp(-9.0 * delta))
 	camera.v_offset = -0.1 * far * aside
 	var back := far * fit * (1.0 + 0.28 * aside)
-	var arm := Basis(Vector3.UP, yaw + line) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, back)
+	var arm := Basis(Vector3.UP, yaw + line + turn) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, back)
 	var eye := focus + arm
 	eye.y = maxf(eye.y, 0.12)
 	if not camera.global_position.is_equal_approx(eye):

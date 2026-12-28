@@ -8,6 +8,6 @@ from acts_joins import ACTS,strokes
 here=Path(sys.argv[1])/'bake'/'in'; m=fp.moves(); S=stations(); tight=json.load(open(FLOW/'tight.json'))
 g={k:dict(side=fp.side_name(k),source=fp.source_of(k),data=fp.pack([p,p])) for k,p in S.items()}; r=fp.routes(m)
 json.dump(dict(fps=FPS,guards=g,moves={**m,**strokes()},routes=r,tight=tight),open(here/'moves.json','w'))
-json.dump({k:json.load(open(ACTS/f'{k}.json')) for k in('plan','tight')},open(here/'acts.json','w'))
+json.dump({k:json.load(open(ACTS/f'{k}.json')) for k in('plan','tight','quick')},open(here/'acts.json','w'))
 old=json.load(open(here/'fingers.json')); new=json.load(open(FLOW/'man'/'fingers.json')); json.dump({**old,**new},open(here/'fingers.json','w'))
 print(len(m),'moves,',len(g),'guards; routed',[k for k in r if '_other' not in k or k.count('_other')==2])

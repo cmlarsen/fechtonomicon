@@ -7,6 +7,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
 | File | Read it when |
 |---|---|
 | `docs/REPRODUCE.md` | **You are to do any of this again**: setup, what is not in git, video to clips to motions, guard moves from nothing, a changed guard carried through to everything, the app's cards, which check finds what, traps. |
+| `docs/GUARD_CHANGES.md` | You change a guard, or build the tool for it: the design (27 December 2026, not built yet), what followed and what did not in five real changes. |
 | `docs/WORKFLOW.md` | You add, fix or re-render a pose. Step by step, with commands. |
 | `docs/REFERENCE.md` | You edit a set file, `solve.py`, `solvepairs.py` or `build.py`. Every field, option, frame and output. |
 | `docs/LESSONS.md` | Before changing the method, and when something looks wrong. Failures, causes, fixes, known weak spots. |
@@ -14,7 +15,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
 | `docs/reports/` | You want the three judge reports as written. |
 | `meyer/research/CATALOGUE.md`, `fiore/research/CATALOGUE.md` | You look for the next pose, or need evidence for a name, foot or folio. |
 | `liechtenauer/research/CATALOGUE.md` | You pose other masters of the Liechtenauer tradition: sources, links, licences, feet. Written by an agent: check the feet again before posing. No scans saved yet. |
-| `liechtenauer/research/rdl/README.md` | You make a variant in the RDL tradition (Ringeck, Danzig, Lew) beside Meyer: what differs, what to build, card corrections. Quotes checked against transcriptions, not scans; ten guards and the 90 moves between them are done. |
+| `liechtenauer/research/rdl/README.md` | You make a variant in the RDL tradition (Ringeck, Danzig, Lew) beside Meyer: what differs, what to build, card corrections. Quotes checked against transcriptions, not scans; fourteen guards, the 182 moves between them, the five hidden cuts from both sides and the thrusts are done. |
 | `meyer/README.md` | You (or the user) use the .blend by hand. |
 
 ## What the user asked for
@@ -78,6 +79,10 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
     $PY tile.py sets/fiore/renders /tmp/look.png 5 480 480 F_Finestra F_Finestra_a F_Finestra_b F_Finestra_back F_Finestra_hands
 
 This overwrites that pose's final renders with quick ones; see steps 6 and 9 of the workflow. Tested from this folder on 2026-12-15.
+
+## State on 2026-12-27
+- **Zornhut, both sides: posed again and approved by the user (27 December 2026)**: head level, hands clear of the face. All 93 moves, 14 blows, cards and the app data have it. `heads.py limits` checks what every guard has to keep; ten others still miss a limit, Nebenhut and Schrankhut come next. After a changed guard run `motion/guard.py stale` and `motion/guard.py same OLDWORK`.
+- **The right Ochs after Meyer is posed again (the user, from the phone): head upright, hands and sword away from the face.** The plate hides the head behind the arms, so it could not show the fault. Place of the sword: `PLACE` in `guards.py`, solved with `place.py`. Every move, stroke and wind that touches it was solved again (`motion/warm.py`). `heads.py` lists head tilt and hands for all guards: Nebenhut and Schrankhut still tilt the head 10 to 20 degrees; the user has not been asked to judge those yet.
 
 ## State on 2026-12-25
 - **Every guard now has its other side, and a left-handed fencer on both sides** (the user's wish). Sets `other` (14 poses) and `lefty` (28). Only some have a source: Ochs, Langort and Schrankhut are described by Meyer, the right Pflug follows present-day practice, Zornhut, Wechsel and Nebenhut only named, Hangetort is an action of his (I.63v), Tag is in Mair, Alber in the Danzig manuscript; Eisenport, Schluessel and Einhorn are our own reconstruction. `SOURCE` in `motion/flow_page.py` holds this. Meyer says nothing about left-handers with the longsword. The user has looked at the Pflug and Ochs so far (2026-12-26): the left Ochs is right; the right Pflug was wrong and is posed again after a photo they sent, which stays out of git. **Left and right mean the side of the body the sword is on, never the front foot** (the user's rule): drawn on the left are Langort, Pflug, Hangetort, Eisenport and Wechsel, the others on the right.

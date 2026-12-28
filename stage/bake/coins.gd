@@ -17,16 +17,17 @@ func _ready() -> void:
 		stage.school = school; stage.learn()
 		for i in stage.data.guards.size() * 2:
 			stage.settle(i)
-			await shoot(stage.you, 0.0, "t-" + stage.called(i))
+			await shoot(stage.you, stage.turn, "t-" + stage.called(i))
 	stage.enter("cuts")
 	stage.title.get_parent().visible = false
 	stage.them.visible = false
 	for l in 2:
-		stage.lefty = l == 1
-		for i in stage.cut_list.size():
-			stage.open_cut(i); stage.play(false)
-			stage.seek(stage.cut.hits[0][0])
-			await shoot(stage.you, stage.yaw + stage.line, "c-%s%s" % [stage.cut_list[i].id, "_lefty" if l == 1 else ""])
+		for t in 2:
+			stage.lefty = l == 1; stage.tab = t
+			for i in stage.cut_list.size():
+				stage.open_cut(i); stage.play(false)
+				stage.seek(stage.cut.hits[0][0])
+				await shoot(stage.you, stage.yaw + stage.line, "c-%s%s" % [stage.take(stage.cut_list[i]), "_lefty" if l == 1 else ""])
 	get_tree().quit()
 
 func shoot(man: Fencer, yaw: float, name: String) -> void:

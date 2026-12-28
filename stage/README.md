@@ -30,9 +30,9 @@ A cut must look different from a change of guard, because it often goes the same
 
 The Steps tab plays the moves in `steps` over and over; `stood` carries his place on. A white outline is the next footfall, gold is a foot that stands. `bake/prints.py` draws the soles and the round pictures from the same data.
 
-## Meyer and Danzig
+## Meyer and RDL
 
-The switch beside Left | Right changes `school`: `learn()` puts the guards after Ringeck, Danzig and Lew (`danzig` in `data/stage.dat`) in the place of Meyer's. They stand taller, so they have a view of their own (`DANZIG_VIEW`). There is a move from each to each other. Guards with one side only are marked `single`: Left | Right is dimmed there and keeps its choice for the next guard. The row of actions is hidden, because these guards have no strokes yet. Cuts, Steps, Duel and Spar are Meyer's. `SCHOOL=danzig` lets `test/flow.tscn` run through them.
+The switch beside Left | Right changes `school` (the screen says RDL, for Ringeck, Danzig and Lew; the code says `danzig`): `learn()` puts the guards after Ringeck, Danzig and Lew (`danzig` in `data/stage.dat`) in the place of Meyer's. They stand taller, so they have a view of their own (`DANZIG_VIEW`). `TURN` swings the camera further round for a guard whose arms would hide the face from the usual side: only the right Ochs, by 24 degrees. There is a move from each to each other. All seven have both sides, 14 guards and 182 moves; `ens` holds two subtitles where the sides differ in more than the side (the Tags on the left are ours, Alber on the right is Lew's with the left foot in front). The row of actions has its own list (`ROWS`, `known()`, `danzig_acts` in `data/stage.dat`): the rows Five cuts and Four openings, Thrust, Oberhau, the five hidden cuts, the low Zwerchhau, Fehler, Verkehrer, Krone, the two slices and Händedrücken. Pressing goes from the lower slice, so from any other place than Ochs the slice comes first. A cut comes from the side the sword is on, so a row of cuts changes sides by itself. From the left the glosses name only the Zwerchhau and the Krumphau, which starts from the left Schrankhut with the short edge; the others are ours (`OURS`, the subtitle says so). Not built: Mittelhau (the glosses do not name it), Unterhau (they never describe it), a step back. The Cuts, Steps, Duel and Spar tabs are Meyer's. `SCHOOL=danzig` lets `test/flow.tscn` and `test/chain.tscn` run through them.
 
 ## Sides and hands
 
@@ -41,3 +41,5 @@ A place on the stage is a guard on one side: the thirteen guards on the right, t
 `sides` in `data/stage.dat` holds the side of each drawing (`LEFT` in `flow.py`). `sources` says who describes each side; the screen does not show it at present.
 
 The left-handed fencer is the same motion in a mirror (`facing()`, `stand_pair()`), so nothing is stored twice. In the cuts both men are mirrored and the attacker stays on the left.
+
+In the Cuts tab Left | Right shows an exchange from the other side. The films show one side only, so the other is solved anew: `oscar/meyer/motion/film_other.py` puts both men in the mirror but keeps them right-handed, `anim.py NAME-a_other glb` makes the model and `bake/pair.py WORK NAME-a_other ...` the file in `bake/in/`. The subtitle says "the film mirrored". `both` is false for the Prellhau, which has no other side without a fault yet; the switch is dimmed there. `flipped` tells whether the camera looks from the mirrored place (`load_cut()`).

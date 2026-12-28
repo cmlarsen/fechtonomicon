@@ -25,9 +25,45 @@ Shared abbreviations: R = Dresden C 487 (or Glasgow E.1939.65.341), D = Rome 44 
 
 Verdicts are the research files'.
 
-**Done, 26 December 2026: ten guards as still poses** (`oscar/meyer/set_rdl.py`): Tag at the shoulder and overhead, Ochs, Pflug and Schrankhut on both sides, Alber (R and D), Langort. All were made new on one stance, taller than Meyer's, because his deep stance did not suit the hands. That stance is ours, not the glosses'. Every joint is possible, the points of Alber and Schrankhut are 12 to 13 cm off the ground. Known differences from the text: the long edge of the right Schrankhut is 39 degrees off straight up, the edges of both Ochs about 30 degrees off level, the point of the right Ochs is 12 cm to the right of the middle line.
+**Done, 26 December 2026: ten guards as still poses** (`oscar/meyer/set_rdl.py`): Tag at the shoulder and overhead, Ochs, Pflug and Schrankhut on both sides, Alber (R and D), Langort. All were made new on one stance, taller than Meyer's, because his deep stance did not suit the hands. That stance is ours, not the glosses'. Every joint is possible, the points of Alber and Schrankhut are 12 to 13 cm off the ground. Known differences from the text: the long edge of the right Schrankhut is 39 degrees off straight up, the edges of both Ochs about 30 degrees off level.
 
-**Done, 26 December 2026: a move from each of the ten to each other** (`oscar/meyer/motion/flow_rdl.py`, 90 moves, no fault in `human.py` and `verify.py`), and a switch Meyer | Danzig on the Guards screen of the app. The glosses describe the guards, not the way between them, so the moves are ours. Tag (both), Alber and Langort have one side only. Open: Krone, Alber after Lew, the cuts and thrusts from these guards.
+**Changed the same day, after the user saw them on the phone:** Tag overhead and the right Ochs. In the first Tag the left forearm hid the face; in the first Ochs the hands were far in front of the head. Both now follow the drawings in Bill Grandy's [Call to Arms](https://myarmoury.com/feature_arms_gls.html) (Tag: hands just above the head, elbows bent on both sides of it, blade leaning back; Ochs: hilt beside the head, left forearm across the chest, right elbow bent and out to the side). They are modern readings: the glosses name neither the elbows nor the lean of the blade.
+
+**Done, 26 December 2026: a move from each of the ten to each other** (`oscar/meyer/motion/flow_rdl.py`, 90 moves, no fault in `human.py` and `verify.py`), and a switch Meyer | Danzig on the Guards screen of the app. The glosses describe the guards, not the way between them, so the moves are ours.
+
+**Done, 27 December 2026: the five hidden cuts, the plain Oberhau and the thrusts** (`oscar/meyer/motion/acts_rdl.py`), in a row under the guards. First from the right only; what is ours and not the glosses': where the hands are on the way, the length of the steps, and the guard at the end.
+
+- **Zornhau**: cut from the shoulder, the blade stops at the height of the head, then the point goes in from there.
+- **Krumphau**: from the shoulder or straight up from the right Schrankhut, long edge, right foot well to the right; ends in the left Schrankhut, point off the ground. The one from the left Schrankhut (short edge, left foot) came later the same day, see below.
+- **Zwerchhau**: right foot to the right, short edge, thumb below, hilt before the head; ends in the left Ochs.
+- **Schielhau**: short edge, down onto the right shoulder. It also ends in the left Ochs, which is higher than CUTS.md 5.7 asks for.
+- **Scheitelhau**: from the Tag overhead, hands stay high, then the point sinks to face and breast.
+- **Thrusts**: from Ochs, Pflug and Alber on their own; from Tag, Langort and the right Schrankhut through the Pflug.
+
+**Done, 27 December 2026: left and right for all of it** (the owner missed them). Fourteen guards, 182 moves, and each cut from both sides.
+
+| New | What the texts say | What is ours |
+|---|---|---|
+| Alber, left foot in front | L 29r | the pose |
+| Langort, right foot in front | not said | the feet |
+| Vom Tag on the left, shoulder and overhead | the guard is described once, and everything is to be done from both sides | the pose |
+| Zwerchhau from the left | the second Zwerchhau, long edge | the way of the arms |
+| Krumphau from the left | from the left Schrankhut, short edge | none from the left shoulder: the texts give none, so the fencer goes to the Schrankhut first |
+| Zornhau, Schielhau, Scheitelhau from the left | not said | all; the Schielhau leads with the long edge there, because the short edge asks more of the wrist than it can turn |
+
+**Done, 27 December 2026: seven more moves of one man, from both sides** (`oscar/meyer/motion/more_rdl.py`), and the row "Four openings".
+
+| Move | What the texts say | What is ours |
+|---|---|---|
+| Zwerchhau to the low openings | the opening, step and edge (R 28v, D 21r) | the slope of the blade (32 to 37 degrees), the point at the hip |
+| Four openings | one after the other, both sides (R, D) | the order low left, high right, high left, low right; each next cut goes round through Vom Tag |
+| Fehler | D 22r: a false over-cut, pulled, then the Zwerchhau to a low opening | how far the false cut goes; the one that begins on the left |
+| Verkehrer | D 22r: half cut from the right with the long edge turned up, left foot leading, then the point hung in | the size of the half cut, one instead of "again and again"; the one on the left |
+| Krone | D 25r, L 27r: point and one end of the cross both up, hilt high | where the hands stand (picture 87, moved to his left so that the face stays free), the lean of the blade, the long point after it; the one on the left |
+| Upper and lower slice | target and edge, both sides (R 44v, D 34v, L 45v) | the way there from the Langort, slower than a cut |
+| Händedrücken | from the slice below to the one above (PLAYS.md 3.16) | the way of the hands |
+
+No new move was needed for two things: Krumphau to the blade and Schielhau with the point are the cut and then Thrust in the row. Our Krumphau goes lower than the text wants it at the blade. Sprechfenster and the windings need the other man and come with the plays.
 
 **Guards**
 

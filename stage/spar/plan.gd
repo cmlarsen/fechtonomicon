@@ -7,12 +7,19 @@ const NEAR := 0.95
 const HORIZON := 1.9
 const SHORT := -0.25
 const LONG := 0.1
+const LUNGE := 0.5
+const FEINTS := ["feint", "bluff"]
+const SELDOM := 0.35
+const STRANGE := {"Nebenhut": 0.7, "Schluessel": 0.4, "Wechsel": 0.35, "Schrankhut": 0.3, "Eisenport": 0.25, "Hangetort": 0.25, "Einhorn": 0.1}
 const FAR := 0.22
-const CUT_IN := 0.4
 const PASSIVE := 0.25
-const SEEK := 0.25
-const ALIKE := 0.12
+const SWIFT := 0.35
+const ALIKE := 0.16
+const BACKWARD := 1.5
+const FADE := 0.3
 const AT_ONCE := 0.35
+const RUN := 0.55
+const YIELDS := 0.3
 const ACTS := ["oberhau", "zornhau", "mittelhau", "unterhau", "zwerchhau", "krumphau", "schielhau", "thrust"]
 const TARGET := {"head": 1.0, "neck": 1.0, "chest": 0.95, "body": 0.95}
 
@@ -21,9 +28,9 @@ class Row:
 	var strikes := PackedByteArray()
 	var last := 0
 
-static func row(line: SparLine, t: float, slow := 0.0, seconds := HORIZON) -> Row:
+static func row(line: SparLine, t: float, slow := 0.0, drift := Vector3.ZERO) -> Row:
 	var out := Row.new()
-	var n := int(seconds / DT)
+	var n := int(HORIZON / DT)
 	for k in n + 1:
 		if t >= line.length and not out.shapes.is_empty() and k > 0 and out.last > 0:
 			out.shapes.append(out.shapes[-1])
@@ -36,6 +43,21 @@ static func row(line: SparLine, t: float, slow := 0.0, seconds := HORIZON) -> Ro
 		t += line.pace(t) * DT * (0.15 if k * DT < slow else 1.0)
 	if out.last == 0:
 		out.last = n
+	if drift.length() > 0.05:
+		carry(out, func(at: float) -> Vector3: return drift * FADE * (1.0 - exp(-at / FADE)))
+	return out
+
+static func carry(it: Row, way: Callable) -> void:
+	for k in range(1, it.shapes.size()):
+		var off: Vector3 = way.call(k * DT)
+		var moved := it.shapes[k].duplicate()
+		for i in moved.size():
+			moved[i] += off
+		it.shapes[k] = moved
+
+static func leave(line: SparLine, t: float, back: Vector3, late := 0.0) -> Row:
+	var out := row(line, t)
+	carry(out, func(at: float) -> Vector3: return back * BACKWARD * clampf(at - late - 0.08, 0.0, RUN - 0.08))
 	return out
 
 static func firmness(striking: bool, along: float) -> float:
@@ -119,7 +141,10 @@ static func lands(from: PackedVector3Array, to: PackedVector3Array, body: Packed
 static func moves(guard: String, all := true) -> Array:
 	var out := [{"act": "", "ids": []}]
 	for act: String in ACTS:
-		out.append({"act": act, "ids": SparLine.lib.acts[act][guard]})
+		if SparLine.lib.acts[act][guard].size() == 1:
+			out.append({"act": act, "ids": SparLine.lib.acts[act][guard]})
+	for short: Array in SparLine.lib.get("quick", {}).get(guard, []):
+		out.append({"act": short[0], "ids": [short[1]]})
 	out.append({"act": "back", "ids": SparLine.lib.acts["back"][guard]})
 	if all:
 		for id: String in SparLine.from_guard[guard]:
@@ -153,7 +178,7 @@ static func aim(line: SparLine, t: float, other: Row, lead: bool) -> void:
 		var spot: Vector3 = link.base * shape[0].lerp(shape[1], 0.97 if link.act in ["thrust", "winden", "ort", "mutieren"] else 0.86)
 		var turn := clampf(wrapf(bearing(at - link.pivot) - bearing(spot - link.pivot), -PI, PI), -spin, spin)
 		var far := level(at - link.pivot).length() - 0.09 - level(spot - link.pivot).length()
-		line.turn_last(turn, level(at - link.pivot).normalized() * clampf(far, short, FAR if link.has("off") else LONG))
+		line.turn_last(turn, level(at - link.pivot).normalized() * clampf(far, short, FAR if link.has("off") else LUNGE if SparLine.short.has(link.id) else LONG))
 		return
 	var front: Vector3 = link.base.basis * Vector3.RIGHT
 	var turn := clampf(wrapf(bearing(at - stand) - bearing(front), -PI, PI), -spin, spin)
@@ -201,8 +226,9 @@ static func pick(values: PackedFloat32Array, care: float, roll: float) -> Array:
 			return [i, shares[i] / sum]
 	return [shares.size() - 1, shares[-1] / sum]
 
-static func answer(me: SparLine, t: float, threats: Array, care: float, roll: float, begun: float, stay := 0.45) -> Dictionary:
+static func answer(me: SparLine, t: float, threats: Array, care: float, roll: float, begun: float, back: Vector3, stay := 0.35) -> Dictionary:
 	var plans := moves(me.guard)
+	plans.append({"act": "", "ids": [], "void": true})
 	var values := PackedFloat32Array()
 	var lines: Array[SparLine] = []
 	var looks: Array[Dictionary] = []
@@ -210,9 +236,11 @@ static func answer(me: SparLine, t: float, threats: Array, care: float, roll: fl
 	for threat: Array in threats:
 		rows.append(row(threat[0], threat[1]))
 	var still := 0.0
+	var idle := PASSIVE + care * log(maxf(1.0, plans.filter(func(p: Dictionary) -> bool: return p.act == "" and not p.ids.is_empty()).size()))
 	for i in plans.size():
 		var line := carry_out(me, t, plans[i], rows[0], begun)
-		var mine := row(line, t)
+		var gives: bool = plans[i].has("void")
+		var mine := leave(line, t, back) if gives else row(line, t)
 		var v := 0.0
 		var first := {}
 		for j in rows.size():
@@ -221,12 +249,13 @@ static func answer(me: SparLine, t: float, threats: Array, care: float, roll: fl
 				first = m
 			var w := worth(m)
 			if m.a == INF and m.b == INF:
-				w -= PASSIVE if plans[i].act == "" and not plans[i].ids.is_empty() else 0.0
-				w += (stay + (CUT_IN if plans[i].act in ACTS else 0.0)) if m.bind < INF else 0.0
+				w -= idle + strange(line.guard) * 0.4 if plans[i].act == "" and not plans[i].ids.is_empty() else 0.0
+				w += 0.0 if m.bind == INF or gives else stay if plans[i].act in ACTS else stay * 0.6 if not plans[i].ids.is_empty() else 0.0
+				w -= YIELDS if gives else 0.0
 				w -= 0.12 if plans[i].act == "back" else 0.0
 				w -= maxf(0.0, m.near - 2.6) * 0.2
 			v += w * threats[j][2]
-		if plans[i].ids.is_empty():
+		if plans[i].ids.is_empty() and not gives:
 			still = v
 		values.append(v)
 		lines.append(line)
@@ -236,10 +265,9 @@ static func answer(me: SparLine, t: float, threats: Array, care: float, roll: fl
 	var got := pick(values, care, roll)
 	return {"plan": plans[got[0]], "line": lines[got[0]], "chance": got[1], "value": values[got[0]], "see": looks[got[0]]}
 
-static func attack(me: SparLine, t: float, you: SparLine, s: float, late: float, care: float, roll: float, begun: float, shy := 0.0, covered := false) -> Dictionary:
-	var other := row(you, s)
+static func attack(me: SparLine, t: float, you: SparLine, s: float, late: float, care: float, roll: float, begun: float, shy := 0.0, covered := false, drift := Vector3.ZERO) -> Dictionary:
+	var other := row(you, s, 0.0, drift)
 	var good: Array[Dictionary] = []
-	var ties: Array[Dictionary] = []
 	for plan: Dictionary in moves(me.guard, false):
 		if plan.act == "" or plan.act == "back":
 			continue
@@ -248,20 +276,15 @@ static func attack(me: SparLine, t: float, you: SparLine, s: float, late: float,
 		var m := meet(mine, other)
 		if m.a < m.b and m.near >= NEAR and (not covered or m.bind < m.a):
 			good.append({"plan": plan, "line": line, "row": mine, "see": m, "raw": worth(m)})
-		elif m.a == INF and m.b == INF and m.bind < INF and m.firm == "a" and m.near >= NEAR and not covered:
-			ties.append({"plan": plan, "line": line, "see": m})
 	var openings := good.size()
-	if not ties.is_empty() and (good.is_empty() or roll < SEEK):
-		var tie := ties[int(roll * 997.0) % ties.size()]
-		return {"plan": tie.plan, "line": tie.line, "chance": 1.0 / ties.size(), "value": 0.0, "see": tie.see, "openings": 0}
 	if good.is_empty():
 		return {"openings": 0}
-	good.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.raw - x.see.a * 0.35 > y.raw - y.see.a * 0.35)
-	good = good.slice(0, 4)
+	good.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.raw - x.see.a * SWIFT > y.raw - y.see.a * SWIFT)
+	good = good.slice(0, 5)
 	var values := PackedFloat32Array()
 	var later := you.after(s, late)
 	for g in good:
-		values.append(-lerpf(gain(you, s, later, g.row, late, false), gain(you, s, s, g.row, 0.0, true), AT_ONCE))
+		values.append(-lerpf(gain(you, s, later, g.row, late, false), gain(you, s, s, g.row, 0.0, true), AT_ONCE) - (g.see.a - good[0].see.a) * SWIFT)
 	var got := pick(values, care, roll)
 	var best := good[got[0]]
 	if values[got[0]] < shy:
@@ -292,10 +315,16 @@ static func in_bind(ask: Dictionary) -> Dictionary:
 
 static func gain(you: SparLine, s: float, later: float, mine: Row, late: float, blows: bool) -> float:
 	var got := PackedFloat32Array()
-	for reply: Dictionary in moves(you.guard, false):
+	var replies := moves(you.guard, false)
+	if not blows:
+		var chest: int = SparLine.lib.parts.find("chest") * 2 + 2
+		got.append(worth(meet(leave(you, s, level(you.sample(s)[chest] - mine.shapes[0][chest]).normalized(), late), mine)))
+	for reply: Dictionary in replies:
 		if blows and (reply.act == "" or reply.act == "back"):
 			continue
 		got.append(worth(meet(delayed(you, s, later, reply, mine, late), mine)))
+	if got.is_empty():
+		return 0.0
 	var top := -INF
 	for v in got:
 		top = maxf(top, v)
@@ -315,20 +344,18 @@ static func delayed(line: SparLine, s: float, later: float, plan: Dictionary, ot
 	return row(out, s)
 
 static func doubts(line: SparLine, t: float, elapsed: float) -> Array:
-	var act := ""
 	var at := -1
 	for i in line.links.size():
 		if line.links[i].act != "" and line.links[i].act != "back" and line.links[i].end > t:
 			at = i
-			act = line.links[i].act
 			break
 	if at < 1:
 		return [[line, t, 1.0]]
-	var out := [[line, t, 1.0]]
+	var out := [[line, t, common(line.links[at].id)]]
 	var from: String = line.links[at].track.from
 	var tip := line.sample(t)[1]
-	for other: String in ACTS:
-		if other == act or out.size() > 2:
+	for reply: Dictionary in moves(from, false):
+		if reply.act not in ACTS or reply.ids[-1] == line.links[-1].id or out.size() > 3:
 			continue
 		var twin := line.fork()
 		twin.links = twin.links.slice(0, at)
@@ -337,19 +364,27 @@ static func doubts(line: SparLine, t: float, elapsed: float) -> Array:
 		twin.whole = last.base * Transform3D(last.track.turn, last.track.shift) if not last.has("still") else last.base
 		twin.before = last.before * about_end(last)
 		twin.guard = from
-		var ids: Array = SparLine.lib.acts[other][from]
+		var ids: Array = reply.ids
+		var other: String = reply.act
 		for i in ids.size():
 			var link := twin.call_up(ids[i], line.links[at].start, other, i < ids.size() - 1, line.links[at].begun)
 			if i == 0:
 				twin.turn_last(line.links[at].turning, line.links[at].slide)
 		if twin.sample(t)[1].distance_to(tip) < ALIKE:
-			out.append([twin, t, 0.6])
+			out.append([twin, t, 0.6 * common(reply.ids[-1])])
+	out.sort_custom(func(x: Array, y: Array) -> bool: return x[2] > y[2])
 	var sum := 0.0
 	for o in out:
 		sum += o[2]
 	for o in out:
 		o[2] /= sum
 	return out
+
+static func strange(guard: String) -> float:
+	return STRANGE.get(guard.get_slice("_", 0), 0.0)
+
+static func common(id: String) -> float:
+	return SELDOM if id.get_slice("_", 0) in FEINTS else 1.0
 
 static func about_end(link: Dictionary) -> Transform3D:
 	return SparLine.gone(link)

@@ -39,8 +39,9 @@ Run from `oscar/meyer/motion/` with `../../.venv/bin/python -W ignore`. The syst
 | Tracks, fits, simulations | `~/Library/Caches/oscar-motion/work/NAME/` | section 4, from clip and spec |
 | The 766 solved moves (both sides, changes of side, and the legs between them), stations, joins | `~/Library/Caches/oscar-motion/work/flow/` | **`flow_store.py restore`, 4 seconds**, from `motion/solved/flow.jsonl`, which is in git; or section 5, hours of computing |
 | The 13 strokes of the exchange out of Alber | `~/Library/Caches/oscar-motion/work/duel/` | **`duel.py restore`, under a minute**, from `motion/solved/duel.jsonl`; then `stage/duel/README.md` |
-| The nine actions at the sword | `~/Library/Caches/oscar-motion/work/winds/` | nothing to restore: `stage/spar/bake/bake.sh` reads `motion/solved/winds.jsonl`. To solve again: `winds.py positions`, `moves`, `choice`, `save` |
+| The fifteen actions at the sword (nine, and six of them with the other foot in front) | `~/Library/Caches/oscar-motion/work/winds/` | nothing to restore: `stage/spar/bake/bake.sh` reads `motion/solved/winds.jsonl`. To solve again: `winds.py positions`, `moves`, `choice`, `save`. `nOrtR` and `nDuplR` are stored from an earlier try than the poses in `positions.json`; they are clean and complete in themselves |
 | What two free fencers need: the shape of every move, `stage/data/spar.dat` | `stage/data/` | **`stage/bake/bake.sh` makes it at the end**, 2 s; alone with `stage/spar/bake.gd`. Tests in `stage/spar/README.md` |
+| What films of sparring were measured for | `~/Library/Caches/oscar-motion/sparring/<id>/` (films and tracks, private, never in git) | counts are in git: `motion/spar/exchanges/*.jsonl`, read with `spar/film_tally.py NAME=FILE.jsonl`. Anew: fetch the film, `spar/film_poses.py FILM OUT FROM TO PART PARTS` (15 pictures a second, needs `rtmlib`), `spar/film_measure.py NAME=OUT`; the exchanges were coded by eye from time-stamped sheets, one judge a film |
 | Films, models, pages | `~/Desktop/Oscar motions` | `export.sh`, `page.sh`, `guards/page.sh` |
 | Plates and scans | nowhere on this machine as of 25 December 2026, except `meyer/refs/1.jpg` | links in the two `research/CATALOGUE.md` |
 
@@ -99,6 +100,7 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
     $P flow_store.py save                        # when all is well: into git with it
     $P acts.py restore                           # the strokes and steps of one man; `acts.py cuts` and `acts.py steps` solve them anew
     $P strike.py restore                         # the same strokes, and the cuts and thrusts of flow.py, with the timing of a blow; anew: `acts_joins.py page; strike.py all`, 15 minutes
+    $P quick.py restore                          # 52 short strokes and feints for Spar; anew: `quick.py base; quick.py feints; quick.py time; quick.py save`, 66 tried, those with a fault are left out
     $P acts_joins.py; $P acts_joins.py whole     # their overlaps and the plan for the stage, 3 minutes with whole sequences; `whole` alone tests only those
 
 - Expected on 26 December 2026: 752 of 752 stored moves pass `verify.py`, 0 of 21,025 joins with a fault (56 minutes with ten processes), 150 of 150 chains. 34 of the 566 moves of `ids()` stay open, all at Nebenhut2. `flow_live.py` was last run with the older 255 moves: about 75 of 80.
@@ -111,15 +113,28 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
       $P flow.py stage drawn_in; $P flow.py stage straight; $P flow.py stage undo; $P flow.py stage fair
 
   Then `guards/man.py` for the fingers and `stage/bake/bake.sh`.
-- The guards after Ringeck, Danzig and Lew: `rdl_side.py` (about 2 minutes for all ten, or name some), then `still.py rdl`: 10 of 10 without a fault. Their moves, all 90 (`flow_rdl.py` is `flow.py` with other lists; its results lie in `work/flow_rdl`, in git as `solved/flow_rdl.jsonl`):
+- The guards after Ringeck, Danzig and Lew: `rdl_side.py` (about 2 minutes for all fourteen, or name some), then `still.py rdl`: 14 of 14 without a fault. Their moves, all 182 (`flow_rdl.py` is `flow.py` with other lists; its results lie in `work/flow_rdl`, in git as `solved/flow_rdl.jsonl`):
 
-      $P flow_rdl.py store restore                 # or solve them, about 45 minutes with 11 processes:
+      $P flow_rdl.py store restore                 # or solve them, about 90 minutes with 11 processes:
       $P flow_rdl.py flow stations; $P flow_rdl.py flow stage
       $P flow_rdl.py flow stage undo               # then straight, drawn_in, undo, fair, undo
-      $P flow_rdl.py flow via SchrankhutRDL-OchsRDL   # the direct way throws the trunk 29 degrees back
+      $P flow_rdl.py mend A-B ...                  # a limit missed by a little: the same way with more time
+      $P flow_rdl.py flow via A-B ...              # what still has a fault, or throws the trunk far back; it is also the quickest (1 minute)
       $P flow_rdl.py store save
 
+  Their cuts and thrusts (`acts_rdl.py` is `acts.py`, `strike.py` and `acts_joins.py` with other lists; results in `work/acts_rdl` and `work/strikes_rdl`, in git as `solved/acts_rdl.jsonl` and `solved/strikes_rdl.jsonl`). The cuts from the left start from moves of `flow_rdl.py`, so these must be there first:
+
+      $P acts_rdl.py restore; $P acts_rdl.py strike restore        # or solve them, about 15 minutes with 10 processes:
+      $P acts_rdl.py cuts; $P acts_rdl.py strike all
+      STARTS=26 $P acts_rdl.py strike zwerch_low_other             # with 8 beginnings the point wobbles
+      STARTS=14 $P acts_rdl.py strike zwerchhau_other              # most beginnings turn this into a cut from above
+      PACES=.8,.9,1.0 $P acts_rdl.py strike OchsRDL-LangortRDL     # this thrust turns the forearm far and needs more time
+      $P acts_rdl.py joins                                         # about 950 joins, 6 minutes, then whole sequences; with names only the pairs that hold these
+
+  `more_rdl.py` holds the list of the later moves (low Zwerchhau, Fehler, Verkehrer, Krone, slices, pressing the hands); `acts_rdl.py` reads it. Expected: no fault in the 25 strokes of `acts_rdl` and the 25 of `strikes_rdl`, all joins, 192 of 196 sequences. In the other four the right elbow swings 31 degrees in a frame where 30 are possible: the Krumphau from the right is at that limit by itself.
+
   Fingers: a folder with a link `flow` to `flow_rdl` as `OSCAR_WORK` for `guards/man.py -- man glb`. `stage/bake/bake.sh` takes them in by `gather_danzig.py`.
+- The filmed exchanges from the other side (after `limbs.py` and `physics.py` have made `work/NAME`): `$P film_other.py zornhau-a zwerch-a mittelhau-a sturzhau-a windhau-a`, 3 to 6 minutes each; the six in `TRY` need another beginning: `$P film_other.py oberhau-a try=1,0,0,0,0,0,1,1`, then `$P film_other.py keep oberhau-a_other-1_0_0_0_0_0_1_1`. All eleven without a fault, the blow lands at the time of the film. `prellhau2-a` has none yet: 20 tries left the forearms through each other at the second blow or the upper arm 15 mm in the head. Then `anim.py -- NAME-a_other glb` in Blender and `stage/bake/pair.py ~/Library/Caches/oscar-motion/work NAME-a_other ...`.
 - A run can be stopped and started again: finished moves are kept as long as solver text and guards are the same.
 - `fix` and `point` always look at all moves, also when you name some. `flow.py A-B` solves one, `flow.py via A-B` one from routes.
 - `POOL=5` limits the processes. Look at `uptime` first: other sessions work on this machine.
@@ -130,10 +145,10 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
 This was forgotten in parts more than once. Nebenhut stayed broken on the cards after it was mended in the guard moves.
 
 1. Has the user posed it by hand (`ls meyer/edits`)? Then do not solve it. Make a version beside it, show both, let them choose. Afterwards the old one goes to `edits/replaced/`, never away.
-2. Which set it is in stands in `SETS` in `flow.py` (Hangetort: `meyer2`; empty: `guards.py`). Change the constraints there, not `poses.json`. `solve.py set:NAME POSE`, then `repair.py` (`WORKFLOW.md`, 5). In a set that also has plays (`meyer3`: Eisenport) run `solve.py set:meyer3 warm M3_Eisenport` in between: `repair.py` starts from `params_pairs.json`, which plain `solve.py` leaves as it was, and would bring the old pose back.
+2. Which set it is in stands in `SETS` in `flow.py` (Hangetort: `meyer2`; empty: `guards.py`). Change the constraints there, not `poses.json`. `solve.py set:NAME POSE`, then `repair.py` (`WORKFLOW.md`, 5). In a set that also has plays (`meyer3`: Eisenport) run `solve.py set:meyer3 warm M3_Eisenport` in between: `repair.py` starts from `params_pairs.json`, which plain `solve.py` leaves as it was, and would bring the old pose back. A guard whose picture hides head or hands: name the place of the sword in `PLACE` (`guards.py`) and run `place.py NAME`, as for the right Ochs; plain `solve.py Ochs` would lay the hands against the face again.
 3. `motion/still.py NAME`, `motion/still_look.py`, beside the plate (links in `meyer/research/CATALOGUE.md`, download into a git-ignored folder): forearms, side of the hands, edge.
 4. Copy `work/flow` (section 2), then `flow.py stations NAME`. The other stations stay as they are.
-5. `flow.py all` solves only the moves that touch the guard. Then `fix`, `point`, `via`, as in section 5. If all moves out of the guard fail the same way, the guard is wrong, not the moves.
+5. `flow.py all` solves only the moves that touch the guard. Then `fix`, `point`, `via`, as in section 5. If all moves out of the guard fail the same way, the guard is wrong, not the moves. **For a small change** copy `work/flow` first, then `warm.py COPY A-B ...` and `warm.py acts OLDWORK NAME ...` begin from the old ways, minutes instead of an hour (`ENGINE.md`, 141). Then `guard.py stale` (what still has the old guard) and `guard.py same OLDWORK` (what changed its step, edge or blow); both must be explained line by line (`ENGINE.md`, 170 to 174). Do not run `undo` on moves with a step (142). The strokes that touch the guard: `acts.py`, `strike.py`, `quick.py`, and the winds whose `up`, `low` or `to` names it.
 6. `guards/page.sh`, `flow_joins.py NAME`, `guards/page.sh`, `verify.py moves`, `flow_joins.py chains 150`, a judge, `flow_store.py save`.
 7. The app's cards: section 7.
 8. The private page "Oscar guards in flow": only `data/moves.js` and `data/man.js` change. No film pictures, photos or plates on it.
