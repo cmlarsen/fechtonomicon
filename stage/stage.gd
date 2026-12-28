@@ -1,8 +1,10 @@
 extends Node3D
 
 const FACING := deg_to_rad(-45.0)
+const SCHOOLS := ["meyer", "danzig", "messer"]
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
 const DANZIG_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.66}
+const MESSER_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.2, "fov": 40.0, "high": 0.56}
 const TURN := {"OchsRDL": 0.42}
 const CUT_VIEW := {"yaw": -0.64, "left": -0.3, "pitch": 0.11, "far": 4.55, "fov": 49.0, "high": 0.92}
 const DUEL_VIEW := {"yaw": -0.98, "left": -0.98, "pitch": 0.14, "far": 5.2, "fov": 49.0, "high": 0.38}
@@ -13,12 +15,14 @@ const STEP_PAUSE := 0.35
 const CHANGE_PACE := 1.2
 const HURRY := 1.5
 const TURNAROUND := 7.0
-const DRILLS := {"drill": ["oberhau", "thrust", "back"], "five": ["zornhau", "krumphau", "zwerchhau", "schielhau", "scheitelhau"], "openings": ["zwerch_low", "zwerchhau", "zwerchhau", "zwerch_low"]}
+const DRILLS := {"drill": ["oberhau", "thrust", "back"], "five": ["zornhau", "krumphau", "zwerchhau", "schielhau", "scheitelhau"], "openings": ["zwerch_low", "zwerchhau", "zwerchhau", "zwerch_low"], "messer_drill": ["zornhau", "thrust", "back"], "six": ["zornhau", "wecker", "entrusthau", "zwinger", "geferhau", "wincker"]}
 const AHEAD := 6
 const ACTS := {
 	"drill": {"name": "Drill", "en": ""},
 	"five": {"name": "Five cuts", "en": ""},
 	"openings": {"name": "Four openings", "en": ""},
+	"messer_drill": {"name": "Drill", "en": ""},
+	"six": {"name": "Six cuts", "en": ""},
 	"thrust": {"name": "Thrust", "en": "Into the long point"},
 	"back": {"name": "Step back", "en": "The withdrawal, or Abzug"},
 	"oberhau": {"name": "Oberhau", "en": "High cut"},
@@ -36,10 +40,22 @@ const ACTS := {
 	"slice_over": {"name": "Upper slice", "en": "Edge on the arms"},
 	"slice_under": {"name": "Lower slice", "en": "Edge under the hands"},
 	"press": {"name": "Händedrücken", "en": "Pressing the hands"},
+	"wecker": {"name": "Wecker", "en": "Waker — offline leap right"},
+	"entrusthau": {"name": "Entrüsthau", "en": "Disarming cut — offline leap left"},
+	"zwinger": {"name": "Zwinger", "en": "Constrainer — short edge over blade"},
+	"geferhau": {"name": "Geférhau", "en": "Endangering cut from Watchtower"},
+	"wincker": {"name": "Wincker", "en": "Waver — winding cross-cut"},
+	"umschlagen": {"name": "Umschlagen", "en": "Short-edge snap to the face"},
+	"schnitt": {"name": "Vier Schnitte", "en": "Close-range slice across arms"},
+	"fehlen": {"name": "Fehlen", "en": "Feint high and drop low"},
+	"durchwechseln": {"name": "Durchwechseln", "en": "Change through under the blade"},
+	"abnehmen": {"name": "Abnehmen", "en": "Take off from a hard bind"},
+	"halbmesser": {"name": "Halbmesser", "en": "Armed-hand thrust (fol. 140r)"},
 }
 const ROWS := {
 	"meyer": ["drill", "thrust", "back", "oberhau", "zornhau", "mittelhau", "unterhau", "zwerchhau", "krumphau", "schielhau"],
 	"danzig": ["five", "openings", "thrust", "oberhau", "zornhau", "krumphau", "zwerchhau", "zwerch_low", "schielhau", "scheitelhau", "fehler", "verkehrer", "krone", "slice_over", "slice_under", "press"],
+	"messer": ["messer_drill", "six", "thrust", "back", "oberhau", "unterhau", "mittelhau", "zornhau", "wecker", "entrusthau", "zwinger", "geferhau", "wincker", "umschlagen", "schnitt", "fehlen", "durchwechseln", "abnehmen", "halbmesser"],
 }
 const OURS := ["zornhau_other", "schielhau_other", "scheitelhau_other", "fehler_other", "verkehrer_other", "krone_other"]
 const STRIDES := {"pass": "with a passing step", "gather": "with a gathering step"}
@@ -104,8 +120,8 @@ var stood := Transform3D.IDENTITY
 var spots := {}
 var pending: Array[String] = []
 var pan_from := Vector3.ZERO
-var guard_dial := {"meyer": 2.0, "danzig": 0.0}
-var cut_dial := {"meyer": 2.0, "danzig": 0.0}
+var guard_dial := {"meyer": 2.0, "danzig": 0.0, "messer": 0.0}
+var cut_dial := {"meyer": 2.0, "danzig": 0.0, "messer": 0.0}
 var step_dial := 0.0
 var clock := 0.0
 var playing := false
@@ -151,11 +167,19 @@ func _ready() -> void:
 		add_child(load("res://bench.gd").new())
 
 func learn() -> void:
-	data.guards = data[school if mode == "guards" else "meyer"]
-	cut_list = exchanges[school]
+	var key := school if mode == "guards" and data.has(school) else "meyer"
+	data.guards = data[key]
+	cut_list = exchanges.get(school, [])
 	spots.clear()
 	for i in data.guards.size() * 2:
-		spots[called(i)] = i
+		var id := called(i)
+		if not spots.has(id):
+			spots[id] = i
+	var w := "messer" if school == "messer" and (mode == "guards" or mode == "cuts") else "feder"
+	if you != null:
+		you.set_weapon(w)
+	if them != null:
+		them.set_weapon(w)
 
 func load_file(path: String) -> Dictionary:
 	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
@@ -248,7 +272,7 @@ func build_controls() -> void:
 	place_control(screen, title, Rect2(20, top, -40, 44), false)
 	place_control(screen, subtitle, Rect2(20, top + 42, -40, 24), false)
 	side_tabs = make_pair(screen, sides, medium, 64, ["Left", "Right"], take_side)
-	school_tabs = make_pair(screen, schools, medium, 72, ["Meyer", "RDL"], func(i: int) -> void: take_school(["meyer", "danzig"][i]))
+	school_tabs = make_pair(screen, schools, medium, 64, ["Meyer", "RDL", "Messer"], func(i: int) -> void: take_school(SCHOOLS[i]))
 	add_child(bout)
 	bout.build(screen, plain, strong)
 	bout.open(false)
@@ -461,9 +485,16 @@ func enter(to: String) -> void:
 	dial.flipped = alone() and lefty
 	dial.show_play = false
 	dial.fill(faces(), names, {"guards": guard_dial[school], "cuts": cut_dial[school], "steps": step_dial}[mode])
-	look({"guards": DANZIG_VIEW if school == "danzig" else GUARD_VIEW, "cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
+	var gview := DANZIG_VIEW if school == "danzig" else (MESSER_VIEW if school == "messer" else GUARD_VIEW)
+	look({"guards": gview, "cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
 	if mode == "cuts":
-		open_cut(dial.index())
+		if cut_list.is_empty():
+			halt()
+			title.text = "No plays baked"
+			subtitle.text = "Run bake/bake.sh with Messer plays"
+			entitle({"name": title.text, "en": subtitle.text, "both": false})
+		else:
+			open_cut(dial.index())
 	else:
 		line = 0.0
 		entitle(shelf()[dial.index()])
@@ -509,8 +540,11 @@ func entitle(item: Dictionary) -> void:
 	subtitle.text = words(item, on_left()) + (", " + item.get("turned", "the film mirrored") if mode == "cuts" and take(item) != item.id else "")
 	for i in 2:
 		skin_button(side_tabs[i], i == tab, 19, false)
-		skin_button(school_tabs[i], ["meyer", "danzig"][i] == school, 19, false)
 		side_tabs[i].disabled = not item.get("both", true)
+	for i in school_tabs.size():
+		var s: String = SCHOOLS[i]
+		skin_button(school_tabs[i], s == school, 19, false)
+		school_tabs[i].disabled = not data.has(s) if mode == "guards" else not exchanges.has(s)
 	sides.modulate.a = 1.0 if item.get("both", true) else 0.4
 
 func words(item: Dictionary, on_left: bool) -> String:
@@ -518,6 +552,8 @@ func words(item: Dictionary, on_left: bool) -> String:
 
 func take_side(i: int) -> void:
 	if i == tab:
+		return
+	if mode == "guards" and not data.guards[int(dial.goal)].get("both", true):
 		return
 	tab = i
 	dial.swap(faces())
@@ -530,14 +566,18 @@ func take_side(i: int) -> void:
 func take_school(to: String) -> void:
 	if to == school:
 		return
+	if mode == "guards" and not data.has(to):
+		return
+	if mode == "cuts" and not exchanges.has(to):
+		return
 	dissolve()
-	var here: String = shelf()[int(dial.goal)].name
+	var here: String = shelf()[int(dial.goal)].name if not shelf().is_empty() else ""
 	var kept: Dictionary = guard_dial if mode == "guards" else cut_dial
 	var others: Array = data[to] if mode == "guards" else exchanges[to]
 	kept[school] = dial.goal
 	school = to
 	for i in others.size():
-		if others[i].name == here and others[int(kept[to])].name != here:
+		if others[i].name == here and (others.is_empty() or others[int(kept[to])].name != here):
 			kept[to] = float(i)
 	you.clear_trail()
 	fill_acts()
@@ -548,7 +588,7 @@ func fill_acts() -> void:
 	acts.fill(ROWS[school], ROWS[school].map(func(act: String) -> String: return ACTS[act].name), DRILLS.keys())
 
 func known() -> Dictionary:
-	return data.danzig_acts if school == "danzig" else data.acts
+	return data.messer_acts if school == "messer" else (data.danzig_acts if school == "danzig" else data.acts)
 
 func dissolve() -> void:
 	cover.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
@@ -618,7 +658,7 @@ func stand_pair() -> void:
 	you.skeleton.global_transform = mirror * cut.men[0].root
 	them.skeleton.global_transform = mirror * cut.men[1].root
 	var now := clock
-	seek(cut.hits[0][0])
+	seek(cut.hits[0][0] if not cut.hits.is_empty() else cut.length * 0.5)
 	var across := them.centre() - you.centre()
 	line = atan2(-across.z, across.x)
 	seek(now)
@@ -688,12 +728,15 @@ func load_move(from: int, to: int) -> Dictionary:
 	return load_file("res://data/moves/%s-%s.dat" % [called(from), called(to)])
 
 func called(at: int) -> String:
-	var item: Dictionary = data.guards[at % data.guards.size()]
-	return item.id + ("_other" if item.sides[0].begins_with("left") != (at >= data.guards.size()) else "")
+	var n: int = data.guards.size()
+	var item: Dictionary = data.guards[at % n]
+	if item.has("ids"):
+		return item.ids[1 if at >= n else 0]
+	return item.id + ("_other" if item.sides[0].begins_with("left") != (at >= n) else "")
 
 func next_stop(from: int, to: int) -> int:
 	var n: int = data.guards.size()
-	if school == "danzig" or from / n == to / n or from % n == to % n:
+	if school != "meyer" or from / n == to / n or from % n == to % n:
 		return to
 	return from / n * n + to % n
 
@@ -703,7 +746,10 @@ func settle(at: int) -> void:
 	pending.clear()
 	stood = Transform3D.IDENTITY
 	var n: int = data.guards.size()
-	var still := load_move(at, at / n * n + (at + 1) % n)
+	var other := at / n * n + (at + 1) % n
+	if called(other) == called(at):
+		other = (at + 1) % n
+	var still := load_move(at, other)
 	move = {}
 	turn = turn_wanted()
 	turn_speed = 0.0
@@ -736,8 +782,10 @@ func now() -> float:
 func change_to(to: int) -> void:
 	pending.clear()
 	if move.is_empty():
-		if to != guard:
+		if called(to) != called(guard):
 			begin(guard, to)
+		else:
+			guard = to
 	elif move.chain.acting() and along > 0.0 and along < 1.0:
 		divert(to)
 	elif to == move.target:
@@ -837,7 +885,7 @@ func survey(link: Dictionary) -> void:
 		var t: float = lerpf(link.start, link.end, (k + 1) / 12.0)
 		put_down(move.chain.pose(you, t, data.rest))
 		var from := level(you.centre())
-		var tip := you.on_blade(0.96)
+		var tip := you.on_blade(0.72 if you.one_hand else 0.96)
 		link.seen.append([t, tip, from])
 		if level(tip - from).length() > out.length():
 			out = level(tip - from)
@@ -1000,7 +1048,7 @@ func aim() -> Vector3:
 	var at: Vector3
 	if alone():
 		at = you.centre()
-		var tip := you.on_blade(0.95) - at
+		var tip := you.on_blade(0.72 if you.one_hand else 0.95) - at
 		at += Vector3(tip.x, 0, tip.z) * 0.18
 	else:
 		at = pair()[1].centre().lerp(pair()[0].centre(), arena().lead(lefty) if arena() else 0.5)

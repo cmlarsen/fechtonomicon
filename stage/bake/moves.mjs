@@ -1,6 +1,9 @@
 import P from './in/pose.mjs';
 import fs from 'fs';
+import { createRequire } from 'module';
 import { told } from './stands.mjs';
+const require = createRequire(import.meta.url);
+const PMesser = require('../../oscar/meyer/motion/guards/pose.js');
 const d = JSON.parse(fs.readFileSync(new URL('./in/moves.json', import.meta.url)));
 const order = [
   'Zornhut',
@@ -27,12 +30,30 @@ const danzigOrder = [
   'AlberRDL',
   'SchrankhutRDL',
 ];
+const messerPath = new URL('./in/messer.json', import.meta.url);
+const messer = fs.existsSync(messerPath) ? JSON.parse(fs.readFileSync(messerPath)) : null;
+const messerOrder = [
+  'Luginsland',
+  'Wacht',
+  'StierR',
+  'StierL',
+  'EberR',
+  'EberL',
+  'Bastei',
+  'BasteiL',
+  'SchrankhutR',
+  'SchrankhutL',
+  'LangerOrt',
+  'Sprechfenster',
+  'HangenderOrt',
+  'GewappneteHand',
+];
 const left = (g) => d.guards[g].side.startsWith('left');
 const linked = (a, b) =>
   a !== b && (left(a) === left(b) || a.replace('_other', '') === b.replace('_other', ''));
 const round = (x) => Math.round(x * 1e6) / 1e6;
-const flat = (n) => {
-  const B = P.K.frames(P.skeleton(n));
+const flat = (n, poseMod = P, weapon = 'feder') => {
+  const B = poseMod.K.frames(poseMod.skeleton(n, weapon));
   return Object.fromEntries(
     Object.entries(B).map(([b, v]) => [b, [...v.R.flat(), ...v.p].map(round)])
   );
@@ -66,7 +87,7 @@ const turned = (v, a) => [
 const dir = new URL('./clips/', import.meta.url);
 fs.rmSync(dir, { recursive: true, force: true });
 fs.mkdirSync(dir);
-const lay = (d, order, joined) => {
+const lay = (d, order, joined, poseMod = P, weapon = 'feder') => {
   const places = [...order, ...order.map((g) => `${g}_other`)].filter((g) => d.guards[g]);
   for (const a of places) {
     const clips = [];
@@ -80,28 +101,28 @@ const lay = (d, order, joined) => {
         via = null;
       if (id) {
         const m = d.moves[id],
-          f = P.decode(m);
+          f = poseMod.decode(m);
         kinds[id.endsWith('-back') ? 'back' : 'direct']++;
-        n = f.length / P.SIZE;
+        n = f.length / poseMod.SIZE;
         length = m.length;
         shift = m.shift;
-        at = (k) => P.sample(f, k / d.fps, d.fps);
+        at = (k) => poseMod.sample(f, k / d.fps, d.fps);
       } else if (!d.routes[`${a}-${b}`]) {
         kinds.missing.push(`${a}-${b}`);
         continue;
       } else {
         const ids = d.routes[`${a}-${b}`],
-          c = P.chain(d, a, ids),
+          c = poseMod.chain(d, a, ids),
           t0 = c.clips[0].start;
         via = ids[0].split('-')[1];
         kinds.routed.push(`${a} to ${b} by ${via}`);
         length = c.length - t0;
         n = Math.round(length * d.fps) + 1;
         shift = c.end;
-        at = (k) => P.numbers(c, t0 + (length * k) / (n - 1), d.fps);
+        at = (k) => poseMod.numbers(c, t0 + (length * k) / (n - 1), d.fps);
       }
       const start = at(0),
-        end = P.moved(at(n - 1), -shift[0], -shift[1]);
+        end = poseMod.moved(at(n - 1), -shift[0], -shift[1]);
       for (const [g, p] of [
         [a, start],
         [b, end],
@@ -120,8 +141,8 @@ const lay = (d, order, joined) => {
         via,
         length,
         shift,
-        ...told(id ? d.moves[id] : {}, poses.map(P.skeleton), d.fps),
-        frames: poses.map(flat),
+        ...told(id ? d.moves[id] : {}, poses.map((x) => poseMod.skeleton(x, weapon)), d.fps),
+        frames: poses.map((x) => flat(x, poseMod, weapon)),
       });
     }
     fs.writeFileSync(
@@ -144,11 +165,12 @@ const lay = (d, order, joined) => {
 };
 lay(d, order, linked);
 lay(danzig, danzigOrder, (a, b) => a !== b);
+if (messer) lay(messer, messerOrder, (a, b) => a !== b, PMesser, 'messer');
 const known = (d, joined) => (id) =>
   id.endsWith('-back') && !d.moves[id.slice(0, -5)] && joined(...id.slice(0, -5).split('-'))
     ? id.slice(0, -5)
     : id;
-const strokes = (d, ids, joined) => {
+const strokes = (d, ids, joined, poseMod = P, weapon = 'feder') => {
   const named = known(d, joined),
     out = [];
   const wanted = [...new Set(ids)].filter(
@@ -157,11 +179,11 @@ const strokes = (d, ids, joined) => {
   for (const id of wanted) {
     const home = id.endsWith('<'),
       m = d.moves[home ? id.slice(0, -1) : id],
-      f = P.decode(m),
-      n = f.length / P.SIZE,
-      go = (k) => P.sample(f, (home ? n - 1 - k : k) / d.fps, d.fps);
+      f = poseMod.decode(m),
+      n = f.length / poseMod.SIZE,
+      go = (k) => poseMod.sample(f, (home ? n - 1 - k : k) / d.fps, d.fps);
     const frames = Array.from({ length: n }, (_, k) => go(k)),
-      R = frames.map(P.skeleton),
+      R = frames.map((x) => poseMod.skeleton(x, weapon)),
       turn = ((m.moves && !home ? (m.turn ?? 0) : 0) * Math.PI) / 180,
       first = home ? R[n - 1] : R[0],
       last = home ? R[0] : R[n - 1];
@@ -181,7 +203,7 @@ const strokes = (d, ids, joined) => {
       shift,
       ...told(m, R, d.fps),
       turn,
-      frames: frames.map(flat),
+      frames: frames.map((x) => flat(x, poseMod, weapon)),
     });
   }
   return out;
@@ -195,6 +217,7 @@ const share = (name, clips, parts) => {
 };
 const planned = (plan) => Object.values(plan).flatMap((x) => Object.values(x).flat());
 const between = (a, b) => danzigOrder.includes(a.replace('_other', '')) && a !== b;
+const betweenMesser = (a, b) => messerOrder.includes(a) && messerOrder.includes(b) && a !== b;
 const named = known(d, linked);
 const extra = strokes(
   d,
@@ -206,8 +229,11 @@ const extra = strokes(
   linked
 );
 const after = strokes(danzig, planned(danzig.plan), between);
+const messerExtra = messer ? strokes(messer, planned(messer.plan), betweenMesser, PMesser, 'messer') : [];
+const messerNamed = messer ? known(messer, betweenMesser) : (x) => x;
 share('acts', extra, 6);
 share('danzig', after, 3);
+if (messer) share('messer', messerExtra, 2);
 fs.writeFileSync(
   new URL('./plan.json', dir),
   JSON.stringify({
@@ -219,8 +245,19 @@ fs.writeFileSync(
     ),
     quick: acts.quick,
     danzig_acts: danzig.plan,
+    ...(messer
+      ? {
+          messer_acts: Object.fromEntries(
+            Object.entries(messer.plan).map(([a, x]) => [
+              a,
+              Object.fromEntries(Object.entries(x).map(([g, i]) => [g, i.map(messerNamed)])),
+            ])
+          ),
+        }
+      : {}),
     tight: {
       ...danzig.tight,
+      ...(messer ? messer.tight : {}),
       ...Object.fromEntries(
         Object.entries(acts.tight).map(([k, v]) => [k.split('>').map(named).join('>'), v])
       ),
@@ -230,7 +267,7 @@ fs.writeFileSync(
     ),
   })
 );
-console.log(extra.length, 'strokes, thrusts and steps,', after.length, 'after Danzig');
+console.log(extra.length, 'strokes, thrusts and steps,', after.length, 'after Danzig,', messerExtra.length, 'messer extras');
 console.log(
   kinds.direct,
   'direct,',
