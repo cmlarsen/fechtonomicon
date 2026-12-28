@@ -78,6 +78,7 @@ def test(m,deep=15,slack=1.5):
             if k in SPEED:
                 y=np.nan_to_num(np.abs((x[st:]-x[:-st]+180)%360-180)); j=y.argmax()
                 if y[j]>SPEED[k]: o.append((y[j]/SPEED[k],f'FAST    {w} turns {y[j]:.0f} degrees in a frame at {at(j)}, possible {SPEED[k]} ({spans(np.flatnonzero(y>SPEED[k]),lo,fps)})'))
+    from grip import held; o+=[(9,f'{x} ({chr(65+i)})') for i,M in enumerate(m['men']) for x in held(M)]
     return [x for _,x in sorted(o,reverse=True)],v
 if __name__=='__main__':
     for a in [a for a in sys.argv[1:] if a!='all']:

@@ -4,25 +4,9 @@ positions: the new positions, each with its sword where the other man's sword or
 import sys
 from flow import *
 import flow as F
+from grip import beside,free,held
 OUT=WORK/'duel'; GAP=2.5; ROUND=np.diag([-1.,-1,1]); TOUCH=.021; SIDE=-.15; BACK=-.12; DIRS=('en','ft','kp'); STORE=Path(__file__).parent/'solved'/'duel.jsonl'
-HILT=dict(R=(-.30,-.13),L=(-.07,.60))
-def beside(q,at,over=.004):
-    """how far the handle and the blade are inside the forearm of the hand that does not hold that end, m; possible() leaves the handle out"""
-    o=[]
-    for s,(lo,hi) in HILT.items():
-        z=q['Rs'][...,2]; H=seg(q['cross']+z*lo,q['cross']+z*hi,24); F=seg(q['el'+s],q['wr'+s],12); r=torch.linspace(.047,.037,12)+.017+over; h=[(H,F)]
-        if at and len(H)>1: h.append(((H[1:]+H[:-1])/2,(F[1:]+F[:-1])/2))
-        o+=[pos(r-(a[...,:,None,:]-b[...,None,:,:]).norm(dim=-1)).flatten(-2).amax(-1) for a,b in h]
-    return o
-possible_=F.possible
-def possible(q,add,quick=False,arm=''):
-    a=possible_(q,add,quick,arm)
-    if not quick:
-        for v in beside(q,len(q['pel'])>1): add('through',(v/.006)**2+v/.006,1.5)
-    return a
-def held(M):
-    q={k:torch.tensor(np.array([p[k] for p in M],float)).float() for k in('cross','Rs','elR','wrR','elL','wrL')}; v=max(float(x.max()) for x in beside(q,True,0.)); return [f'HANDLE in a forearm: {v*1000:.0f} mm'] if v>.005 else []
-F.possible=possible
+possible=F.possible=free(F.possible)
 def across(p,x=GAP):
     """the same man on the other side of the room, looking back"""
     o={}

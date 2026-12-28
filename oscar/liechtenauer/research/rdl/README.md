@@ -29,6 +29,8 @@ Verdicts are the research files'.
 
 **Changed the same day, after the user saw them on the phone:** Tag overhead and the right Ochs. In the first Tag the left forearm hid the face; in the first Ochs the hands were far in front of the head. Both now follow the drawings in Bill Grandy's [Call to Arms](https://myarmoury.com/feature_arms_gls.html) (Tag: hands just above the head, elbows bent on both sides of it, blade leaning back; Ochs: hilt beside the head, left forearm across the chest, right elbow bent and out to the side). They are modern readings: the glosses name neither the elbows nor the lean of the blade.
 
+**Changed again, 28 December 2026: the right Ochs has crossed arms** (approved by the owner from a picture). With the right elbow out to the side, wrist and elbow lay on different sides of the handle, so that every move into or out of the guard drove the handle through the right forearm. Now the right elbow is high and inside, the left forearm in front of the chest, as in Meyer's right Ochs and as [GUARDS.md](GUARDS.md) (open question 5) suggests after picture #1. The sword stays where it was.
+
 **Done, 26 December 2026: a move from each of the ten to each other** (`oscar/meyer/motion/flow_rdl.py`, 90 moves, no fault in `human.py` and `verify.py`), and a switch Meyer | Danzig on the Guards screen of the app. The glosses describe the guards, not the way between them, so the moves are ours.
 
 **Done, 27 December 2026: the five hidden cuts, the plain Oberhau and the thrusts** (`oscar/meyer/motion/acts_rdl.py`), in a row under the guards. First from the right only; what is ours and not the glosses': where the hands are on the way, the length of the steps, and the guard at the end.
