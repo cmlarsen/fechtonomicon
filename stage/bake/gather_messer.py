@@ -99,9 +99,8 @@ json.dump({**old, **json.load(open(f_src))}, open(f_dst, 'w'))
 # Also pack two-man Messer plays via pair.py when present in OSCAR_WORK
 work = Path(os.environ.get('OSCAR_WORK', os.path.expanduser('~/Library/Caches/oscar-motion/work')))
 MESSER_PLAYS = [
-    'messer_oberhau_bind-a', 'messer_bastei_winden-a', 'messer_leckuechner_counter-a',
-    'messer_hauptstueck-a', 'messer_sources-a', 'messer_unterhau_thrust-a',
-    'messer_kal_thrust-a', 'messer_uebergreyffen-a',
+    'messer_oberhau_bind-a', 'messer_bastei_winden-a', 'messer_leckuechner_counter-a', 'messer_hauptstueck-a',
+    'messer_sources-a', 'messer_unterhau_thrust-a', 'messer_kal_thrust-a', 'messer_uebergreyffen-a',
 ]
 sys.path.insert(0, str(Path(sys.argv[1]) / 'bake'))
 import pair as pair_mod
