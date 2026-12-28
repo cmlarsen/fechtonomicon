@@ -5,15 +5,16 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import P from './pose.js';
 
-const $ = (q) => document.querySelector(q), F = window.FLOW, { K } = P;
-const SETS = [
+const $ = (q) => document.querySelector(q), F = window.FLOW, { K } = P, WEAPON = F.weapon || 'feder', STORE_KEY = WEAPON === 'messer' ? 'oscar-messer-guards' : 'oscar-guards';
+const DEFAULT_SETS = [
   ['Plow to Ox', 'Pflug', ['Pflug-Ochs']],
   ['Ox to a thrust', 'Ochs', ['Ochs-Langort']],
   ['Day, Oberhau to Change, thrust to Longpoint', 'Tag', ['Tag-Wechsel', 'Wechsel-Langort']],
   ['Zornhau line, down and back up', 'Zornhut', ['Zornhut-Wechsel', 'Wechsel-Zornhut']],
   ['Low to high: Crossed guard to Unicorn', 'Schrankhut', ['Schrankhut-Hangetort', 'Hangetort-Einhorn']],
   ['Unterhau, then Oberhau', 'Nebenhut', ['Nebenhut-Langort', 'Langort-Tag', 'Tag-Alber']],
-].filter(([, , ids]) => ids.every((id) => F.moves[id]));
+];
+const SETS = (F.sets || DEFAULT_SETS).filter(([, , ids]) => ids.every((id) => F.moves[id]));
 
 const canvas = $('canvas'), stage = $('#stage'), scrub = $('#scrub');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -85,7 +86,7 @@ class Man {
   pose(r, fix, a, b, s) {
     const frames = K.frames(r), want = {};
     Object.entries(frames).forEach(([name, f]) => { const n = plain(name); if (fix[n]) want[n] = world(f).multiply(fix[n]); });
-    FINGERS[a].forEach((x, i) => {
+    if (FINGERS[a] && FINGERS[b]) FINGERS[a].forEach((x, i) => {
       const y = FINGERS[b][i], n = plain(x.name);
       if (fix[n]) want[n] = this.finger(frames, x.name, x.p.clone().lerp(y.p, s), x.q.clone().slerp(y.q, s)).multiply(fix[n]);
     });
@@ -112,7 +113,8 @@ const LONG = new THREE.Color('#c8321c'), SHORT = new THREE.Color('#1d4e7a'), FLA
 
 function sword(time) {
   const p = P.numbers(line, time, F.fps), at = (i) => [...p.slice(i, i + 4)], R = K.fromQuat(at(20)), c = [...p.slice(43, 46)];
-  return { a: K.add(c, K.mul(K.col(R, 2), 0.45)), b: K.add(c, K.mul(K.col(R, 2), K.BLADE)), edge: K.col(R, 0) };
+  const b0 = WEAPON === 'messer' ? 0.25 : 0.45, b1 = WEAPON === 'messer' ? 0.75 : K.BLADE;
+  return { a: K.add(c, K.mul(K.col(R, 2), b0)), b: K.add(c, K.mul(K.col(R, 2), b1)), edge: K.col(R, 0) };
 }
 
 function drawTrail(time) {
@@ -135,6 +137,7 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 const FOOT = { R: 'right', L: 'left' };
 
 function steps(m) {
+  if (m.step === 'offline') return `The ${FOOT[m.go]} foot leaps offline${m.hit ? ' and lands with the stroke' : ''}.`;
   if (m.step === 'pass') return `The ${FOOT[m.go]} foot passes forward${m.hit ? ' and lands with the stroke' : ''}.`;
   if (m.step === 'back') return `The ${FOOT[m.go]} foot steps back.`;
   if (m.step === 'gather') return `The ${FOOT[m.go]} foot steps in with the stroke and the ${FOOT[m.stay]} foot follows.`;
@@ -170,7 +173,7 @@ function build(keep) {
   spread();
   offer();
   haunt();
-  try { localStorage.setItem('oscar-guards', JSON.stringify({ start, ids })); } catch {}
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ start, ids })); } catch {}
 }
 
 function spread() {
@@ -195,7 +198,7 @@ function offer() {
     if (route) {
       const b = el('button'), label = el('span', guardName(g));
       label.append(el('small', F.guards[g].english));
-      b.append(label, el('i', `Through ${guardName(F.moves[route[0]].to)}`));
+      b.append(label, el('i', `Through ${route.slice(0, -1).map((id) => guardName(F.moves[id].to)).join(' → ')}`));
       b.onclick = () => add(...route);
       row.append(b);
       return row;
@@ -248,7 +251,7 @@ function haunt() {
     ghost.root.traverse((o) => { if (o.isMesh) { o.material = look; o.castShadow = o.receiveShadow = false; } });
     scene.add(ghost.root);
     ghost.root.updateMatrixWorld(true);
-    ghost.pose(P.skeleton(P.moved(P.sample(rest, 0, F.fps), x, y)), fix, g, g, 0);
+    ghost.pose(P.skeleton(P.moved(P.sample(rest, 0, F.fps), x, y), WEAPON), fix, g, g, 0);
     ghosts.push(ghost);
   });
 }
@@ -262,7 +265,7 @@ function tell() {
   if (key === 'rest') {
     const g = c ? c.m.to : start;
     box.replaceChildren(el('b', `${guardName(g)}`), el('p', `${F.guards[g].english}. ${F.guards[g].lead === 'L' ? 'Left' : 'Right'} foot forward.${ids.length ? '' : ' Choose the next guard to see him move.'}`));
-  } else box.replaceChildren(el('b', `${guardName(c.m.from)} to ${guardName(c.m.to)}: ${c.m.name.toLowerCase().replace(/^(ober|unter|zorn)hau/, (w) => w[0].toUpperCase() + w.slice(1))}`), el('p', meaning(c.m)));
+  } else box.replaceChildren(el('b', `${guardName(c.m.from)} to ${guardName(c.m.to)}: ${WEAPON === 'messer' ? c.m.name : c.m.name.toLowerCase().replace(/^(ober|unter|zorn)hau/, (w) => w[0].toUpperCase() + w.slice(1))}`), el('p', meaning(c.m)));
 }
 
 const pause = () => { playing = false; $('#go').textContent = 'Play'; };
@@ -304,7 +307,8 @@ function tick() {
   if (playing) {
     if (time >= line.length) { rest += d; if (rest > 1.2) { rest = 0; time = 0; } } else { rest = 0; time = Math.min(line.length, time + d * +$('#speed').value); }
   }
-  const r = P.skeleton(P.numbers(line, time, F.fps)), c = line.clips.findLast((k) => time >= k.start), from = c ? c.m.from : start, to = c ? c.m.to : start, s = c ? Math.min(1, (time - c.start) / c.m.length) : 0;
+  if (!start || !F.guards[start]) { renderer.render(scene, camera); return; }
+  const r = P.skeleton(P.numbers(line, time, F.fps), WEAPON), c = line.clips.findLast((k) => time >= k.start), from = c ? c.m.from : start, to = c ? c.m.to : start, s = c ? Math.min(1, (time - c.start) / c.m.length) : 0;
   man.pose(r, fix, from, to, s * s * (3 - 2 * s));
   drawTrail(time);
   const goal = new THREE.Vector3(r.pel[0] + 0.25, 0.85, -r.pel[1]), move = goal.sub(focus).multiplyScalar(playing ? Math.min(1, d * 5) : 1);
@@ -320,9 +324,10 @@ function tick() {
 }
 
 let saved;
-try { saved = JSON.parse(localStorage.getItem('oscar-guards')); } catch {}
+try { saved = JSON.parse(localStorage.getItem(STORE_KEY)); } catch {}
+const firstGuard = Object.keys(F.guards)[0];
 const good = saved && F.guards[saved.start] && saved.ids.every((id, i) => F.moves[id] && F.moves[id].from === (i ? F.moves[saved.ids[i - 1]].to : saved.start));
-[start, ids] = good ? [saved.start, saved.ids] : [SETS[0]?.[1] ?? 'Tag', [...(SETS.find((s) => s[1] === 'Tag') ?? SETS[0] ?? [0, 0, []])[2]]];
+[start, ids] = good ? [saved.start, saved.ids] : [SETS[0]?.[1] ?? firstGuard, [...(SETS[0]?.[2] ?? [])]];
 if (ids.length) start = F.moves[ids[0]].from;
 
 const bytes = Uint8Array.from(atob(window.MAN.glb), (c) => c.charCodeAt(0));
@@ -332,7 +337,7 @@ new GLTFLoader().parse(bytes.buffer, '', (gltf) => {
   if (gltf.animations[0]) { const mixer = new THREE.AnimationMixer(gltf.scene); mixer.clipAction(gltf.animations[0]).play(); mixer.setTime(0); }
   man = new Man(gltf.scene);
   scene.add(gltf.scene);
-  fix = man.measure(K.frames(P.skeleton(P.sample(P.decode(F.guards[first]), 0, F.fps))), first);
+  fix = man.measure(K.frames(P.skeleton(P.sample(P.decode(F.guards[first]), 0, F.fps), WEAPON)), first);
   build();
   renderer.setAnimationLoop(tick);
   document.body.dataset.ready = 1;

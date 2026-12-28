@@ -1,0 +1,23 @@
+{
+  "clip": "messer-hauptstueck.mp4",
+  "weapon": "messer",
+  "side": "left",
+  "trim": [12, 72],
+  "depthsq": 1,
+  "nopass": 1,
+  "azimuth": -18,
+  "balance": 16,
+  "bind": [[30, 44]],
+  "nearer": [[24, 48, "A"]],
+  "hit": [{"f": [48, 66], "by": "A", "on": "chest"}],
+  "front": [
+    [16, 28, "A.forearmR", "A.chest"]
+  ],
+  "A": {
+    "cut": [[20, 36, "long"]]
+  },
+  "B": {
+    "cut": [[12, 44, "long"]]
+  },
+  "note": "Two-man Langes Messer Hauptstück bind and straight chest thrust from Project Hauptstück 00."
+}

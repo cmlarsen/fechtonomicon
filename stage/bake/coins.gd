@@ -13,13 +13,19 @@ func _ready() -> void:
 	stage.air.background_color = Color("dfe6e6"); stage.air.fog_enabled = false; stage.air.ambient_light_energy = 0.6
 	camera = stage.camera
 	camera.fov = 24.0
-	for school in ["danzig", "meyer"]:
+	for school in ["danzig", "messer", "meyer"]:
+		if not stage.data.has(school): continue
 		stage.school = school; stage.learn()
+		var seen := {}
 		for i in stage.data.guards.size() * 2:
+			var tag := stage.called(i)
+			if seen.has(tag): continue
+			seen[tag] = true
 			stage.settle(i)
-			await shoot(stage.you, stage.turn, "t-" + stage.called(i))
+			await shoot(stage.you, stage.turn, "t-" + tag)
 	stage.them.visible = false
-	for school in ["danzig", "meyer"]:
+	for school in ["danzig", "messer", "meyer"]:
+		if not stage.exchanges.has(school) or stage.exchanges[school].is_empty(): continue
 		stage.school = school; stage.enter("cuts"); stage.dial.coins.clear()
 		stage.title.get_parent().visible = false
 		stage.them.visible = false
@@ -28,7 +34,7 @@ func _ready() -> void:
 				stage.lefty = l == 1; stage.tab = t
 				for i in stage.cut_list.size():
 					stage.open_cut(i); stage.play(false)
-					stage.seek(stage.cut.hits[0][0])
+					stage.seek(stage.cut.hits[0][0] if not stage.cut.hits.is_empty() else stage.cut.length * 0.5)
 					await shoot(stage.you, stage.yaw + stage.line, "c-%s%s" % [stage.take(stage.cut_list[i]), "_lefty" if l == 1 else ""])
 		stage.lefty = false; stage.tab = 1
 	get_tree().quit()

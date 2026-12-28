@@ -13,7 +13,9 @@ def _at(g,tau):
 def place(g,tau,side):
     """Handle centre, axis toward the point (blade: toward the thumb), true edge in this hand's space, and the hand's place on the sword (metres from the cross; blade: 0)."""
     i,f,X,_=_at(g,tau); x=X[i]*(1-f)+X[i+1]*f; m=np.array([-1. if side=='R' else 1,1,1]); C=x[:3]*m; a=unit(x[3:6])*m; e=x[6:9]*m; e=unit(e-a*(e@a)); return C,a,e,(x[9] if g in('pommel','loose') else 0. if g=='blade' else -x[9])
+FREE_HAND=dict(index=[0.28,0.35,0.20,0.06],middle=[0.32,0.40,0.22,0.0],ring=[0.36,0.44,0.24,-0.04],little=[0.40,0.48,0.26,-0.08],thumb=[-0.25,0.20,0.35,0.12,0.15,0.15],cup=[0.05,0.08],swell=[0.0,0.0])
 def fingers(g,tau):
+    if g=='free': return {k:list(v) for k,v in FREE_HAND.items()}
     i,f,_,P=_at(g,tau); return {k:(np.array(P[i][k])*(1-f)+np.array(P[i+1][k])*f).tolist() for k in P[i]}
 def on_sword(g,tau,phi,side,flip=False):
     """Rotation hand -> sword and wrist position in the sword's frame (origin at the cross, +X true edge, +Z point), without the place of a 'blade' hand. phi: the hand turned round the handle from its fitted roll."""

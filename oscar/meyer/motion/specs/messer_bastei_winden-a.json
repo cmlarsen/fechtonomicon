@@ -1,0 +1,23 @@
+{
+  "clip": "messer-bastei-winden.mp4",
+  "weapon": "messer",
+  "side": "left",
+  "trim": [22, 100],
+  "depthsq": 1,
+  "nopass": 1,
+  "close": 1,
+  "azimuth": -18,
+  "balance": 16,
+  "bind": [[36, 98]],
+  "nearer": [[34, 100, "A"]],
+  "front": [
+    [22, 34, "A.forearmR", "A.chest"]
+  ],
+  "A": {
+    "cut": [[24, 42, "long"]]
+  },
+  "B": {
+    "cut": [[22, 42, "long"]]
+  },
+  "note": "Two-man Langes Messer Bastei entry into rising cross-bind and Winden from Project Hauptstück 00."
+}

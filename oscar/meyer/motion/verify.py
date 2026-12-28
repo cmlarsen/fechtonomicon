@@ -52,17 +52,20 @@ def one(M,fps,contact,still,hits=None,thrust=False):
     pel,neck,chest,head=[smooth(raw(k),8) for k in('pel','neck','Rch','head')]; Rp,Rh=smooth(raw('Rpel'),8),smooth(raw('Rhead'),8); top=neck-pel; H=size(top).mean()
     for k,m,c,R,I in(('pelvis',.1117,pel+Rp[...,2]*.03,Rp,(.080,.090,.086)),('belly',.1633,pel+top*.38,(Rp+chest)/2,(.083,.104,.101)),('thorax',.1596,pel+top*.76,chest,(.077,.122,.112)),('head',.0694,head,Rh,(.076,.074,.063))):
         W=spin(R); parts.append((k,m*BODY,c,rate(np.einsum('tij,j,tkj,tk->ti',R,m*BODY*np.array(I)**2,R,W))))
-    Rs,cross=smooth(raw('Rs'),12),smooth(raw('cross'),12); z=Rs[...,2]/size(Rs[...,2])[:,None]; com=cross+z*SWORD['com']; hd=SWORD['inertia']*rate(cr(z,rate(z))); parts.append(('sword',SWORD['mass'],com,hd))
+    Rs,cross=smooth(raw('Rs'),12),smooth(raw('cross'),12); z=Rs[...,2]/size(Rs[...,2])[:,None]; onehand=M[0].get('hL')=='free'; sw_=dict(mass=.95,com=.10,inertia=.055) if onehand else SWORD; com=cross+z*sw_['com']; hd=sw_['inertia']*rate(cr(z,rate(z))); parts.append(('sword',sw_['mass'],com,hd))
     up=np.array([0,0,G]); pull={k:(m*(rate(rate(c))+up),c,h) for k,m,c,h in parts}
     def load(names,at): f=sum(pull[k][0] for k in names); return f,sum(cr(pull[k][1]-at,pull[k][0])+pull[k][2] for k in names)
     note('jolt',size(rate(rate(cross)))/G,quiet)
     fs,ts=load(['sword'],cross); hand={}; hold_={s:raw('ha'+s) for s in 'RL'}; wide=.045
-    for i in range(n):
-        A=np.zeros((6,12)); b=np.r_[fs[i],ts[i]]
-        for j,s in enumerate('RL'): r=hold_[s][i]-cross[i]; A[:3,6*j:6*j+3]=np.eye(3); A[3:,6*j:6*j+3]=np.array([[0,-r[2],r[1]],[r[2],0,-r[0]],[-r[1],r[0],0]]); A[3:,6*j+3:6*j+6]=np.eye(3)*wide*1.
-        x=np.linalg.lstsq(A,b,rcond=None)[0]
-        for j,s in enumerate('RL'): hand.setdefault(s,[]).append(np.r_[x[6*j:6*j+3],x[6*j+3:6*j+6]*wide])
-    for s in 'RL': hand[s]=np.array(hand[s])
+    if onehand:
+        hand['R']=np.c_[fs,ts-cr(hold_['R']-cross,fs)]; hand['L']=np.zeros((n,6))
+    else:
+        for i in range(n):
+            A=np.zeros((6,12)); b=np.r_[fs[i],ts[i]]
+            for j,s in enumerate('RL'): r=hold_[s][i]-cross[i]; A[:3,6*j:6*j+3]=np.eye(3); A[3:,6*j:6*j+3]=np.array([[0,-r[2],r[1]],[r[2],0,-r[0]],[-r[1],r[0],0]]); A[3:,6*j+3:6*j+6]=np.eye(3)*wide*1.
+            x=np.linalg.lstsq(A,b,rcond=None)[0]
+            for j,s in enumerate('RL'): hand.setdefault(s,[]).append(np.r_[x[6*j:6*j+3],x[6*j+3:6*j+6]*wide])
+        for s in 'RL': hand[s]=np.array(hand[s])
     note('hands',np.maximum(size(hand['R'][:,:3]),size(hand['L'][:,:3])),quiet)
     for k,at,names in(('wrist','wr',['hand']),('elbow','el',['hand','forearm']),('shoulder','sh',['hand','forearm','upperarm'])):
         v=[]
@@ -107,7 +110,7 @@ def one(M,fps,contact,still,hits=None,thrust=False):
     leg={s:((J['hi'+s],J['kn'+s],THICK['thigh']),(J['kn'+s],J['an'+s],THICK['shank'])) for s in 'RL'}; arm={s:((J['sh'+s],J['el'+s],THICK['arm']),(J['el'+s],J['wr'+s],THICK['fore'])) for s in 'RL'}; up=raw('neck')-raw('pel'); trunk=(raw('pel')+up*.12,raw('pel')+up*.72,THICK['trunk']); skull=(raw('head'),raw('head')+up*.02,THICK['head']); half=raw('Rs')[...,0]*.11; bar=(raw('cross')-half,raw('cross')+half,THICK['guard']); bl=(raw('cross')+raw('Rs')[...,2]*.10,raw('tip'),THICK['blade'])
     pairs=[(x,y) for x in leg['R'] for y in leg['L']][1:]+[(x,y) for x in arm['R'] for y in arm['L']]+[(arm[s][1],y) for s in 'RL' for y in(trunk,skull,*leg['R'],*leg['L'])]+[(bl,y) for y in(trunk,skull,*leg['R'],*leg['L'],*arm['R'],*arm['L'])]+[(bar,y) for y in(trunk,skull,*leg['R'],*leg['L'])]
     note('through',np.max([x[2]+y[2]-near(x[0],x[1],y[0],y[1]) for x,y in pairs],0)*100)
-    v=rate(smooth(raw('cross')+raw('Rs')[...,2]*.7,12)); v=v-z*dot(v,z)[:,None]; sp=size(v); y=np.abs(dot(v,raw('Rs')[...,1]))/np.maximum(sp,1e-6); bad=(sp>(max(4.,.6*np.where(quiet,sp,0).max()) if hits is None else 2.))&(y>.71)&(quiet if hits is None else np.any([(t>h-.25)&(t<h) for h in hits]+[np.zeros(n,bool)],0)); run=0; w=np.zeros(n)
+    v=rate(smooth(raw('cross')+raw('Rs')[...,2]*(.55 if onehand else .7),12)); v=v-z*dot(v,z)[:,None]; sp=size(v); y=np.abs(dot(v,raw('Rs')[...,1]))/np.maximum(sp,1e-6); bad=(sp>(max(4.,.6*np.where(quiet,sp,0).max()) if hits is None else 2.))&(y>.71)&(quiet if hits is None else np.any([(t>h-.25)&(t<h) for h in hits]+[np.zeros(n,bool)],0)); run=0; w=np.zeros(n)
     for i in range(n): run=run+1 if bad[i] else 0; w[i]=run/F
     note('flat',w)
     a=np.degrees(np.arccos(np.clip(raw('Rs')[:,0,2],-1,1))); note('point',a-max(a[0],a[-1])) if thrust else note('point',0*t)

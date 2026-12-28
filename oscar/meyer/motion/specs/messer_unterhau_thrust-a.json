@@ -1,0 +1,28 @@
+{
+  "clip": "messer-unterhau-thrust.mp4",
+  "weapon": "messer",
+  "side": "left",
+  "trim": [4, 70],
+  "depthsq": 1,
+  "nopass": 1,
+  "close": 1,
+  "azimuth": -18,
+  "balance": 16,
+  "bind": [[18, 32]],
+  "nearer": [[24, 34, "A"]],
+  "nodepth": [[40, 48, "B"]],
+  "hit": [{"f": [44, 70], "by": "A", "on": "chest"}],
+  "front": [
+    [10, 18, "A.forearmR", "A.chest"],
+    [40, 48, "B.blade", "B.head"],
+    [52, 70, "B.forearmL", "B.chest"]
+  ],
+  "A": {
+    "cut": [[14, 30, "long"]]
+  },
+  "B": {
+    "noblade": [[14, 16]],
+    "cut": [[14, 32, "long"]]
+  },
+  "note": "Two-man Langes Messer low Eber beat and straight chest thrust from Four Sources on Messer Combat."
+}
