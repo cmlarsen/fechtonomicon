@@ -64,8 +64,9 @@ function bend(S, W, a, b, n) {
   return [K.add(S, K.mul(K.add(K.mul(u, c), K.mul(p, Math.sqrt(1 - c * c))), a)), p];
 }
 
-function skeleton(p) {
-  const M = {}, V = {}, r = {};
+function skeleton(p, weapon = 'feder') {
+  const M = {}, V = {}, r = {}, messer = weapon === 'messer';
+  const blade = messer ? 0.75 : K.BLADE, pommel = messer ? 0.175 : K.POMMEL;
   QUATS.forEach((name, i) => { M[name] = K.fromQuat([...p.slice(i * 4, i * 4 + 4)]); });
   VECS.forEach((name, i) => { V[name] = [...p.slice(NQ + i * 3, NQ + i * 3 + 3)]; });
   r.Rpel = M.Rpel; r.pel = V.pel; r.Rsp = []; r.Jsp = [];
@@ -75,10 +76,13 @@ function skeleton(p) {
   r.Rch = R; r.neck = C([0, 0, K.NECK]); r.Rhead = M.Rhead;
   r.headj = K.add(r.neck, K.mul(K.unit(K.add(K.col(R, 2), K.col(M.Rhead, 2))), K.HEADJ - K.NECK));
   r.head = K.add(r.headj, K.mul(K.col(M.Rhead, 2), 0.742 - K.HEADJ));
-  r.Rs = M.Rs; r.cross = V.cross; r.tip = K.add(V.cross, K.mul(K.col(M.Rs, 2), K.BLADE)); r.pommel = K.sub(V.cross, K.mul(K.col(M.Rs, 2), K.POMMEL)); r.lf = V.lf.slice(0, 2);
+  r.Rs = M.Rs; r.cross = V.cross; r.tip = K.add(V.cross, K.mul(K.col(M.Rs, 2), blade)); r.pommel = K.sub(V.cross, K.mul(K.col(M.Rs, 2), pommel)); r.lf = V.lf.slice(0, 2);
+  if (messer) { r.hR = 'handshake'; r.hL = 'free'; }
   ['R', 'L'].forEach((s, i) => {
-    const g = i ? 1 : -1, mirror = (v) => [g * v[0], v[1], v[2]], Rc = K.mm(R, M[`cl${s}`]), c0 = C(mirror(K.CLAV)), S = K.add(c0, K.mv(Rc, mirror(K.sub(K.SHO, K.CLAV)))), W = K.add(V.cross, K.mv(M.Rs, V[`off${s}`]));
-    r[`Rcl${s}`] = Rc; r[`cl${s}`] = c0; r[`sh${s}`] = S; r[`wr${s}`] = W; r[`Rh${s}`] = K.mm(M.Rs, M[`G${s}`]); r[`ha${s}`] = K.add(W, K.mul(K.col(r[`Rh${s}`], 1), 0.085));
+    const g = i ? 1 : -1, mirror = (v) => [g * v[0], v[1], v[2]], Rc = K.mm(R, M[`cl${s}`]), c0 = C(mirror(K.CLAV)), S = K.add(c0, K.mv(Rc, mirror(K.sub(K.SHO, K.CLAV))));
+    const freeL = messer && s === 'L';
+    const W = freeL ? K.add(r.neck, K.mv(R, V.offL)) : K.add(V.cross, K.mv(M.Rs, V[`off${s}`]));
+    r[`Rcl${s}`] = Rc; r[`cl${s}`] = c0; r[`sh${s}`] = S; r[`wr${s}`] = W; r[`Rh${s}`] = K.mm(freeL ? R : M.Rs, M[`G${s}`]); r[`ha${s}`] = K.add(W, K.mul(K.col(r[`Rh${s}`], 1), freeL ? 0.08 : 0.085));
     [r[`el${s}`], r[`en${s}`]] = bend(S, W, UARM, FARM, K.mv(R, V[`en${s}`]));
     const ft = K.unit([V[`ft${s}`][0], V[`ft${s}`][1], 0]), [Rf, Rt] = K.footLift(ft, r.lf[i]), hip = K.add(V.pel, K.mul(K.col(M.Rpel, 0), g * HIP));
     let A = V[`an${s}`];

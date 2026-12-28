@@ -6,7 +6,9 @@
     {
       "id": "leckuchner.messer.langes_messer",
       "category": "weapon",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Langes Messer",
       "englishTerm": "Long Knife",
@@ -25,7 +27,9 @@
     {
       "id": "leckuchner.messer.nagel",
       "category": "weapon",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Nagel",
       "englishTerm": "Nail",
@@ -42,7 +46,9 @@
     {
       "id": "leckuchner.messer.knauf",
       "category": "weapon",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Knauf",
       "englishTerm": "Pommel",
@@ -59,7 +65,9 @@
     {
       "id": "leckuchner.messer.lange_schneide",
       "category": "blade part",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Lange Schneide",
       "englishTerm": "Long Edge",
@@ -77,7 +85,9 @@
     {
       "id": "leckuchner.messer.kurze_schneide",
       "category": "blade part",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Kurze Schneide",
       "englishTerm": "Short Edge",
@@ -95,7 +105,9 @@
     {
       "id": "leckuchner.messer.ort",
       "category": "blade part",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Ort",
       "englishTerm": "Point",
@@ -113,7 +125,9 @@
     {
       "id": "leckuchner.messer.sterke",
       "category": "blade part",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Stärke",
       "englishTerm": "Strong",
@@ -131,7 +145,9 @@
     {
       "id": "leckuchner.messer.sweche",
       "category": "blade part",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Schwäche",
       "englishTerm": "Weak",
@@ -149,12 +165,14 @@
     {
       "id": "leckuchner.messer.luginsland",
       "category": "guard",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Luginsland",
       "englishTerm": "Watchtower",
-      "briefDescription": "One of the four guards and the Messer's answer to the longsword's Vom Tag: left foot forward, the Messer held high before your head on a stretched arm, long edge toward the man, threatening descending strokes.",
-      "fullDescription": "Set your left foot forward and extend the Messer arm fully so the weapon stands high in front of your head, hilt raised and the long (sharp) edge turned toward the man, the point angled up and forward. This is a high, open, extended guard, the functional analogue of Liechtenauer's Vom Tag, from which every stroke from above threatens. Because the arm is stretched rather than chambered on the shoulder, Luginsland reaches long: you can shoot the point straight at his face, fall into a powerful stroke from above, or launch the Geférhau by leaping in and cutting with the long edge from above while your arm stays high and the point sinks to his face or chest. The name means \"look into the land,\" a watchtower stance: standing tall and stretched, you survey the four openings and wait, keeping your leg well in balance so that the man can make nothing whether he changes through or does what he likes. Keep the long edge leading and the point alive, ready to hang, wind, or let the point fall through to the other side.",
+      "briefDescription": "One of the four guards and the Messer's answer to the longsword's Vom Tag: right foot forward (Cgm 582 fol. 33r/33v), the Messer held high before your head on a stretched arm, long edge toward the man, threatening descending strokes.",
+      "fullDescription": "Set your right foot forward (Cgm 582 fol. 33v: \"setz deinen rechten fuß fur\", matching the miniature on fol. 33r) and extend the Messer arm fully so the weapon stands high in front of your head, hilt raised and the long (sharp) edge turned toward the man, the point angled up and forward. This is a high, open, extended guard, the functional analogue of Liechtenauer's Vom Tag, from which every stroke from above threatens. Because the arm is stretched rather than chambered on the shoulder, Luginsland reaches long: you can shoot the point straight at his face, fall into a powerful stroke from above, or launch the Geférhau by leaping in and cutting with the long edge from above while your arm stays high and the point sinks to his face or chest. The name means \"look into the land,\" a watchtower stance: standing tall and stretched, you survey the four openings and wait, keeping your leg well in balance so that the man can make nothing whether he changes through or does what he likes. Keep the long edge leading and the point alive, ready to hang, wind, or let the point fall through to the other side.",
       "briefApplication": "Choose Luginsland when you want to own the high line and threaten descending strokes, forcing the man to answer your long, stretched point before you ever commit to a cut.",
       "fullApplication": "Choose Luginsland when you want to own the high line and threaten descending strokes, forcing the man to answer your long, stretched point before you ever commit to a cut. From here you seize the Vor: leap in with the right foot and strike the Geférhau, cutting from above with the long edge and letting the point drop to his face, or feint the cut and change through to thrust the far side. It is also a patient guard. Stand well balanced, hold the Messer stretched, and let him do what he wants; against strokes aimed at your lower openings you can defend with the point alone, stretching and shooting it from above at his face, and if you fail with the point, wind his Messer up into the Stier. Should he try to run in on you, go high with the arm and lower the point into his face or chest to push him off. You can also draw after from here: when he strikes long from his shoulder and his Messer sinks toward the ground, leap and strike into his opening before he recovers high. Beware, though, that Luginsland is the very guard the Entrüsthau is built to break; a foe who leaps offline and strikes the blunt edge to your upper peak will beat your descending stroke. So do not simply wait to be struck, but work Indes, hang and wind rather than trading blow for blow.",
       "related": [
@@ -168,12 +186,14 @@
     {
       "id": "leckuchner.messer.stier",
       "category": "guard",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Stier",
       "englishTerm": "Bull",
       "briefDescription": "Stier (the Bull) is a high hanging guard: you hold the hilt up in front of your head with the point angled down at the opponent's face, like a bull lowering its horns — a functional counterpart to the longsword's Ochs.",
-      "fullDescription": "To assume the Stier, set your left foot forward and raise the Messer so the hilt sits high in front of and to one side of your head, your hand turned so the short edge faces back toward you and the long edge stands outward. Let the point hang down and forward, menacing the opponent's face or throat from above — the lifted hilt and dropped point give the guard its name, a bull lowering its horns to gore. The Nagel and cross shield your hand where it rides high beside your head, and you keep the arm carried rather than rigid, the weak of the blade light so you can turn freely. Lecküchner forms the Stier from either side, and it doubles as the two upper hangings, so it is less a resting stance than a poised, point-forward threat you flow into and out of as the bind shifts. From here you can wind against an incoming stroke — meeting it with the short edge on one side or the long edge on the other — stay in the Stier, and thrust down into the face, or drop into the windings on both sides to hunt the openings above.",
+      "fullDescription": "To assume the Stier on the left side (Cgm 582 fol. 34r), set your left foot forward and raise the Messer so the hilt sits high in front of the left side of your head, your hand turned so the short edge faces back toward you and the long edge stands outward; on the right side (fol. 34r, right figure), set your right foot forward with the hilt high beside the right side of your head. Let the point hang down and forward, menacing the opponent's face or throat from above — the lifted hilt and dropped point give the guard its name, a bull lowering its horns to gore. The Nagel and cross shield your hand where it rides high beside your head, and you keep the arm carried rather than rigid, the weak of the blade light so you can turn freely. Lecküchner forms the Stier from either side, and it doubles as the two upper hangings, so it is less a resting stance than a poised, point-forward threat you flow into and out of as the bind shifts. From here you can wind against an incoming stroke — meeting it with the short edge on one side or the long edge on the other — stay in the Stier, and thrust down into the face, or drop into the windings on both sides to hunt the openings above.",
       "briefApplication": "Take the Stier to hold the high line and threaten a descending thrust to the face, winding against strokes from above and answering them from your upper hangings.",
       "fullApplication": "Take the Stier to hold the high line and threaten a descending thrust to the face, winding against strokes from above and answering them from your upper hangings. Standing point-forward invites the opponent to commit; when he strikes down at your open side, wind Indes against his blade — short edge on one side, long edge on the other — staying in the Stier and shooting your point into his face from above, then remaining on his Messer to wind again to the far side if he sets the thrust aside. You can also flow into the Stier from another guard: when you stand in the Eber and he cuts high, go up and wind so the hilt rises before your head into the Stier, then step in and thrust to his face or chest. Against a foe who is himself in the Stier, do not merely displace — as he readies his thrust, come high with the long point in the Vor and drive it into his face, throat, or chest, for the long point beats the strokes on its own and they cannot protect against it. The Stier's own breaker is the Wecker: the opponent leaps offline and strikes his long edge onto your Messer, winding his point into your face. Guard against this by keeping your point online and threatening first, working Indes so his rousing cut finds a thrust already waiting rather than an idle high guard.",
       "related": [
@@ -187,7 +207,9 @@
     {
       "id": "leckuchner.messer.eber",
       "category": "guard",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Eber",
       "englishTerm": "Boar",
@@ -206,12 +228,14 @@
     {
       "id": "leckuchner.messer.bastei",
       "category": "guard",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Bastei",
       "englishTerm": "Bastion",
-      "briefDescription": "The first of Lecküchner's four guards: a low, provocative bulwark held with the left foot forward and the stretched Messer's point on the ground, short edge above — the functional analogue of the longsword's Alber.",
-      "fullDescription": "Assume the Bastei by putting your left foot forward and holding the Messer in your stretched arm out in front of you, letting the point sink all the way to the ground so the short edge faces upward. The arm hangs long, the hilt low before your body, so the whole weapon slopes down and forward like a bulwark thrown across your line. Though the posture looks open and inviting, it is coiled: from the sunk point you can rise in a single motion, driving the point up beneath an incoming blade to his face or chest with the stretched arm, shooting the Langer Ort the master calls the best defense in the Messer. The guard roughly mirrors Liechtenauer's Alber (Fool) — it deliberately offers the openings to draw a committed attack, then answers upward with the point rather than parrying across. You may hold it on either side: with the left foot leading as described, or on the left side with the right foot forward, from which you can equally strike, thrust and cut, though the master warns it works a little worse and feels awkward until you are trained in it.",
+      "briefDescription": "The first of Lecküchner's four guards: a low, provocative bulwark held with the right foot forward (Cgm 582 fol. 33r) and the stretched Messer's point on the ground, short edge above — the functional analogue of the longsword's Alber.",
+      "fullDescription": "Assume the Bastei by putting your right foot forward (Cgm 582 fol. 33r: \"setz deinen rechten fuß vor\", matching the miniature on fol. 33r) and holding the Messer in your stretched arm out in front of you, letting the point sink all the way to the ground so the short edge faces upward. The arm hangs long, the hilt low before your body, so the whole weapon slopes down and forward like a bulwark thrown across your line. Though the posture looks open and inviting, it is coiled: from the sunk point you can rise in a single motion, driving the point up beneath an incoming blade to his face or chest with the stretched arm, shooting the Langer Ort the master calls the best defense in the Messer. The guard roughly mirrors Liechtenauer's Alber (Fool) — it deliberately offers the openings to draw a committed attack, then answers upward with the point rather than parrying across. You may hold it on either side: with the right foot leading as described, or with the left foot forward, from which you can equally strike, thrust and cut, though the master warns the off-side feels more awkward until you are trained in it.",
       "briefApplication": "Choose the Bastei to bait an aggressive opponent into committing to your openings, then strip his blow aside with the point and thrust up into his face or chest.",
       "fullApplication": "Choose the Bastei to bait an aggressive opponent into committing to your openings, then strip his blow aside with the point and thrust up into his face or chest. It shines against fighters who rush in: hold the point forward and let him run onto it, and if he tries to displace it and reaches for your Messer, change through (Durchwechseln) Indes to the next opening. Whatever he aims at your upper peaks, defend with the Langer Ort — the best defense in the Messer — and if he tries to seize the Vor, take it from him on the point and work Indes according to the Nach. If your thrust lands and he flinches back, fall straight into the Bastei again and draw your rear foot back, never letting yourself be moved from the guard unharmed. When he binds high, go up with the point to his face; when he sinks low with the arm, close for the wrestling. Should he crook onto your blade or fall on it, change through below. Its natural counter comes from above: the Geférhau breaks the Bastei, and who aims at the Bastei is hurt from the Luginsland, whose high point answers your low one — so against a foe in that high guard, go up under his Messer, change through, and thrust, adding Duplieren or going through as he gives you the bind.",
       "related": [
@@ -225,7 +249,9 @@
     {
       "id": "leckuchner.messer.schrankhut",
       "category": "guard",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Schrankhut",
       "englishTerm": "Barrier Guard",
@@ -243,7 +269,9 @@
     {
       "id": "leckuchner.messer.zornhau",
       "category": "strike",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Zornhau",
       "englishTerm": "Wrath Cut",
@@ -262,7 +290,9 @@
     {
       "id": "leckuchner.messer.wecker",
       "category": "strike",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Wecker",
       "englishTerm": "Waker",
@@ -281,7 +311,9 @@
     {
       "id": "leckuchner.messer.entrusthau",
       "category": "strike",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Entrüsthau",
       "englishTerm": "Disarming Cut",
@@ -299,7 +331,9 @@
     {
       "id": "leckuchner.messer.zwinger",
       "category": "strike",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Zwinger",
       "englishTerm": "Constrainer",
@@ -317,12 +351,14 @@
     {
       "id": "leckuchner.messer.geferhau",
       "category": "strike",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Geférhau",
       "englishTerm": "Perilous Cut",
       "briefDescription": "The fifth master strike, a deceptive long-edge cut thrown from a high, stretched arm whose point sinks toward the opening, turning a threatened blow into a sudden thrust that waits for the face and chest.",
-      "fullDescription": "Set yourself in the Luginsland: left foot forward, Messer held with a stretched arm high above your head, the long edge leading. As you close in the Zufechten, leap in with your right foot and strike from above with the long edge, but do not chop through. Keep your arm high and, as the blow travels, let your point sink downward so it hangs toward his face or chest, exactly as the verse says the Geférhau \"with its point waits for the face and the chest.\" That high hand paired with a dropped, hanging point makes this a threatened cut that is really a thrust, which is what marks it as the Messer's rough analogue of the Schielhau. The deception lives in the changing-through: strike honestly and firmly against his Messer, and the instant he rises to set your stroke aside, let your point drop forward, change through beneath his blade (Durchwechseln), and shoot the point to his right side at the face with a fully stretched arm. The Nagel guards your hand as you extend that long point, so the stretched thrust rather than a committed chop carries the threat.",
+      "fullDescription": "Set yourself in the Luginsland (Cgm 582 fol. 33r/33v): right foot forward, Messer held with a stretched arm high above your head, the long edge leading. As you close in the Zufechten, step or pass in and strike from above with the long edge, but do not chop through. Keep your arm high and, as the blow travels, let your point sink downward so it hangs toward his face or chest, exactly as the verse says the Geférhau \"with its point waits for the face and the chest.\" That high hand paired with a dropped, hanging point makes this a threatened cut that is really a thrust, which is what marks it as the Messer's rough analogue of the Schielhau. The deception lives in the changing-through: strike honestly and firmly against his Messer, and the instant he rises to set your stroke aside, let your point drop forward, change through beneath his blade (Durchwechseln), and shoot the point to his right side at the face with a fully stretched arm. The Nagel guards your hand as you extend that long point, so the stretched thrust rather than a committed chop carries the threat.",
       "briefApplication": "Choose the Geférhau when a foe waits in Luginsland or Bastei and you want a cut he must parry, so that his own defense opens the line for your changing-through thrust.",
       "fullApplication": "Choose the Geférhau when a foe waits in Luginsland or Bastei and you want a cut he must parry, so that his own defense opens the line for your changing-through thrust. Lecküchner lists it among the four displacements as the stroke that breaks the Bastei, and it works by baiting a reaction: you strike with real intent at his Messer, and because the threat is genuine he lifts to set it aside (Versetzen). That upward parry is the trap. Working Indes, the very moment he commits to rising you let the point fall forward, change through beneath his blade, and thrust to his right side at the face with a stretched arm, the \"simultaneously\" timing where Vor and Nach meet in a single tempo. Because the master then adds \"do what you prefer,\" the thrust is only the first branch: if he finds your point and binds, you can wind against his blade or change through again to the other opening, or fall into the cuts and the close play. Its weakness is a foe who does not chase the feint; if he keeps his point online rather than reaching out to parry, there is nothing to change through, so make the opening cut convincing and read his hands before you let the point drop.",
       "related": [
@@ -335,7 +371,9 @@
     {
       "id": "leckuchner.messer.wincker",
       "category": "strike",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Wincker",
       "englishTerm": "Winker",
@@ -353,7 +391,9 @@
     {
       "id": "leckuchner.messer.oberhau",
       "category": "strike",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Oberhau",
       "englishTerm": "Over Cut",
@@ -371,7 +411,9 @@
     {
       "id": "leckuchner.messer.unterhau",
       "category": "strike",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Unterhau",
       "englishTerm": "Under Cut",
@@ -389,7 +431,9 @@
     {
       "id": "leckuchner.messer.stich",
       "category": "thrust",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Stich",
       "englishTerm": "Thrust",
@@ -407,7 +451,9 @@
     {
       "id": "leckuchner.messer.zornhau_ort",
       "category": "thrust",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Zornhau Ort",
       "englishTerm": "Wrath-Cut Point",
@@ -425,12 +471,14 @@
     {
       "id": "leckuchner.messer.vor",
       "category": "timing",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Vor",
       "englishTerm": "Before",
       "briefDescription": "The Vor, or \"Before,\" is the initiative: you come with your stroke sooner than your opponent so that he must displace, one of the three timing words the master calls the keep of the entire art.",
-      "fullDescription": "The Vor is not a single cut but the act of seizing the tempo, so you take it the moment you enter the Zufechten: rather than standing still and waiting for his strokes, you drive a committed stroke into the nearest opening before your opponent can move. Set out from a forward guard — the left foot leading as in the Luginsland, or the point dropped to the ground in the Schranckhut — and as you go before, leap in with the foot toward the side you strike so your whole body drives the blow. Let the long edge lead and the point run forward, aimed at a definite peak, so that he has no choice but to displace your Messer rather than answer with a stroke of his own. The instant your blow lands or is met, you do not pause: you keep working Indes with the Messer in front of you, flowing straight into further strokes, thrusts, winding, or cuts so he can never come to any work of his own. This unbroken pressure, taken sooner than he and never surrendered, is what the master means when he says you have acquired the Vor.",
+      "fullDescription": "The Vor is not a single cut but the act of seizing the tempo, so you take it the moment you enter the Zufechten: rather than standing still and waiting for his strokes, you drive a committed stroke into the nearest opening before your opponent can move. Set out from a forward guard — the right foot leading as in the Luginsland, or the point dropped to the ground in the Schrankhut — and as you go before, leap in with the foot toward the side you strike so your whole body drives the blow. Let the long edge lead and the point run forward, aimed at a definite peak, so that he has no choice but to displace your Messer rather than answer with a stroke of his own. The instant your blow lands or is met, you do not pause: you keep working Indes with the Messer in front of you, flowing straight into further strokes, thrusts, winding, or cuts so he can never come to any work of his own. This unbroken pressure, taken sooner than he and never surrendered, is what the master means when he says you have acquired the Vor.",
       "briefApplication": "Take the Vor whenever you close in the Zufechten and want to dictate the fight, striking first so your opponent is put on the defensive and forced to react to you.",
       "fullApplication": "Take the Vor whenever you close in the Zufechten and want to dictate the fight, striking first so your opponent is put on the defensive and forced to react to you. It answers a hesitant or waiting foe: attack a tempo before he settles, force his displacement, then stay in the war (Krieg), feeling in the bind whether he is soft or hard and working Indes to the next opening with winding, Duplieren, or a cut so he never recovers. The Vor is countered by his Nach: if he comes sooner than you, or if you merely displace and stand there, the initiative passes to him, and the master warns that whoever only displaces will be beaten by the whole art. But losing it is not the end, because you can take the Vor back from him with your Nach: displace his blow and, in the very same instant, work Indes so skillfully that you seize the tempo again and do not let him come to any work. This is why Indes binds the two together, living inside both Vor and Nach, and why Nachreisen, Absetzen, and shooting the long point are all ways to steal the initiative back the moment he over-commits or leaves a tempo open.",
       "related": [
@@ -442,12 +490,14 @@
     {
       "id": "leckuchner.messer.nach",
       "category": "timing",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Nach",
       "englishTerm": "After",
       "briefDescription": "The counter-time in Lecküchner's timing: the responding tempo you work in when the opponent comes sooner and forces you to displace, whereupon you reply instantly and take the Vor back from him.",
-      "fullDescription": "Nach is a state of timing rather than a single cut, so you hold it in readiness: stand in a forward guard such as the Luginsland, left foot leading, your shield — that is, the displacement — held before your head, and never stand still merely watching his blade. When he comes sooner than you with a stroke and you must displace it, meet his Messer with the long edge, the point kept online and the Nagel guarding your hand. The instant the two blades meet, feel through the bind whether he is soft or hard, and without pause drive your own work Indes: shoot the point long to his face or chest, wind over his blade, slice the long edge down into his arm, or hang the point over his Messer and thrust to the far opening. The whole art of the Nach lies in that immediate reply, for as the master warns, who displaces only will be hurt by the entire art.",
+      "fullDescription": "Nach is a state of timing rather than a single cut, so you hold it in readiness: stand in a forward guard such as the Luginsland (right foot leading) or Eber (left foot leading), your shield — that is, the displacement — held before your head, and never stand still merely watching his blade. When he comes sooner than you with a stroke and you must displace it, meet his Messer with the long edge, the point kept online and the Nagel guarding your hand. The instant the two blades meet, feel through the bind whether he is soft or hard, and without pause drive your own work Indes: shoot the point long to his face or chest, wind over his blade, slice the long edge down into his arm, or hang the point over his Messer and thrust to the far opening. The whole art of the Nach lies in that immediate reply, for as the master warns, who displaces only will be hurt by the entire art.",
       "briefApplication": "Work in the Nach whenever the opponent has seized the Vor and strikes first: displace his attack and answer Indes so the initiative flows straight back to you.",
       "fullApplication": "Work in the Nach whenever the opponent has seized the Vor and strikes first: displace his attack and answer Indes so the initiative flows straight back to you. It is your reply to anyone who commits — above all the fencer who throws a long stroke and then recovers. If his cut falls short or misses, do not wait; strike to him after into the nearest opening before he can raise his Messer again, which is the heart of Nachreisen. If instead you catch him in the bind, read soft or hard through the feeling of the Messer: when he is soft, shoot the point to his face, wind over to the opening, or use Mutieren to hang the point over his blade and thrust to the lower opening; when he is hard, use Duplieren to go high with the arm and strike behind his blade to the head. Should he change through beneath your displacement, follow with the Langer Ort so he can do nothing. Beware that the Nach can be turned against you: a fencer who only reaches to displace is easily drawn by a feint, so keep your shield, the displacement, before your head, never chase his blade blindly, and let every parry carry its reply, or he will take the Vor back from you in the very same moment.",
       "related": [
@@ -460,7 +510,9 @@
     {
       "id": "leckuchner.messer.indes",
       "category": "timing",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Indes",
       "englishTerm": "Instantly",
@@ -478,7 +530,9 @@
     {
       "id": "leckuchner.messer.versetzen",
       "category": "parry",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Versetzen",
       "englishTerm": "Displacing",
@@ -496,12 +550,14 @@
     {
       "id": "leckuchner.messer.nachreisen",
       "category": "technique",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Nachreisen",
       "englishTerm": "Chasing",
       "briefDescription": "A technique of the Nach in which you follow, or chase, the opponent's committed or withdrawing stroke, striking into the opening he leaves before he can bring his Messer back into guard.",
-      "fullDescription": "Stand in the guard of Luginsland with your left foot forward, arm stretched high before your head and the long edge toward the man, watching him closely rather than committing first. When he throws a long stroke from his right shoulder that falls short, wait for the instant his Messer sinks toward the ground and can no longer reach you; then leap in with your right foot and cut from above with the long edge into the opening on his right side, arriving sooner than he can raise his Messer to guard again. Should he recover and bind, stay firm with the long edge pressed on his Messer and feel at once whether he is soft or hard; the moment one blade sparks on the other, step your left foot well behind his right and strike to his head, or lay the long edge on his arm and press the cut downward, or slice through his face. You can also chase from the Bastei, avoiding his stroke to the side and thrusting with a stretched arm over his Messer, winding the point firmly to his face if he displaces. Chase on either side, bringing cuts, windings, or thrusts out of the same motion.",
+      "fullDescription": "Stand in the guard of Luginsland with your right foot forward (Cgm 582 fol. 33r/33v), arm stretched high before your head and the long edge toward the man, watching him closely rather than committing first. When he throws a long stroke from his right shoulder that falls short, wait for the instant his Messer sinks toward the ground and can no longer reach you; then lunge or pass forward and cut from above with the long edge into the opening on his right side, arriving sooner than he can raise his Messer to guard again. Should he recover and bind, stay firm with the long edge pressed on his Messer and feel at once whether he is soft or hard; the moment one blade sparks on the other, step your left foot well behind his right and strike to his head, or lay the long edge on his arm and press the cut downward, or slice through his face. You can also chase from the Bastei, avoiding his stroke to the side and thrusting with a stretched arm over his Messer, winding the point firmly to his face if he displaces. Chase on either side, bringing cuts, windings, or thrusts out of the same motion.",
       "briefApplication": "Use Nachreisen against a foe who fights with long, free strokes that overcommit or miss, striking the recovery gap before he can bring his Messer back to guard.",
       "fullApplication": "Use Nachreisen against a foe who fights with long, free strokes that overcommit or miss, striking the recovery gap before he can bring his Messer back to guard. It is the art of the Nach: rather than displacing, you stand patient in Luginsland or Bastei, let his stroke spend itself, and answer in the empty tempo as his weapon falls away. It punishes the free fighters who swing wide and withdraw from the man, and it serves equally when your own chasing stroke has been displaced, so long as you remain on his blade, feel for soft or hard, and let your work follow Indes. If he goes high and binds you from below, go simultaneously with the long edge onto his arm and press the cut down, or cut through his face. If he strikes an Entrüsthau around your head from the bind, meet it Indes with your own Entrüsthau forward under his Messer to his neck, or raise the hilt and drop the point to his chest to push him back. From the same chase you can wind the point firmly to his face or shoot a stretched-arm thrust. The chase is itself broken by the Bogen: the man you are chasing can bow under your Messer, catch your stroke on the flat with the short edge against you, then overwind and thrust to your cheek in return.",
       "related": [
@@ -513,7 +569,9 @@
     {
       "id": "leckuchner.messer.uberlaufen",
       "category": "technique",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Überlaufen",
       "englishTerm": "Overrunning",
@@ -530,7 +588,9 @@
     {
       "id": "leckuchner.messer.absetzen",
       "category": "technique",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Absetzen",
       "englishTerm": "Setting Off",
@@ -548,7 +608,9 @@
     {
       "id": "leckuchner.messer.durchwechseln",
       "category": "technique",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Durchwechseln",
       "englishTerm": "Changing Through",
@@ -566,7 +628,9 @@
     {
       "id": "leckuchner.messer.ablaufen",
       "category": "technique",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Ablaufen",
       "englishTerm": "Running Off",
@@ -583,7 +647,9 @@
     {
       "id": "leckuchner.messer.ubernehmen",
       "category": "technique",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Übernehmen",
       "englishTerm": "Taking Over",
@@ -600,7 +666,9 @@
     {
       "id": "leckuchner.messer.bogen",
       "category": "technique",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Bogen",
       "englishTerm": "The Bow",
@@ -617,12 +685,14 @@
     {
       "id": "leckuchner.messer.langer_ort",
       "category": "technique",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Langer Ort",
       "englishTerm": "Long Point",
       "briefDescription": "The Messer's dominant point-forward position: your arm stretched full and the point driven long into the opponent's face or chest so he can do nothing but react — the best defense in the whole art and your surest close.",
-      "fullDescription": "Extend the point long by stretching your arm fully so the Messer reaches out toward the opponent's face or chest, keeping your body behind the steel. Commonly you stand with the left foot forward and the thumb lying above on the flat of the Messer, the point held online and threatening; either edge may lead depending on how you arrived — the long edge above when you wind up from below, the short (blunt) edge above when you set on out of the Zwinger. You reach the Langer Ort from the guards, shooting it long from the Bastei or down from the Luginsland, out of the Zwinger, and out of every winding and hanging point, finishing with the arm long rather than short. Because the stretched point outreaches his stroke, he cannot come in without first dealing with the steel already in his face, and your reach lets you thrust, strike, or cut from it the instant he commits. Stay balanced and light in the legs, stepping to keep the point on his centre, so that whatever he attempts you meet it Indes with the point.",
+      "fullDescription": "Extend the point long by stretching your arm fully so the Messer reaches out toward the opponent's face or chest, keeping your body behind the steel. You stand with the right foot forward in a full lunge (Cgm 582 fol. 4r, 200v) or with the left foot forward when holding the point as a Sprechfenster (fol. 64r), the thumb lying above on the flat of the Messer and the point held online and threatening; either edge may lead depending on how you arrived — the long edge above when you wind up from below, the short (blunt) edge above when you set on out of the Zwinger. You reach the Langer Ort from the guards, shooting it long from the Bastei or down from the Luginsland, out of the Zwinger, and out of every winding and hanging point, finishing with the arm long rather than short. Because the stretched point outreaches his stroke, he cannot come in without first dealing with the steel already in his face, and your reach lets you thrust, strike, or cut from it the instant he commits. Stay balanced and light in the legs, stepping to keep the point on his centre, so that whatever he attempts you meet it Indes with the point.",
       "briefApplication": "Use the Langer Ort to seize and hold the initiative, forcing the opponent to react to your extended point while you stay safely covered behind it.",
       "fullApplication": "Use the Langer Ort to seize and hold the initiative, forcing the opponent to react to your extended point while you stay safely covered behind it. The master names it the best defense in the Messer: it breaks strike and thrust alike, for a bare stroke cannot protect itself once your point already fills his face, and if he tries to win the Vor you take it from him and work Indes according to the Nach. Choose it whenever you want the surest close, and above all against a waiting guard — go with the long stretched point to the face of a man in the Eber or Stier, or shoot it as a setting-off (Absetzen) to his nearest opening when he strikes from above. If he answers by binding, striking your Messer aside, or changing through below, let the point drop and change through (Durchwechseln) to thrust the other side, or wind into the hanging point and thrust from there; if he stays high and hard in the bind, follow with Duplieren or go through. Against his feints and the Entrüsthau, break them with the long point held as a Sprechfenster and seek the openings in a masterly way. Its chief risk is over-committing on the single forward line, so cover his change-through and winding, keep stepping offline, and if you fail with the point wind into the Stier and be first again to his face.",
       "related": [
@@ -635,7 +705,9 @@
     {
       "id": "leckuchner.messer.zucken",
       "category": "handwork",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Zucken",
       "englishTerm": "Twitching",
@@ -652,7 +724,9 @@
     {
       "id": "leckuchner.messer.abschneiden",
       "category": "handwork",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Abschneiden",
       "englishTerm": "Slicing Off",
@@ -669,7 +743,9 @@
     {
       "id": "leckuchner.messer.hangen",
       "category": "handwork",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Hängen",
       "englishTerm": "Hanging",
@@ -687,7 +763,9 @@
     {
       "id": "leckuchner.messer.winden",
       "category": "handwork",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Winden",
       "englishTerm": "Winding",
@@ -706,7 +784,9 @@
     {
       "id": "leckuchner.messer.duplieren",
       "category": "handwork",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Duplieren",
       "englishTerm": "Doubling",
@@ -724,7 +804,9 @@
     {
       "id": "leckuchner.messer.mutieren",
       "category": "handwork",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Mutieren",
       "englishTerm": "Mutating",
@@ -742,7 +824,9 @@
     {
       "id": "leckuchner.messer.durchlaufen",
       "category": "wrestling",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Durchlaufen",
       "englishTerm": "Running Through",
@@ -759,7 +843,9 @@
     {
       "id": "leckuchner.messer.hande_drucken",
       "category": "wrestling",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Hände Drücken",
       "englishTerm": "Pressing the Hands",
@@ -776,7 +862,9 @@
     {
       "id": "leckuchner.messer.durchgehen",
       "category": "wrestling",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Durchgehen",
       "englishTerm": "Going Through",
@@ -793,7 +881,9 @@
     {
       "id": "leckuchner.messer.messer_nehmen",
       "category": "wrestling",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Messer Nehmen",
       "englishTerm": "Taking the Messer",
@@ -810,7 +900,9 @@
     {
       "id": "leckuchner.messer.zufechten",
       "category": "concept",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Zufechten",
       "englishTerm": "Onset",
@@ -818,12 +910,18 @@
       "fullDescription": "As you come toward the man, do not stand frozen with the Messer and wait for his strokes; carry it in a ready guard, most often Luginsland with the arm stretched high and the long edge forward, or chambered on your right shoulder or in the Schrankhut at the right leg with the left foot forward. Keep your attention on his four peaks, the openings, not on his blade, and hold your displacement before your head as a shield. When the measure closes, leap with the right foot well out to the side and unwind the body into a master strike, whether a Zornhau from the shoulder, a Wecker with the right edge, or an Entrüsthau to the upper peak, leading with the long or short edge and driving the point online. Indes, as the edges spark together, wind the point into his face and thrust to the nearest opening. The whole phase is forward, brave motion: stay light on the feet, strike sooner than he does, and let the guard flow straight into the stroke without pausing to see what he will do.",
       "briefApplication": "Use the Zufechten to win the Vor: close bravely and strike first to the openings so your opponent is forced to displace and answer you rather than the reverse.",
       "fullApplication": "Use the Zufechten to win the Vor: close bravely and strike first to the openings so your opponent is forced to displace and answer you rather than the reverse. This is the phase that decides who leads, and the master warns that whoever only wants to displace will be beaten by the whole art, so never stand and merely wait for his strokes. Read his guard as you approach and choose the strike that breaks it: meet Luginsland with the Entrüsthau, break the Stier or Eber with the Wecker, and answer a low attack by overrunning from above. Aim at the four peaks, not at his Messer, and keep your head covered as you go. If he commits a stroke or only raises his Messer to strike around, chase it: fall in with the point and thrust to the nearest opening before he recovers, as in Nachreisen. Should he reach the Vor sooner than you, leap offline and set his cut aside with Absetzen or displace, then take the Vor back with your Nach by working Indes in the bind, winding the point to his face, changing through below with Durchwechseln if he presses to the blade, or twitching off to strike another peak. The onset is countered only by a man who wins the Vor first or steps clean out of your line, so hold the measure, keep moving, and let your guard become the stroke.",
-      "related": ["leckuchner.messer.vor", "leckuchner.messer.krieg", "leckuchner.messer.versetzen"]
+      "related": [
+        "leckuchner.messer.vor",
+        "leckuchner.messer.krieg",
+        "leckuchner.messer.versetzen"
+      ]
     },
     {
       "id": "leckuchner.messer.krieg",
       "category": "concept",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Krieg",
       "englishTerm": "The War",
@@ -840,7 +938,9 @@
     {
       "id": "leckuchner.messer.vier_blossen",
       "category": "concept",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Vier Blößen",
       "englishTerm": "Four Openings",
@@ -857,12 +957,14 @@
     {
       "id": "leckuchner.messer.vier_leger",
       "category": "concept",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Vier Leger",
       "englishTerm": "Four Guards",
       "briefDescription": "The Vier Leger are the Messer's four principal wards — Bastei, Luginsland, Stier, and Eber — the standing positions from which you defend, threaten, and launch your strokes, each broken by its own displacement.",
-      "fullDescription": "The four guards are your resting and threatening positions throughout the system, and each has a fixed form. In Bastei, the bulwark, put your left foot forward and hold the Messer with a stretched arm before you, the point resting on the ground and the short edge uppermost. In Luginsland, the watchtower, again lead with the left foot and stretch the arm high in front of your head with the long, sharp edge turned against the man so the point looms overhead. Stier, the bull, is a high side ward: left foot forward, hilt held before your head on the right so the short edge faces you and the point menaces his face from above. Eber, the boar, is its low counterpart: left foot forward, Messer at the right leg with the hilt at your hip, the short blunt edge above and the point angled up toward his face like a tusk; you may also form it on the left, hilt lowered and long edge turned up. From every ward the long point is your surest defense, so keep your arm and balance settled and let the point threaten, rather than displacing for its own sake.",
+      "fullDescription": "The four guards are your resting and threatening positions throughout the system, and each has a fixed form. In Bastei, the bulwark (Cgm 582 fol. 33r), set your right foot forward (or left foot forward on the right side per fols. 200r/202v) and hold the Messer with a stretched arm before you, the point resting on the ground and the short edge uppermost. In Luginsland, the watchtower (fol. 33r/33v), set your right foot forward and stretch the arm high in front of your head with the long, sharp edge turned against the man so the point looms overhead. Stier, the bull (fol. 34r), is a high side ward: left foot forward with the hilt held before the left side of your head (or right foot forward on the right side), so the short edge faces you and the point menaces his face from above. Eber, the boar, is its low counterpart: left foot forward, Messer at the right leg with the hilt at your hip, the short blunt edge above and the point angled up toward his face like a tusk; you may also form it on the left, hilt lowered and long edge turned up. From every ward the long point is your surest defense, so keep your arm and balance settled and let the point threaten, rather than displacing for its own sake.",
       "briefApplication": "Choose your ward to shape the exchange: each guard defends a line and threatens an opening, and each is broken by one particular master strike.",
       "fullApplication": "Choose your ward to shape the exchange: each guard defends a line and threatens an opening, and each is broken by one particular master strike. The high Luginsland is undone by the Entrüsthau, which strips away everything struck from above; the low Bastei is opened by the Geferhau; the high Stier is broken by the Wecker, stepping offline to wind the point into his face; and the low Eber is forced by the Zwinger. So read the ward he stands in and reply with its counter — though the master teaches that the long point is often surer still, for the guards cannot protect themselves against it: go high and thrust it at his face to break a Stier, or sink the Messer low and drive the ready point up to break an Eber, catching him before his own stroke lands. Do not simply displace and wait: whoever only parries is hurt by the whole art. Stand in the guard, seize the Vor, and if he binds or presses, work Indes out of it — wind into the Stier from the hangings, change through beneath his blade when he reaches for the bind, or set on and draw after as he recovers. From Bastei especially you can catch a man who runs in on your forward point, then change through to his next opening.",
       "related": [
@@ -876,7 +978,9 @@
     {
       "id": "leckuchner.messer.verborgene_haue",
       "category": "concept",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Verborgene Häue",
       "englishTerm": "Hidden Strokes",
@@ -896,12 +1000,14 @@
     {
       "id": "leckuchner.messer.vier_versetzen",
       "category": "concept",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Vier Versetzen",
       "englishTerm": "Four Displacements",
       "briefDescription": "The four master strikes that break the four guards, one matched to each Leger, where displacing means striking aggressively through a guard to cover and threaten in a single tempo rather than passively parrying.",
-      "fullDescription": "There is no single posture here; the Vier Versetzen are four named master strikes, each assigned to break one of the four guards: the Wecker breaks the Stier, the Entrüsthau breaks the Luginsland, the Zwinger breaks the Eber, and the Geférhau breaks the Bastei. Whichever you throw, the mechanics are shared. From the Zufechten, set your left foot forward with the Messer chambered on the right shoulder, in the Schranckhut at the leg, or high in the Luginsland, and as the opening shows, leap offline with your right foot toward his side. Drive the matched strike long from a stretched arm so that its blade stays as a shield before your head, cutting through his guard rather than beside it, and immediately wind the point into his face. The leading edge follows the stroke: the long edge for the Wecker and Geférhau, the short blunt edge laid long over his Messer for the Zwinger, and the strong of the blade behind the Entrüsthau. Footwork carries the blow, so step well to the side with every strike, letting the cut lengthen and land from a safe line.",
+      "fullDescription": "There is no single posture here; the Vier Versetzen are four named master strikes, each assigned to break one of the four guards: the Wecker breaks the Stier, the Entrüsthau breaks the Luginsland, the Zwinger breaks the Eber, and the Geférhau breaks the Bastei. Whichever you throw, the mechanics are shared. From the Zufechten, set your foot forward in a ready guard—such as the Schrankhut at the leg, the Eber at the hip, or high in the Luginsland (right foot forward), and as the opening shows, leap offline with your right foot toward his side. Drive the matched strike long from a stretched arm so that its blade stays as a shield before your head, cutting through his guard rather than beside it, and immediately wind the point into his face. The leading edge follows the stroke: the long edge for the Wecker and Geférhau, the short blunt edge laid long over his Messer for the Zwinger, and the strong of the blade behind the Entrüsthau. Footwork carries the blow, so step well to the side with every strike, letting the cut lengthen and land from a safe line.",
       "briefApplication": "Use the Vier Versetzen in the Zufechten to break a man who waits in a static guard, seizing the Vor by striking through his Leger instead of standing back to parry.",
       "fullApplication": "Use the Vier Versetzen in the Zufechten to break a man who waits in a static guard, seizing the Vor by striking through his Leger instead of standing back to parry. This is the master's answer to his own warning that a man who only displaces will be shamed and beaten: you do not wait to ward his blow, you displace his guard with a stroke that covers and threatens at once. Read which Leger he holds and throw its counter, the Wecker against the Stier, the Entrüsthau against the Luginsland and any descending stroke, the Zwinger against the Eber, the Geférhau against the Bastei. As your blade arrives, work Indes and wind the point to his face into a Langer Ort so he can do nothing; if he answers, flow on. Should he displace hard, double behind his blade with Duplieren or mutate to the lower opening with Mutieren; should he chase your Messer with his parry, change through below with Durchwechseln and thrust to the far side; should he bind firmly, twitch off with Zucken to another peak. Beware the same weapon turned on you, for a man who shoots the Langer Ort first can break your incoming strike, and one who displaces freely or crookedly invites the Wincker, so keep your shield, the displacement itself, well before your head and never merely parry in return.",
       "related": [
@@ -914,7 +1020,9 @@
     {
       "id": "leckuchner.messer.zettel",
       "category": "concept",
-      "master": ["Johannes Lecküchner"],
+      "master": [
+        "Johannes Lecküchner"
+      ],
       "weapon": "messer",
       "originalTerm": "Zettel",
       "englishTerm": "The Recital",
@@ -926,6 +1034,738 @@
         "leckuchner.messer.verborgene_haue",
         "leckuchner.messer.vier_leger",
         "leckuchner.messer.vier_versetzen"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.schreiten",
+      "category": "footwork",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Schreiten / Vorschritt",
+      "englishTerm": "Passing Step",
+      "briefDescription": "Passing the rear foot forward past the lead foot in one tempo with your stroke or thrust, turning your hips into the cut and swapping lead from left to right or right to left.",
+      "fullDescription": "Begin in a balanced guard such as Eber (right), Stier (left), or Schrankhut (right) with the left foot forward and your weight poised between both feet. As you launch a descending cut like the Zornhau or drive a straight thrust into the Langer Ort, lift and pass your rear right foot forward past the left, landing the step together with the arrival of the blade. Keep the feet shoulder-width apart laterally rather than walking a tightrope, and let the hips rise slightly as the feet pass so you never cross your shins or overextend your stance. Lecküchner pairs nearly every committed stroke in Cgm 582 with a passing step so that the weight of the body and the rotation of the shoulders drive the single-handed Messer rather than arm strength alone.",
+      "briefApplication": "Use the passing step to close distance cleanly in the Zufechten and put full hip rotation behind your Zornhau, Oberhau, or winding thrust.",
+      "fullApplication": "Use the passing step to close distance cleanly in the Zufechten and put full hip rotation behind your Zornhau, Oberhau, or winding thrust. Because the Messer is shorter than a longsword, a passing step bridges the gap from out of measure to head and chest target in a single tempo while shifting you naturally between opposite-lead guards—for example, driving Geférhau from Luginsland (right foot forward) into Eber on the right (left foot forward), or thrusting from Eber (left foot forward) into Langer Ort (right foot forward). Never let the step arrive late after the cut; blade and foot land together so you arrive rooted and ready to work Indes in the bind. Keep the stride moderate enough that you can immediately pass again, step back, or pivot offline if the opponent displaces.",
+      "related": [
+        "leckuchner.messer.zornhau",
+        "leckuchner.messer.oberhau",
+        "leckuchner.messer.langer_ort",
+        "leckuchner.messer.nachschritt",
+        "leckuchner.messer.waage"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.nachschritt",
+      "category": "footwork",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Nachschritt / Ausfall",
+      "englishTerm": "Gathering Step & Lunge",
+      "briefDescription": "Advancing the lead foot into a cut or thrust and immediately drawing the rear foot up behind it to maintain guard structure and balance without changing which foot leads.",
+      "fullDescription": "From any balanced guard, push off the rear foot and extend the lead foot forward toward the opponent as your Messer arm stretches into the cut or thrust—whether shooting the Langer Ort to the face from Eber or driving a Geférhau down from Luginsland. As the strike lands, smoothly gather the rear foot forward behind the lead so your stance returns to its natural width and your center of gravity stays between your feet. Unlike a passing step, the lead foot never swaps, keeping the same flank forward and the same opening covered throughout the action.",
+      "briefApplication": "Choose a gathering step or lunge when you are already close to measure and want to deliver a fast thrust or Geférhau without telegraphing a hip swap.",
+      "fullApplication": "Choose a gathering step or lunge when you are already close to measure and want to deliver a fast thrust or Geférhau without telegraphing a hip swap. Because the torso rotates less than in a full passing step, the gathering lunge delivers the point in the shortest possible time—ideal for seizing the Vor with the Langer Ort against a fencer who winds up a big stroke, or for pressing forward in the bind while maintaining your strong on his blade. Avoid leaving the rear foot stranded far behind after a lunge: gathering promptly restores your scales-like balance so you can wind, retreat, or enter grappling cleanly.",
+      "related": [
+        "leckuchner.messer.stich",
+        "leckuchner.messer.langer_ort",
+        "leckuchner.messer.geferhau",
+        "leckuchner.messer.schreiten",
+        "leckuchner.messer.waage"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.springen",
+      "category": "footwork",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Springen / Seitenschritt",
+      "englishTerm": "Offline Leap / Side Step",
+      "briefDescription": "An explosive diagonal step off the opponent's centerline—right for the Wecker, left for the Entrüsthau—that carries your head clear of his threat while striking into his blade.",
+      "fullDescription": "Lecküchner repeatedly instructs the fencer to leap well out to the side with the striking foot ('spring mit deinem rechten fuß wol auff dein rechte seytten') when throwing the master strikes that break static guards. From Schrankhut, Eber, or Luginsland, push vigorously off the standing leg and drive the stepping foot forward and roughly a foot off the centerline, turning the hips and blade across the new angle so the Messer forms a shield before your head while the point threatens the opponent's exposed flank. Land balanced with knees bent so you can immediately wind the point to the face or close into wrestling.",
+      "briefApplication": "Leap offline whenever you break a point-forward or high guard with the Wecker or Entrüsthau, removing your body from his line of attack while seizing the Vor.",
+      "fullApplication": "Leap offline whenever you break a point-forward or high guard with the Wecker or Entrüsthau, removing your body from his line of attack while seizing the Vor. Stepping straight down the center into a Stier or Luginsland invites a double hit or a straight Langer Ort to your face; leaping right with the Wecker clears his point and lets your long edge wake his blade from an angle, while leaping left with the Entrüsthau carries you clear of his descending Oberhau to take his upper opening. Remember Lecküchner's verse on the Wecker: whoever wakes well with steps stretches many strokes—the lateral displacement does half the defensive work before steel ever meets.",
+      "related": [
+        "leckuchner.messer.wecker",
+        "leckuchner.messer.entrusthau",
+        "leckuchner.messer.schrankhut",
+        "leckuchner.messer.vier_versetzen",
+        "leckuchner.messer.umbeschreiten"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.ruckschritt",
+      "category": "footwork",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Rückschritt / Abzug",
+      "englishTerm": "Retreating Step",
+      "briefDescription": "Stepping the lead foot back past the rear foot—or drawing the rear foot back out of measure—to void an incoming cut, draw the opponent onto your point, or withdraw safely after landing a hit.",
+      "fullDescription": "To retreat cleanly without losing structure, keep your posture upright over the hips and carry your Messer online—dropping into Bastei, Schrankhut, or holding a threatening Langer Ort—as the front foot steps back past the rear foot or the rear foot draws back first. Never lean backward away from the blade; let the feet carry the torso smoothly out of measure while the point stays between you and the opponent's face. Lecküchner explicitly calls for drawing the rear foot back when falling back into Bastei after a thrust so you cannot be struck unharmed.",
+      "briefApplication": "Use a retreating step to void a heavy stroke from above, recover into a low guard after a thrust, or break out of close measure under cover of your point.",
+      "fullApplication": "Use a retreating step to void a heavy stroke from above, recover into a low guard after a thrust, or break out of close measure under cover of your point. A timely backward step turns an opponent's committed Oberhau or Zornhau short, letting you answer with Nachreisen before he can recover high. Equally vital is the safe withdrawal (Abzug): after landing a cut or thrust, step back under the shield of your blade or into Bastei rather than lingering in range of an afterblow.",
+      "related": [
+        "leckuchner.messer.bastei",
+        "leckuchner.messer.schrankhut",
+        "leckuchner.messer.nachreisen",
+        "leckuchner.messer.langer_ort",
+        "leckuchner.messer.schreiten"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.umbeschreiten",
+      "category": "footwork",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Umbeschreiten",
+      "englishTerm": "Circular Stepping",
+      "briefDescription": "Stepping and pivoting around the opponent's flank in close measure to win the outside line, off-balance his stance, and set up winding, Durchlaufen, or Messer-taking.",
+      "fullDescription": "When blades lock in the Krieg or close measure, linear forward-and-back footwork runs into the opponent's frame. Umbeschreiten combines an offline step with a pivot of the lead foot, stepping your trailing foot around behind or outside the opponent's lead leg while maintaining structure on his blade or arm. Keeping your hips low and weight centered lets you turn the entire engagement around his center, exposing his back and weapon arm while placing your own body out of his striking arc.",
+      "briefApplication": "Step around the opponent's flank in close binds to break his alignment, trap his weapon arm with your free left hand, or step behind his leg for throws and disarms.",
+      "fullApplication": "Step around the opponent's flank in close binds to break his alignment, trap his weapon arm with your free left hand, or step behind his leg for throws and disarms. In Lecküchner's close plays—especially Durchlaufen, Knauf strikes, and Messer Nehmen—stepping well outside and behind the opponent's lead foot robs him of leverage and lets your empty left hand wrap his elbow or hilt cleanly. Pair circular footwork with Winden so your blade stays locked onto his while your feet steal his flank.",
+      "related": [
+        "leckuchner.messer.durchlaufen",
+        "leckuchner.messer.messer_nehmen",
+        "leckuchner.messer.winden",
+        "leckuchner.messer.springen",
+        "leckuchner.messer.knauf"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.waage",
+      "category": "footwork",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Auf der Waage stehen",
+      "englishTerm": "Standing on the Scales",
+      "briefDescription": "Lecküchner's foundational balance principle: carry your weight poised between both feet as if standing on a pair of scales, ready to move forward, back, or offline without telegraphing.",
+      "fullDescription": "Lecküchner advises the Messer fencer to stand and step 'just as if you were standing on a set of scales, moving backward or forward as necessary, firmly and skillfully, swiftly and readily.' Keep the knees softly bent, the pelvis centered between the lead and rear feet with shoulder-width lateral separation, and the spine upright enough that your center of mass falls cleanly over your base of support. Neither commit all your weight onto the front toe nor sit heavily back on the rear heel: poised balance lets either foot lift instantaneously without a preparatory weight shift that warns the opponent.",
+      "briefApplication": "Maintain scales-like balance in every Leger and throughout every bind so you can switch direction Indes—thrusting, retreating, or leaping offline the moment you feel his blade.",
+      "fullApplication": "Maintain scales-like balance in every Leger and throughout every bind so you can switch direction Indes—thrusting, retreating, or leaping offline the moment you feel his blade. A fencer who over-leans forward into Luginsland or Eber cannot void a Wecker or stop a Durchwechseln; a fencer who sits back cannot launch an explosive Langer Ort. Treat balance as active readiness rather than stiffness—every passing step, gathering lunge, and offline leap begins and ends on the scales.",
+      "related": [
+        "leckuchner.messer.vier_leger",
+        "leckuchner.messer.schreiten",
+        "leckuchner.messer.nachschritt",
+        "leckuchner.messer.springen",
+        "leckuchner.messer.indes"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.sprechfenster",
+      "category": "guard",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Sprechfenster",
+      "englishTerm": "Speaking Window",
+      "briefDescription": "A testing, point-forward guard held with the left foot forward and the Messer extended toward the opponent's face (Cgm 582 fol. 64r), used to gauge his reactions in the bind and provoke an attack.",
+      "fullDescription": "Set your left foot forward and extend the Messer forward at chest or shoulder height with the point aimed straight at the opponent's face (Cgm 582 fol. 64r: \"so setz deynen lincken fuß fur vnd halt im den langen ortt gegn dem gesicht\"). Unlike a committed lunge in Langer Ort, the Sprechfenster ('speaking window') is a poised, conversational posture at the boundary of measure: you stand covered behind your extended point and invite the opponent to speak first by committing a stroke or displacement. Because the point already fills his face, he cannot safely enter without dealing with your blade, letting you feel his pressure (Fühlen) or change through beneath (Durchwechseln) the instant he beats at your steel.",
+      "briefApplication": "Hold Sprechfenster at measure to force the opponent to react to your point, then read his pressure or change through to the opposite side.",
+      "fullApplication": "Use the Sprechfenster whenever you want to seize the initiative without throwing an opening cut. Stand poised with the left foot leading and point online; if he tries to beat your blade aside from above or below, let the point slip cleanly underneath (Durchwechseln) and thrust to his opposite side. If he binds hard onto your Messer, feel (Fühlen) whether he is hard or soft and wind into Stier or Abnehmen to strike his open side. It is also Lecküchner's preferred answer against feints and the Entrüsthau.",
+      "related": [
+        "leckuchner.messer.langer_ort",
+        "leckuchner.messer.durchwechseln",
+        "leckuchner.messer.fuhlen",
+        "leckuchner.messer.binden"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.wacht",
+      "category": "guard",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Wacht",
+      "englishTerm": "The Watch",
+      "briefDescription": "A high, chambered watch posture (Cgm 582 fol. 63v, 186r, 199r) with the right foot forward and the Messer held nearly vertical near the right shoulder/head, primed for fast descending cuts.",
+      "fullDescription": "Whereas Luginsland stretches the weapon arm high and forward, the Wacht carries the Messer closer and nearly vertical beside the right side of the head or shoulder with the elbow bent and the long edge facing forward (as depicted on Cgm 582 fols. 63v, 186r, and 199r, right foot leading). Keeping the elbow coiled near the body protects the forearm from sniping cuts while storing explosive snap for a descending Zornhau, Zornhau Ort, or horizontal Mittelhau. From Wacht you can either drop straight into a heavy Oberhau or pull the blade rapidly into a high hanging Stier.",
+      "briefApplication": "Take Wacht to threaten powerful descending cuts while keeping your weapon arm tighter and safer from forearm snipes than in outstretched Luginsland.",
+      "fullApplication": "Stand in Wacht at the onset when you want immediate cutting leverage without extending your wrist into the opponent's reach. When he steps into measure, drive straight down into Zornhau Ort or cut horizontally across with Mittelhau. If he cuts at your high blade, snap smoothly into a bind and wind into Stier or drop into Durchwechseln before the blades fully lock.",
+      "related": [
+        "leckuchner.messer.luginsland",
+        "leckuchner.messer.zornhau",
+        "leckuchner.messer.zornhau_ort",
+        "leckuchner.messer.oberhau"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.hangender_ort",
+      "category": "guard",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Hangender Ort",
+      "englishTerm": "Hanging Point",
+      "briefDescription": "A high-hilt, point-sunk bind posture (Cgm 582 fol. 5v) where the raised crossguard shields the head while the point hangs diagonally downward into the opponent's chest.",
+      "fullDescription": "Raise the hilt high and forward while sinking the point diagonally downward toward the opponent's chest or throat (Cgm 582 fol. 5v: \"so senck im den hangendn ortt in sein prust vnd scheub in mit dem messer alzo von dir\"). Closely linked to the two upper hangings (Stier), the Hangender Ort lets you cover high horizontal or descending cuts—such as thwart blows aimed at the ears—while simultaneously driving a threatening point downward into the chest to push the opponent off his line.",
+      "briefApplication": "Sink into Hangender Ort against high horizontal or overhead strikes to cover your head while driving the point straight into the opponent's chest.",
+      "fullApplication": "When the opponent drives a high cut toward your ears or temples, lift your hilt and sink the hanging point across his line into his chest, shoving him back with your strong on his weak. From this dominant leverage you can finish with a thrust, slice across his arms (Abschneiden), or snap over with the short edge (Umschlagen) if he presses upward against your blade.",
+      "related": [
+        "leckuchner.messer.stier",
+        "leckuchner.messer.hangen",
+        "leckuchner.messer.absetzen",
+        "leckuchner.messer.winden"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.wechsel",
+      "category": "guard",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Wechsel",
+      "englishTerm": "Change Guard",
+      "briefDescription": "A low, relaxed waiting posture with the Messer held beside the leg and the point angled down and back, built to invite high attacks and spring upward into rising cuts or changing-through.",
+      "fullDescription": "Carry the Messer low beside the hip or thigh with the point directed toward the earth beside or slightly behind the flank, keeping the upper openings deliberately bare. Like Bastei and Schrankhut, Wechsel is a provocative baiting posture: by concealing your weapon low and to the side, you tempt the opponent to swing at your exposed head, then step offline and sweep upward with an Unterhau, Wecker, or rising thrust before his blade recovers.",
+      "briefApplication": "Use Wechsel at wide measure to bait an overhead attack and launch a fast rising cut or offline counter.",
+      "fullApplication": "Hold Wechsel with loose shoulders and poised feet (Auf der Waage stehen). As the opponent steps forward to cut at your open head, either sweep upward through his line with an Unterhau or spring offline into Stier and Langer Ort. Wechsel also serves as a natural recovery posture when withdrawing (Abzug) after a committed cut.",
+      "related": [
+        "leckuchner.messer.bastei",
+        "leckuchner.messer.schrankhut",
+        "leckuchner.messer.unterhau",
+        "leckuchner.messer.nebenhut"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.nebenhut",
+      "category": "guard",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Nebenhut",
+      "englishTerm": "Side Guard",
+      "briefDescription": "A low flanking guard held beside the right thigh with the point angled toward the ground or opponent (Cgm 582 fol. 185v), exposing the left side as bait to snipe the incoming hand or launch an upward counter.",
+      "fullDescription": "Stand with the Messer carried low at your right side beside the hip or thigh, thumb lying along the flat or back and the left side of your body deliberately offered as an open target (Cgm 582 fol. 185v: \"hallt dein messer auff deiner rechtn seyttn... vnd gib dich ploß mit deiner linckn seyttn\"). When the opponent takes the bait and swings at your open left flank, you can draw the front foot cleanly back while sniping his extended hand or forearm, or sweep across horizontally into a Mittelhau or rising Wecker.",
+      "briefApplication": "Take Nebenhut to expose one flank deliberately, then snipe the opponent's attacking hand as you draw back or sweep upward into his opening.",
+      "fullApplication": "Present your open side calmly from Nebenhut at the edge of measure. The instant he commits to that opening, either slip your lead foot back (Abzug) and slice/strike his leading forearm with the sharp edge, or step offline and drive upward into Stier or Eber to control his blade.",
+      "related": [
+        "leckuchner.messer.eber",
+        "leckuchner.messer.schrankhut",
+        "leckuchner.messer.wechsel",
+        "leckuchner.messer.abzug"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.vier_schnitte",
+      "category": "strike",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Vier Schnitte",
+      "englishTerm": "The Four Slices",
+      "briefDescription": "The four draw-and-push slicing actions (two upper, two lower; inside and outside) pressed onto the opponent's arms, hands, or face in close measure (Cgm 582 fol. 6r, 199v).",
+      "fullDescription": "Alongside the cut (Hau) and thrust (Stich), the slice (Schnitt) is one of the Three Wounders (Drei Wunder) that Lecküchner pairs with every winding (Cgm 582 fol. 199v: \"gedenck in eynem yclichen winden an den haw, an den stich, vnd an den schnydt\"). The Four Slices divide into two upper slices (Obern Schnitte) pressed downward onto the tops of the opponent's arms or wrists and two lower slices (Undern Schnitte) driven upward beneath his arms, elbows, or through the face (fol. 6r: \"oder schneid in durch sein antlitz mit der kurtzn schneidn\"). Rather than swinging from wide measure, a slice lays the edge directly onto flesh or tendon and pushes or draws through with body weight.",
+      "briefApplication": "Use the Four Slices in close measure whenever an opponent rushes in, raises his arms high, or crowds your bind so tightly that a full cut has no room.",
+      "fullApplication": "When the opponent presses into close quarters with his hands high, drive a lower slice upward under his wrists or elbows to lift and disable his attack; when his hands drop low or he reaches to grapple, lay an upper slice down across the tops of his forearms to pin his weapon and shut down his follow-up. Every winding in the bind opens a slice if he steps too close for the point.",
+      "related": [
+        "leckuchner.messer.abschneiden",
+        "leckuchner.messer.drei_wunder",
+        "leckuchner.messer.acht_winden",
+        "leckuchner.messer.umschlagen"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.mittelhau",
+      "category": "strike",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Mittelhau",
+      "englishTerm": "Middle Cut",
+      "briefDescription": "A level horizontal strike cutting across the middle line toward the opponent's ears, neck, or flanks (Cgm 582 fol. 69v), bridging Oberhau and Unterhau.",
+      "fullDescription": "The Mittelhau drives the Messer horizontally across the midsection, neck, or ears (Cgm 582 fol. 69v: \"zuck dein messer an dich vnd schreyt auff sein rechte seyttn... vnd schlag im zu den oren\"). Delivered with either the long edge from the right or the short edge from the left, a horizontal cut cuts cleanly under a raised high guard or over a dropped low guard, turning the hips and shoulder smoothly behind the blade while keeping the Nagel aligned to protect the hand.",
+      "briefApplication": "Throw a Mittelhau horizontally to punish a high guard that exposes the flank, or immediately after twitching off (Zucken) from a high bind to strike the side of the head.",
+      "fullApplication": "Use the Mittelhau when your opponent over-commits upward to parry a high threat: step offline toward his flank and whip the blade level across his cheek, ear, or ribs. Keep the cut crisp and compact so you immediately recover into Eber, Stier, or Langer Ort rather than swinging wide past the centerline.",
+      "related": [
+        "leckuchner.messer.oberhau",
+        "leckuchner.messer.unterhau",
+        "leckuchner.messer.zucken",
+        "leckuchner.messer.umschlagen"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.umschlagen",
+      "category": "strike",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Umschlagen",
+      "englishTerm": "Short-Edge Snap / Beating Around",
+      "briefDescription": "Whipping the Messer around a bind with the short (false) edge to snap into the opponent's face or head (Cgm 582 fol. 6r: \"Schlach kürtz\").",
+      "fullDescription": "One of Lecküchner's signature one-handed Messer actions: when your initial cut or thrust is parried on one side, turn the wrist sharply over so the hilt stays high and protective while the short (blunt/false) edge snaps around the opponent's blade into his face, temple, or opposite side of the head (Cgm 582 fol. 6r: \"Indes verwende dein handt vnd schlag im dy kurtz schneid in sein gesicht\"). The short single-handed Messer accelerates far faster in wrist-driven Umschlagen than a two-handed longsword.",
+      "briefApplication": "Use Umschlagen the instant your opponent meets your cut with a static parry, snapping the short edge around his cross into his face.",
+      "fullApplication": "From a high Zornhau or Stier bind, if he resists firmly against your long edge, keep your hilt forward to screen your head, rotate your forearm, and whip the short edge cleanly around his blade to his cheek or brow. Follow immediately with a slice through the face or recover into Stier before he can counter-thrust.",
+      "related": [
+        "leckuchner.messer.kurze_schneide",
+        "leckuchner.messer.duplieren",
+        "leckuchner.messer.wincker",
+        "leckuchner.messer.vier_schnitte"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.fehlen",
+      "category": "strike",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Fehlen / Verführen",
+      "englishTerm": "Feinting / Failing Cut",
+      "briefDescription": "Intentionally letting an opening strike miss or stop short to draw the opponent's displacement, then striking or thrusting into the newly opened target.",
+      "fullDescription": "Fehlen ('failing' or deliberate missing) and Verführen ('misleading') deceive a cautious opponent who waits to parry everything in the Nach. You launch a convincing high cut—such as an apparent Zornhau, Wecker, or Geférhau—just short of blade contact; the moment his Messer rises to displace it, you drop your point or pull the cut around to strike his uncovered lower or opposite opening.",
+      "briefApplication": "Use Fehlen against defensive fighters who mechanically chase your blade, pulling their parry out of line before delivering the real blow.",
+      "fullApplication": "Threaten an upper opening strongly enough that he must move his blade to cover it, but stay poised on the scales (Auf der Waage stehen) so your weight never over-commits to the decoy. The instant his blade rises, slip beneath with Durchwechseln, drop into a low cut, or wind to the far side while his defense is still moving.",
+      "related": [
+        "leckuchner.messer.durchwechseln",
+        "leckuchner.messer.geferhau",
+        "leckuchner.messer.zucken",
+        "leckuchner.messer.vor"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.flache",
+      "category": "strike",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Fläche / Flech",
+      "englishTerm": "Flat-of-the-Blade Strike",
+      "briefDescription": "Striking or slapping with the flat of the Messer blade—used in public fencing schools (Schulfechten) for non-lethal hits and in earnest combat to stun or slap aside a blade.",
+      "fullDescription": "Lecküchner repeatedly distinguishes edge cuts from strikes delivered with the flat (Fläche / Flech) of the broad Messer blade. In public fencing schools (Schulfechten / Schimpf), where thrusts and lethal edge wounds were restricted, masters demonstrated skill by slapping the opponent's head, ear, or flank cleanly with the flat; in earnest play, turning the flat onto the opponent's blade during a winding (Cgm 582 fol. 199r: \"windt in dem stich dy flech an sein messer\") also gives broad surface control while thrusting.",
+      "briefApplication": "Use flat strikes for sporting Fechtschule rules, or turn the flat onto the opponent's blade while winding to control his steel securely.",
+      "fullApplication": "In Fechtschule contexts, turn your wrist 90 degrees just before impact to deliver a ringing flat slap to the side of the head instead of cutting with the edge. In earnest binds, pressing the flat against his weak during a winding keeps his blade from slipping off as you drive your point home.",
+      "related": [
+        "leckuchner.messer.schimpf_und_ernst",
+        "leckuchner.messer.acht_winden",
+        "leckuchner.messer.umschlagen"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.kreuz",
+      "category": "blade part",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Kreuz",
+      "englishTerm": "Crossguard",
+      "briefDescription": "The straight or slightly curved crossguard (Gehilz / Kreuz) at the base of the Messer blade, working together with the side Nagel to catch incoming steel and trap opposing blades.",
+      "fullDescription": "The crossguard (Kreuz or Gehilz) sits perpendicular to the blade's edges between the riveted grip scales and the strong of the blade. Paired with the perpendicularly projecting Nagel on the outside of the right hand, the Messer's cross creates a three-dimensional steel cage that catches sliding blades, locks opposing weapons during Winden and Versetzen, and can even hook behind an opponent's wrist or strike the face in close quarters.",
+      "briefApplication": "Lead with the strong and Kreuz when binding or winding so incoming steel slides safely into the cross rather than onto your fingers.",
+      "fullApplication": "During high hanging parries (Stier, Hangender Ort) and low beats, angle the blade so any incoming cut deflects down into the junction of the Kreuz and Nagel. In close-quarters wrestling (Cgm 582 fol. 139v), the hilt and cross can also be driven directly into the opponent's face or hooked over his weapon wrist.",
+      "related": [
+        "leckuchner.messer.nagel",
+        "leckuchner.messer.sterke",
+        "leckuchner.messer.knauf",
+        "leckuchner.messer.binden"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.binden",
+      "category": "handwork",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Anbinden / Binden",
+      "englishTerm": "Binding",
+      "briefDescription": "Establishing controlled blade-on-blade contact (Cgm 582 fol. 203r: \"Dringtt er im anpindn\") to constrain the opponent's weapon and feel his pressure before acting Indes.",
+      "fullDescription": "Anbinden ('binding on') is the moment the two Messers meet and remain in active contact, opening the phase of Krieg (the War). Rather than bouncing off the opponent's steel in an isolated parry, Lecküchner teaches you to stay on the Messer ('bleib am Messer') so you can immediately feel (Fühlen) whether he pushes hard or yields soft and respond Indes with winding, thrusting, doubling, or slicing (Cgm 582 fol. 203r: \"Dringtt er im anpindn / Ortt zu gesicht solt winden\").",
+      "briefApplication": "Seek a controlled strong-on-weak bind whenever the blades cross so you own the centerline and can read the opponent's next move by touch.",
+      "fullApplication": "Meet incoming cuts with your strong (Stärke) against his weak (Schwäche) without stopping your footwork. The instant the blades touch, feel his force: if he presses hard, yield and go around (Duplieren, Durchwechseln, Abnehmen); if he stays soft, wind straight into his face with the point.",
+      "related": [
+        "leckuchner.messer.fuhlen",
+        "leckuchner.messer.hart",
+        "leckuchner.messer.weich",
+        "leckuchner.messer.winden",
+        "leckuchner.messer.krieg"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.fuhlen",
+      "category": "concept",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Fühlen",
+      "englishTerm": "Feeling in the Bind",
+      "briefDescription": "Tactile perception at the instant the blades meet—sensing whether the opponent is hard (Hart) or soft (Weich) faster than the eye can see, so you act Indes.",
+      "fullDescription": "Fühlen ('feeling') is the sensory engine of the Liechtenauer–Lecküchner art. Because blade actions in close measure happen faster than visual reaction, a master reads the opponent's intention through the hands the moment the Messers bind. Feeling immediately reveals whether his blade pressure is strong and driving forward (Hart) or weak and yielding (Weich), telling you without hesitation which Handarbeit—winding, doubling, mutating, twitching, or thrusting—will hit home Indes.",
+      "briefApplication": "Rely on tactile pressure in the bind rather than watching the opponent's blade; let his force choose your counter automatically.",
+      "fullApplication": "Keep a relaxed, sensitive grip so subtle shifts in blade pressure transmit straight into your hand. When the blades touch, never freeze or push blindly: feel immediately if he resists hard (slip off with Zucken, Abnehmen, or Duplieren) or yields soft (drive straight through with Winden and Stich).",
+      "related": [
+        "leckuchner.messer.binden",
+        "leckuchner.messer.hart",
+        "leckuchner.messer.weich",
+        "leckuchner.messer.indes",
+        "leckuchner.messer.handarbeit"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.hart",
+      "category": "concept",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Hart",
+      "englishTerm": "Hard (Strong Pressure in the Bind)",
+      "briefDescription": "Strong, rigid resistance or heavy pushing pressure felt on the blade in the bind—the tactile cue to yield, slip around, or counter-leverage rather than fighting force with force.",
+      "fullDescription": "In the tactile pair Hart and Weich, an opponent is Hart ('hard') when he presses strongly against your Messer in the bind, trying to muscle your blade off the centerline. Fighting hardness with brute force turns fencing into a wrestling match of raw strength; instead, Lecküchner instructs you to exploit his forward commitment the instant you feel it—leaving the bind cleanly via Zucken, Abnehmen, Durchwechseln, or Duplieren so his own pressure carries his weapon off line while you hit his exposed opening.",
+      "briefApplication": "When you feel hard resistance on your blade, stop pushing against it and immediately go around, under, or behind his Messer.",
+      "fullApplication": "As soon as his blade pushes strongly against yours in a bind, let his force slide past: double behind his Messer to his head (Duplieren), pull back and hit the opposite opening (Zucken / Abnehmen), or drop the point beneath his blade (Durchwechseln) to thrust the far side.",
+      "related": [
+        "leckuchner.messer.weich",
+        "leckuchner.messer.fuhlen",
+        "leckuchner.messer.binden",
+        "leckuchner.messer.duplieren",
+        "leckuchner.messer.abnehmen"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.weich",
+      "category": "concept",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Weich",
+      "englishTerm": "Soft (Yielding Pressure in the Bind)",
+      "briefDescription": "Light, weak, or yielding pressure felt on the opponent's blade in the bind—the tactile cue to drive straight through his guard with a winding cut or thrust.",
+      "fullDescription": "An opponent is Weich ('soft') in the bind when his Messer offers little structural resistance—either because he parried with his weak (Schwäche), hesitated, or tried to retreat off the blade. The moment Fühlen tells you he is soft, you do not need to leave the bind: press straight forward through his weak blade with Winden, Mutieren, or a direct Langer Ort thrust into his face or chest.",
+      "briefApplication": "When you feel soft resistance in the bind, stay on his blade and drive straight forward with a winding thrust or cut.",
+      "fullApplication": "Never pull back when an opponent is soft on your steel. Keep your strong pressed against his weak, wind your hilt into Stier or Eber so your point aligns straight to his face or chest, and step in to finish with a thrust or descending cut while his blade is pinned aside.",
+      "related": [
+        "leckuchner.messer.hart",
+        "leckuchner.messer.fuhlen",
+        "leckuchner.messer.binden",
+        "leckuchner.messer.winden",
+        "leckuchner.messer.mutieren"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.abnehmen",
+      "category": "handwork",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Abnehmen",
+      "englishTerm": "Taking Off",
+      "briefDescription": "Lifting your blade cleanly off a hard bind on one side and swinging over to strike the opponent's opposite upper opening before his blade can recover.",
+      "fullDescription": "Abnehmen ('taking off') is a classic answer to an opponent who binds Hart (hard) against your strike. Instead of fighting his leverage on the bound side, you immediately lift your Messer cleanly up and off his blade, snapping it over to cut straight down into his exposed opposite upper opening. Unlike Durchwechseln (which drops the point underneath), Abnehmen lifts over the top to attack the high line.",
+      "briefApplication": "Use Abnehmen against a heavy binder who drives strongly sideways into your cut, lifting off over his blade to strike the opposite side of his head.",
+      "fullApplication": "When your opening cut meets heavy lateral resistance, keep your elbow compact, lift the blade cleanly off his steel, and cut immediately to the opposite temple or shoulder in one tempo while his momentum still pulls his Messer to the first side.",
+      "related": [
+        "leckuchner.messer.hart",
+        "leckuchner.messer.zucken",
+        "leckuchner.messer.binden",
+        "leckuchner.messer.durchwechseln"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.ansetzen",
+      "category": "handwork",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Ansetzen",
+      "englishTerm": "Setting On",
+      "briefDescription": "Placing the point directly onto the opponent's opening during or immediately out of a bind—often transitioning straight from Zwinger or a hanging guard into Langer Ort.",
+      "fullDescription": "Ansetzen ('setting on') drives the point straight into the opponent's face or chest while maintaining structural control of his Messer. Rather than winding around or pulling back to re-chamber, you align the point directly onto the opening as the blades meet (for example, setting on out of the Zwinger with the short edge uppermost) and push the point home as you step in.",
+      "briefApplication": "Use Ansetzen to punish an open or soft bind immediately, driving the point straight onto the target without giving up blade contact.",
+      "fullApplication": "As you intercept an incoming stroke with Zwinger, Stier, or Eber, align your point straight to his face or chest and set it on cleanly with a forward step, maintaining strong-on-weak blade leverage all the way to the target.",
+      "related": [
+        "leckuchner.messer.absetzen",
+        "leckuchner.messer.langer_ort",
+        "leckuchner.messer.zwinger",
+        "leckuchner.messer.weich"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.verkehren",
+      "category": "handwork",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Verkehren",
+      "englishTerm": "Reversing / Inverting",
+      "briefDescription": "Turning the hand and Messer over in the bind—reversing thumb and edge orientation to wind underneath, strike with the short edge, or trap the opponent's weapon arm.",
+      "fullDescription": "Verkehren ('reversing' or 'turning over') rotates the forearm and wrist sharply in the bind so the edge orientation inverts—turning long edge into short edge or flipping the point from upward to downward (as in Cgm 582 fol. 6r: \"verwende dein handt vnd schlag im dy kurtz schneid in sein gesicht\"). Reversing lets a single-handed Messer fencer convert a blocked cut instantaneously into a short-edge head blow, a hanging thrust, or a wrist-trapping disarm.",
+      "briefApplication": "Use Verkehren in close binds to flip your edge orientation and slip past an opponent's guard without withdrawing your arm.",
+      "fullApplication": "When bound high with your long edge blocked, invert your wrist cleanly to strike with the short edge (Umschlagen) or drop the point down over his arms into a hanging thrust (Hangender Ort). In close wrestling, reversing the hilt also sets up pommel hooks and Messer-taking levers.",
+      "related": [
+        "leckuchner.messer.umschlagen",
+        "leckuchner.messer.winden",
+        "leckuchner.messer.mutieren",
+        "leckuchner.messer.hangender_ort"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.abschlagen",
+      "category": "parry",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Abschlagen",
+      "englishTerm": "Beating Aside",
+      "briefDescription": "A sharp, active beat striking the opponent's extended blade off the centerline to clear an immediate opening for a thrust or cut.",
+      "fullDescription": "Whereas static Versetzen merely blocks an incoming blow, Abschlagen ('beating off / knocking aside') actively strikes the opponent's blade—especially a threatening Eber, Stier, or Langer Ort—clear of the centerline with a crisp snap of the strong or short edge. Once his point is knocked wide, you step immediately into the vacated line with a straight thrust (Stich) or descending head cut before he can recover.",
+      "briefApplication": "Use Abschlagen to clear a waiting point-forward guard out of your face, immediately following the beat with a thrust or cut in the next tempo.",
+      "fullApplication": "Against a fencer holding Eber or Langer Ort, snap a short, sharp beat onto his weak without swinging your own blade wide past the centerline, then immediately shoot your point straight into his chest or cut into his head. Beware beating too wide against a master, who will slip beneath your beat with Durchwechseln.",
+      "related": [
+        "leckuchner.messer.versetzen",
+        "leckuchner.messer.stich",
+        "leckuchner.messer.durchwechseln",
+        "leckuchner.messer.binden"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.acht_winden",
+      "category": "handwork",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Acht Winden",
+      "englishTerm": "The Eight Windings",
+      "briefDescription": "Lecküchner's systematic grid of eight windings derived from the four hangings (two upper Stier, two lower Eber), yielding twenty-four actions when paired with cut, thrust, and slice (Cgm 582 fol. 199r–199v).",
+      "fullDescription": "On Cgm 582 fols. 199r–199v, Lecküchner systematizes all bind work into the Acht Winden ('Eight Windings'): each of the four hangings—two upper hangings (Stier right and left) and two lower hangings (Eber right and left)—produces two windings (one to the inside/left, one to the outside/right), totaling eight windings on the opponent's Messer. By remembering the Three Wounders (Hau, Stich, Schnitt) inside every single winding, those eight windings expand into twenty-four complete tactical actions (\"Also kumen auß den acht winden vierundzwaintzig\").",
+      "briefApplication": "Use the Eight Windings as a complete mental map in the bind: from any upper or lower hanging, you always have a left wind and a right wind, each offering cut, thrust, or slice.",
+      "fullApplication": "Whenever your blades meet in an upper or lower bind, stay on the opponent's Messer and wind from one side to the other—for example, winding short-edge on his blade into Stier on the left, then if he sets off the thrust, staying on his blade and winding back to the right with the flat against his steel to thrust his face (fol. 199r).",
+      "related": [
+        "leckuchner.messer.winden",
+        "leckuchner.messer.hangen",
+        "leckuchner.messer.drei_wunder",
+        "leckuchner.messer.stier",
+        "leckuchner.messer.eber"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.drei_wunder",
+      "category": "concept",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Drei Wunder",
+      "englishTerm": "The Three Wounders",
+      "briefDescription": "The three fundamental ways to harm an opponent with the Messer—Hau (cut), Stich (thrust), and Schnitt (slice)—which Lecküchner instructs you to remember inside every winding (Cgm 582 fol. 199v).",
+      "fullDescription": "The Drei Wunder ('Three Wounders') are the three offensive modalities of the German fencing art: the hew/cut (Hau), the thrust (Stich), and the slice (Schnitt). Lecküchner explicitly anchors his winding system to this triad (Cgm 582 fol. 199v: \"als offt du windest so gedenck in eynem yclichen winden an den haw, an den stich, vnd an den schnydt\"): at wide measure you threaten with the cut, at middle measure with the thrust, and at close quarters with the slice, switching seamlessly among all three as distance collapses.",
+      "briefApplication": "In every bind and winding, keep all three threats—cut, thrust, and slice—alive so the opponent cannot shut down your offense by defending only one.",
+      "fullApplication": "If your opponent parries your cut (Hau), align the point and drive a thrust (Stich); if he steps in too close for the point to clear, lay the edge onto his arms or face and press a slice (Schnitt). Combining the Three Wounders with the Eight Windings yields Lecküchner's 24 core bind actions.",
+      "related": [
+        "leckuchner.messer.acht_winden",
+        "leckuchner.messer.vier_schnitte",
+        "leckuchner.messer.stich",
+        "leckuchner.messer.oberhau"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.handarbeit",
+      "category": "concept",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Handarbeit",
+      "englishTerm": "Handwork",
+      "briefDescription": "The collective term for all close-range blade manipulations performed in the Krieg—winding, doubling, mutating, changing through, twitching, and slicing.",
+      "fullDescription": "Handarbeit ('handwork') encompasses the refined, tactile blade actions executed once the Messers meet in the Krieg (the War). Rather than trading wide telegraphed blows from the shoulder, a master uses compact wrist, forearm, and lever manipulations—Winden, Duplieren, Mutieren, Durchwechseln, Zucken, Abnehmen, and Abschneiden—guided by Fühlen (feeling hard vs. soft) to defeat the opponent's structure directly at the bind.",
+      "briefApplication": "Transition immediately into Handarbeit the instant your blades cross instead of pulling back to swing again from wide measure.",
+      "fullApplication": "Enter the bind with strong footwork and blade structure, then let Handarbeit solve the fight in close measure: wind against soft resistance, double or twitch off against hard resistance, and slice or wrestle if the opponent crowds into grappling distance.",
+      "related": [
+        "leckuchner.messer.krieg",
+        "leckuchner.messer.fuhlen",
+        "leckuchner.messer.winden",
+        "leckuchner.messer.duplieren",
+        "leckuchner.messer.mutieren"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.abzug",
+      "category": "concept",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Abzug",
+      "englishTerm": "Withdrawal",
+      "briefDescription": "The third tactical phase of a bout (Zufechten → Krieg → Abzug): disengaging safely back out of measure under cover of cuts, point threats, or retreating footwork (Cgm 582 fol. 185v, 200r).",
+      "fullDescription": "Abzug ('pulling away / withdrawal') is the disciplined exit that closes an exchange after Zufechten (onset) and Krieg (the bind/exchange). Lecküchner warns against striking and standing flat-footed within reach of an afterblow: once your thrust or cut lands—or if an exchange stalls—you immediately draw your foot back (Rückschritt) while covering the line with a retreating cut, a sniping hand cut (fol. 185v), or falling back into Bastei or Schrankhut (fol. 200r: \"fall wider her ab mit deynem messer in dy hutt der pasteyn vnd zeuch deynen rechtn fuß wider zu ruck\").",
+      "briefApplication": "Never admire a landed hit—immediately execute a covered Abzug back out of measure so you cannot be struck by an afterblow.",
+      "fullApplication": "As soon as your action completes, step cleanly backward while keeping your point or a covering cut between you and the opponent's Messer. Fall directly into a ready guard such as Bastei, Schrankhut, or Langer Ort at safe distance, poised to strike again if he recklessly chases you.",
+      "related": [
+        "leckuchner.messer.zufechten",
+        "leckuchner.messer.krieg",
+        "leckuchner.messer.ruckschritt",
+        "leckuchner.messer.bastei"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.mass",
+      "category": "concept",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Maß / Mensur",
+      "englishTerm": "Measure / Distance",
+      "briefDescription": "The spatial distance between fencers—wide measure (Zufechten), middle blade-contact measure (Krieg), and close grappling measure (Ringen)—governing which actions can succeed.",
+      "fullDescription": "Maß ('measure', later also called Mensur) is the accurate judgment of distance relative to blade reach and step length. Because the single-handed Messer is shorter than a longsword, controlling Maß is critical: at wide measure you choose guards and opening cuts; at middle measure you bind, wind, and thrust with Langer Ort; and at close measure you transition into slicing (Vier Schnitte), Half-Messer (Gewappnete Hand), disarms (Messer Nehmen), and wrestling (Durchlaufen). Misjudging measure causes cuts to fall short or leaves you jammed before your blade accelerates.",
+      "briefApplication": "Match every technique to the current distance—cuts and thrusts at blade measure, slices and grappling the instant measure collapses.",
+      "fullApplication": "Use poised footwork (Auf der Waage stehen) to control measure rather than leaning your torso forward. Close distance with passing steps (Schreiten) or offline leaps (Springen) to land with the strong on his weak, and widen measure immediately with Abzug whenever you are out of position.",
+      "related": [
+        "leckuchner.messer.zufechten",
+        "leckuchner.messer.krieg",
+        "leckuchner.messer.waage",
+        "leckuchner.messer.schreiten",
+        "leckuchner.messer.abzug"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.schimpf_und_ernst",
+      "category": "concept",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Schimpf und Ernst",
+      "englishTerm": "Playful School Combat vs. Earnest Combat",
+      "briefDescription": "Lecküchner's distinction between sporting public fencing-school bouts (Schimpf / Schulfechten) and lethal self-defense or judicial combat (Ernst) (Cgm 582 fol. 186r).",
+      "fullDescription": "Throughout Cgm 582, Lecküchner explicitly tailors plays for both Ernst ('earnest' lethal combat) and Schimpf ('play / sport' in public Fechtschulen, fol. 186r: \"also magstu dich eines yclichn wern in schimpff oder ernst\"). In Schulfechten, thrusts to the face, lethal slices, and crippling joint breaks were banned, so Lecküchner teaches flat-of-the-blade slaps (Fläche), controlled disarms, and humorous showpieces like the Sackspiel; in Ernst, the very same mechanical entries finish with thrusts to the face, throat slices, arm breaks, and lethal takedowns. He likewise contrasts untrained wild fighters (Büffel, 'buffaloes') and showy school fencers (Freyfechter) against true masters (Meister).",
+      "briefApplication": "Adapt your finishing action—flat slap or disarm in Schimpf, thrust or break in Ernst—while keeping the exact same underlying mechanics and structure.",
+      "fullApplication": "Use Lecküchner's non-lethal finishes (Fläche, Messer Nehmen, controlled pins) when sparring or demonstrating in Fechtschule settings, while recognizing how every guard, winding, and grappling entry seamlessly escalates to lethal thrusts and slices in earnest combat.",
+      "related": [
+        "leckuchner.messer.flache",
+        "leckuchner.messer.sackspiel",
+        "leckuchner.messer.messer_nehmen",
+        "leckuchner.messer.zwinger"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.gewappnete_hand",
+      "category": "wrestling",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Gewappnete Hand (Halbmesser)",
+      "englishTerm": "Armed Hand / Half-Messer",
+      "briefDescription": "Gripping the middle of the Messer blade with the free left hand (Cgm 582 fols. 139v–141r, 158r) to create a rigid two-handed lever for close thrusts, throat presses, locks, and pommel strikes.",
+      "fullDescription": "A hallmark of Lecküchner's close-quarters Messer system: while the empty left hand stays tucked safely behind the back at wide measure, once you close into tight range you bring it forward onto the flat or spine of your own blade—fighting 'mit gewappnder handt' ('with the armed hand', Cgm 582 fols. 139v–141r, 158r). Holding the Messer like a short spear gives immense two-handed leverage in close quarters, allowing you to change through with the short point (fol. 140r), press the edge onto the opponent's throat (fol. 158r), run off his blade to either side, strike with the pommel (fol. 139v), or crank his arms into joint locks.",
+      "briefApplication": "Bring your free left hand onto the blade spine in close measure whenever you need two-handed leverage to overpower a bind, thrust accurately, or drive into grappling locks.",
+      "fullApplication": "Enter Gewappnete Hand once you close past full swinging distance. From the armed-hand grip you can feint to one side and Durchwechseln with the short point to his face (fol. 140r), drive the hilt/pommel straight into his brow (fol. 139v), or lay the blade across his neck and shove him back over his heels (fol. 158r).",
+      "related": [
+        "leckuchner.messer.knaufstoss",
+        "leckuchner.messer.durchlaufen",
+        "leckuchner.messer.armbruch",
+        "leckuchner.messer.messer_nehmen"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.armbruch",
+      "category": "wrestling",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Armbruch / Armschlüssel",
+      "englishTerm": "Arm Break / Arm Lock",
+      "briefDescription": "Close-quarters joint locks—over-shoulder arm bars, elbow keys, and Messer-levered arm locks—used to disable the opponent's weapon arm and force a disarm or takedown.",
+      "fullDescription": "Across the extensive close-quarters chapters of Cgm 582, Lecküchner turns binds and Durchlaufen entries directly into joint locks (Armbruch / Armschlüssel). By stepping past the opponent's blade, wrapping his weapon elbow with your free left arm (or threading your Messer blade/hilt behind his elbow and forearm), and turning your hips, you hyperextend his elbow over your shoulder or lock his wrist against your chest—either breaking the arm in earnest combat or forcing him to drop his Messer.",
+      "briefApplication": "Use arm locks when an opponent over-extends his weapon arm in a thrust or high cut, stepping inside his strong to wrap and lever the elbow.",
+      "fullApplication": "Bind or beat his Messer aside, step deep to his outside flank (Umbeschreiten / Durchlaufen), seize his wrist or wrap over his elbow with your free left arm, and use your hips or Messer shaft as a fulcrum to pin or break the joint while keeping his blade pointed safely away from you.",
+      "related": [
+        "leckuchner.messer.durchlaufen",
+        "leckuchner.messer.messer_nehmen",
+        "leckuchner.messer.hande_drucken",
+        "leckuchner.messer.gewappnete_hand"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.huftwurf",
+      "category": "wrestling",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Hüftwurf & Beinstellen",
+      "englishTerm": "Hip Throw & Leg Trip",
+      "briefDescription": "Close-quarters throws and trips entered from Durchlaufen—stepping behind the opponent's leg or loading his torso across your hip to dump him cleanly to the ground.",
+      "fullDescription": "When blades lock at close quarters and you run in (Durchlaufen), Lecküchner finishes many wrestling plays by throwing the opponent to the earth. You control his weapon arm with your left hand (or pin both blades across his torso), step your hip deeply across his center of gravity for a hip throw (Hüftwurf), or plant your leg firmly behind his knee/heel (Beinstellen) and drive his upper body backward over your planted leg.",
+      "briefApplication": "Follow a close-quarters arm control or collar grip with a hip throw or leg trip whenever the opponent leans into you or locks up in the bind.",
+      "fullApplication": "Never wrestle without first controlling his Messer arm. Once his weapon is trapped or pressed clear, step deeply past his lead foot so your hip sits below his center of mass—or hook behind his rear leg—and drive his shoulders over the fulcrum to throw him decisively.",
+      "related": [
+        "leckuchner.messer.durchlaufen",
+        "leckuchner.messer.durchgehen",
+        "leckuchner.messer.armbruch",
+        "leckuchner.messer.umbeschreiten"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.knaufstoss",
+      "category": "wrestling",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Knaufstoß",
+      "englishTerm": "Pommel Strike & Hook",
+      "briefDescription": "Driving the heavy hooked pommel or hilt directly into the opponent's face, nose, or brow at close range—often from Gewappnete Hand (Cgm 582 fol. 139v).",
+      "fullDescription": "In close quarters where the blade itself is bound or past the target, Lecküchner turns the heavy iron pommel (Knauf) and hilt into a blunt striking and hooking weapon (Cgm 582 fol. 139v: \"schlag im mit dem geheltz zu dem kopff od stoß in zu dem gesicht\"). From an armed-hand (Gewappnete Hand) grip or tight bind, you snap the pommel straight up into his chin or forehead to break his posture, or hook the curved Messer pommel behind his wrist or neck to wrench him off balance.",
+      "briefApplication": "Use a Knaufstoß whenever your blade is tied up in close measure and your hilt is already aligned with the opponent's face or neck.",
+      "fullApplication": "When fighting with the armed hand (fol. 139v) or pressing into Durchlaufen, if the opponent pushes your blade tip aside, reverse the leverage immediately and drive the pommel or crossguard straight into his face, then follow with a throw or disarm while he reels back.",
+      "related": [
+        "leckuchner.messer.knauf",
+        "leckuchner.messer.gewappnete_hand",
+        "leckuchner.messer.kreuz",
+        "leckuchner.messer.durchlaufen"
+      ]
+    },
+    {
+      "id": "leckuchner.messer.sackspiel",
+      "category": "wrestling",
+      "master": [
+        "Johannes Lecküchner"
+      ],
+      "weapon": "messer",
+      "originalTerm": "Sackspiel",
+      "englishTerm": "The Bag Play",
+      "briefDescription": "Lecküchner's famous theatrical Fechtschule play (Cgm 582 fol. 92r): locking and disarming an unruly opponent, grabbing his rear ankle, and tipping him headfirst into a sack held by confederates.",
+      "fullDescription": "Preserved on Cgm 582 fol. 92r with one of the most celebrated illustrations in medieval martial arts, the Sackspiel ('throwing the opponent into a sack') exemplifies Lecküchner's playful Fechtschule showpieces (Schimpf). Having secretly arranged for two companions to stand behind the crowd holding a large sack, you close into an arm-and-Messer lock, march the immobilized opponent over to the sack, hook his right leg at the ankle with your right hand while stepping across, and tip him headfirst inside (\"wirff in in name gottes in den sack vnd thu im darnach wie du wilt\").",
+      "briefApplication": "A humorous Fechtschule demonstration showing complete grappling dominance—illustrating how seriously Lecküchner integrates weapon-locking, off-balancing, and leg pickups.",
+      "fullApplication": "Though theatrical in its finale, the underlying mechanics of the Sackspiel are pure high-level Messer wrestling: controlling the opponent's weapon arm behind his back with your Messer shaft as a bar, off-balancing his torso forward, and picking his trailing ankle to remove his base completely.",
+      "related": [
+        "leckuchner.messer.schimpf_und_ernst",
+        "leckuchner.messer.armbruch",
+        "leckuchner.messer.messer_nehmen",
+        "leckuchner.messer.huftwurf"
       ]
     }
   ]

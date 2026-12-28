@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Oscar — Langes Messer in Flow</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#efe7d8;--panel:#f7f1e4;--ink:#2b2520;--dim:#6b6053;--line:#cfc1a8;--key:#fffaf0;--on:#2d5a36;--cut:#8c2f1f;--thrust:#1f5a78;--change:#6b6053;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#211c17;--panel:#2a241e;--ink:#f1e8d8;--dim:#b5a894;--line:#4b4136;--key:#362e26;--on:#559663;--cut:#ee8b74;--thrust:#84c0e0;--change:#b5a894;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#211c17;--panel:#2a241e;--ink:#f1e8d8;--dim:#b5a894;--line:#4b4136;--key:#362e26;--on:#559663;--cut:#ee8b74;--thrust:#84c0e0;--change:#b5a894;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;display:grid;grid-template:auto minmax(0,1fr) auto/330px minmax(0,1fr);grid-template-areas:"side chain" "side stage" "side play";background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+button,select{font:inherit;color:inherit;background:var(--key);border:1px solid var(--line);border-radius:6px;min-height:40px;padding:6px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--on);outline-offset:1px}
+button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#fff}
+#side{grid-area:side;overflow:auto;padding:18px 16px;border-right:1px solid var(--line);background:var(--panel)}
+h1{font-size:21px;line-height:1.15;margin:0 0 14px}h2{font-size:16px;margin:20px 0 8px}
+#sets{display:grid;gap:6px}#sets button{text-align:left}#sets span{display:block;color:var(--dim);font-size:13px}
+#next{display:grid;gap:4px}#next div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}#next button{text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center}#next i{font-style:normal;font-size:13px;color:var(--change);text-align:right}#next i.cut,#next i.rise{color:var(--cut);font-weight:600}#next i.thrust{color:var(--thrust);font-weight:600}#next small{display:block;font-size:13px;color:var(--dim)}
+#next .back{font-size:13px;padding:6px 9px}
+#chain{grid-area:chain;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 18px;border-bottom:1px solid var(--line)}
+#chain button{font-weight:600}#chain span{font-size:14px;color:var(--change)}#chain span.cut,#chain span.rise{color:var(--cut)}#chain span.thrust{color:var(--thrust)}#chain span::before{content:"— "}#chain span::after{content:" →"}#edit{margin-left:auto;display:flex;gap:6px}
+#stage{grid-area:stage;position:relative;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#now{position:absolute;left:18px;bottom:12px;max-width:min(440px,70%);pointer-events:none;color:#2b2520}#now b{font-size:21px;display:block}#now p{margin:2px 0;font-size:14px;color:#51473b}
+#play{grid-area:play;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px 14px;border-top:1px solid var(--line)}#line{flex:1 1 100%;position:relative;padding-bottom:20px}#scrub{display:block;width:100%;margin:0;accent-color:var(--on);height:24px}#marks span{position:absolute;transform:translateX(-50%);font-size:13px;color:var(--dim);white-space:nowrap}
+#go{min-width:78px;font-weight:600}details{margin-top:22px;font-size:14px;color:var(--dim)}summary{cursor:pointer;color:var(--ink)}details p{margin:8px 0}
+@media(max-width:820px){html,body{height:auto}body{grid-template:auto 62vh auto auto/minmax(0,1fr);grid-template-areas:"chain" "stage" "play" "side"}#side{border-right:0;border-top:1px solid var(--line)}#next{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+</style></head><body>
+<aside id="side"><h1>Langes Messer in Flow</h1><p style="margin:-8px 0 12px;font-size:13px"><a href="isolated.html" style="color:var(--on);font-weight:600;text-decoration:none">← Inspect Guards, Strikes &amp; Parries in Isolation</a></p><section id="sets"></section><h2 id="from">Next</h2><section id="next"></section>
+<details><summary>What is Lecküchner (1482) and what is inferred</summary>
+<p>The fourteen guard stations follow Hans Lecküchner's <em>Kunst des Messerfechtens</em> (BSB Cgm 582, 1482, ff. 3r–35v, 63v–64r, 140r, 186r, 198v–203v) and Paulus Kal (BSB Cgm 1507, ff. 71v–74v): the four primary guards (<em>Luginsland</em>, <em>Stier</em> R/L, <em>Eber</em> R/L, <em>Bastei</em> R/L), <em>Schrankhut</em> R/L, <em>Langer Ort</em>, <em>Wacht</em>, <em>Sprechfenster</em>, <em>Hangender Ort</em>, and <em>Gewappnete Hand</em> (Half-Messer). As in Cgm 582, the empty left hand stays behind the back until close-quarters Half-Messer or grappling measure.</p>
+<p>From Lecküchner: the six Master Strikes (<em>Zornhau</em>, <em>Wecker</em>, <em>Entrüsthau</em>, <em>Zwinger</em>, <em>Geférhau</em>, <em>Wincker</em>), <em>Oberhau</em>, <em>Unterhau</em>, <em>Mittelhau</em>, <em>Umschlagen</em>, <em>Vier Schnitte</em>, <em>Fehlen</em>, <em>Durchwechseln</em>, <em>Abnehmen</em>, <em>Zornhau Ort</em>, <em>Stich</em>, and <em>Halbmesser Stich</em> paired with passing steps (<em>Schreiten</em>), gathering lunges (<em>Nachschritt</em>), offline leaps (<em>Springen</em>), and retreats (<em>Rückschritt</em>).</p>
+<p>Tested: every single move and every consecutive guard-to-guard join is verified at 60 fps by both <code>human.py</code> (joint ranges, speeds, bone lengths, self-collision) and <code>verify.py</code> (Newtonian zero-moment-point balance, floor friction, and joint torques for a 0.95 kg single-handed Messer).</p></details></aside>
+<nav id="chain" aria-label="Your sequence"></nav>
+<main id="stage"><canvas></canvas><div id="now"><b>Loading Messer Lexicon</b></div></main>
+<footer id="play"><div id="line"><input id="scrub" type="range" min="0" max="1" step="0.0001" value="0" aria-label="Time"><div id="marks"></div></div>
+<button id="go">Pause</button><select id="speed" aria-label="Speed"><option value="0.2">⅕ speed</option><option value="0.5">½ speed</option><option value="1" selected>Full speed</option></select>
+<button id="flow" aria-pressed="true">Flow through guards</button><button id="trail" aria-pressed="true">Blade path</button><button id="ghosts" aria-pressed="false">Show each guard</button>
+<select id="view" aria-label="View"><option value="0,8">From the side</option><option value="90,8">As the opponent</option><option value="-68,14">From behind</option><option value="180,8">Other side</option><option value="0,82">From above</option></select></footer>
+<script src="data/moves.js"></script><script src="data/man.js"></script><script src="data/page.js"></script></body></html>
