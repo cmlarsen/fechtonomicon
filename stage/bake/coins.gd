@@ -18,16 +18,19 @@ func _ready() -> void:
 		for i in stage.data.guards.size() * 2:
 			stage.settle(i)
 			await shoot(stage.you, stage.turn, "t-" + stage.called(i))
-	stage.enter("cuts")
-	stage.title.get_parent().visible = false
 	stage.them.visible = false
-	for l in 2:
-		for t in 2:
-			stage.lefty = l == 1; stage.tab = t
-			for i in stage.cut_list.size():
-				stage.open_cut(i); stage.play(false)
-				stage.seek(stage.cut.hits[0][0])
-				await shoot(stage.you, stage.yaw + stage.line, "c-%s%s" % [stage.take(stage.cut_list[i]), "_lefty" if l == 1 else ""])
+	for school in ["danzig", "meyer"]:
+		stage.school = school; stage.enter("cuts"); stage.dial.coins.clear()
+		stage.title.get_parent().visible = false
+		stage.them.visible = false
+		for l in 2:
+			for t in 2:
+				stage.lefty = l == 1; stage.tab = t
+				for i in stage.cut_list.size():
+					stage.open_cut(i); stage.play(false)
+					stage.seek(stage.cut.hits[0][0])
+					await shoot(stage.you, stage.yaw + stage.line, "c-%s%s" % [stage.take(stage.cut_list[i]), "_lefty" if l == 1 else ""])
+		stage.lefty = false; stage.tab = 1
 	get_tree().quit()
 
 func shoot(man: Fencer, yaw: float, name: String) -> void:

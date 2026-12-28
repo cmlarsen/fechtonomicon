@@ -58,6 +58,7 @@ const STEPS := [
 const APPLE_FONTS := ["/System/Library/Fonts/CoreUI/SFUI.ttf", "/System/Library/Fonts/Core/SFUI.ttf", "/System/Library/Fonts/SFUI.ttf", "/System/Library/Fonts/SFNS.ttf"]
 
 var data: Dictionary
+var exchanges: Dictionary
 var cut_list: Array
 var cut: Dictionary
 var you: Fencer
@@ -104,7 +105,7 @@ var spots := {}
 var pending: Array[String] = []
 var pan_from := Vector3.ZERO
 var guard_dial := {"meyer": 2.0, "danzig": 0.0}
-var cut_dial := 2.0
+var cut_dial := {"meyer": 2.0, "danzig": 0.0}
 var step_dial := 0.0
 var clock := 0.0
 var playing := false
@@ -128,7 +129,8 @@ var last_tap := 0.0
 
 func _ready() -> void:
 	data = load_file("res://data/stage.dat")
-	cut_list = load_file("res://data/cuts.dat").cuts
+	exchanges = load_file("res://data/cuts.dat")
+	cut_list = exchanges.meyer
 	data.meyer = data.guards
 	learn()
 	build_room()
@@ -150,6 +152,7 @@ func _ready() -> void:
 
 func learn() -> void:
 	data.guards = data[school if mode == "guards" else "meyer"]
+	cut_list = exchanges[school]
 	spots.clear()
 	for i in data.guards.size() * 2:
 		spots[called(i)] = i
@@ -416,7 +419,7 @@ func enter(to: String) -> void:
 		if mode == "guards":
 			guard_dial[school] = dial.goal
 		elif mode == "cuts":
-			cut_dial = dial.goal
+			cut_dial[school] = dial.goal
 		elif mode == "steps":
 			step_dial = dial.goal
 	mode = to
@@ -442,7 +445,7 @@ func enter(to: String) -> void:
 	timeline.visible = mode == "cuts" or mode == "steps"
 	slow.visible = timeline.visible or mode == "spar"
 	sides.visible = guards or mode == "cuts"
-	schools.visible = guards
+	schools.visible = guards or mode == "cuts"
 	acts.visible = guards
 	shade.offset_top = -390 if guards else -330
 	if duel:
@@ -457,7 +460,7 @@ func enter(to: String) -> void:
 		names.append(item.get("coin", item.name))
 	dial.flipped = alone() and lefty
 	dial.show_play = false
-	dial.fill(faces(), names, {"guards": guard_dial[school], "cuts": cut_dial, "steps": step_dial}[mode])
+	dial.fill(faces(), names, {"guards": guard_dial[school], "cuts": cut_dial[school], "steps": step_dial}[mode])
 	look({"guards": DANZIG_VIEW if school == "danzig" else GUARD_VIEW, "cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
 	if mode == "cuts":
 		open_cut(dial.index())
@@ -503,7 +506,7 @@ func look(to: Dictionary) -> void:
 
 func entitle(item: Dictionary) -> void:
 	title.text = item.name
-	subtitle.text = words(item, on_left()) + (", the film mirrored" if mode == "cuts" and take(item) != item.id else "")
+	subtitle.text = words(item, on_left()) + (", " + item.get("turned", "the film mirrored") if mode == "cuts" and take(item) != item.id else "")
 	for i in 2:
 		skin_button(side_tabs[i], i == tab, 19, false)
 		skin_button(school_tabs[i], ["meyer", "danzig"][i] == school, 19, false)
@@ -528,16 +531,18 @@ func take_school(to: String) -> void:
 	if to == school:
 		return
 	dissolve()
-	var here: String = data.guards[int(dial.goal)].name
-	guard_dial[school] = dial.goal
+	var here: String = shelf()[int(dial.goal)].name
+	var kept: Dictionary = guard_dial if mode == "guards" else cut_dial
+	var others: Array = data[to] if mode == "guards" else exchanges[to]
+	kept[school] = dial.goal
 	school = to
-	for i in data[to].size():
-		if data[to][i].name == here and data[to][int(guard_dial[to])].name != here:
-			guard_dial[to] = float(i)
+	for i in others.size():
+		if others[i].name == here and others[int(kept[to])].name != here:
+			kept[to] = float(i)
 	you.clear_trail()
 	fill_acts()
 	dial.coins.clear()
-	enter("guards")
+	enter(mode)
 
 func fill_acts() -> void:
 	acts.fill(ROWS[school], ROWS[school].map(func(act: String) -> String: return ACTS[act].name), DRILLS.keys())
@@ -662,8 +667,8 @@ func on_chosen(i: int) -> void:
 		open_step(i)
 	else:
 		entitle(cut_list[i])
-		if i != cut_dial:
-			cut_dial = i
+		if i != cut_dial[school]:
+			cut_dial[school] = i
 			open_cut(i)
 
 func on_coin() -> void:
