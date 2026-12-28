@@ -24,8 +24,8 @@ CUTS+=[('krumphau_low','later',True,dict(a='SchrankhutRDL',b='SchrankhutRDL_othe
 CUTS=[c for c in CUTS if c[0]!='scheitelhau_other']
 TO_OCHS,TO_SCHRANK='TagShoulder_other-OchsRDL','SchrankhutRDL_other-SchrankhutRDL'
 CUTS+=[('scheitelhau_other','bent',False,dict(like='TagRDL_other-LangortRDL',hit=.64,slow=slow,knots=[(.3,0,0,(0,0,.04)),(.45,-18,0,(0,0,.09)),(.57,-30,0,(0,0,.17)),(.67,-24,0,(0,0,up)),(.80,-14,0,(0,0,up)),(.9,-5,0,(0,0,.08))])) for up in(.22,.27) for slow in(1.45,1.65)]
-CUTS+=[('zwerchhau_other','bent',False,dict(like=TO_OCHS,hit=.8,slow=1.15,knots=[(.14,-15,0,(0,0,.03),10),(.28,-38,0,(0,0,.09),20),(.42,-30,0,(.01,0,.10),10),(.62,-9,0,(.02,0,.07),0),(.8,-3,0,(.03,.02,.02),0)])),
- ('schielhau_other','bent',False,dict(like=TO_OCHS,hit=.8,knots=[(.25,13,12,(0,0,.02)),(.45,26,28,(0,0,.05)),(.65,18,35,(0,0,.05)),(.8,-6,35,(.02,.02,.04)),(.9,-3,17,(.01,.01,.02))])),
+CUTS+=[('zwerchhau_other','bent',False,dict(like=TO_OCHS,hit=.8,last=2.53,way=True,knots=[(.14,-15,0,(0,0,.03),10),(.28,-38,0,(0,0,.09),20),(.42,-30,0,(.01,0,.10),10),(.62,-9,0,(.02,0,.07),0),(.8,-3,0,(.03,.02,.02),0)])),
+ ('schielhau_other','bent',False,dict(like=TO_OCHS,hit=.8,last=2.2,way=True,knots=[(.25,13,12,(0,0,.02)),(.45,26,28,(0,0,.05)),(.65,18,35,(0,0,.05)),(.8,-6,35,(.02,.02,.04)),(.9,-3,17,(.01,.01,.02))])),
  ('krumphau_other','bent',False,dict(like=TO_SCHRANK,edge=-1,slow=1.25,hit=.62,knots=[(.25,40,0,(.03,0,.12),0),(.42,75,0,(.10,0,.2),-16),(.62,62,0,(.12,.05,.2),-40),(.8,28,0,(.06,.03,.1),-26)]))]
 from more_rdl import MORE; CUTS+=MORE
 def from_film(name,a,b,film,aim=0,other=False,**k):
@@ -45,11 +45,14 @@ def from_later(name,a,b,like,start,over,off=(0.,0.),mirror=0,then=(),keep=(0.,.2
     for t in sorted((start,start+.13,start+.26,*keep,*then)):
         p=M[round((h+t)*30)]; m=(np.array(p['shR'])+np.array(p['shL']))/2; c,R=np.array(p['cross'])-m,np.array(p['Rs']); x_,z_=mirror*acts.MIRROR@R[:,0],acts.MIRROR@R[:,2]; keys.append((over+t-start,(acts.MIRROR@c if mirror else c).tolist(),np.stack([x_,np.cross(z_,x_),z_],1) if mirror else R))
     hit=over-start; return keys_(name,a,b,keys,hit+T-h,[max(.15,hit-.62),hit+.05],hit,off=off,**k)
-def from_bent(name,like,hit,knots,edge=1,slow=1.,hold=0,**_):
-    """a solved guard change or stroke with another way of the sword, its last frame held for `hold` more: knots are (part of the way, degrees the point is lifted, degrees the edge is turned about the blade, metres the hilt moves, degrees the point goes to his left, degrees it tips forward). The arms keep their order, one over the other, which no other beginning finds"""
+def from_bent(name,like,hit,knots,edge=1,slow=1.,hold=0,last=None,way=False,**_):
+    """a solved guard change or stroke with another way of the sword, its last frame held for `hold` more, `slow` times as long or `last` seconds in all: knots are (part of the way, degrees the point is lifted, degrees the edge is turned about the blade, metres the hilt moves, degrees the point goes to his left, degrees it tips forward). The arms keep their order, one over the other, which no other beginning finds. way: the sword goes the way kept in rdl_ways.json instead (part of the time, crossguard, blade, long edge), which was solved from the knots before the right Ochs had crossed arms; only the body is that of the guard change"""
     import json; from scipy.interpolate import PchipInterpolator; from scipy.spatial.transform import Rotation as Ro
-    S=acts.stations(); x=json.load(open((flow.WORK/'flow_rdl' if '-' in like else acts.OUT)/f'{like}.json')); m=dict(x['plan']); P=[acts.pull(p) for p in x['men'][0]]; P+=P[-1:]*hold; o,n=acts.pace_({k:np.stack([acts.np_(p[k]) for p in P]) for k in P[0]},slow); T=(n-1)/acts.FPS; u=np.linspace(0,1,n); k=[(0.,0,0,(0,0,0)),*knots,(1.,0,0,(0,0,0))]; f=PchipInterpolator([a[0] for a in k],np.array([[a[1],a[2],*a[3],*(a[4:] or [0]),*([0]*(len(a)<6))] for a in k],float))(u); R=o['Rs'].numpy().astype(float); a=np.cross(R[:,:,2],[0,0,1.]); a/=np.maximum(np.linalg.norm(a,axis=1,keepdims=True),.15)
-    o['Rs']=acts.T_((Ro.from_rotvec(np.radians(f[:,5:6])*[0,0,1.])*Ro.from_rotvec(np.radians(f[:,6:])*[0,1.,0])*Ro.from_rotvec(a*np.radians(f[:,:1]))*Ro.from_matrix(R)*Ro.from_rotvec(np.radians(f[:,1:2])*[0,0,1.])).as_matrix()).float(); o['cross']=o['cross']+acts.T_(f[:,2:5]).float(); h=hit*T; m.update(kind='cut' if edge>0 else 'rise',hit=h,sweep=[max(.05,h-.35),h+.05],T=T,n=n,foot=[z*slow for z in m['foot']],through=None,slow=slow,like=like); return S[m['from']],S[m['to']],m,{k:v.float() for k,v in o.items()},acts.torch.arange(n)/acts.FPS
+    S=acts.stations(); x=json.load(open((flow.WORK/'flow_rdl' if '-' in like else acts.OUT)/f'{like}.json')); m=dict(x['plan']); P=[acts.pull(p) for p in x['men'][0]]; P+=P[-1:]*hold; slow=last/((len(P)-1)/acts.FPS) if last else slow; o,n=acts.pace_({k:np.stack([acts.np_(p[k]) for p in P]) for k in P[0]},slow); T=(n-1)/acts.FPS; u=np.linspace(0,1,n); k=[(0.,0,0,(0,0,0)),*knots,(1.,0,0,(0,0,0))]; f=PchipInterpolator([a[0] for a in k],np.array([[a[1],a[2],*a[3],*(a[4:] or [0]),*([0]*(len(a)<6))] for a in k],float))(u); R=o['Rs'].numpy().astype(float); a=np.cross(R[:,:,2],[0,0,1.]); a/=np.maximum(np.linalg.norm(a,axis=1,keepdims=True),.15)
+    o['Rs']=acts.T_((Ro.from_rotvec(np.radians(f[:,5:6])*[0,0,1.])*Ro.from_rotvec(np.radians(f[:,6:])*[0,1.,0])*Ro.from_rotvec(a*np.radians(f[:,:1]))*Ro.from_matrix(R)*Ro.from_rotvec(np.radians(f[:,1:2])*[0,0,1.])).as_matrix()).float(); o['cross']=o['cross']+acts.T_(f[:,2:5]).float()
+    if way:
+        w=np.array(json.load(open(flow.HERE/'rdl_ways.json'))[name]); v=[0.,*w[:,0],1.]; c=o['cross'].numpy(); o['cross']=acts.T_(PchipInterpolator(v,np.r_[c[:1],w[:,1:4],c[-1:]])(u)).float(); o['Rs']=acts.T_(flow.RotationSpline(v,Ro.from_matrix(np.stack([R[0],*(turned(z,e).numpy() for z,e in zip(w[:,4:7],w[:,7:])),R[-1]])))(u).as_matrix()).float()
+    h=hit*T; m.update(kind='cut' if edge>0 else 'rise',hit=h,sweep=[max(.05,h-.35),h+.05],T=T,n=n,foot=[z*slow for z in m['foot']],through=None,slow=slow,like=like); return S[m['from']],S[m['to']],m,{k:v.float() for k,v in o.items()},acts.torch.arange(n)/acts.FPS
 shot_,film_,keys_=acts.shot,acts.from_film,acts.from_keys; acts.HOW.update(film=from_film,later=from_later,bent=from_bent); acts.CUTS=CUTS
 OBER=('TagShoulder-AlberRDL','TagShoulder_other-AlberRDL_other','TagShoulder-PflugRDL_other'); POINT=[f'{a}-LangortRDL' for a in('OchsRDL','OchsRDL_other','PflugRDL','PflugRDL_other','AlberRDL','SchrankhutRDL_other')]+['AlberRDL_other-LangortRDL_other']
 if sys.argv[1:2]==['strike']: os.environ['RDL_STRIKE']='1'; sys.argv=sys.argv[1:]
@@ -81,11 +84,11 @@ if os.environ.get('RDL_STRIKE'):
         possible(q,add)
         if aim: add('low',(strike.pos(q['tip'][:,2]-.93)/.04)**2*aim['near'],2.)
     def drive_(m,base,t,*a,**k):
-        if m['name_'].removesuffix('_other') in LOW: aim['near']=strike.torch.exp(-((t-m['hit']+.02)/.045)**2)
+        if m.get('name_','').removesuffix('_other') in LOW: aim['near']=strike.torch.exp(-((t-m['hit']+.02)/.045)**2)
         try: return drive(m,base,t,*a,**k)
         finally: aim.clear()
     strike.possible,strike.drive=possible_,drive_
-    strike.score=lambda m,M,f,E:score_(m,M,f,E)+(400*max(0,min(p['cross'][2]+p['Rs'][2][2]*strike.BLADE for p in M[int(m['hit']*strike.FAST)-3:int(m['hit']*strike.FAST)+3])-1.) if m['name_'].removesuffix('_other') in LOW else 0)
+    strike.score=lambda m,M,f,E:score_(m,M,f,E)+(400*max(0,min(p['cross'][2]+p['Rs'][2][2]*strike.BLADE for p in M[int(m['hit']*strike.FAST)-3:int(m['hit']*strike.FAST)+3])-1.) if m.get('name_','').removesuffix('_other') in LOW else 0)
     if os.environ.get('PACES'):
         grid=strike.grid; strike.grid=lambda kind:[{**k,'pace':float(q)} for k in grid(kind) if k['pace']==1.2 for q in os.environ['PACES'].split(',')]
 if sys.argv[1:2]==['joins']: os.environ['RDL_JOINS']='1'; sys.argv=sys.argv[1:]

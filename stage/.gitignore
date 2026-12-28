@@ -14,3 +14,4 @@ people/*.webp
 people/*.png
 people/*.jpg
 outfit/faces/
+__pycache__/

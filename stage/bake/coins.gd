@@ -18,7 +18,7 @@ func _ready() -> void:
 		stage.school = school; stage.learn()
 		var seen := {}
 		for i in stage.data.guards.size() * 2:
-			var tag := stage.called(i)
+			var tag: String = stage.called(i)
 			if seen.has(tag): continue
 			seen[tag] = true
 			stage.settle(i)

@@ -6,9 +6,7 @@
     {
       "id": "leckuchner.messer.langes_messer",
       "category": "weapon",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Langes Messer",
       "englishTerm": "Long Knife",
@@ -27,9 +25,7 @@
     {
       "id": "leckuchner.messer.nagel",
       "category": "weapon",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Nagel",
       "englishTerm": "Nail",
@@ -46,9 +42,7 @@
     {
       "id": "leckuchner.messer.knauf",
       "category": "weapon",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Knauf",
       "englishTerm": "Pommel",
@@ -65,9 +59,7 @@
     {
       "id": "leckuchner.messer.lange_schneide",
       "category": "blade part",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Lange Schneide",
       "englishTerm": "Long Edge",
@@ -85,9 +77,7 @@
     {
       "id": "leckuchner.messer.kurze_schneide",
       "category": "blade part",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Kurze Schneide",
       "englishTerm": "Short Edge",
@@ -105,9 +95,7 @@
     {
       "id": "leckuchner.messer.ort",
       "category": "blade part",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Ort",
       "englishTerm": "Point",
@@ -125,9 +113,7 @@
     {
       "id": "leckuchner.messer.sterke",
       "category": "blade part",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Stärke",
       "englishTerm": "Strong",
@@ -145,9 +131,7 @@
     {
       "id": "leckuchner.messer.sweche",
       "category": "blade part",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Schwäche",
       "englishTerm": "Weak",
@@ -165,9 +149,7 @@
     {
       "id": "leckuchner.messer.luginsland",
       "category": "guard",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Luginsland",
       "englishTerm": "Watchtower",
@@ -186,9 +168,7 @@
     {
       "id": "leckuchner.messer.stier",
       "category": "guard",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Stier",
       "englishTerm": "Bull",
@@ -207,9 +187,7 @@
     {
       "id": "leckuchner.messer.eber",
       "category": "guard",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Eber",
       "englishTerm": "Boar",
@@ -228,9 +206,7 @@
     {
       "id": "leckuchner.messer.bastei",
       "category": "guard",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Bastei",
       "englishTerm": "Bastion",
@@ -249,9 +225,7 @@
     {
       "id": "leckuchner.messer.schrankhut",
       "category": "guard",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Schrankhut",
       "englishTerm": "Barrier Guard",
@@ -269,9 +243,7 @@
     {
       "id": "leckuchner.messer.zornhau",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Zornhau",
       "englishTerm": "Wrath Cut",
@@ -290,9 +262,7 @@
     {
       "id": "leckuchner.messer.wecker",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Wecker",
       "englishTerm": "Waker",
@@ -311,9 +281,7 @@
     {
       "id": "leckuchner.messer.entrusthau",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Entrüsthau",
       "englishTerm": "Disarming Cut",
@@ -331,9 +299,7 @@
     {
       "id": "leckuchner.messer.zwinger",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Zwinger",
       "englishTerm": "Constrainer",
@@ -351,9 +317,7 @@
     {
       "id": "leckuchner.messer.geferhau",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Geférhau",
       "englishTerm": "Perilous Cut",
@@ -371,9 +335,7 @@
     {
       "id": "leckuchner.messer.wincker",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Wincker",
       "englishTerm": "Winker",
@@ -391,9 +353,7 @@
     {
       "id": "leckuchner.messer.oberhau",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Oberhau",
       "englishTerm": "Over Cut",
@@ -411,9 +371,7 @@
     {
       "id": "leckuchner.messer.unterhau",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Unterhau",
       "englishTerm": "Under Cut",
@@ -431,9 +389,7 @@
     {
       "id": "leckuchner.messer.stich",
       "category": "thrust",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Stich",
       "englishTerm": "Thrust",
@@ -451,9 +407,7 @@
     {
       "id": "leckuchner.messer.zornhau_ort",
       "category": "thrust",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Zornhau Ort",
       "englishTerm": "Wrath-Cut Point",
@@ -471,9 +425,7 @@
     {
       "id": "leckuchner.messer.vor",
       "category": "timing",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Vor",
       "englishTerm": "Before",
@@ -490,9 +442,7 @@
     {
       "id": "leckuchner.messer.nach",
       "category": "timing",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Nach",
       "englishTerm": "After",
@@ -510,9 +460,7 @@
     {
       "id": "leckuchner.messer.indes",
       "category": "timing",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Indes",
       "englishTerm": "Instantly",
@@ -530,9 +478,7 @@
     {
       "id": "leckuchner.messer.versetzen",
       "category": "parry",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Versetzen",
       "englishTerm": "Displacing",
@@ -550,9 +496,7 @@
     {
       "id": "leckuchner.messer.nachreisen",
       "category": "technique",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Nachreisen",
       "englishTerm": "Chasing",
@@ -569,9 +513,7 @@
     {
       "id": "leckuchner.messer.uberlaufen",
       "category": "technique",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Überlaufen",
       "englishTerm": "Overrunning",
@@ -588,9 +530,7 @@
     {
       "id": "leckuchner.messer.absetzen",
       "category": "technique",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Absetzen",
       "englishTerm": "Setting Off",
@@ -608,9 +548,7 @@
     {
       "id": "leckuchner.messer.durchwechseln",
       "category": "technique",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Durchwechseln",
       "englishTerm": "Changing Through",
@@ -628,9 +566,7 @@
     {
       "id": "leckuchner.messer.ablaufen",
       "category": "technique",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Ablaufen",
       "englishTerm": "Running Off",
@@ -647,9 +583,7 @@
     {
       "id": "leckuchner.messer.ubernehmen",
       "category": "technique",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Übernehmen",
       "englishTerm": "Taking Over",
@@ -666,9 +600,7 @@
     {
       "id": "leckuchner.messer.bogen",
       "category": "technique",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Bogen",
       "englishTerm": "The Bow",
@@ -685,9 +617,7 @@
     {
       "id": "leckuchner.messer.langer_ort",
       "category": "technique",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Langer Ort",
       "englishTerm": "Long Point",
@@ -705,9 +635,7 @@
     {
       "id": "leckuchner.messer.zucken",
       "category": "handwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Zucken",
       "englishTerm": "Twitching",
@@ -724,9 +652,7 @@
     {
       "id": "leckuchner.messer.abschneiden",
       "category": "handwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Abschneiden",
       "englishTerm": "Slicing Off",
@@ -743,9 +669,7 @@
     {
       "id": "leckuchner.messer.hangen",
       "category": "handwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Hängen",
       "englishTerm": "Hanging",
@@ -763,9 +687,7 @@
     {
       "id": "leckuchner.messer.winden",
       "category": "handwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Winden",
       "englishTerm": "Winding",
@@ -784,9 +706,7 @@
     {
       "id": "leckuchner.messer.duplieren",
       "category": "handwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Duplieren",
       "englishTerm": "Doubling",
@@ -804,9 +724,7 @@
     {
       "id": "leckuchner.messer.mutieren",
       "category": "handwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Mutieren",
       "englishTerm": "Mutating",
@@ -824,9 +742,7 @@
     {
       "id": "leckuchner.messer.durchlaufen",
       "category": "wrestling",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Durchlaufen",
       "englishTerm": "Running Through",
@@ -843,9 +759,7 @@
     {
       "id": "leckuchner.messer.hande_drucken",
       "category": "wrestling",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Hände Drücken",
       "englishTerm": "Pressing the Hands",
@@ -862,9 +776,7 @@
     {
       "id": "leckuchner.messer.durchgehen",
       "category": "wrestling",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Durchgehen",
       "englishTerm": "Going Through",
@@ -881,9 +793,7 @@
     {
       "id": "leckuchner.messer.messer_nehmen",
       "category": "wrestling",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Messer Nehmen",
       "englishTerm": "Taking the Messer",
@@ -900,9 +810,7 @@
     {
       "id": "leckuchner.messer.zufechten",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Zufechten",
       "englishTerm": "Onset",
@@ -910,18 +818,12 @@
       "fullDescription": "As you come toward the man, do not stand frozen with the Messer and wait for his strokes; carry it in a ready guard, most often Luginsland with the arm stretched high and the long edge forward, or chambered on your right shoulder or in the Schrankhut at the right leg with the left foot forward. Keep your attention on his four peaks, the openings, not on his blade, and hold your displacement before your head as a shield. When the measure closes, leap with the right foot well out to the side and unwind the body into a master strike, whether a Zornhau from the shoulder, a Wecker with the right edge, or an Entrüsthau to the upper peak, leading with the long or short edge and driving the point online. Indes, as the edges spark together, wind the point into his face and thrust to the nearest opening. The whole phase is forward, brave motion: stay light on the feet, strike sooner than he does, and let the guard flow straight into the stroke without pausing to see what he will do.",
       "briefApplication": "Use the Zufechten to win the Vor: close bravely and strike first to the openings so your opponent is forced to displace and answer you rather than the reverse.",
       "fullApplication": "Use the Zufechten to win the Vor: close bravely and strike first to the openings so your opponent is forced to displace and answer you rather than the reverse. This is the phase that decides who leads, and the master warns that whoever only wants to displace will be beaten by the whole art, so never stand and merely wait for his strokes. Read his guard as you approach and choose the strike that breaks it: meet Luginsland with the Entrüsthau, break the Stier or Eber with the Wecker, and answer a low attack by overrunning from above. Aim at the four peaks, not at his Messer, and keep your head covered as you go. If he commits a stroke or only raises his Messer to strike around, chase it: fall in with the point and thrust to the nearest opening before he recovers, as in Nachreisen. Should he reach the Vor sooner than you, leap offline and set his cut aside with Absetzen or displace, then take the Vor back with your Nach by working Indes in the bind, winding the point to his face, changing through below with Durchwechseln if he presses to the blade, or twitching off to strike another peak. The onset is countered only by a man who wins the Vor first or steps clean out of your line, so hold the measure, keep moving, and let your guard become the stroke.",
-      "related": [
-        "leckuchner.messer.vor",
-        "leckuchner.messer.krieg",
-        "leckuchner.messer.versetzen"
-      ]
+      "related": ["leckuchner.messer.vor", "leckuchner.messer.krieg", "leckuchner.messer.versetzen"]
     },
     {
       "id": "leckuchner.messer.krieg",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Krieg",
       "englishTerm": "The War",
@@ -938,9 +840,7 @@
     {
       "id": "leckuchner.messer.vier_blossen",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Vier Blößen",
       "englishTerm": "Four Openings",
@@ -957,9 +857,7 @@
     {
       "id": "leckuchner.messer.vier_leger",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Vier Leger",
       "englishTerm": "Four Guards",
@@ -978,9 +876,7 @@
     {
       "id": "leckuchner.messer.verborgene_haue",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Verborgene Häue",
       "englishTerm": "Hidden Strokes",
@@ -1000,9 +896,7 @@
     {
       "id": "leckuchner.messer.vier_versetzen",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Vier Versetzen",
       "englishTerm": "Four Displacements",
@@ -1020,9 +914,7 @@
     {
       "id": "leckuchner.messer.zettel",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Zettel",
       "englishTerm": "The Recital",
@@ -1039,9 +931,7 @@
     {
       "id": "leckuchner.messer.schreiten",
       "category": "footwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Schreiten / Vorschritt",
       "englishTerm": "Passing Step",
@@ -1060,9 +950,7 @@
     {
       "id": "leckuchner.messer.nachschritt",
       "category": "footwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Nachschritt / Ausfall",
       "englishTerm": "Gathering Step & Lunge",
@@ -1081,9 +969,7 @@
     {
       "id": "leckuchner.messer.springen",
       "category": "footwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Springen / Seitenschritt",
       "englishTerm": "Offline Leap / Side Step",
@@ -1102,9 +988,7 @@
     {
       "id": "leckuchner.messer.ruckschritt",
       "category": "footwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Rückschritt / Abzug",
       "englishTerm": "Retreating Step",
@@ -1123,9 +1007,7 @@
     {
       "id": "leckuchner.messer.umbeschreiten",
       "category": "footwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Umbeschreiten",
       "englishTerm": "Circular Stepping",
@@ -1144,9 +1026,7 @@
     {
       "id": "leckuchner.messer.waage",
       "category": "footwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Auf der Waage stehen",
       "englishTerm": "Standing on the Scales",
@@ -1165,9 +1045,7 @@
     {
       "id": "leckuchner.messer.sprechfenster",
       "category": "guard",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Sprechfenster",
       "englishTerm": "Speaking Window",
@@ -1185,9 +1063,7 @@
     {
       "id": "leckuchner.messer.wacht",
       "category": "guard",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Wacht",
       "englishTerm": "The Watch",
@@ -1205,9 +1081,7 @@
     {
       "id": "leckuchner.messer.hangender_ort",
       "category": "guard",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Hangender Ort",
       "englishTerm": "Hanging Point",
@@ -1225,9 +1099,7 @@
     {
       "id": "leckuchner.messer.wechsel",
       "category": "guard",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Wechsel",
       "englishTerm": "Change Guard",
@@ -1245,9 +1117,7 @@
     {
       "id": "leckuchner.messer.nebenhut",
       "category": "guard",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Nebenhut",
       "englishTerm": "Side Guard",
@@ -1265,9 +1135,7 @@
     {
       "id": "leckuchner.messer.vier_schnitte",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Vier Schnitte",
       "englishTerm": "The Four Slices",
@@ -1285,9 +1153,7 @@
     {
       "id": "leckuchner.messer.mittelhau",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Mittelhau",
       "englishTerm": "Middle Cut",
@@ -1305,9 +1171,7 @@
     {
       "id": "leckuchner.messer.umschlagen",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Umschlagen",
       "englishTerm": "Short-Edge Snap / Beating Around",
@@ -1325,9 +1189,7 @@
     {
       "id": "leckuchner.messer.fehlen",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Fehlen / Verführen",
       "englishTerm": "Feinting / Failing Cut",
@@ -1345,9 +1207,7 @@
     {
       "id": "leckuchner.messer.flache",
       "category": "strike",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Fläche / Flech",
       "englishTerm": "Flat-of-the-Blade Strike",
@@ -1364,9 +1224,7 @@
     {
       "id": "leckuchner.messer.kreuz",
       "category": "blade part",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Kreuz",
       "englishTerm": "Crossguard",
@@ -1384,9 +1242,7 @@
     {
       "id": "leckuchner.messer.binden",
       "category": "handwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Anbinden / Binden",
       "englishTerm": "Binding",
@@ -1405,9 +1261,7 @@
     {
       "id": "leckuchner.messer.fuhlen",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Fühlen",
       "englishTerm": "Feeling in the Bind",
@@ -1426,9 +1280,7 @@
     {
       "id": "leckuchner.messer.hart",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Hart",
       "englishTerm": "Hard (Strong Pressure in the Bind)",
@@ -1447,9 +1299,7 @@
     {
       "id": "leckuchner.messer.weich",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Weich",
       "englishTerm": "Soft (Yielding Pressure in the Bind)",
@@ -1468,9 +1318,7 @@
     {
       "id": "leckuchner.messer.abnehmen",
       "category": "handwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Abnehmen",
       "englishTerm": "Taking Off",
@@ -1488,9 +1336,7 @@
     {
       "id": "leckuchner.messer.ansetzen",
       "category": "handwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Ansetzen",
       "englishTerm": "Setting On",
@@ -1508,9 +1354,7 @@
     {
       "id": "leckuchner.messer.verkehren",
       "category": "handwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Verkehren",
       "englishTerm": "Reversing / Inverting",
@@ -1528,9 +1372,7 @@
     {
       "id": "leckuchner.messer.abschlagen",
       "category": "parry",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Abschlagen",
       "englishTerm": "Beating Aside",
@@ -1548,9 +1390,7 @@
     {
       "id": "leckuchner.messer.acht_winden",
       "category": "handwork",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Acht Winden",
       "englishTerm": "The Eight Windings",
@@ -1569,9 +1409,7 @@
     {
       "id": "leckuchner.messer.drei_wunder",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Drei Wunder",
       "englishTerm": "The Three Wounders",
@@ -1589,9 +1427,7 @@
     {
       "id": "leckuchner.messer.handarbeit",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Handarbeit",
       "englishTerm": "Handwork",
@@ -1610,9 +1446,7 @@
     {
       "id": "leckuchner.messer.abzug",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Abzug",
       "englishTerm": "Withdrawal",
@@ -1630,9 +1464,7 @@
     {
       "id": "leckuchner.messer.mass",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Maß / Mensur",
       "englishTerm": "Measure / Distance",
@@ -1651,9 +1483,7 @@
     {
       "id": "leckuchner.messer.schimpf_und_ernst",
       "category": "concept",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Schimpf und Ernst",
       "englishTerm": "Playful School Combat vs. Earnest Combat",
@@ -1671,9 +1501,7 @@
     {
       "id": "leckuchner.messer.gewappnete_hand",
       "category": "wrestling",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Gewappnete Hand (Halbmesser)",
       "englishTerm": "Armed Hand / Half-Messer",
@@ -1691,9 +1519,7 @@
     {
       "id": "leckuchner.messer.armbruch",
       "category": "wrestling",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Armbruch / Armschlüssel",
       "englishTerm": "Arm Break / Arm Lock",
@@ -1711,9 +1537,7 @@
     {
       "id": "leckuchner.messer.huftwurf",
       "category": "wrestling",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Hüftwurf & Beinstellen",
       "englishTerm": "Hip Throw & Leg Trip",
@@ -1731,9 +1555,7 @@
     {
       "id": "leckuchner.messer.knaufstoss",
       "category": "wrestling",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Knaufstoß",
       "englishTerm": "Pommel Strike & Hook",
@@ -1751,9 +1573,7 @@
     {
       "id": "leckuchner.messer.sackspiel",
       "category": "wrestling",
-      "master": [
-        "Johannes Lecküchner"
-      ],
+      "master": ["Johannes Lecküchner"],
       "weapon": "messer",
       "originalTerm": "Sackspiel",
       "englishTerm": "The Bag Play",

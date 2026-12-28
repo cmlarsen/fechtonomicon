@@ -141,7 +141,11 @@ const lay = (d, order, joined, poseMod = P, weapon = 'feder') => {
         via,
         length,
         shift,
-        ...told(id ? d.moves[id] : {}, poses.map((x) => poseMod.skeleton(x, weapon)), d.fps),
+        ...told(
+          id ? d.moves[id] : {},
+          poses.map((x) => poseMod.skeleton(x, weapon)),
+          d.fps
+        ),
         frames: poses.map((x) => flat(x, poseMod, weapon)),
       });
     }
@@ -229,7 +233,9 @@ const extra = strokes(
   linked
 );
 const after = strokes(danzig, planned(danzig.plan), between);
-const messerExtra = messer ? strokes(messer, planned(messer.plan), betweenMesser, PMesser, 'messer') : [];
+const messerExtra = messer
+  ? strokes(messer, planned(messer.plan), betweenMesser, PMesser, 'messer')
+  : [];
 const messerNamed = messer ? known(messer, betweenMesser) : (x) => x;
 share('acts', extra, 6);
 share('danzig', after, 3);
@@ -267,7 +273,14 @@ fs.writeFileSync(
     ),
   })
 );
-console.log(extra.length, 'strokes, thrusts and steps,', after.length, 'after Danzig,', messerExtra.length, 'messer extras');
+console.log(
+  extra.length,
+  'strokes, thrusts and steps,',
+  after.length,
+  'after Danzig,',
+  messerExtra.length,
+  'messer extras'
+);
 console.log(
   kinds.direct,
   'direct,',

@@ -11,7 +11,7 @@ AT=dict(
  TagRDL=('L',(-.04,-.12,1.83),(-.62,-.08,.78),(1,0,0)),
  TagShoulder_other=('R',(.05,.21,1.35),(-.44,.05,.90),(1,0,0)),
  TagRDL_other=('R',(-.05,.17,1.87),(-.70,.06,.71),(1,0,0)),
- OchsRDL=('L',(.28,-.23,1.57),(.98,.10,-.08),(0,-.80,.60)),
+ OchsRDL=('L',(.33,-.28,1.57),(.98,.10,-.08),(0,-.80,.60)),
  OchsRDL_other=('R',(.42,.13,1.57),(.97,-.10,-.19),OUT),
  PflugRDL=('L',(.36,-.15,.95),(.89,.17,.42),DOWN),
  PflugRDL_other=('R',(.33,.18,.96),(.90,-.08,.42),UP),
@@ -37,7 +37,7 @@ R(G,'TagRDL',front=-.1,yaw=(42,58),hyw=20,bare=.01,crook=dict(R=45),wound=dict(R
 R(G,'TagShoulder_other',front=.0,clear=.005)
 R(G,'TagRDL_other',front=-.1,yaw=(-42,-58),hyw=20,bare=.01,crook=dict(L=45))
 R(G,'OchsRDL OchsRDL_other',front=.05,hands=('thumb','pommel'))
-R(G,'OchsRDL',front=.0,yaw=(50,75),hyw=20,ew=8,elow=dict(R=-.12,L=-.02),crook=dict(R=60),bare=.0,wound=dict(R=-1,L=1))
+R(G,'OchsRDL',front=.0,yaw=(48,45),hyw=20,ew=20,elow=dict(L=.0),bare=.0,wound=dict(L=1),inside='R',elhi=('R',-.03))
 R(G,'PflugRDL',front=.0,clear=.012,tw=14,hyw=14)
 R(G,'PflugRDL_other',front=.0,clear=.005,hands=('thumb','pommel'))
 R(G,'AlberRDL AlberRDL_other LangortRDL LangortRDL_other',front=.05,clear=.012)

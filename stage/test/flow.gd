@@ -46,7 +46,7 @@ func run(path: Array, lefty: bool) -> void:
 		var guard := 0
 		while stage.playing and guard < 900:
 			tick("%s-%s" % [stage.move.from, stage.move.to]); guard += 1
-		if stage.guard != path[i]: print("FLOW LOST on the way to ", path[i])
+		if stage.called(stage.guard) != stage.called(path[i]): print("FLOW LOST on the way to ", path[i])
 
 func tour(n: int) -> Array:
 	var left := []

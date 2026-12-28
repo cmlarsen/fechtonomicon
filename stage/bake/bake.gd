@@ -6,7 +6,7 @@ const FROM_LEFT := ["gluetzhau", "windhau"]
 const BY_SIDE := {"TagShoulder": ["From the roof, at the shoulder, ours", "From the roof, at the shoulder"], "TagRDL": ["From the roof, overhead, ours", "From the roof, overhead"], "AlberRDL": ["Fool, right foot in front", "Fool, left foot in front, after Lew"]}
 const DANZIG := {"TagShoulder": ["Vom Tag", "From the roof, at the shoulder"], "TagRDL": ["Vom Tag", "From the roof, overhead"], "OchsRDL": ["Ochs", "Ox"], "LangortRDL": ["Langort", "Long point"], "PflugRDL": ["Pflug", "Plow"], "AlberRDL": ["Alber", "Fool"], "SchrankhutRDL": ["Schrankhut", "Barrier guard"]}
 const CUTS := [["oberhau", "Oberhau", "High cut"], ["zornhau", "Zornhau", "Wrath cut"], ["krumphau", "Krumphau", "Crooked cut"], ["zwerch", "Zwerchhau", "Thwart cut"], ["schielhau", "Schielhau", "Squinting cut"], ["kronhau", "Kronhau", "Crown cut"], ["mittelhau", "Mittelhau", "Middle cut"], ["kurzhau", "Kurzhau", "Short cut"], ["gluetzhau", "Glützhau", "Glancing cut"], ["sturzhau", "Sturzhau", "Plunge cut"], ["windhau", "Windhau", "Winding cut"], ["prellhau2", "Prellhau", "Rebound cut"]]
-const PLAYS := [["absetzen", "Absetzen", "Setting a thrust aside", "ours on this side"]]
+const PLAYS := [["absetzen", "Absetzen", "Setting a thrust aside", "ours on this side", "Thrust aside"], ["absetzen_cut", "Absetzen", "Setting a cut aside", "ours on this side", "Cut aside"]]
 const MESSER := [
 	{"id": "Luginsland", "ids": ["Luginsland", "Luginsland"], "both": false, "name": "Luginsland", "en": "Watchtower — right foot forward", "sources": ["Lecküchner Cgm 582 fol. 33r/33v", "Lecküchner Cgm 582 fol. 33r/33v"]},
 	{"id": "Wacht", "ids": ["Wacht", "Wacht"], "both": false, "name": "Wacht", "en": "The Watch — high chambered guard", "sources": ["Lecküchner Cgm 582 fol. 63v/186r", "Lecküchner Cgm 582 fol. 63v/186r"]},
@@ -69,10 +69,10 @@ func _initialize() -> void:
 		if id.begins_with("Tag"): pack.danzig[-1].coin = {"TagShoulder": "Tag, shoulder", "TagRDL": "Tag, overhead"}[id]
 	if FileAccess.file_exists("res://bake/clips/Luginsland.json"):
 		pack.messer = []
-		for g in MESSER:
-			var item := {"id": g.id, "ids": g.ids, "both": g.both, "name": g.name, "en": g.en, "sides": ["right", "left"], "sources": g.sources}
-			if g.has("ens"): item.ens = g.ens
-			if g.has("coin"): item.coin = g.coin
+		for guard in MESSER:
+			var item := {"id": guard.id, "ids": guard.ids, "both": guard.both, "name": guard.name, "en": guard.en, "sides": ["right", "left"], "sources": guard.sources}
+			if guard.has("ens"): item.ens = guard.ens
+			if guard.has("coin"): item.coin = guard.coin
 			pack.messer.append(item)
 	pack.merge(read("res://bake/clips/plan.json"))
 	save(pack, "%s/data/stage.dat" % out)
@@ -82,7 +82,7 @@ func _initialize() -> void:
 		list.append({"id": c[0], "name": c[1], "en": c[2], "left": c[0] in FROM_LEFT, "both": both})
 	var plays := []
 	for c in PLAYS:
-		plays.append({"id": c[0], "name": c[1], "en": c[2], "turned": c[3], "left": false, "both": exchange(c[0], c[0])})
+		plays.append({"id": c[0], "name": c[1], "en": c[2], "turned": c[3], "coin": c[4], "left": false, "both": exchange(c[0], c[0])})
 	var messer_plays := []
 	for c in MESSER_PLAYS:
 		if FileAccess.file_exists("res://bake/in/%s.json" % c[0]):
@@ -125,7 +125,7 @@ func change(c: Dictionary) -> Dictionary:
 		for h in 2:
 			var s := (got[names.find("feder")] as Transform3D).affine_inverse() * (got[names.find(["hand.R", "hand.L"][h])] as Transform3D).origin
 			hold[h].append(Vector2(s.x, s.y).length())
-	var one_hand := c.from in MESSER_STATIONS
+	var one_hand: bool = c.from in MESSER_STATIONS
 	for h in (1 if one_hand else 2):
 		var top := maxf(hold[h][0], hold[h][-1])
 		for i in n:

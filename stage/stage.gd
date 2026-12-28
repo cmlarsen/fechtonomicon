@@ -447,6 +447,9 @@ func enter(to: String) -> void:
 		elif mode == "steps":
 			step_dial = dial.goal
 	mode = to
+	if mode == "cuts" and not has_plays(school):
+		school = "meyer"
+		fill_acts()
 	learn()
 	var guards := mode == "guards"
 	var duel := mode == "duel" or mode == "spar"
@@ -488,13 +491,7 @@ func enter(to: String) -> void:
 	var gview := DANZIG_VIEW if school == "danzig" else (MESSER_VIEW if school == "messer" else GUARD_VIEW)
 	look({"guards": gview, "cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
 	if mode == "cuts":
-		if cut_list.is_empty():
-			halt()
-			title.text = "No plays baked"
-			subtitle.text = "Run bake/bake.sh with Messer plays"
-			entitle({"name": title.text, "en": subtitle.text, "both": false})
-		else:
-			open_cut(dial.index())
+		open_cut(dial.index())
 	else:
 		line = 0.0
 		entitle(shelf()[dial.index()])
@@ -544,7 +541,7 @@ func entitle(item: Dictionary) -> void:
 	for i in school_tabs.size():
 		var s: String = SCHOOLS[i]
 		skin_button(school_tabs[i], s == school, 19, false)
-		school_tabs[i].disabled = not data.has(s) if mode == "guards" else not exchanges.has(s)
+		school_tabs[i].disabled = not data.has(s) if mode == "guards" else not has_plays(s)
 	sides.modulate.a = 1.0 if item.get("both", true) else 0.4
 
 func words(item: Dictionary, on_left: bool) -> String:
@@ -568,7 +565,7 @@ func take_school(to: String) -> void:
 		return
 	if mode == "guards" and not data.has(to):
 		return
-	if mode == "cuts" and not exchanges.has(to):
+	if mode == "cuts" and not has_plays(to):
 		return
 	dissolve()
 	var here: String = shelf()[int(dial.goal)].name if not shelf().is_empty() else ""
@@ -583,6 +580,9 @@ func take_school(to: String) -> void:
 	fill_acts()
 	dial.coins.clear()
 	enter(mode)
+
+func has_plays(of: String) -> bool:
+	return not exchanges.get(of, []).is_empty()
 
 func fill_acts() -> void:
 	acts.fill(ROWS[school], ROWS[school].map(func(act: String) -> String: return ACTS[act].name), DRILLS.keys())
@@ -781,6 +781,7 @@ func now() -> float:
 
 func change_to(to: int) -> void:
 	pending.clear()
+	to = spots[called(to)]
 	if move.is_empty():
 		if called(to) != called(guard):
 			begin(guard, to)

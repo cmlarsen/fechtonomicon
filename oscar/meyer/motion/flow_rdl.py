@@ -13,6 +13,7 @@ flow.POINT=tuple(n for n in NAMES if n[:3] in('Och','Pfl','Alb','Lan')); flow.OV
 flow.FREE['LangortRDL_other']=dict(starts=((0,0),(20,0),(-20,0),(0,-20)),sword=.03)
 flow.stage_ids=lambda:[f'{a}-{b}' for a in NAMES for b in NAMES if a!=b]; flow.ids=flow.stage_ids
 kind=flow.kind; flow.kind=lambda a,b:'change' if a[:3]=='Tag' and b[:5]=='Schra' and (a,b) not in flow.LINES else kind(a,b)
+from grip import free; flow.possible=free(flow.possible)
 import flow_page,flow_joins,flow_store
 SOURCE=dict(TagShoulder='Ringeck 34v, Danzig 26r',TagRDL='Ringeck 34v, Danzig 26r',OchsRDL='Danzig 25v',PflugRDL='Danzig 25v',AlberRDL='Ringeck 34r, Danzig 26r',LangortRDL='Danzig 36r',SchrankhutRDL='Danzig 17r')
 flow_page.source_of=lambda n:SOURCE[n.split('_')[0]]; flow_store.STORE=flow.HERE/'solved'/'flow_rdl.jsonl'

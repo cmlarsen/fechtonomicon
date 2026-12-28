@@ -88,12 +88,13 @@ json.dump(
     open(here / 'messer.json', 'w'),
 )
 
-# Merge Messer fingers into bake/in/fingers.json if present (check both man/fingers.json and fingers.json)
+# Merge Messer fingers into bake/in/fingers.json (check both man/fingers.json and fingers.json)
 f_src = next((p for p in (mf.FLOW / 'man' / 'fingers.json', mf.FLOW / 'fingers.json') if p.exists()), None)
 f_dst = here / 'fingers.json'
-if f_src is not None:
-    old = json.load(open(f_dst)) if f_dst.exists() else {}
-    json.dump({**old, **json.load(open(f_src))}, open(f_dst, 'w'))
+if f_src is None:
+    sys.exit(f'No Messer fingers. Run in oscar/meyer/motion: OSCAR_FLOW_WORK={mf.FLOW} Blender -b --factory-startup -P guards/man.py -- man glb')
+old = json.load(open(f_dst)) if f_dst.exists() else {}
+json.dump({**old, **json.load(open(f_src))}, open(f_dst, 'w'))
 
 # Also pack two-man Messer plays via pair.py when present in OSCAR_WORK
 work = Path(os.environ.get('OSCAR_WORK', os.path.expanduser('~/Library/Caches/oscar-motion/work')))
