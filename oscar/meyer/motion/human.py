@@ -24,14 +24,14 @@ def angles(r):
         H,K,A=r['hi'+s],r['kn'+s],r['an'+s]; d=unit(K-H); u=unit(A-K); q=loc(P,d); o['hip_bend.'+s]=deg(at2(-q[:,1],-q[:,2])); o['hip_out.'+s]=deg(asin(sg*q[:,0]))
         dn=-UPW.expand(T,3); f=torch.tensor([0,-1.,0]).expand(T,3); k=cross(dn,q); f=f+cross(k,f)+cross(k,cross(k,f))/(1+dot(dn,q)).clamp(.05)[:,None]; kn=dot(d,u); side=cross(d,u).norm(dim=1)
         kp=unit(r['kp'+s]); bent=(side>.12)[:,None]; ht=torch.where(bent,unit(d*kn[:,None]-u),kp); fw=torch.where(bent,unit(d-u*kn[:,None]),kp); o['hip_turn.'+s]=-sg*twist(q,f,loc(P,ht)); o['knee.'+s]=deg(acos(kn))*torch.where(bent[:,0]&(dot(ht,kp)<-.2),-1.,1.); ft=unit(r['ft'+s]); o['foot.'+s]=deg(at2(ft[:,1],ft[:,0]))
-        a=r['lf'][:,j]; c,n=a.cos()[:,None],a.sin()[:,None]; sole=c*UPW+n*ft; toe=c*ft-n*UPW; o['shin_turn.'+s]=-sg*twist(u,fw,toe); o['ankle_bend.'+s]=deg(at2(dot(-u,toe),dot(-u,sole))); o['ankle_side.'+s]=sg*deg(asin(dot(-u,cross(ft,sole)))); o['toes.'+s]=deg(a.clamp(0))
+        a=r['lf'][:,j]; c,n=a.cos()[:,None],a.sin()[:,None]; sole=c*UPW+n*ft; toe=c*ft-n*UPW; o['shin_turn.'+s]=-sg*twist(u,fw,toe); o['ankle_bend.'+s]=deg(at2(dot(-u,toe),dot(-u,sole))); o['ankle_side.'+s]=sg*deg(asin(dot(-u,unit(r['fx'+s]) if 'fx'+s in r else cross(ft,sole)))); o['toes.'+s]=deg(a.clamp(0))
         c=loc(C,unit(r['sh'+s]-r['cl'+s])); c0=(SHO-CLAV)*[sg,1,1]; c0=c0/np.linalg.norm(c0); o['collar_up.'+s]=deg(asin(c[:,2])-math.asin(c0[2])); o['collar_fore.'+s]=deg(at2(-c[:,1],sg*c[:,0])-math.atan2(-c0[1],sg*c0[0]))
         U,h,el,si,fo=shoulder(r,s,sg); v=overarm(U,h,el,si,fo); o['shoulder_back.'+s],o['shoulder_across.'+s]=(x*UARM*100 for x in v[:2]); o['shoulder_turn.'+s]=deg(v[2]); o['elbow.'+s]=180-deg(el); o['elbow_swing.'+s]=swung(loc(C,r['wr'+s]-r['sh'+s]),loc(C,r['en'+s])); fl,dv,pr,_=wrist(r,s,sg); o['wrist_bend.'+s],o['wrist_side.'+s]=deg(fl),deg(dv); o['forearm_turn.'+s]=torch.where(si>.25,deg(pr),torch.nan)
     o['waist_turn'],o['waist_side'],o['waist_bend']=bend(to(P,C)); o['neck_turn'],o['neck_side'],o['neck_bend']=bend(to(C,Hd)); L=[P,*r['Rsp']]; o['spine']=torch.stack([deg(acos((to(a,b).diagonal(dim1=-2,dim2=-1).sum(-1)-1)/2)) for a,b in zip(L,L[1:])]).amax(0)
     for n,R in(('pelvis',P),('chest',C)): o[n]=deg(at2(R[:,1,0],R[:,0,0]))
     o['lean']=deg(acos(P[:,2,2])); return o
 TENSORS=['Rpel','pel','neck','Rch','Rhead','headj','head','Rs','cross','tip','pommel','lf']+[a+s for s in 'RL' for a in('Rcl','cl','sh','Rh','wr','ha','el','en','hi','an','ft','to','kn','kp')]
-def tensors(M): r={k:torch.tensor(np.array([x[k] for x in M],float),dtype=torch.float32) for k in TENSORS}; r['Rsp']=[torch.tensor(np.array([x['Rsp'][j] for x in M],float),dtype=torch.float32) for j in range(3)]; return r
+def tensors(M): r={k:torch.tensor(np.array([x[k] for x in M],float),dtype=torch.float32) for k in TENSORS+[k for k in('fxR','fxL') if k in M[0]]}; r['Rsp']=[torch.tensor(np.array([x['Rsp'][j] for x in M],float),dtype=torch.float32) for j in range(3)]; return r
 def joints(M):
     with torch.no_grad(): o={k:v.numpy().astype(float) for k,v in angles(tensors(M)).items()}
     for k in('pelvis','chest','foot.R','foot.L'): o[k]=np.degrees(np.unwrap(np.radians(o[k])))

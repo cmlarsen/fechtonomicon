@@ -33,6 +33,9 @@ Optional keys. A key that is absent changes nothing for that pose:
 | `over` | blade passes behind the neck, over the shoulder |
 | `behind` | blade hangs behind the back (Zornhut, Donna destra) |
 | `guardclear` | crossguard ends stay off chest, shoulders and upper arms |
+| `upright`, `gaze` | head level, face towards the opponent; `gaze`: how far the face may stay turned to the viewer (.22 = 12 degrees off the line, .8 = 39), the eyes do the rest |
+| `handsoff` | (wrist, hand): least distance of both from the middle of the head, metres |
+| `guardoff` | crossguard stays off the head, by so many metres more than the head is big |
 | `rest='L'/'R'` | blade lies on this upper arm |
 | `straight='L'/'R'` | this leg nearly straight (stops a sitting rear knee) |
 | `ground`, `inline` | point on the floor; point ahead of the front foot |

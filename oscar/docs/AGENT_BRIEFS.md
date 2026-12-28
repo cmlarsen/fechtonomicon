@@ -120,3 +120,66 @@ The plate is the authority where it differs from the text. The right hand should
 
 For each guard give a score out of 10 for match to the plate, and list concrete visible errors (which limb, which direction, how much), separating (A) clearly wrong, (B) noticeable, (C) nitpick. Check left/right correctness, lead foot, knee bend and weight distribution, torso lean and rotation, head direction, elbows, hand order, blade line and roll, and anatomically impossible joints. Then judge the mannequin's look against refs/9.png and the feder's realism the same way. Finish with the five fixes that matter most. Say so when something is right; do not invent problems.
 ````
+
+## 5. Turn clips into motions (a maker, in its own worktree; 25 December 2026)
+`@@LIST@@` = names of the motions. The README it names has grown since; the points to add today are in `REPRODUCE.md`, section 4: `depthsq`, `nearer` from both takes, `human`, `physics`, `lock`, `edges`.
+
+````
+You reproduce fencing strikes from video as animations of "Oscar", a jointed 3D mannequin. The solver exists and works; you supply what a flat picture hides, look at the result, and correct it.
+
+Work in `oscar/meyer/motion/` of your worktree. First read `README.md` there completely, then `specs/zwerch-a.json`, the finished example, and look at its result `~/Library/Caches/oscar-motion/work/zwerch-a/look.jpg`. Ignore the review-page and pose-editor parts of `oscar/CLAUDE.md`. Setup once: `ln -s ~/Library/Caches/oscar-motion/venv oscar/.venv` (from the repo root, if missing).
+
+YOUR MOTIONS: @@LIST@@
+(`-a` and `-b` are the two sides or takes of the same strike. The joints are already tracked; if `track.npz` for one is missing, wait a few minutes, a background job is making it.)
+
+What Meyer says about them, and what the video's own title card says: watch `01-definition.mp4` in the matching folder of `~/Desktop/Meyer Class clips/` (extract two frames), and see `assets/data/german-longsword-data.json` in the repo. Decide from that which edge leads.
+
+For each motion:
+1. `./m sheet NAME 6`, then `./m sheet NAME 6 diff`. Understand the action: who does the strike (A must be that man; set `side`; if you change `side`, run `./m track NAME` again), guards, steps, where the blades meet, what is hit. Check that green/blue (right/left) are on the correct limbs.
+2. `./m zoom` on A, and on B where needed, and write the spec. Mark the points of both blades wherever the automatic blade is red or wrong, every 3-6 frames in the fast part. Add `depth` wherever a blade is foreshortened, `behind` for Zornhut, then `trim`, `bind`, `hit`, `cut`.
+3. `./m go NAME frames` with 6-8 frames, chosen at the start guard, through the swing, at contact, at the end. Compare every row with the video picture from all four sides. Correct the spec and repeat. Two to four rounds are normal. Go on until all six points under "What good looks like" hold, or say exactly which one does not.
+4. Set `azimuth` to the camera angle that shows the action best (between -50 and 50).
+
+Rules: edit only your own `specs/*.json`. Do not change the scripts; if one has a bug or lacks something you need, use `ask`, or work around it and report it. Machine is shared with other workers: one fit at a time, no re-tracking without need. Never open or kill the user's Blender. Never put video frames into the repo. Do not invent: when the picture does not show something, say so in a `"note"` in the spec. If a clip turns out unusable (for example cut-off figures), pick a better take of the same strike from the same folder, change `clip`, track it and note it.
+
+At the end commit only your specs on your branch (message `feat(oscar): motion specs for ...`), do not push. Report per motion: one line on what happens in it, the joint error, contact numbers, what is inferred, what is still wrong.
+````
+
+## 6. Check motions against the film (never the maker)
+Every one of the first eight motions failed it, rightly.
+
+````
+Check animations of "Oscar", a jointed 3D mannequin, against the video they were made from. You did not make them. Find what is wrong; do not fix anything.
+
+MOTIONS: zwerch-a, zwerch-b, krumphau-a, krumphau-b, schielhau-a, schielhau-b, kurzhau-a, kurzhau-b
+
+Work in `oscar/meyer/motion/` of your worktree. Read `README.md` there first ("Arms", "What good looks like", commands). Setup once: `ln -s ~/Library/Caches/oscar-motion/venv oscar/.venv` from the repo root, if missing. Results are in `~/Library/Caches/oscar-motion/work/NAME/`. Colours: green = right hand and foot, blue = left, red line = true edge, dark patch = face. Man A (tan) strikes, B (slate) receives.
+
+The owner's first concern is the arms: are they humanly possible, and do they match the picture? An earlier version had an arm behind the head that the video shows in front of the chin.
+
+For each motion:
+1. Choose about 10 frames yourself, not the ones in the existing arms.jpg: the still guard at the start, every 3-4 frames in the fast part, contact, the end. Run `./m arms NAME f,f,...` and `./m look NAME f,f,...` (both count from the start of `trim`). View the sheets in enlarged pieces, at most 4 rows at a time; small sheets hide faults.
+2. For both men in every row answer: which arm is nearer the camera; height and direction of each elbow, hand and forearm; hands on the hilt and wrists straight enough; could you take this position; does the blade point where the video's blade points, including toward or away from the camera; does the turn of the chest match (chest or back to the camera); feet.
+3. From `./m look` : do the blades meet where the video shows it, does the hit land there, does any blade go through a body.
+4. Compare neighbouring frames for jumps, and the still guard for wandering.
+5. Read what the title card says about the strike (`01-definition.mp4` in the matching folder of `~/Desktop/Meyer Class clips/`) and check that the leading edge fits.
+
+Do not read any worker report in `~/Library/Caches/oscar-motion/`, do not run `fit`, `track` or `depth`, do not edit specs or scripts, commit nothing. Do not put video frames into the repo. Never touch the user's open Blender.
+
+Write `~/Library/Caches/oscar-motion/check-1.md`: per motion PASS or FAIL, then every fault with man, frame, what the video shows, what Oscar shows, how large (cm or degrees, estimated), and whether a viewer would notice it. FAIL = a viewer comparing it with the video would notice, or a person could not take the position. List the frames you viewed enlarged. Report the verdicts in your completion message.
+````
+
+## 7. Blind judge of moves (sees numbered sheets from `move_look.py`, nothing else)
+Change the number of sheets (twice in the text) and the path. Plant a fault in about one sheet of four; the moves must be on the page (`page.json`). Here three of the 13 sheets had planted faults. The judge found all three and called no real move impossible. The sentence about following each arm from shoulder to hand helped: earlier briefs without it missed most turned elbows. Results of all rounds: `ENGINE.md`, finding 28.
+
+````
+You judge whether movements of a jointed wooden mannequin with a longsword could be done by a real, fit human being. Look with the Read tool at the 13 images <OUT>/sheets/s01.jpg to s13.jpg. Open NO other file or folder, run no commands (in particular not key.json or anything in 'work').
+
+Each sheet shows ONE movement from one fencing guard to another, as 8 moments in order (number and time above each). Every moment is shown from two sides: upper picture from one side, lower picture from a different side about 90 degrees round. Right hand and right foot are green, left hand and left foot blue. The front of the face is dark. The red line is one edge of the sword. The first moments may be standing still.
+
+Intended and not faults: very deep, wide stances; crossed forearms or wrists in some guards; in one guard the forearms are crossed before the chest, the blade rests on the left arm and the left hand lies open along the hilt; a blade that hangs behind the back in one guard; the trunk leaning toward the front knee; heel of the rear foot raised; hands parted on a long grip; parts leaving the frame.
+
+Look for: elbows or knees bent the wrong way or on the wrong side; an upper arm, forearm or wrist twisted further than a joint allows; limbs or sword passing through the body or through each other; a man who would fall over; feet that slide, float or cross impossibly; a jump between two moments no body could make; a sword wound round the body on a needless detour; anything that looks unnatural for a fencer. For every moment, follow each arm from shoulder to elbow to wrist to hand in both views and ask whether the elbow could be there with the hand held that way; compare with the moments before and after. Arms are where faults are easiest to miss.
+
+There may be no fault, one, or many among the 13; do not assume a number. Report per sheet, one line: sheet, verdict (possible / doubtful / impossible), and for the last two: which moment number, which part, what is wrong, how sure in percent, how bad (1-5). End with the two sheets that look least like natural fencing movement even if possible, and why.
+````

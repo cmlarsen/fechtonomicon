@@ -5,7 +5,7 @@ A clip of a strike goes in, an animated Oscar comes out. `fit.py` solves the men
     clip -> track.py (joints, blades in the picture) -> specs/NAME.json (what the picture hides) -> fit.py (3D, all frames, both men) -> limbs.py (bodies that a human can have) -> physics.py (two swords of solid steel) -> look -> correct the spec -> out
 
 The clips are cut by `../video/cut.py` from `../video/clips.txt` into `~/Desktop/Meyer Class clips`. The footage belongs to Hammaborg (Björn Rüther): it stays out of this public repo. Working files are in `~/Library/Caches/oscar-motion/work/NAME/` (`OSCAR_WORK` overrides).
-Python: `uv venv --python 3.12 ../../.venv` with `../../requirements.txt` and `opencv-python-headless rtmlib onnxruntime torch mujoco`.
+Python 3.12 with `../../requirements-motion.txt`. Setup, order of all steps and traps: `../../docs/REPRODUCE.md`.
 
 **The goal behind all this is an engine that makes moves live, with an opponent. What we learned and what is missing is in `ENGINE.md`: add to it in every session.**
 
@@ -166,12 +166,21 @@ One man goes from guard to guard: cuts, thrusts and plain changes between Meyer'
 
 | Command | Makes |
 |---|---|
-| `flow.py stations` | the thirteen guards turned to one opponent and eased until every joint is possible, with a list of what moved. The files of the sets are only read |
+| `flow.py stations [GUARD ...]` | the thirteen guards turned to one opponent and eased until every joint is possible, with a list of what moved. The files of the sets are only read |
 | `flow.py A-B[-back] ...` | one move, 30 to 120 s. `all`: every pair, about 25 minutes with ten processes |
 | `flow.py point` | solves the moves between two threatening guards again whose point strays from the opponent, and keeps the better one |
 | `flow.py fix` | solves the moves that still have faults again, from more ways and with more room between the limbs. `fix2`, `fix3` ...: two more ways and 4 mm more room each time |
 | `flow.py via [A-B ...]` | the moves that no direct way solves (or the named ones), begun from clean routes through a third guard and smoothed into one move. A better move is kept, so delete the old file to solve one again. About 20 s a route |
-| `move_look.py OUT A-B C-D+fall ...` | moves as numbered sheets of 8 moments from two sides for a fresh judge, with planted faults (`+elbow`, `+shoulder`, `+fall`, `+knee`). `key.json` stays with you |
+| `flow_store.py save`, `flow_store.py restore` | the solved moves, small enough for git (`solved/flow.jsonl`, 2.5 MB), and back into `work/flow` in a few seconds. Save after new moves have passed everything |
+| `acts.py cuts`, `acts.py steps`, `acts.py NAME ... [fresh]` | strokes and footwork that are not a change between two guards of one side, listed in `acts_list.py`, into `work/acts`. `list` shows them, `save` and `restore` keep them in git (`solved/acts.jsonl`) |
+| `strike.py cuts`, `strike.py thrusts`, `strike.py NAME ... [fresh]` | the 32 cuts and thrusts of the stage with the timing of a blow, from the solved moves, into `work/strikes`, 60 poses a second at the shown pace. `list`, `save` and `restore` as above (`solved/strikes.jsonl`) |
+| `more_rdl.py` | the list of the later moves after Ringeck, Danzig and Lew for `acts_rdl.py`: low Zwerchhau, Fehler, Verkehrer, Krone, slices, pressing the hands |
+| `film_other.py NAME ... [try=...]`, `keep` | a filmed exchange from the other side: both men mirrored but still right-handed, arms and swords solved anew. Writes `work/NAME_other/` |
+| `plays.py ends\|b\|a\|meet\|save\|restore [PLAY ...]` | a play for two after R, D and L without a film: end poses, the attacker's way, the answer against his moving blade, both swords as steel. Writes `work/plays/` and `work/PLAY/`, kept in `solved/plays.jsonl`. `TRY="PLAY:A.free:.03 ..."` and `PLAYS_OUT=DIR` try other settings beside each other |
+| `acts_joins.py [whole\|page\|ID ...]` | which moves make a cut, a thrust or a step back from each guard, how far neighbours may overlap, and whole sequences judged. Writes `work/acts/plan.json` and `tight.json`, which `stage/bake` reads |
+| `duel.py positions`, `moves`, `choice`, `polish`, `save`, `restore` | one exchange of two men out of Alber, for the Duel tab of the Godot app, `stage/duel/`: end positions with sword and target, the strokes between them, the same with other bodies, the last small faults; the solved strokes to and from `solved/duel.jsonl` |
+| `winds.py positions`, `moves [NAME]`, `choice`, `save` | work at the sword from a bind, for the Spar tab: Winden, Ort, Duplieren, Umschlagen, Mutieren, from the bind to the hit and on into a guard; to `solved/winds.jsonl` |
+| `move_look.py OUT A-B C-D+fall ...` | moves as numbered sheets of 8 moments from two sides for a fresh judge, with planted faults (`+elbow`, `+shoulder`, `+fall`, `+knee`). `strike:NAME` takes a stroke of `strike.py`, with the pictures close to the hit. `key.json` stays with you |
 | `guards/page.sh [OUT]` | the page, to `~/Desktop/Oscar motions/guards/`. Only moves with 0 faults, also from the outside judge, go on it; a pair without a direct move gets a way through one other guard |
 | `flow_joins.py [TEXT]` | tests every pair of moves that meet in a guard as the page plays them, with `human.py` and `verify.py`, about 10 minutes, and shortens the overlap where a body cannot do it (`tight.json`). Run it after new moves, then build the page again |
 | `flow_joins.py chains [N]` | N random chains of four moves played as a whole and judged, 40 s for 150 |

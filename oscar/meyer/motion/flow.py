@@ -14,6 +14,7 @@ from fit import rz,rv,seg,unit,cross,mv,V,D,X,Y,Z
 from limbs import inside,gap,pos,rad,rotdiff
 FLOW=WORK/'flow'; HERE=Path(__file__).resolve().parent; MEY=HERE.parent; FPS=30
 SETS=dict(Ochs='',Pflug='',Tag='',Alber='',Zornhut='',Langort='',Wechsel='',Nebenhut='',Nebenhut2='modern',Schrankhut='meyer2',Hangetort='meyer2',Schluessel='meyer2',Einhorn='meyer2',Eisenport='meyer3')
+SETS.update({n+'_other':'other' for n in list(SETS)}); plain_=lambda n:n.split('_')[0]; flip=lambda n:-1. if n.endswith('_other') else 1.
 HIGH=('Tag','Zornhut'); LOW=('Pflug','Alber','Wechsel','Nebenhut','Nebenhut2','Schrankhut','Eisenport')
 np_=lambda x:np.asarray(x,float); T_=lambda x:torch.tensor(np.asarray(x),dtype=D); wrap=lambda a:(a+math.pi)%(2*math.pi)-math.pi
 def drawn(n):
@@ -124,8 +125,12 @@ LINES={('Tag','Alber'):'Langort',('Tag','Wechsel'):'Langort',('Zornhut','Wechsel
  ('Wechsel','Zornhut'):'Langort',('Wechsel','Tag'):'Langort',('Nebenhut','Einhorn'):'Langort',('Nebenhut','Tag'):'Langort',('Alber','Tag'):'Langort',
  ('Schrankhut','Einhorn'):'Hangetort',('Eisenport','Einhorn'):'Hangetort',('Wechsel','Ochs'):'Hangetort',('Nebenhut','Ochs'):'Hangetort',('Schrankhut','Ochs'):'Hangetort',('Alber','Ochs'):'Hangetort'}
 LINES.update({tuple(x.replace('Nebenhut','Nebenhut2') for x in k):v for k,v in LINES.items()})
+LINES.update({(a+x,b+y):v+y for (a,b),v in LINES.items() for x in('','_other') for y in('','_other') if x or y})
 EDGE={'Wechsel':-1,'Alber':-1,'Nebenhut':1,'Nebenhut2':1}      # which edge goes first when a low guard strikes up: long +1, short -1
+EDGE.update({n+'_other':e for n,e in EDGE.items()})
 def kind(a,b):
+    a,b=plain_(a),plain_(b)
+    if a==b: return 'change'
     if a in HIGH and b in LOW+('Langort',): return 'cut'
     if a in EDGE and b in('Tag','Zornhut','Einhorn') and (a,b) in LINES or a[:8]=='Nebenhut' and b=='Langort': return 'rise'
     return 'thrust' if b=='Langort' else 'change'
@@ -179,21 +184,21 @@ def carried(q,air):
         left=(under(P,z+M@d)-z-M@d).norm(dim=-1)*on; return d,left
 def plan(a,b,A,B,back=False,way=0,spin=0,out=0.,plain=False,slow=1.):
     """when and where: times in seconds, the way of the feet, and the guard in between that the sword passes. The weight travels all the way, the chest is ahead of the sword, the foot lands with the stroke (Meyer, chapter 7)"""
-    k='change' if plain else kind(a,b); la,lb=lead(A),lead(B); PA,PB=pull(A),pull(B); step=la!=lb; m=dict(kind=k,**{'from':a,'to':b},through=None if plain else LINES.get((a,b)),step=('back' if back else 'pass') if step else 'gather' if k!='change' else 'none',lead=[la,lb]); far=float(torch.arccos((PA['Rs'][:,2]*PB['Rs'][:,2]).sum().clamp(-1,1)))
+    k='change' if plain else kind(a,b); a_,b_,turn_side=plain_(a),plain_(b),flip(b); la,lb=lead(A),lead(B); PA,PB=pull(A),pull(B); step=la!=lb; m=dict(kind=k,**{'from':a,'to':b},through=None if plain else LINES.get((a,b)),step=('back' if back else 'pass') if step else 'gather' if k!='change' else 'none',lead=[la,lb]); far=float(torch.arccos((PA['Rs'][:,2]*PB['Rs'][:,2]).sum().clamp(-1,1)))
     stay=(la if not back else 'RL'[la=='R']) if step else 'RL'[la=='R']; go='RL'[stay=='R']; adv=V(.28,0) if m['step']=='gather' else V(0.,0); shift=PA['ball'+stay]-PB['ball'+stay]+adv; mv2=torch.cat([shift,V(0.)]); keys=[]; end=PB['pel']+mv2
     if k in('cut','rise'):
-        T,hit=(1.05,.90) if b=='Langort' else (1.3,.80) if k=='cut' else (1.4,.80); m['hit']=hit; foot=(hit-.64,hit+.02); m['sweep']=[hit-.40,T-.12]; body=(0.,max(hit+.10,T-.18))
-        if b!='Langort':
-            if k=='cut': side=dict(Wechsel=.55,Pflug=.35,Eisenport=.35,Schrankhut=-.25,Alber=0.,Nebenhut=-.35,Nebenhut2=-.35)[b]; keys.append((hit,[.60,.12*side,.02],turned((.93,-.10*side,.30),(.25,side,-.85)).numpy()))
-            else: side=-.45 if a[:8]=='Nebenhut' else .5 if a=='Wechsel' else 0.; e=EDGE[a]; keys.append((hit,[.57,.14*side,-.06],turned((.93,.05*side,.22),(e*.25,-e*side,e*.85) if e>0 else (-.25,side,-.85)).numpy()))
+        T,hit=(1.05,.90) if b_=='Langort' else (1.3,.80) if k=='cut' else (1.4,.80); m['hit']=hit; foot=(hit-.64,hit+.02); m['sweep']=[hit-.40,T-.12]; body=(0.,max(hit+.10,T-.18))
+        if b_!='Langort':
+            if k=='cut': side=dict(Wechsel=.55,Pflug=.35,Eisenport=.35,Schrankhut=-.25,Alber=0.,Nebenhut=-.35,Nebenhut2=-.35)[b_]*turn_side; side=.35 if b=='Schrankhut_other' else side; keys.append((hit,[.60,.12*side,.02],turned((.93,-.10*side,.30),(.25,side,-.85)).numpy()))
+            else: side=(-.45 if a_[:8]=='Nebenhut' else .5 if a_=='Wechsel' else 0.)*flip(a); e=EDGE[a_]; keys.append((hit,[.57,.14*side,-.06],turned((.93,.05*side,.22),(e*.25,-e*side,e*.85) if e>0 else (-.25,side,-.85)).numpy()))
     elif k=='thrust':
         T=1.0; body=(0.,.95); foot=(.24,.90); m['line']=.45
         if PA['Rs'][0,2]<.6: T=1.25; body=(0.,1.18); foot=(.50,1.14); m['line']=.60; keys.append((.58,[.36,.15 if PA['cross'][1]>0 else -.12,-.42],turned((.95,.02,.24),(.25,.45,-.85)).numpy()))
         m['hit']=foot[1]
     else:
         T=(.95 if step else .75)+.2*max(0,far-1.4); foot=(.14,T-.14); body=(0.,T-.05)
-        if m['through']: T=max(T,1.1); foot=(.2,T-.2); body=(0.,T-.05); keys.append((T*.55,[.50,-.10,.10],turned((.80,-.05,-.55),(.60,.05,.80)).numpy()))
-    walk=float((PB['ball'+go]+shift-PA['ball'+go]).norm()); air=.20+.30*walk; end_=foot[1]; tail=.26 if b=='Langort' and k!='change' else .12 if step or m['step']=='gather' else 0.
+        if m['through']: T=max(T,1.1); foot=(.2,T-.2); body=(0.,T-.05); keys.append((T*.55,[.50,-.10*turn_side,.10],turned((.80,-.05*turn_side,-.55),(.60,.05*turn_side,.80)).numpy()))
+    walk=float((PB['ball'+go]+shift-PA['ball'+go]).norm()); air=.20+.30*walk; end_=foot[1]; tail=.26 if b_=='Langort' and k!='change' else .12 if step or m['step']=='gather' else 0.
     if k=='change': c=(foot[0]+foot[1])/2; T=max(T,air+(.56 if walk>.5 else .40)); c=T/2 if walk>.03 else c; foot=(c-air/2,c+air/2) if walk>.03 else foot; body=(0.,T-.05); tail=0.
     else: foot=(end_-air,end_); late=max(0.,.30-foot[0]); T+=late+tail; foot=tuple(x+late for x in foot); body=(0.,T-.05); keys=[(x+late,c,r_) for x,c,r_ in keys]; m.update({x:m[x]+late for x in('hit','line') if x in m}); m.update({'sweep':[x+late for x in m['sweep']]} if 'sweep' in m else {})
     T*=slow; foot=tuple(x*slow for x in foot); body=tuple(x*slow for x in body); tail*=slow; keys=[(x*slow,c,r_) for x,c,r_ in keys]; m.update({x:m[x]*slow for x in('hit','line') if x in m}); m.update({'sweep':[x*slow for x in m['sweep']]} if 'sweep' in m else {}); m['slow']=slow
@@ -256,6 +261,11 @@ def search(base,n,ROLL=(-75,-50,-25,0,25,50,75),L=(-50,0,50)):
             k=K[s]; T=np.arange(n); c=np.stack([C[w[t],s][:,t] for t in T],1); e=np.stack([E[w[t],s][:,t] for t in T],1); h=np.stack([H[w[t],s][:,t] for t in T],1); i0=int(np.flatnonzero((k==0).all(1))[0]); c[:,0]=c[:,-1]=1e7; c[i0,0]=c[i0,-1]=0; rl=((k[:,None,1]-k[None,:,1])/30)**2; swing_=(np.maximum(np.abs((k[:,None,0]-k[None,:,0]+180)%360-180)-20,0)/10)**2
             v,x=way(c,None,lambda t:(np.linalg.norm(e[:,None,t-1]-e[None,:,t],axis=-1)/.05)**2+swing_+(np.maximum(np.abs(h[:,None,t-1]-h[None,:,t])-25,0)/6)**2+rl); total+=x; d['eth'][:,j]=T_(np.radians(ev(np.degrees(np.unwrap(np.radians(k[v,0])))))); d['roll'][:,j]=T_(np.radians(ev(k[v,1])))
     return d,total
+def bends(p,slow=.006,mem=6.):
+    """how a path turns, frame by frame, against the way it was turning before and will turn after (radians), and out of its plane: a blade that is swung in one go does neither. Creeping parts count little"""
+    v=p[1:]-p[:-1]; u=v/((v*v).sum(-1,True)+slow**2).sqrt(); o=torch.linalg.cross(u[:-1],u[1:]); o=even(len(o),1.2)@o; i=torch.arange(len(o)); K=torch.exp(-(i[:,None]-i[None]).abs()/mem); back=side=0
+    for M in(K*(i[None]<i[:,None]),K*(i[None]>i[:,None])): A=M@o; A=A/((A*A).sum(-1,True)+.03**2).sqrt(); c=(o*A).sum(-1,True); back=back+pos(-c[:,0]); side=side+((o-c*A)**2).sum(-1).add(1e-6).sqrt()-1e-3
+    return back,side
 def move(a,b,A,B,m,base,t,d0,iters=420):
     n=m['n']; k=torch.minimum(t*FPS,(n-1)-t*FPS); mask=ramp(k,0,6)[:,None]; q0=push(base,{x:torch.zeros(n,y) for x,y in VEC.items()}); planted={}
     for s in 'RL': p=base['ball'+s]; planted[s]=((torch.cat([p[1:]-p[:-1],p[-1:]*0]).norm(dim=-1)<.002)&(base['air'+s]<.006)).float()
@@ -267,7 +277,9 @@ def move(a,b,A,B,m,base,t,d0,iters=420):
         for x,w in(('elR',.010),('elL',.010),('knR',.009),('knL',.009),('anR',.012),('anL',.012)): add('smooth',(dd(q[x])/w)**2,.6)
         for x,w in(('roll',.02),('tiltR',.012),('tiltL',.02),('eth',.05),('kth',.03),('clR',.012),('clL',.012),('fy',.03),('lf',.03),('hd',.012)): add('smooth',(dd(d[x])/w)**2,.5)
         for x,w in(('pel',.05),('pt',rad(10)),('s0',rad(9)),('s1',rad(9)),('s2',rad(9)),('hd',rad(9)),('clR',rad(9)),('clL',rad(9)),('roll',rad(40)),('tiltR',rad(5)),('tiltL',rad(16)),('eth',rad(40)),('kth',rad(18)),('fy',rad(14)),('lf',rad(12)),('air',.02),('foot',.08)): add('like',(d[x]/w)**2,.35)
-        add('sword',rho(d['sw']/.07),1.2); add('sword',rho(d['sr']/rad(14)),1.)
+        add('sword',rho(d['sw']/.12),1.2); add('sword',rho(d['sr']/rad(24)),1.)
+        for x,w in(('tip',1.),('cross',.35)): back,side=bends(q[x]); add('wave',back,60.*w); add('wave',side,12.*w)
+        v_=q['tip'][1:]-q['tip'][:-1]; v_=(v_*v_).sum(-1).add(1e-7).sqrt(); top=torch.minimum(v_.cummax(0)[0],v_.flip(0).cummax(0)[0].flip(0)); add('hitch',(pos(.8*top.detach()-v_)/v_.max().detach().clamp(min=.02))**2,60.)
         for j,s in enumerate('RL'): z=planted[s][:,None]; add('stand',(d['foot'][:,2*j:2*j+2]/.002)**2*z,2.); add('stand',(d['air'][:,j]/.002)**2*z[:,0]); add('stand',(pos(-(base['air'+s]+d['air'][:,j]))/.002)**2); add('lift',(pos(base['air'+s].clamp(max=.030)-base['air'+s]-d['air'][:,j])/.004)**2*(base['air'+s]>.012))
         both=planted['R']*planted['L']; add('balance',(pos(sway(q)-.03)/.025)**2*(.02+.6*both)); P,on=standing(q,[base['air'+s]+d['air'][:,j].detach() for j,s in enumerate('RL')]); z=floor_point(q); add('carried',rho((z-under(P,z.detach())).norm(dim=-1)/.02)*on,1.)
         A=[base['air'+s]+d['air'][:,j].detach()<.008 for j,s in enumerate('RL')]
@@ -286,12 +298,37 @@ def played(id,m,M):
     with tempfile.NamedTemporaryFile('w',suffix='.json') as f:
         json.dump(dict(fps=FPS,guards={m['from']:dict(data=pack([M[0],M[0]]))},moves={id:{'from':m['from'],'to':m['to'],'length':m['T'],'shift':m['shift'],'data':pack(M)}}),f); f.flush(); r=subprocess.run(['node',str(HERE/'guards'/'run.js'),f.name,'60'],input=json.dumps([dict(ids=[id])]),capture_output=True,text=True)
     if r.returncode: raise RuntimeError(r.stderr[-800:])
-    y=json.loads(r.stdout); x=y['men']; return test(dict(name=id,trim=[0,len(x[0])-1],fps=60,men=x),deep=12)[0]+['FORCES  '+f for f in verify.faults(verify.one(x[0],60,(),True,[y['start']+m['hit']] if m['kind'] in('cut','rise') else [],m['kind']=='thrust'))]
-POINT=('Ochs','Pflug','Langort','Einhorn','Schluessel','Hangetort','Alber','Eisenport')      # guards whose point is on the opponent or right below him
+    y=json.loads(r.stdout); x=y['men']; return test(dict(name=id,trim=[0,len(x[0])-1],fps=60,men=x),deep=12)[0]+['FORCES  '+f for f in verify.faults(verify.one(x[0],60,(),True,[y['start']+m['hit']] if m['kind'] in('cut','rise') else [],m['kind']=='thrust'))]+pierced(M)
+def pierced(M,room=.0):
+    """the blade against the own head, trunk and legs, which no other check looks at: metres it is inside, worst part first"""
+    g=lambda k:np.array([p[k] for p in M],float); c,t=g('cross'),g('cross')+np.array([p['Rs'] for p in M],float)[:,:,2]*BLADE; ip=lambda x:np.concatenate([x[:-1],(x[1:]+x[:-1])/2,x[-1:]]); c,t=ip(c),ip(t); u=np.linspace(0,1,49)[None,:,None]; B=c[:,None]*(1-u)+t[:,None]*u; o=[]
+    for k,a,b,w in(('head','headj','head',.085),('trunk','pel','neck',.1),('thigh.R','hiR','knR',.07),('thigh.L','hiL','knL',.07),('shin.R','knR','anR',.05),('shin.L','knL','anL',.05)):
+        A,E=ip(g(a)),ip(g(b)); v=(E-A)[:,None]; h=np.clip(((B-A[:,None])*v).sum(-1)/np.maximum((v*v).sum(-1),1e-9),0,1)[...,None]; d=float(np.linalg.norm(B-A[:,None]-v*h,axis=-1).min())-w
+        if d<room: o.append((d,k))
+    return [f'BLADE   goes {-1000*d:.0f} mm through the own {k}' for d,k in sorted(o)]
+POINT=('Ochs','Pflug','Langort','Einhorn','Schluessel','Hangetort','Alber','Eisenport'); POINT+=tuple(n+'_other' for n in POINT)      # guards whose point is on the opponent or right below him
 def stray(a,b,M):
     """between two guards that threaten with the point: how many degrees further it leaves the opponent on the way than in either of them"""
     if a not in POINT or b not in POINT: return 0.
     o=np.degrees(np.arccos(np.clip([x['Rs'][0][2] for x in M],-1,1))); return max(0.,float(o.max()-max(o[0],o[-1])))
+def flaws(M):
+    """the path of the tip as the eye sees it. wave: degrees it bends one way and then back the other; corner: most degrees it turns within 12 cm; hitch: how much of its speed it loses on the way and wins again (0 to 1). A blade swung in one go has none of them"""
+    from scipy.interpolate import CubicSpline
+    P=np.array([np_(p['cross'])+np_(p['Rs'])[:,2]*BLADE for p in M]); n=len(P); v=np.linalg.norm(np.diff(P,axis=0),axis=1); v=np.convolve(np.pad(v,1,mode='edge'),[.25,.5,.25],'valid'); top=np.minimum(np.maximum.accumulate(v),np.maximum.accumulate(v[::-1])[::-1]); hitch=float(((top-v)/max(v.max(),.02)).max())
+    f=np.linspace(0,n-1,(n-1)*20+1); Q=CubicSpline(np.arange(n),P)(f); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))]; g=np.linspace(0,s[-1],max(4,int(s[-1]/.02))); Q=np.stack([np.interp(g,s,Q[:,i]) for i in range(3)],1); k=np.exp(-.5*(np.arange(-6,7)/2)**2); k/=k.sum()
+    q=np.stack([np.convolve(np.pad(Q[:,i],6,mode='reflect',reflect_type='odd'),k,'valid') for i in range(3)],1); T=nrm(np.diff(q,axis=0)); K=np.diff(T,axis=0); a=np.degrees(np.linalg.norm(K,axis=1)); L=[]; ref=None
+    for v_,x in zip(K,a):
+        if x<.05: continue
+        u=v_/np.linalg.norm(v_)
+        if ref is None or u@ref<0: L.append([0.,0.]); ref=u
+        else: ref=nrm(ref*.7+u*.3)
+        L[-1][0]+=x; L[-1][1]+=.02
+    L=[x for x in L if x[1]>=.05 or x[0]>8]; return dict(wave=float(sum(min(x[0],y[0]) for x,y in zip(L,L[1:]))),corner=float(np.convolve(a,np.ones(6),'same')[2:-2].max()) if len(a)>10 else 0.,hitch=hitch)
+def ugly(a,b,M,z=None):
+    """one number for the way of the sword, about in degrees: turned for nothing, waves, corners, stops, a point that leaves the opponent, a stroke from above that does not come over the head"""
+    f=flaws(M); high=max(float(np_(p['Rs'])[2][2]) for p in M); return 3*f['wave']+2*max(0,f['corner']-40)+120*max(0,f['hitch']-.15)+wound(M)+4*stray(a,b,M)+(150*max(0,.94-high)/.5 if a in OVER and kind(a,b)=='cut' else 0)
+OVER=('Tag','Tag_other')      # guards whose strokes come down over the head
+CLEAN=130      # a score under this has nothing left to repair
 def job(id,wide=0,point=False):
     """wide: a move that still has faults is solved again from more ways, with the parts of the body kept further apart"""
     a,b,*o=id.split('-'); S=stations(); A,B=S[a],S[b]; key=stamp(A,B); f=FLOW/f'{id}.json'; t0=time.time(); old=None
@@ -301,25 +338,29 @@ def job(id,wide=0,point=False):
         if not(point and far>15) and (not x['faults_text'] or not wide): return id,x['faults_text'],x['cost'],0,x['way']
         old=x
     for k in SIZE: RT[k]=SIZE[k]+wide*(.008 if k in('foot','shin') else .004)
-    back='back' in o; tries=[]; first=[]; many=4+2*wide
+    back='back' in o; tries=[]; first=[]; most=(7,12,20,28)[min(wide,3)]
     for plain in(False,True):
         if plain and (kind(a,b)=='change' and (a,b) not in LINES or kind(a,b) in('cut','thrust')): break
         L=[]; seen=[]; slow=pace(a,b,A,B,back,plain)
         for w,r,out in WAYS:
-            near=a in POINT and b in POINT and w in(0,4)
-            if out and not near and [w,r] not in [x[1][:2] for x in sorted(L,key=lambda x:x[0])[:2]]: continue
             m,base,t=plan(a,b,A,B,back,w,r,out,plain,slow)
-            if m['turn']>math.radians(300) or not out and not near and any(float((base['Rs']-x).abs().max())<.25 for x in seen): continue
+            if m['turn']>math.radians(300) or not out and any(float((base['Rs']-x).abs().max())<.25 for x in seen): continue
             if not out: seen.append(base['Rs'])
-            half={x:v[::2] for x,v in base.items()}; _,c=search(half,len(half['pel']),(-50,0,50),(0,)); z=base['Rs'][:,:,2]; L.append((2*c+8*float(torch.arccos((z[1:]*z[:-1]).sum(-1).clamp(-1,1)).sum())+6*m['turn']+15*(out>0),[w,r,out],m,base,t))
-        L.sort(key=lambda x:x[0]); first+=[[x[1],round(x[0])] for x in L]; L=sorted([(search(x[3],x[2]['n']),x) for j,x in enumerate(L) if j<many or a in POINT and b in POINT and x[1][0] in(0,4)],key=lambda y:y[0][1]+y[1][0]*.1); is_=lambda y:a in POINT and b in POINT and y[1][1][0] in(0,4); near=[y for y in L if is_(y)]; L=near+[y for y in L[:many-1] if not is_(y)]
-        for (d0,c0),(_,w,m,base,t) in L if near else L[:many-1]:
-            m,M,E=move(a,b,A,B,m,base,t,d0); f_=test(dict(name=id,trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0]; f_=f_ or played(id,m,M); tries.append((len(f_)*1000+sum(E.values())+15*stray(a,b,M),w,m,M,E,f_))
-            if not f_ and tries[-1][0]<GOOD: break
+            M=[dict(cross=c.tolist(),Rs=R.tolist()) for c,R in zip(base['cross'],base['Rs'])]; L.append((ugly(a,b,M)+25*m['turn']+25*(out>0),[w,r,out],m,base,t))
+        L.sort(key=lambda x:x[0]); first+=[[x[1],round(x[0])] for x in L]; done=0; poor=[]
+        def way_(m,base,t,d0,w):
+            m,M,E=move(a,b,A,B,m,base,t,d0); f_=test(dict(name=id,trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0]; f_=f_ or played(id,m,M); tries.append((len(f_)*1000+.4*sum(E.values())+ugly(a,b,M),w,m,M,E,f_))
+        for g,w,m,base,t in L:
+            best=min((x[0] for x in tries),default=9e9)
+            if done>=most or best<140 or best<600 and g+40>best: break
+            d0,_=search(base,m['n']); E=move(a,b,A,B,m,base,t,d0,110)[2]; bad=sum(E.get(k,0) for k in('limit','speed','through'))
+            if bad>(900,1500,2500,4000)[min(wide,3)]: poor.append((bad,w,m,base,t,d0)); continue
+            done+=1; way_(m,base,t,d0,w)
+        if not tries: [way_(m,base,t,d0,w) for _,w,m,base,t,d0 in sorted(poor,key=lambda x:x[0])[:2]]
         if any(not x[5] for x in tries): break
     c,way,m,M,E,f_=min(tries,key=lambda x:x[0])
-    if old and (0<len(old['faults_text'])<len(f_) or not old['faults_text'] and (f_ or stray(a,b,M)>stray(a,b,old['men'][0])-5)): return id,old['faults_text'],old['cost'],time.time()-t0,old['way']
-    json.dump(dict(key=key,judged=not f_,name=id,way=way,plan=m,cost={k:round(v,1) for k,v in E.items()},tried=[[x[1],round(x[0])] for x in tries],first=first,faults_text=f_,fps=FPS,trim=[0,len(M)-1],men=[M]),open(f,'w')); return id,f_,json.load(open(f))['cost'],time.time()-t0,way
+    if old and len(old['faults_text'])<len(f_): return id,old['faults_text'],old['cost'],time.time()-t0,old['way']
+    json.dump(dict(key=key,judged=not f_,name=id,way=way,plan=m,cost={k:round(v,1) for k,v in E.items()},looks={k:round(v,2) for k,v in dict(flaws(M),wound=wound(M),score=c).items()},tried=[[x[1],round(x[0]),len(x[5])] for x in tries],first=first,faults_text=f_,fps=FPS,trim=[0,len(M)-1],men=[M]),open(f,'w')); return id,f_,json.load(open(f))['cost'],time.time()-t0,way
 def detours(a,b,back,mv):
     """the clean routes a - g - b with one step at most, in the direction asked for; a stroke has to begin as the same stroke"""
     o=[]; same=lead(stations()[a])==lead(stations()[b])
@@ -348,7 +389,81 @@ def melt(id,g,x,y,over):
     if m['kind'] in('cut','rise'): m.update(hit=two[0]['hit'],sweep=two[0]['sweep'])
     if m['kind']=='thrust': m.update(hit=two[1]['hit']+late,line=two[1]['line']+late)
     m,M,E=move(a,b,A,B,m,base,t,None); f_=test(dict(name=id,trim=[0,n-1],fps=FPS,men=[M]),deep=9)[0]; f_=f_ or played(id,m,M); line=LINES.get((a,b)); near={z:passed(M,S[z]) for z in {g,line}-{None}}; m['through']=next((z for z in(line,g) if z and near[z][0]<20 and near[z][1]<30),None); m['near']={z:[round(v) for v in x_] for z,x_ in near.items()}
-    return id,len(f_)*1000+sum(E.values())+15*stray(a,b,M)+100*m['T']+.5*wound(M)+(10*max(0,near[line][0]-10) if line and m['kind']!='change' else 0),['via',g,over],m,M,E,f_,time.time()-t0
+    return id,len(f_)*1000+.4*sum(E.values())+ugly(a,b,M)+(10*max(0,near[line][0]-10) if line and m['kind']!='change' else 0),['via',g,over],m,M,E,f_,time.time()-t0
+def undo(id):
+    """a plain change begun from the way back: the reverse move played backwards is the start for the solver. Kept if it looks better than what is there"""
+    t0=time.time(); a,b,*k=id.split('-'); S=stations(); A,B=S[a],S[b]; f=FLOW/f'{id}.json'; g=FLOW/f"{'-'.join([b,a]+k)}.json"; old=json.load(open(f)) if f.exists() else None; key=stamp(A,B); old=old if old and old.get('key')==key else None
+    if kind(a,b)!='change' or not g.exists() or (R:=json.load(open(g))).get('key')!=stamp(B,A) or R['faults_text']: return None
+    was=len(old['faults_text'])*1000+.4*sum(old['cost'].values())+ugly(a,b,old['men'][0]) if old else 9e9
+    if was<CLEAN: return None
+    r=R['plan']; n,T=r['n'],r['T']; shift=-np_(r['shift'])[:2]; P=[pull(p) for p in R['men'][0][::-1]]
+    for p in P:
+        for z in('pel','cross'): p[z]=p[z]+T_([*shift,0])
+        for s in 'RL': p['ball'+s]=p['ball'+s]+T_(shift)
+    P[0]=pull(A); e=pull(B)
+    for z in('pel','cross'): e[z]=e[z]+T_([*shift,0])
+    for s in 'RL': e['ball'+s]=e['ball'+s]+T_(shift)
+    P[-1]=e; base={z:torch.stack([T_(p[z]) for p in P]).float() for z in P[0]}; m={'kind':'change','from':a,'to':b,'through':None,'undo':g.stem,'step':'back' if 'back' in k else 'pass' if r['step'] in('back','pass') else r['step'],'lead':[lead(A),lead(B)],'T':T,'n':n,'foot':[T-x for x in r['foot'][::-1]],'stay':r['stay'],'go':r['go'],'shift':shift.tolist()}
+    m,M,E=move(a,b,A,B,m,base,torch.arange(n)/FPS,None); f_=test(dict(name=id,trim=[0,n-1],fps=FPS,men=[M]),deep=9)[0]; f_=f_ or played(id,m,M); c=len(f_)*1000+.4*sum(E.values())+ugly(a,b,M)
+    if c<was: json.dump(dict(key=key,judged=not f_,name=id,way=['undo',g.stem],plan=m,cost={k_:round(v,1) for k_,v in E.items()},looks={k_:round(v,2) for k_,v in dict(flaws(M),wound=wound(M),score=c).items()},faults_text=f_,fps=FPS,trim=[0,n-1],men=[M]),open(f,'w'))
+    return id,f_ if c<was else old['faults_text'],{'was':was,'now':c},time.time()-t0,'taken' if c<was else 'left'
+def simple(x,a,b,k):
+    """a path through time drawn again as one curve with k free points (cubic B-spline), at rest at both ends, moving only between the frames a and b: too few points for a corner"""
+    from scipy.interpolate import BSpline
+    n=len(x); t=np.clip((np.arange(n)-a)/max(b-a,1),0,1); m=k+6; kn=np.r_[[0.]*4,np.linspace(0,1,m-2)[1:-1],[1.]*4]; N=np.nan_to_num(BSpline.design_matrix(np.clip(t,0,1-1e-9),kn,3).toarray()); fix=N[:,:3].sum(1)[:,None]*x[0]+N[:,-3:].sum(1)[:,None]*x[-1]; c=np.linalg.lstsq(N[:,3:-3],x-fix,rcond=None)[0]; y=fix+N[:,3:-3]@c; y[t<=0]=x[0]; y[t>=1]=x[-1]; return y
+def fair(id,all_=False):
+    """a clean move whose tip still turns a corner, waves or stops: its sword gets a simpler path, two to five free points, and the body follows it from where it was. Kept if it looks better"""
+    t0=time.time(); a,b,*k=id.split('-'); S=stations(); A,B=S[a],S[b]; f=FLOW/f'{id}.json'
+    if not f.exists() or (x:=json.load(open(f))).get('key')!=stamp(A,B) or x['faults_text']: return None
+    M0=x['men'][0]; w=flaws(M0); was=.4*sum(x['cost'].values())+ugly(a,b,M0)
+    if not all_ and w['wave']<6 and w['corner']<40 and w['hitch']<.2: return None
+    m0=x['plan']; n=len(M0); P=[pull(p) for p in M0]; own={z:torch.stack([T_(p[z]) for p in P]).float() for z in P[0]}; t=torch.arange(n)/FPS; C=own['cross'].numpy().astype(float); R=own['Rs'].numpy().astype(float); tip=C+R[...,2]*BLADE; go=np.r_[0,np.cumsum(np.linalg.norm(np.diff(tip,axis=0),axis=1))]; go/=max(go[-1],1e-6); i0=max(0,int(np.searchsorted(go,.004))-2); i1=min(n-1,int(np.searchsorted(go,.996))+2); best=(was,None)
+    for free in(2,3,4,5):
+        z=simple(R[...,2],i0,i1,free); e=simple(R[...,0],i0,i1,free)
+        if np.linalg.norm(z,axis=1).min()<.25 or np.linalg.norm(e,axis=1).min()<.2: continue
+        z=nrm(z); e=nrm(e-z*(e*z).sum(1,keepdims=True)); base={**own,'cross':T_(simple(C,i0,i1,free)).float(),'Rs':T_(np.stack([e,np.cross(z,e),z],-1)).float()}; m={**m0,'fair':free}
+        m,M,E=move(a,b,A,B,m,base,t,None,320); c=.4*sum(E.values())+ugly(a,b,M)
+        if c>best[0]-5: continue
+        f_=test(dict(name=id,trim=[0,n-1],fps=FPS,men=[M]),deep=9)[0]; f_=f_ or played(id,m,M)
+        if not f_: best=(c,(m,M,E))
+    if best[1]: m,M,E=best[1]; json.dump({**x,'judged':True,'plan':m,'cost':{k_:round(v,1) for k_,v in E.items()},'looks':{k_:round(v,2) for k_,v in dict(flaws(M),wound=wound(M),score=best[0]).items()},'men':[M]},open(f,'w'))
+    v=flaws(best[1][1]) if best[1] else w; return id,[],{'was':was,'now':best[0],'wave_was':w['wave'],'wave':v['wave'],'corner_was':w['corner'],'corner':v['corner'],'hitch_was%':100*w['hitch'],'hitch%':100*v['hitch']},time.time()-t0,'points '+str(best[1][0]['fair']) if best[1] else 'left'
+def straight(id):
+    """between two guards whose blades point nearly the same way the tip goes in one straight line, while the blade turns evenly and the hilt goes where that puts it. Kept if it looks better than what is there"""
+    t0=time.time(); a,b,*k=id.split('-'); S=stations(); A,B=S[a],S[b]; f=FLOW/f'{id}.json'; key=stamp(A,B); old=json.load(open(f)) if f.exists() else None; old=old if old and old.get('key')==key else None; ZA,ZB=np_(A['Rs']),np_(B['Rs'])
+    if ZA[:,2]@ZB[:,2]<math.cos(rad(75)) or kind(a,b) in('cut','rise'): return None
+    was=len(old['faults_text'])*1000+.4*sum(old['cost'].values())+ugly(a,b,old['men'][0]) if old else 9e9; best=(was,None)
+    if was<CLEAN: return None
+    slow=pace(a,b,A,B,'back' in k,False)
+    for spin in(0,1):
+        for arch in(0.,.10):
+            m,base,t=plan(a,b,A,B,'back' in k,0,spin,0.,False,slow); T=float(t[-1]); tn=t.numpy().astype(float); Te=T-(.2 if b in('Langort','Langort_other') else .05); tn=np.minimum(tn,Te); R,turn=blade([(0.,None,ZA),(Te,None,ZB)],tn,spin)
+            if turn>math.radians(300): continue
+            c0,c1=base['cross'][0].numpy().astype(float),base['cross'][-1].numpy().astype(float); u=tn/Te; u=(u**3*(10-15*u+6*u*u))[:,None]; p0,p1=c0+ZA[:,2]*BLADE,c1+ZB[:,2]*BLADE; P=p0+(p1-p0)*u; base['Rs']=R.float(); base['cross']=T_(P-R.numpy()[...,2]*BLADE+np.array([arch,0,0])*(16*(u*(1-u))**2)).float(); d0,_=search(base,m['n']); E=move(a,b,A,B,m,base,t,d0,110)[2]
+            if sum(E.get(x,0) for x in('limit','speed','through'))>1500: continue
+            m,M,E=move(a,b,A,B,m,base,t,d0); c=.4*sum(E.values())+ugly(a,b,M)
+            if c>best[0]-5: continue
+            f_=test(dict(name=id,trim=[0,len(M)-1],fps=FPS,men=[M]),deep=9)[0]; f_=f_ or played(id,m,M)
+            if not f_: best=(c,(m,M,E,['straight',spin,arch]))
+    if best[1]: m,M,E,w=best[1]; json.dump(dict(key=key,judged=True,name=id,way=w,plan=m,cost={k_:round(v,1) for k_,v in E.items()},looks={k_:round(v,2) for k_,v in dict(flaws(M),wound=wound(M),score=best[0]).items()},faults_text=[],fps=FPS,trim=[0,len(M)-1],men=[M]),open(f,'w'))
+    return id,[] if best[1] else old['faults_text'],{'was':was,'now':best[0]},time.time()-t0,str(best[1][3]) if best[1] else 'left'
+def drawn_in(id):
+    """a clean move whose tip still turns a corner: its sword is drawn step by step to the plain way (the blade turns evenly; the tip goes straight, or the hilt does where the blade has far to turn) and the body follows from where it was, so the arms stay on the side of their joints they were on. Kept if it looks better"""
+    t0=time.time(); a,b,*k=id.split('-'); S=stations(); A,B=S[a],S[b]; f=FLOW/f'{id}.json'
+    if not f.exists() or (x:=json.load(open(f))).get('key')!=stamp(A,B) or x['faults_text'] or kind(a,b) in('cut','rise'): return None
+    M0=x['men'][0]; w=flaws(M0); was=.4*sum(x['cost'].values())+ugly(a,b,M0)
+    if w['wave']<6 and w['corner']<40 and w['hitch']<.2 or was<CLEAN: return None
+    m0=x['plan']; n=len(M0); P=[pull(p) for p in M0]; own={z:torch.stack([T_(p[z]) for p in P]).float() for z in P[0]}; t=torch.arange(n)/FPS; C=own['cross'].numpy().astype(float); R=own['Rs'].numpy().astype(float); T=float(t[-1]); Te=T-.05; tn=np.minimum(t.numpy().astype(float),Te); u=tn/Te; u=(u**3*(10-15*u+6*u*u))[:,None]; best=(was,None); near=R[0][:,2]@R[-1][:,2]>math.cos(rad(75)); Z=[blade([(0.,None,R[0]),(Te,None,R[-1])],tn,s)[0].numpy().astype(float) for s in(0,1)]; Z=min(Z,key=lambda q:float(np.arccos(np.clip((q[...,2]*R[...,2]).sum(-1),-1,1)).max()))
+    for tipped in((True,False) if near else (False,)):
+        p0,p1=C[0]+R[0][:,2]*BLADE,C[-1]+R[-1][:,2]*BLADE; goal=p0+(p1-p0)*u-Z[...,2]*BLADE if tipped else simple(C,0,int(Te*FPS),1); at=own
+        for part in(.25,.5,.75,1.,1.):
+            z=nrm(R[...,2]*(1-part)+Z[...,2]*part); e=R[...,0]*(1-part)+Z[...,0]*part; e=nrm(e-z*(e*z).sum(1,keepdims=True)); base={**at,'cross':T_(C*(1-part)+goal*part).float(),'Rs':T_(np.stack([e,np.cross(z,e),z],-1)).float()}; m={**m0,'drawn_in':[tipped,part]}
+            m,M,E=move(a,b,A,B,m,base,t,None,260); P=[pull(p) for p in M]; at={z:torch.stack([T_(p[z]) for p in P]).float() for z in P[0]}; c=.4*sum(E.values())+ugly(a,b,M)
+            if c>best[0]-5: continue
+            f_=test(dict(name=id,trim=[0,n-1],fps=FPS,men=[M]),deep=9)[0]; f_=f_ or played(id,m,M)
+            if not f_: best=(c,(m,M,E))
+    if best[1]: m,M,E=best[1]; json.dump({**x,'judged':True,'plan':m,'cost':{k_:round(v,1) for k_,v in E.items()},'looks':{k_:round(v,2) for k_,v in dict(flaws(M),wound=wound(M),score=best[0]).items()},'men':[M]},open(f,'w'))
+    v=flaws(best[1][1]) if best[1] else w; return id,[],{'was':was,'now':best[0],'wave_was':w['wave'],'wave':v['wave'],'corner_was':w['corner'],'corner':v['corner'],'hitch_was%':100*w['hitch'],'hitch%':100*v['hitch']},time.time()-t0,'drawn in '+str(best[1][0]['drawn_in']) if best[1] else 'left'
 def via(P,L):
     """every named move from its shortest routes, three overlaps each (a stroke must have landed before the overlap begins); the best is kept if it is better than what was there"""
     from flow_page import moves,pack; S=stations(); mv=moves(); json.dump(dict(fps=FPS,guards={k:dict(data=pack([p,p])) for k,p in S.items()},moves=mv,tight={}),open(FLOW/'routes.json','w')); L=L or [x for x in ids() if x not in mv]; R={x:[] for x in L}
@@ -358,20 +473,27 @@ def via(P,L):
         c,way,m,M,E,f_,s=min(W,key=lambda x:x[0]); f=FLOW/f'{id}.json'; old=json.load(open(f)) if f.exists() else None; a,b=id.split('-')[:2]; key=stamp(S[a],S[b]); cost={k:round(v,1) for k,v in E.items()}
         if not(old and old['key']==key and len(old['faults_text'])<=len(f_)): json.dump(dict(key=key,judged=not f_,name=id,way=way,plan=m,cost=cost,tried=[[x[1],round(x[0])] for x in W],faults_text=f_,fps=FPS,trim=[0,len(M)-1],men=[M]),open(f,'w'))
         yield id,f_,cost,s,way
-GOOD=500; SIZE=dict(RT)
+SIZE=dict(RT); LEFT=('Langort','Pflug','Hangetort','Eisenport','Wechsel')      # guards drawn with the sword on the left side of the body, right foot in front; in all others it is on the right side, left foot in front
 def ids():
-    S=stations(); return [f'{a}-{b}{x}' for a in SETS for b in SETS if a!=b for x in(('','-back') if kind(a,b)=='change' and lead(S[a])!=lead(S[b]) else ('',))]
+    S=stations(); return [f'{a}-{b}{x}' for a in SETS for b in SETS if a!=b and (flip(a)==flip(b) or plain_(a)==plain_(b)) for x in(('','-back') if kind(a,b)=='change' and lead(S[a])!=lead(S[b]) else ('',))]
+def stage_ids():
+    """the changes of the stage: within the left side, within the right side, and from every guard to its twin"""
+    N=[n for n in SETS if '_' not in n and n!='Nebenhut2']; on=lambda n,left:n if (n in LEFT)==left else n+'_other'; return [f'{on(a,l)}-{on(b,l)}' for l in(True,False) for a in N for b in N if a!=b]+[x for n in N for x in(f'{n}-{n}_other',f'{n}_other-{n}')]
 if __name__=='__main__':
     FLOW.mkdir(parents=True,exist_ok=True); av=sys.argv[1:]; ctx=mp.get_context('spawn'); say=lambda f:''.join(f'\n     {x}' for x in f)
     if 'stations' in av:
         with ProcessPoolExecutor(8,mp_context=ctx) as P: N=[x for x in av if x in SETS] or list(SETS); R=list(P.map(ease,N)); old=json.load(open(FLOW/'stations.json')) if len(N)<len(SETS) else {}
         json.dump({**old,**{n:dict(pose=o,moved=mv_,faults=f) for n,o,f,mv_,*_ in R}},open(FLOW/'stations.json','w')); [print(f'{n:11s} {len(f)} faults, read back within {back} mm, moved mm: '+', '.join(f'{k} {v}' for k,v in mv_.items() if v>3)+f'\n     {jt}\n     ways {wy}'+say(f)) for n,o,f,mv_,back,wy,jt in R]
     show=lambda r:print(f'{r[0]:24s} {r[3]:4.0f}s way {r[4]} {len(r[1])} faults, '+', '.join(f'{k} {v:.0f}' for k,v in r[2].items() if v>=1)+say(r[1]),flush=True)
-    WIDE=max([int(x[3:] or 1) for x in av if x[:3]=='fix'],default=0)
-    L=ids() if {'all','fix','point'}&{x.rstrip('0123456789') for x in av} else [x for x in av if '-' in x and not x.startswith('-')]
+    PASSES={'undo','fair','straight','drawn_in'}; WIDE=max([int(x[3:] or 1) for x in av if x[:3]=='fix'],default=0)
+    L=stage_ids() if 'stage' in av else ids() if {'all','fix','point'}&{x.rstrip('0123456789') for x in av} else [x for x in av if '-' in x and not x.startswith('-')]
     if 'via' in av:
         with ProcessPoolExecutor(int(os.environ.get('POOL',10)),mp_context=ctx) as P:
             for r in via(P,L): show(r)
+    elif PASSES&set(av):
+        with ProcessPoolExecutor(int(os.environ.get('POOL',10)),mp_context=ctx) as P:
+            for r in as_completed([P.submit(globals()[(PASSES&set(av)).pop()],x) for x in L]):
+                if r.result(): show(r.result())
     elif L:
         with ProcessPoolExecutor(min(int(os.environ.get('POOL',10)),len(L)),mp_context=ctx) as P:
             for r in as_completed([P.submit(job,x,WIDE,'point' in av) for x in L]): show(r.result())

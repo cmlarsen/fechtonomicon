@@ -1,0 +1,131 @@
+{
+  "play": {
+    "name": "Barring Alber",
+    "german": "Sperren",
+    "open": {
+      "clips": ["Fall"],
+      "name": "Fall on the sword",
+      "german": "Drop on their blade with the long edge",
+      "source": "Meyer 1570, I.22v"
+    }
+  },
+  "hold": {
+    "Ready": 0.5,
+    "Fall": 0.8,
+    "Bar": 1.0,
+    "Flick": 0.4,
+    "Cut": 0.1,
+    "CutThrough": 0.1,
+    "CutRise": 0.1,
+    "Long": 0.2,
+    "Thrown": 0.1,
+    "Wait": 0.3,
+    "Rise": 0.45,
+    "RiseCut": 0.45,
+    "Through": 0.3,
+    "ThroughBar": 0.3,
+    "ThroughCut": 0.3
+  },
+  "strike": {
+    "Flick": 0.2,
+    "Cut": 0.45,
+    "CutThrough": 0.45,
+    "CutRise": 0.45,
+    "Long": 0.2,
+    "Rise": 0.3,
+    "RiseCut": 0.3,
+    "Through": 0.45,
+    "ThroughBar": 0.45,
+    "ThroughCut": 0.45
+  },
+  "actions": {
+    "bar": {
+      "clips": ["Bar", "Flick"],
+      "name": "Bar",
+      "hint": "Cross your hands on their sword, then hit"
+    },
+    "long": {
+      "clips": ["Long"],
+      "name": "Longpoint",
+      "hint": "Stay on the sword and send the point in"
+    },
+    "cut": {
+      "clips": ["Cut"],
+      "name": "Cut",
+      "hint": "Leave the sword and cut at the head",
+      "against": { "through": "CutThrough", "lift": "CutRise" }
+    }
+  },
+  "replies": {
+    "stay": {
+      "feel": "Their sword rests under yours.",
+      "clips": ["Wait"],
+      "name": "stayed in Alber",
+      "weight": 1
+    },
+    "lift": {
+      "feel": "Their sword presses up against yours.",
+      "clips": ["Rise"],
+      "name": "struck up from below",
+      "weight": 2,
+      "against": { "cut": "RiseCut" }
+    },
+    "through": {
+      "feel": "Their sword goes soft and slips down.",
+      "clips": ["Through"],
+      "name": "changed through underneath",
+      "weight": 2,
+      "against": { "bar": "ThroughBar", "cut": "ThroughCut" }
+    }
+  },
+  "results": {
+    "bar/stay": {
+      "won": "A",
+      "say": "You held the sword down, so your flick to the head was free.",
+      "source": "Meyer 1570, I.22v"
+    },
+    "bar/lift": {
+      "won": "A",
+      "say": "Their sword ran into your crossed hands. While they were stuck below, you hit the head.",
+      "source": "Meyer 1570, I.22v"
+    },
+    "bar/through": {
+      "won": "B",
+      "say": "They went under your blade before your hands were crossed. Against a change through, go into Longpoint.",
+      "source": "Meyer 1570, I.54v and I.55r"
+    },
+    "long/stay": {
+      "won": "A",
+      "say": "They waited in Alber with the head open, and your point got there first.",
+      "source": "Meyer 1570, I.7v"
+    },
+    "long/lift": {
+      "won": "B",
+      "say": "They struck up with the strong part of the sword against the weak part of yours, and your point flew off. Against a strike from below, bar first.",
+      "source": "Our reading"
+    },
+    "long/through": {
+      "won": "A",
+      "say": "They left your sword to go under it. Your point was already on its way and got there first.",
+      "source": "Meyer 1570, I.55r"
+    },
+    "cut/stay": {
+      "won": "A",
+      "say": "You hit, but only because they did nothing. You had let go of their sword.",
+      "source": "Our reading"
+    },
+    "cut/lift": {
+      "won": "B",
+      "say": "You left their sword, so it came up into your hands before your cut landed. Hold it down before you strike.",
+      "source": "Our reading"
+    },
+    "cut/through": {
+      "won": "double",
+      "say": "You both hit. Nothing stopped their thrust while your sword was in the air.",
+      "source": "Our reading"
+    }
+  },
+  "thrown": {
+    "Long": "Thrown"
+  }
+}

@@ -32,14 +32,14 @@ def chains(N):
         w=[random.choice(list(m))]
         while len(w)<4: w.append(random.choice([k for k in m if m[k]['from']==m[w[-1]]['to']]))
         L.append(w)
-    with ProcessPoolExecutor(10,mp_context=mp.get_context('spawn')) as P: R=[x for y in P.map(whole,[L[i:i+5] for i in range(0,N,5)]) for x in y]
+    with ProcessPoolExecutor(int(os.environ.get("POOL",10)),mp_context=mp.get_context('spawn')) as P: R=[x for y in P.map(whole,[L[i:i+5] for i in range(0,N,5)]) for x in y]
     print(sum(not f for _,f in R),'of',N,'chains without a fault',len({x for w in L for x in w}),'different moves in them'); [print('  ',n,f[:2]) for n,f in R if f]
 if __name__=='__main__':
     if sys.argv[1:2]==['chains']: chains(int(sys.argv[2]) if len(sys.argv)>2 else 150); sys.exit()
     m=json.load(open(FLOW/'page.json'))['moves']; L=[[a,b] for a in m for b in m if m[a]['to']==m[b]['from']]; av=sys.argv[1:]
     if av: L=[x for x in L if any(a in '>'.join(x) for a in av)]
     parts=[L[i:i+12] for i in range(0,len(L),12)]; tight={}; first={}; no=[]
-    with ProcessPoolExecutor(10,mp_context=mp.get_context('spawn')) as P:
+    with ProcessPoolExecutor(int(os.environ.get("POOL",10)),mp_context=mp.get_context('spawn')) as P:
         for i,(o,f,x) in enumerate(P.map(settle,parts)): tight.update(o); first.update(f); no+=x; i%25 or print(i,'of',len(parts),flush=True)
     f=FLOW/'tight.json'; old=json.load(open(f)) if av and f.exists() else {}; old={k:v for k,v in old.items() if k not in tight}
     json.dump({**old,**{k:v for k,v in tight.items() if v<STEPS[0]},**{k:0. for k in no}},open(f,'w'),indent=0,sort_keys=True)

@@ -57,6 +57,7 @@ def ell(p,c,R,ax): return np.linalg.norm((R.T@(p-c))/ax)
 def headrot(g,r):
     f=unit(np.array([g['opp'],-.22,-.10])); loc=r['Rch'].T@f
     yaw=np.arctan2(loc[0],-loc[1]); yaw=np.clip(yaw,-rad(78),rad(78)); pit=np.clip(np.arcsin(np.clip(loc[2],-1,1)),-.6,.6)
+    if g.get('upright'): y_=-unit(np.array([g['opp'],-g.get('gaze',.22),-.10])); x_=unit(np.cross(y_,Z)); return np.c_[x_,y_,np.cross(x_,y_)],yaw,pit
     Rh=r['Rch']@rz(yaw)@rv(np.array([pit*-1,0,0])); return Rh@rv(np.array(g['headturn'],float)) if g.get('headturn') else Rh,yaw,pit
 def seg(a,b,n): return [a+(b-a)*t for t in np.linspace(0,1,n)]
 def segd(a,b,c,d):
@@ -198,6 +199,20 @@ def resid(p,g,full=False):
     if g.get('square'):
         w_=g['square']; pf=r['Rpel']@-Y; wr_=lambda a:np.arctan2(np.sin(a),np.cos(a)); t(wr_(np.arctan2(cy[0],-cy[1])-rad(g['yaw'][1])),w_); t(wr_(np.arctan2(pf[0],-pf[1])-rad(g['yaw'][0])),w_); t((r['shL']-r['shR'])[2],w_); t(r['Rch'][2,0],w_*.3); out+=list(q['sp']*w_/3)
     if g.get('hipz'): t(P[2]-g['hipz'],40)
+    if g.get('clear'):
+        for s in 'RL':
+            for pt in seg(r['el'+s],r['wr'+s],5)+[r['ha'+s]]: t(hinge(1-ell(pt,r['C']([0,0,.25]),r['Rch'],np.array([.134,.098,.13])+.045+g['clear'])),60); t(hinge(1-ell(pt,r['C']([0,.005,.40]),r['Rch'],np.array([.135,.10,.19])+.045+g['clear'])),60)
+    for s,d_ in g.get('elow',{}).items(): t(hinge((r['el'+s]-r['sh'+s])[2]+d_),40)
+    if g.get('sight'):
+        for s in 'RL': t(hinge(g['sight']-segd(r['sh'+s]*.5+r['el'+s]*.5,r['el'+s],r['head'],r['head']+np.array([g['opp']*.5,0,0]))),80)
+    if g.get('bare'):      # the opponent sees the whole face: no arm or hand in front of it
+        for s in 'RL':
+            for pt in seg(r['el'+s],r['ha'+s],7): d_=pt-r['head']; t(np.clip(d_[0]*g['opp']/.05,0,1)*hinge(1-np.hypot(d_[1]/(.09+g['bare']),d_[2]/(.12+g['bare']))),60)
+    for s,d_ in g.get('crook',{}).items():      # this elbow bent by at least so many degrees
+        t(hinge(unit(r['el'+s]-r['sh'+s])@unit(r['wr'+s]-r['el'+s])-np.cos(rad(d_))),40)
+    if g.get('guardoff'): [t(hinge(1-ell(r['cross']+r['Rs'][:,0]*e_,r['head'],Rh_,np.array([.10,.125,.15])+g['guardoff'])),60) for e_ in(-.12,-.06,0,.06,.12)]
+    if g.get('handsoff'): [t(hinge(d_-np.linalg.norm(r[k_+s]-r['head'])),120) for s in 'RL' for k_,d_ in zip(('wr','ha'),g['handsoff'])]
+    if g.get('level'): t(hinge(abs((r['shL']-r['shR'])[2])-g['level']),40)
     if g.get('side'): sb_=(r['Rpel'].T@r['Rch'])[0,2]; t(hinge(abs(np.arcsin(np.clip(sb_,-1,1)))-rad(g['side'])),60)
     if g.get('offthigh'):
         for s in 'RL':

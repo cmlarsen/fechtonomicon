@@ -1,0 +1,16 @@
+.godot/
+build/
+data/
+bake/in/
+bake/clips/
+tex/
+oscar.glb
+icon.png
+*.import
+*.uid
+duel/bake/clips/
+people/*.glb
+people/*.webp
+people/*.png
+people/*.jpg
+outfit/faces/
