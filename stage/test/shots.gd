@@ -27,7 +27,7 @@ func _ready() -> void:
 			stage.dial.rest_at(int(j.at)); stage.entitle(stage.STEPS[int(j.at)]); stage.open_step(int(j.at)); stage.play(false)
 			for k in 12: stage.walk(j.u - (11 - k) * 0.025 / stage.move.length); stage.you.draw_trail(0.025)
 		elif j.mode == "cuts":
-			stage.dial.rest_at(int(j.at)); stage.cut_dial = j.at; stage.open_cut(int(j.at)); stage.play(false)
+			stage.dial.rest_at(int(j.at)); stage.cut_dial[stage.school] = j.at; stage.open_cut(int(j.at)); stage.play(false)
 			for k in 14: stage.seek(j.t - (13 - k) * 0.022); stage.you.draw_trail(0.022); stage.them.draw_trail(0.022)
 		stage.dial.queue_redraw()
 		if j.mode == "cuts": stage.entitle(stage.cut_list[int(j.at)])

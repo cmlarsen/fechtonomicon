@@ -6,6 +6,7 @@ const FROM_LEFT := ["gluetzhau", "windhau"]
 const BY_SIDE := {"TagShoulder": ["From the roof, at the shoulder, ours", "From the roof, at the shoulder"], "TagRDL": ["From the roof, overhead, ours", "From the roof, overhead"], "AlberRDL": ["Fool, right foot in front", "Fool, left foot in front, after Lew"]}
 const DANZIG := {"TagShoulder": ["Vom Tag", "From the roof, at the shoulder"], "TagRDL": ["Vom Tag", "From the roof, overhead"], "OchsRDL": ["Ochs", "Ox"], "LangortRDL": ["Langort", "Long point"], "PflugRDL": ["Pflug", "Plow"], "AlberRDL": ["Alber", "Fool"], "SchrankhutRDL": ["Schrankhut", "Barrier guard"]}
 const CUTS := [["oberhau", "Oberhau", "High cut"], ["zornhau", "Zornhau", "Wrath cut"], ["krumphau", "Krumphau", "Crooked cut"], ["zwerch", "Zwerchhau", "Thwart cut"], ["schielhau", "Schielhau", "Squinting cut"], ["kronhau", "Kronhau", "Crown cut"], ["mittelhau", "Mittelhau", "Middle cut"], ["kurzhau", "Kurzhau", "Short cut"], ["gluetzhau", "Glützhau", "Glancing cut"], ["sturzhau", "Sturzhau", "Plunge cut"], ["windhau", "Windhau", "Winding cut"], ["prellhau2", "Prellhau", "Rebound cut"]]
+const PLAYS := [["absetzen", "Absetzen", "Setting a thrust aside", "ours on this side"]]
 var sk: Skeleton3D
 var names: PackedStringArray
 var fix := {}
@@ -48,17 +49,24 @@ func _initialize() -> void:
 	save(pack, "%s/data/stage.dat" % out)
 	var list := []
 	for c in CUTS:
-		var both := FileAccess.file_exists("res://bake/in/%s-a_other.json" % c[0])
-		for side: String in ["", "_other"] if both else [""]:
-			var j: Dictionary = read("res://bake/in/%s-a%s.json" % [c[0], side]); var men := []
-			for m in j.men: men.append(track(m, int(j.frames)))
-			var hits := []
-			for h in j.impacts: hits.append([h.t, h.kind])
-			save({"frames": int(j.frames), "fps": float(j.fps), "length": float(j.length), "hits": hits, "men": men}, "%s/data/%s%s.dat" % [out, c[0], side])
+		var both := exchange(c[0] + "-a", c[0])
 		list.append({"id": c[0], "name": c[1], "en": c[2], "left": c[0] in FROM_LEFT, "both": both})
-	save({"cuts": list}, "%s/data/cuts.dat" % out)
+	var plays := []
+	for c in PLAYS:
+		plays.append({"id": c[0], "name": c[1], "en": c[2], "turned": c[3], "left": false, "both": exchange(c[0], c[0])})
+	save({"meyer": list, "danzig": plays}, "%s/data/cuts.dat" % out)
 	icon()
 	quit()
+
+func exchange(from: String, id: String) -> bool:
+	var both := FileAccess.file_exists("res://bake/in/%s_other.json" % from)
+	for side: String in ["", "_other"] if both else [""]:
+		var j: Dictionary = read("res://bake/in/%s%s.json" % [from, side]); var men := []
+		for m in j.men: men.append(track(m, int(j.frames)))
+		var hits := []
+		for h in j.impacts: hits.append([h.t, h.kind])
+		save({"frames": int(j.frames), "fps": float(j.fps), "length": float(j.length), "hits": hits, "men": men}, "%s/data/%s%s.dat" % [out, id, side])
+	return both
 
 func read(p: String) -> Variant: return JSON.parse_string(FileAccess.get_file_as_string(p))
 func save(v: Variant, p: String) -> void:

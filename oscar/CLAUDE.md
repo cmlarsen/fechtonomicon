@@ -81,7 +81,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
 This overwrites that pose's final renders with quick ones; see steps 6 and 9 of the workflow. Tested from this folder on 2026-12-15.
 
 ## State on 2026-12-27
-- **Zornhut, both sides: posed again and approved by the user (27 December 2026)**: head level, hands clear of the face. All 93 moves, 14 blows, cards and the app data have it. `heads.py limits` checks what every guard has to keep; ten others still miss a limit, Nebenhut and Schrankhut come next. After a changed guard run `motion/guard.py stale` and `motion/guard.py same OLDWORK`.
+- **Zornhut, both sides: posed again and approved by the user (27 December 2026)**: head level, hands clear of the face. All 93 moves, 14 blows, cards and the app data have it. `heads.py limits` checks what every guard has to keep; seven others still miss a limit (three RDL and Alber exceptions are in `EXCEPT`), Nebenhut and Schrankhut come next. After a changed guard run `motion/guard.py stale` and `motion/guard.py same OLDWORK`.
 - **The right Ochs after Meyer is posed again (the user, from the phone): head upright, hands and sword away from the face.** The plate hides the head behind the arms, so it could not show the fault. Place of the sword: `PLACE` in `guards.py`, solved with `place.py`. Every move, stroke and wind that touches it was solved again (`motion/warm.py`). `heads.py` lists head tilt and hands for all guards: Nebenhut and Schrankhut still tilt the head 10 to 20 degrees; the user has not been asked to judge those yet.
 
 ## State on 2026-12-25

@@ -96,7 +96,7 @@ No new move was needed for two things: Krumphau to the blade and Schielhau with 
 
 1. Test the left Pflug wrist, then make the guards.
 2. Zornhau with the point and the Scheitelhau: they differ most clearly from Meyer.
-3. Absetzen as the first exchange for two, beside Meyer's own Absetzen.
+3. Absetzen as the first exchange for two, beside Meyer's own Absetzen. Done against a thrust, 27 December 2026 (`meyer/motion/plays.py`); against a cut is next.
 4. The rest of the table.
 
 ## Rules for the app

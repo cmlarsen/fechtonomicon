@@ -3,7 +3,7 @@ heads.py limits [guard ...] : what every guard has to keep (LIMITS), on the pose
 import glob,json,math,os,sys
 import numpy as np, limits
 H=os.path.dirname(os.path.abspath(__file__)); SETS=[H+'/poses.json',*(f'{H}/sets/{s}/poses.json' for s in('meyer2','meyer3','modern','other','lefty','rdl'))]
-LIMITS=dict(tilt=5.,wrist=20.,floor=1.,side=0.); LEFT='Langort Pflug Hangetort Eisenport Wechsel'.split(); EXCEPT={}
+LIMITS=dict(tilt=5.,wrist=20.,floor=1.,side=0.); LEFT='Langort Pflug Hangetort Eisenport Wechsel'.split(); EXCEPT={**{n:dict(side='a low guard held in the middle (the user, 27 December 2026)') for n in('Alber_other','AlberRDL','AlberRDL_other')},'TagRDL':dict(wrist='stays as it is (the user, 27 December 2026)')}
 def measure(n,p):
     """tilt of the head to a shoulder in degrees; in cm: nearer wrist to the middle of the head, lowest point of the sword, hands to the named side of the line from the hips to the opponent"""
     v={k:np.array(p[k],float) for k in('Rhead','head','wrR','wrL','haR','haL','pel','tip','pommel')}; f=-1 if v['Rhead'][0,1]>0 else 1; b=n.replace('_other','').replace('RDL',''); left=(b in LEFT)!=n.endswith('_other')
