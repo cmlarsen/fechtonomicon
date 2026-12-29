@@ -5,6 +5,7 @@ static var duel := false
 static var spar := false
 static var drills := false
 static var modern := false
+static var attacks := false
 
 static func all_on() -> void:
 	cuts = true
@@ -12,6 +13,7 @@ static func all_on() -> void:
 	spar = true
 	drills = true
 	modern = true
+	attacks = true
 
 static func modes() -> Array[String]:
 	var out: Array[String] = ["guards", "steps", "lexicon"]

@@ -5,7 +5,7 @@ signal chosen(to: String)
 signal turned_to(i: int)
 
 const CARDS := {
-	"guards": {"name": "Guards", "line": "Take a guard, then strike from it", "face": ""},
+	"guards": {"name": "Guards", "line": "Take a guard, change to the next", "face": ""},
 	"steps": {"name": "Steps", "line": "Footwork and footprints", "face": "s-pass"},
 	"lexicon": {"name": "Lexicon", "line": "", "face": ""},
 	"cuts": {"name": "Cuts", "line": "Plays for two", "face": "c-krumphau"},

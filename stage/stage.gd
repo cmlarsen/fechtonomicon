@@ -485,7 +485,7 @@ func place_for(names: Array, i: int) -> Dictionary:
 	for at in guards.size():
 		if plain_name(guards[at].name) in wanted:
 			return {"school": s, "guard": at, "act": "", "words": t.name}
-	for act: String in ROWS[s]:
+	for act: String in ROWS[s] if Flags.attacks else []:
 		if not DRILLS.has(act) and (plain_name(ACTS[act].name) in wanted or wanted.any(func(w: String) -> bool: return ALSO.get(w, "") == act)):
 			return {"school": s, "guard": -1, "act": act, "words": t.name}
 	return {}
@@ -597,9 +597,9 @@ func enter(to: String) -> void:
 	dial.visible = not duel and not at_home and mode != "entry"
 	timeline.visible = mode == "cuts" or mode == "steps"
 	slow.visible = timeline.visible or mode == "spar"
-	pin(slow, 1.0, Rect2(-160, -248, 48, 44) if guards else (Rect2(-68, -248, 48, 44) if not duel else Rect2(-72, -80, 52, 52)))
 	sides.visible = guards or mode == "cuts"
-	acts.visible = guards
+	acts.visible = guards and Flags.attacks
+	pin(slow, 1.0, Rect2(-160, -248, 48, 44) if acts.visible else (Rect2(-68, -248, 48, 44) if not duel else Rect2(-72, -80, 52, 52)))
 	shade.offset_top = -330
 	if duel:
 		halt()

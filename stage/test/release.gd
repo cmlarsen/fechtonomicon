@@ -12,11 +12,15 @@ func _ready() -> void:
 	await shot("guards")
 	for i in 3:
 		await choose(i); await wait(0.6)
-		check("%s has cuts but no yellow drills" % stage.school, not stage.acts.ids.is_empty() and Array(stage.acts.ids).all(func(id: String) -> bool: return not stage.DRILLS.has(id)))
+		check("%s shows its guards and no attacks" % stage.school, not stage.acts.visible and stage.dial.visible and stage.sides.visible)
 		await shot(stage.school)
 	await choose(0); await wait(0.6)
-	await press_pill("oberhau"); await still()
-	check("a cut plays", stage.title.text == "Pflug" and stage.along == 1.0)
+	var knob: Vector2 = mid(stage.acts.knob)
+	touch(0, knob, true); await wait(0.6); touch(0, knob, false); await wait(0.2)
+	check("a finger where the button was starts nothing", not stage.playing and not stage.acts.is_open and stage.move.is_empty())
+	await pick(4)
+	check("a change of guard plays", stage.title.text == "Pflug" and stage.along == 1.0)
+	check("half speed stays on the screen, at the right", stage.slow.visible and stage.slow.get_global_rect().end.x < 390 and stage.slow.get_global_rect().position.x > 300)
 	await tap(mid(stage.gear)); await wait(0.6)
 	check("the gear opens the settings", looks.is_open)
 	check("nobody asks about an opponent", looks.sides.is_empty())
@@ -98,9 +102,8 @@ func _ready() -> void:
 	await tap(mid(stage.back)); await wait(0.5)
 	check("back leads to the entry", lex.visible and lex.entry.originalTerm == "Ochs")
 	check("and still on the left", lex.left_side and stage.mode == "entry" and stage.called(stage.guard) == "OchsRDL_other")
-	stage.show_in_3d(stage.place_for(["Krumphau"], 1)); await wait(0.3)
-	check("a cut is struck", stage.school == "danzig" and stage.playing and stage.acts.current == "krumphau")
-	await tap(mid(stage.back)); await wait(0.5); await tap(mid(lex.back)); await wait(0.3)
+	check("a cut has its text and no picture", stage.place_for(["Krumphau"], 1).is_empty() and stage.place_for(["Wecker"], 2).is_empty())
+	await tap(mid(lex.back)); await wait(0.3)
 	check("then the list", lex.shelf.visible and not lex.page.visible)
 	await tap(mid(lex.back)); await wait(0.5)
 	check("then home, in the guard he had before", not lex.visible and stage.mode == "home" and stage.school + stage.called(stage.guard) == was and stage.kept.is_empty() and not get_viewport().disable_3d)
@@ -115,7 +118,7 @@ func _ready() -> void:
 					if v.get(key): lex.linked(v[key])
 				if not stage.place_for(lex.names_of(e), b).is_empty(): shown += 1
 			if not e.category in Lexicon.ORDER: broken += 1
-	check("every entry has a place in the list, %d readings lead to 3D" % shown, broken == 0 and shown > 50)
+	check("every entry has a place in the list, %d readings lead to 3D" % shown, broken == 0 and shown > 25)
 	for s: String in stage.SCHOOLS:
 		for g: Dictionary in stage.data[s]:
 			var name: String = stage.plain_name(g.name)
