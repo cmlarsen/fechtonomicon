@@ -5,6 +5,7 @@ var bad := 0
 func _ready() -> void:
 	Engine.max_fps = 60
 	Engine.time_scale = 2.0
+	Flags.all_on()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	await wait(0.3)
@@ -113,14 +114,14 @@ func _ready() -> void:
 	check("the hands are on the right of the body", hands() > 0.0)
 	await pick(2)
 	var before: float = stage.you.on_blade(0.0).x - stage.you.centre().x
-	await tap(mid(stage.hand)); await wait(0.6)
+	stage.change_hands(); await wait(0.6)
 	check("Left-handed keeps the guard and the side", stage.lefty and stage.tab == 1 and stage.title.text == "Ochs" and stage.called(stage.guard) == "Ochs_other" and not stage.cover.visible)
 	check("and he faces the other way", signf(stage.you.on_blade(0.0).x - stage.you.centre().x) == -signf(before))
 	await pick(4)
 	check("he moves like that too", stage.along == 1.0 and stage.title.text == "Pflug")
 	await tap(mid(stage.tabs[1])); await wait(0.5)
 	check("the cuts are left-handed too, attacker still on the left", stage.lefty and stage.camera.unproject_position(stage.you.centre()).x < stage.camera.unproject_position(stage.them.centre()).x)
-	await tap(mid(stage.hand)); await wait(0.5)
+	stage.change_hands(); await wait(0.5)
 	check("and back to right-handed", not stage.lefty and stage.playing)
 	await tap(mid(stage.tabs[0])); await wait(0.3)
 	await pick(1)
@@ -163,9 +164,9 @@ func _ready() -> void:
 	check("tapping it again stops him", not stage.playing)
 	await drag(0, Vector2(60, 620), Vector2(195, 620), 10)
 	check("the line scrubs the step", absf(stage.along - 0.5) < 0.03 and not stage.playing)
-	await tap(mid(stage.hand)); await wait(0.6)
+	stage.change_hands(); await wait(0.6)
 	check("left-handed works in the steps", stage.lefty and stage.playing and stage.title.text == "Gathering step")
-	await tap(mid(stage.hand)); await wait(0.6)
+	stage.change_hands(); await wait(0.6)
 	await tap(mid(stage.tabs[0])); await wait(0.3)
 	check("the footprints are gone in Guards", stage.prints.stands.is_empty() and stage.title.text == "Pflug" and stage.acts.visible)
 	await tap(mid(stage.school_tabs[1])); await wait(0.6)

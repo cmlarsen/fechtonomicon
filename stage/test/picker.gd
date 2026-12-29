@@ -2,6 +2,7 @@ extends "res://test/touch.gd"
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	Flags.all_on()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	await wait(0.4)
@@ -10,11 +11,11 @@ func _ready() -> void:
 	check("Oscar is as he was, with nothing on", worn(stage.you).is_empty() and stage.you.clay[0].albedo_color.is_equal_approx(Color("e0a873")) and stage.them.clay[0].albedo_color.is_equal_approx(Color("6d8ba3")))
 	check("and Spar still says Beige and Blue", stage.spar.names == ["Beige", "Blue"])
 	check("a test never writes the saved look", not looks.kept)
-	check("the Outfit button is clear of Left-handed", not stage.wardrobe.get_global_rect().intersects(stage.hand.get_global_rect()) and not stage.wardrobe.get_global_rect().intersects(stage.sides.get_global_rect()) and not stage.wardrobe.get_global_rect().intersects(stage.schools.get_global_rect()))
-	await tap(mid(stage.wardrobe)); await wait(0.3)
-	check("the Outfit button opens the sheet", looks.visible and looks.side == 0)
+	check("the gear is clear of the switches", not stage.gear.get_global_rect().intersects(stage.sides.get_global_rect()) and not stage.gear.get_global_rect().intersects(stage.schools.get_global_rect()))
+	await tap(mid(stage.gear)); await wait(0.3)
+	check("the gear opens the sheet", looks.visible and looks.side == 0)
 	check("it stays on the screen", looks.sheet.get_global_rect().end.y <= 845 and looks.sheet.get_global_rect().position.y > 380 and looks.sheet.size.x <= 391)
-	for b: Button in looks.people + looks.outfits + looks.dyes + looks.sides:
+	for b: Button in looks.people + looks.outfits + looks.dyes + looks.sides + looks.hands:
 		if b.size.y < 43.9 or b.size.x < 43.9 or b.get_global_rect().end.x > 390:
 			check("every button is big enough to tap: %s" % b.size, false)
 	await shot("sheet")
@@ -32,7 +33,7 @@ func _ready() -> void:
 	await tap(mid(looks.outfits[3])); await wait(0.3)
 	check("and dresses the opponent", "Worn braces" in worn(stage.them) and "Worn braces" in worn(stage.you) and looks.looks[0].outfit == "kit")
 	await shot("opponent")
-	await tap(mid(looks.sheet.get_child(0).get_child(0).get_child(3))); await wait(0.3)
+	await tap(mid(looks.done)); await wait(0.3)
 	check("Done closes it and brings you back", not looks.visible and "Worn mask" in worn(stage.you))
 	await tap(coin(4)); await wait(3.0)
 	check("a guard change plays in the kit", stage.title.text == "Pflug" and stage.along == 1.0)
@@ -45,14 +46,17 @@ func _ready() -> void:
 	check("and Spar", "Worn mask" in worn(stage.spar.ring.men[0]) and "Worn braces" in worn(stage.spar.ring.men[1]))
 	check("Spar names them by their colours", stage.spar.names == ["Red", "Blue"] and stage.spar.tally.text.begins_with("Red "))
 	await shot("spar")
-	await tap(mid(stage.wardrobe)); await wait(0.3)
+	await tap(mid(stage.gear)); await wait(0.3)
 	await tap(mid(looks.dyes[1])); await wait(0.3)
 	check("two of one colour are Left and Right", stage.spar.names == ["Left", "Right"])
 	await tap(mid(looks.outfits[0])); await wait(0.3)
 	check("Plain is Oscar's", looks.looks[0].who == "oscar" and worn(stage.spar.ring.men[0]).is_empty())
 	await tap(mid(looks.outfits[1])); await wait(0.3)
 	check("Oscar keeps his own head under the mask", "Worn mask" in worn(stage.you) and "Worn body cut" not in worn(stage.you) and not stage.you.figure.find_children("Oscar head*", "", true, false).is_empty())
-	await tap(mid(stage.hand)); await wait(0.6)
+	await tap(mid(looks.hands[0])); await wait(0.6)
+	check("Left makes him left-handed", stage.lefty and looks.lefty)
+	await tap(mid(looks.hands[1])); await wait(0.6)
+	check("and Right right-handed", not stage.lefty)
 	print("TOUCH ", bad, " failed" if bad else " all passed")
 	get_tree().quit(bad)
 

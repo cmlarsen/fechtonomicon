@@ -6,6 +6,7 @@ The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, foot
     fencer.gd     one figure: skeleton, colours, sword trail
     chain.gd      moves in a row that run into each other  acts.gd                the row of cuts, thrust and step back
     prints.gd     footprints on the floor
+    flags.gd      what the release shows                   gear.gd, outfit/looks.gd  the gear button and the settings it opens
     duel/         the fourth tab: one exchange against an opponent who answers, see duel/README.md
     spar/         the fifth tab: two fencers who choose for themselves, see spar/README.md
     bake/         turns solved poses and moves into `data/` and `tex/`
@@ -19,8 +20,15 @@ The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, foot
     godot --headless --path . res://test/flow.tscn                                     # must say "smooth" everywhere
     SEED=1 N=60 godot --headless --path . res://test/chain.tscn                        # grip slip at most about 3 mm, feet under 0.1 cm off
     godot --path . --resolution 390x844 res://test/touch.tscn                          # must say "all passed"
+    godot --path . --resolution 390x844 res://test/release.tscn                        # the app as it ships; must say "all passed"
     SEED=1 MS=40000 godot --path . --resolution 390x844 res://test/fuzz.tscn           # no errors
     zsh build.sh && PHONE=<device id> zsh phone.sh                                     # restarts the app on the phone
+
+## Feature flags and settings
+
+`flags.gd` says what the app shows: `cuts`, `duel`, `spar` (tabs) and `drills` (the yellow rows of cuts such as Drill, Five cuts, Four openings and Six cuts). All four are off for the release; set one to `true` there to bring it back. Duel and Spar are not built at all while they are off. The tests of the hidden parts call `Flags.all_on()` before they load the stage; `test/release.tscn` tests the app as it ships, and `FLAGS=all` turns everything on for `test/fuzz.tscn`.
+
+The gear in the upper right opens the settings: sword hand, person, outfit and colour. They are kept in `user://hand.json` and `user://looks.json`. The choice between You and Opponent appears only when a tab with an opponent is on.
 
 ## Cuts, thrusts and steps
 

@@ -7,6 +7,7 @@ var recent: Array = []
 
 func _ready() -> void:
 	rng.seed = int(OS.get_environment("SEED"))
+	if OS.get_environment("FLAGS") == "all": Flags.all_on()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	var end := Time.get_ticks_msec() + int(OS.get_environment("MS"))
@@ -21,9 +22,9 @@ func spot() -> Vector2:
 	match rng.randi_range(0, 15):
 		0, 1, 2, 3: return Vector2(rng.randf_range(0, 390), rng.randf_range(650, 725))
 		4: return Vector2(rng.randf_range(0, 390), rng.randf_range(600, 640))
-		5: return Vector2([57, 123, 189, 255, 344][rng.randi_range(0, 4)], 790)
+		5: return Vector2([57, 123, 189, 255, 344][rng.randi_range(0, 4)], 790) if rng.randf() < 0.9 else stage.looks.done.get_global_rect().get_center()
 		6: return Vector2([50, 110, 150][rng.randi_range(0, 2)], 155)
-		7: return Vector2(320, 80)
+		7: return stage.gear.get_global_rect().get_center()
 		15: return Vector2([202, 275][rng.randi_range(0, 1)], 155)
 		8: return Vector2([110, 280][rng.randi_range(0, 1)], [600, 655, 720][rng.randi_range(0, 2)])
 		9, 10: return Vector2(rng.randf_range(0, 390), 577)

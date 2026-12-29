@@ -14,22 +14,24 @@ func _ready() -> void:
 	note("%s screen %s at %d Hz, ready %d ms after launch" % [OS.get_model_name(), DisplayServer.screen_get_size(), DisplayServer.screen_get_refresh_rate(), ready_at])
 	await snap("guard")
 	await measure("guards", 7.0, wander)
-	stage.enter("cuts")
-	for i in [2, 5, 3]:
-		stage.dial.go(i)
-		await measure("cut %d" % i, 2.5, func() -> void: stage.spin = Vector2(0.6, 0))
-		await snap("cut%d" % i)
+	if Flags.cuts:
+		stage.enter("cuts")
+		for i in [2, 5, 3]:
+			stage.dial.go(i)
+			await measure("cut %d" % i, 2.5, func() -> void: stage.spin = Vector2(0.6, 0))
+			await snap("cut%d" % i)
 	stage.looks.looks = [{"who": "man-a", "outfit": "kit", "dye": 0}, {"who": "woman-b", "outfit": "kit", "dye": 1}]
 	var began := Time.get_ticks_msec()
 	stage.dress()
 	note("dressing took %d ms" % (Time.get_ticks_msec() - began))
 	await wait(1.0)
-	await measure("cut in full kit", 4.0, func() -> void: stage.spin = Vector2(0.6, 0))
-	await snap("kit-cut")
-	stage.enter("spar")
-	await wait(1.0)
-	await measure("spar in full kit", 30.0, func() -> void: pass)
-	await snap("kit-spar")
+	await measure("%s in full kit" % stage.mode, 4.0, func() -> void: stage.spin = Vector2(0.6, 0))
+	await snap("kit-%s" % stage.mode)
+	if Flags.spar:
+		stage.enter("spar")
+		await wait(1.0)
+		await measure("spar in full kit", 30.0, func() -> void: pass)
+		await snap("kit-spar")
 	note("done")
 
 func wander() -> void:

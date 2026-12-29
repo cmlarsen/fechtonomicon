@@ -95,12 +95,12 @@ var sides := PanelContainer.new()
 var side_tabs: Array[Button] = []
 var schools := PanelContainer.new()
 var school_tabs: Array[Button] = []
-var hand := Button.new()
-var wardrobe := Button.new()
+var gear := Gear.new()
+var modes := Flags.modes()
 var looks := Looks.new()
 var cover := TextureRect.new()
-var bout := Bout.new()
-var spar := Spar.new()
+var bout: Bout
+var spar: Spar
 var acts := Acts.new()
 var prints := Prints.new()
 var shade := TextureRect.new()
@@ -160,6 +160,7 @@ func _ready() -> void:
 	build_controls()
 	if get_tree().current_scene == self:
 		looks.recall()
+		lefty = looks.lefty
 	dress()
 	enter("guards")
 	Input.vibrate_handheld(1, 0.0)
@@ -273,36 +274,28 @@ func build_controls() -> void:
 	place_control(screen, subtitle, Rect2(20, top + 42, -40, 24), false)
 	side_tabs = make_pair(screen, sides, medium, 64, ["Left", "Right"], take_side)
 	school_tabs = make_pair(screen, schools, medium, 64, ["Meyer", "RDL", "Messer"], func(i: int) -> void: take_school(SCHOOLS[i]))
-	add_child(bout)
-	bout.build(screen, plain, strong)
-	bout.open(false)
-	bout.said.connect(func(head: String, below: String) -> void: title.text = head; subtitle.text = below)
-	add_child(spar)
-	spar.build(screen, plain, strong, ACTS, data.guards)
-	spar.open(false)
-	spar.said.connect(func(head: String, below: String) -> void: title.text = head; subtitle.text = below)
+	if Flags.duel:
+		bout = Bout.new()
+		add_child(bout)
+		bout.build(screen, plain, strong)
+		bout.open(false)
+		bout.said.connect(func(head: String, below: String) -> void: title.text = head; subtitle.text = below)
+	if Flags.spar:
+		spar = Spar.new()
+		add_child(spar)
+		spar.build(screen, plain, strong, ACTS, data.guards)
+		spar.open(false)
+		spar.said.connect(func(head: String, below: String) -> void: title.text = head; subtitle.text = below)
 	sides.position = Vector2(20, top + 76)
 	schools.position = Vector2(164, top + 76)
-	hand.text = "Left-handed"
-	hand.focus_mode = Control.FOCUS_NONE
-	hand.add_theme_font_override("font", medium)
-	hand.add_theme_font_size_override("font_size", 14)
-	hand.pressed.connect(change_hands)
-	screen.add_child(hand)
-	pin(hand, 1.0, Rect2(-126, top, 106, 44))
-	hand.anchor_top = 0.0
-	hand.anchor_bottom = 0.0
-	skin_button(hand, false, 22, true)
-	wardrobe.text = "Outfit"
-	wardrobe.focus_mode = Control.FOCUS_NONE
-	wardrobe.add_theme_font_override("font", medium)
-	wardrobe.add_theme_font_size_override("font_size", 14)
-	wardrobe.pressed.connect(open_wardrobe)
-	screen.add_child(wardrobe)
-	pin(wardrobe, 1.0, Rect2(-126, top + 126, 106, 44))
-	wardrobe.anchor_top = 0.0
-	wardrobe.anchor_bottom = 0.0
-	skin_button(wardrobe, false, 22, true)
+	gear.tooltip_text = "Settings"
+	gear.focus_mode = Control.FOCUS_NONE
+	gear.pressed.connect(func() -> void: looks.close() if looks.visible else looks.open())
+	screen.add_child(gear)
+	pin(gear, 1.0, Rect2(-64, top, 44, 44))
+	gear.anchor_top = 0.0
+	gear.anchor_bottom = 0.0
+	skin_button(gear, false, 22, true)
 	timeline.scrubbed.connect(scrub)
 	timeline.grabbed.connect(func(on: bool) -> void: scrubbing = on)
 	acts.font = medium
@@ -319,14 +312,14 @@ func build_controls() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 0)
 	pill.add_child(row)
-	for caption in ["Guards", "Cuts", "Steps", "Duel", "Spar"]:
-		var tab := make_tab(medium, 14, Vector2(56, 44))
-		tab.text = caption
-		tab.pressed.connect(enter.bind(caption.to_lower()))
+	for to in modes:
+		var tab := make_tab(medium, 14, Vector2(56 if modes.size() > 3 else 88, 44))
+		tab.text = to.capitalize()
+		tab.pressed.connect(enter.bind(to))
 		row.add_child(tab)
 		tabs.append(tab)
 	screen.add_child(pill)
-	pin(pill, 0.0, Rect2(16, -80, 288, 52))
+	pin(pill, 0.0, Rect2(16, -80, 0, 52))
 	slow.text = "½×"
 	slow.focus_mode = Control.FOCUS_NONE
 	slow.add_theme_font_override("font", medium)
@@ -341,25 +334,22 @@ func build_controls() -> void:
 	screen.add_child(looks.build(self, medium, strong))
 	looks.changed.connect(func(_side: int) -> void: dress())
 	looks.turned_to.connect(func(_side: int) -> void: dress())
-	looks.closed.connect(close_wardrobe)
+	looks.closed.connect(dress)
+	looks.handed.connect(change_hands)
 	screen.add_child(cover)
 	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
-
-func open_wardrobe() -> void:
-	looks.open()
-
-func close_wardrobe() -> void:
-	dress()
 
 func dress() -> void:
 	var shown: int = looks.side if looks.visible and alone() else 0
 	put_on(you, looks.looks[shown])
 	put_on(them, looks.looks[1])
-	put_on(bout.play.a, looks.looks[0])
-	put_on(bout.play.b, looks.looks[1])
-	for i in spar.ring.men.size():
-		put_on(spar.ring.men[i], looks.looks[i])
-	spar.name_them(looks.names(), looks.inks())
+	if bout:
+		put_on(bout.play.a, looks.looks[0])
+		put_on(bout.play.b, looks.looks[1])
+	if spar:
+		for i in spar.ring.men.size():
+			put_on(spar.ring.men[i], looks.looks[i])
+		spar.name_them(looks.names(), looks.inks())
 
 func put_on(man: Fencer, look: Dictionary) -> void:
 	if man.look != look:
@@ -454,17 +444,17 @@ func enter(to: String) -> void:
 	var guards := mode == "guards"
 	var duel := mode == "duel" or mode == "spar"
 	for i in tabs.size():
-		skin_button(tabs[i], ["guards", "cuts", "steps", "duel", "spar"][i] == mode, 22, false)
+		skin_button(tabs[i], modes[i] == mode, 22, false)
 	you.visible = not duel
 	you.only_cuts = guards
 	them.visible = mode == "cuts"
 	you.clear_trail()
 	them.clear_trail()
 	prints.clear()
-	if bout.visible or mode == "duel":
+	if bout and (bout.visible or mode == "duel"):
 		bout.open(mode == "duel")
 		bout.mirror(lefty)
-	if spar.visible or mode == "spar":
+	if spar and (spar.visible or mode == "spar"):
 		spar.mirror(lefty)
 		spar.open(mode == "spar")
 		dress()
@@ -585,7 +575,8 @@ func has_plays(of: String) -> bool:
 	return not exchanges.get(of, []).is_empty()
 
 func fill_acts() -> void:
-	acts.fill(ROWS[school], ROWS[school].map(func(act: String) -> String: return ACTS[act].name), DRILLS.keys())
+	var row: Array = ROWS[school].filter(func(act: String) -> bool: return Flags.drills or not DRILLS.has(act))
+	acts.fill(row, row.map(func(act: String) -> String: return ACTS[act].name), DRILLS.keys())
 
 func known() -> Dictionary:
 	return data.messer_acts if school == "messer" else (data.danzig_acts if school == "danzig" else data.acts)
@@ -601,7 +592,8 @@ func dissolve() -> void:
 func change_hands() -> void:
 	dissolve()
 	lefty = not lefty
-	skin_button(hand, lefty, 22, true)
+	looks.lefty = lefty
+	looks.show_choice()
 	if arena():
 		arena().mirror(lefty)
 		focus = aim()
@@ -1112,8 +1104,8 @@ func move_camera(delta: float) -> void:
 		focus = pan_from + move.chain.pan(now()) + move.chain.lean(now())
 	fit = lerpf(fit, room_needed(), 1.0 - exp((-4.0 if mode == "guards" else -7.0) * delta))
 	aside = lerpf(aside, 1.0 if looks.visible else 0.0, 1.0 - exp(-9.0 * delta))
-	camera.v_offset = -0.1 * far * aside
-	var back := far * fit * (1.0 + 0.28 * aside)
+	camera.v_offset = -0.085 * far * aside
+	var back := far * fit * (1.0 + 0.42 * aside)
 	var arm := Basis(Vector3.UP, yaw + line + turn) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, back)
 	var eye := focus + arm
 	eye.y = maxf(eye.y, 0.12)

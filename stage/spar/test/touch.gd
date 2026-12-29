@@ -7,6 +7,7 @@ var longest := 0.0
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	Flags.all_on()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	await wait(1.2)
@@ -33,12 +34,12 @@ func _ready() -> void:
 	check("a tap makes Beige a Master", spar.skills[0].text == "Master" and spar.ring.men[0].see == Spar.SKILL[2].see and spar.skills[1].text == "Skilled")
 	await tap(spar.skills[1]); await tap(spar.skills[1])
 	check("two taps make Blue a Novice", spar.skills[1].text == "Novice" and spar.ring.men[1].care == Spar.SKILL[0].care)
-	await tap(stage.hand)
+	stage.change_hands()
 	await wait(0.8)
 	check("left-handed mirrors Beige only", stage.lefty and spar.ring.men[0].skeleton.global_transform.basis.determinant() < 0.0 and spar.ring.men[1].skeleton.global_transform.basis.determinant() > 0.0)
 	check("Beige stays on the left", screen_x(0) < screen_x(1))
 	await wait(3.0)
-	await tap(stage.hand)
+	stage.change_hands()
 	await wait(0.4)
 	check("and back", not stage.lefty and spar.ring.men[0].skeleton.global_transform.basis.determinant() > 0.0)
 	for k in 3:

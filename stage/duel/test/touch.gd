@@ -5,6 +5,7 @@ var bad := 0
 
 func _ready() -> void:
 	Engine.time_scale = 2.0
+	Flags.all_on()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	await wait(0.3)
@@ -25,7 +26,7 @@ func _ready() -> void:
 		check("and ends the same", stage.bout.play.result().won == r.won)
 		await tap(button("Again"))
 	await fight(0)
-	await tap(stage.hand)
+	stage.change_hands()
 	await wait(0.6)
 	check("left-handed in the duel, you stay on the left", stage.lefty and screen_x(0) < screen_x(1))
 	await tap(button("Again"))
@@ -43,7 +44,7 @@ func _ready() -> void:
 	check("leaving in the middle opens the cuts", stage.mode == "cuts" and stage.them.visible and not stage.bout.visible and not stage.bout.panel.visible and stage.dial.visible and stage.playing)
 	await tap(stage.tabs[3])
 	check("and coming back starts at the beginning", stage.bout.play.phase == "ready" and button("Fall on the sword") != null)
-	await tap(stage.hand)
+	stage.change_hands()
 	await wait(0.5)
 	await tap(stage.tabs[0])
 	await wait(0.3)
