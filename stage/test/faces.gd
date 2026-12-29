@@ -4,6 +4,7 @@ func _ready() -> void:
 	OS.low_processor_usage_mode = false
 	var stage: Node3D = load("res://stage.tscn").instantiate()
 	add_child(stage)
+	stage.enter("guards")
 	stage.set_process(false)
 	stage.title.get_parent().visible = false
 	stage.slab_node.visible = false

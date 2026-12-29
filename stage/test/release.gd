@@ -6,15 +6,16 @@ func _ready() -> void:
 	add_child(stage)
 	await wait(0.4)
 	var looks: Looks = stage.looks
-	check("only Guards and Steps", stage.tabs.map(func(b: Button) -> String: return b.text) == ["Guards", "Steps"])
+	check("the cards are Guards, Steps and Lexicon", stage.home.cards.keys() == ["guards", "steps", "lexicon"])
+	await go("guards"); await wait(0.4)
 	check("no duel and no spar are built", stage.bout == null and stage.spar == null)
 	await shot("guards")
 	for i in 3:
-		await tap(mid(stage.school_tabs[i])); await wait(0.6)
+		await choose(i); await wait(0.6)
 		check("%s has cuts but no yellow drills" % stage.school, not stage.acts.ids.is_empty() and Array(stage.acts.ids).all(func(id: String) -> bool: return not stage.DRILLS.has(id)))
 		await shot(stage.school)
-	await tap(mid(stage.school_tabs[0])); await wait(0.6)
-	await tap(pill("oberhau")); await still()
+	await choose(0); await wait(0.6)
+	await press_pill("oberhau"); await still()
 	check("a cut plays", stage.title.text == "Pflug" and stage.along == 1.0)
 	await tap(mid(stage.gear)); await wait(0.6)
 	check("the gear opens the settings", looks.visible)
@@ -28,19 +29,71 @@ func _ready() -> void:
 	await shot("settings-left")
 	await tap(mid(stage.gear)); await wait(0.6)
 	check("the gear closes them too", not looks.visible)
-	await tap(mid(stage.tabs[1])); await wait(0.8)
-	check("the second tab is Steps", stage.mode == "steps" and stage.playing and stage.lefty)
+	await go("steps"); await wait(0.8)
+	check("the second card is Steps", stage.mode == "steps" and stage.playing and stage.lefty)
 	await shot("steps")
 	await tap(mid(stage.gear)); await wait(0.3)
 	await tap(mid(looks.hands[1])); await wait(0.5)
 	await tap(mid(looks.done)); await wait(0.3)
 	check("Right and Done", not stage.lefty and not looks.visible and stage.mode == "steps")
-	await tap(mid(stage.tabs[0])); await wait(0.4)
+	await go("guards"); await wait(0.4)
 	check("back to Guards", stage.mode == "guards" and stage.title.text == "Pflug")
 	await tap(mid(stage.gear))
 	for i in 3:
 		stage.take_school(stage.SCHOOLS[i]); stage.dial.go([1, 1, 0][i]); await wait(3.6)
-		check("his head is clear of the switches in %s" % stage.school, stage.camera.unproject_position(stage.oscar.centre() + Vector3.UP * 0.78).y / scale() > stage.sides.get_global_rect().end.y)
+		check("his head is clear of the title in %s" % stage.school, stage.camera.unproject_position(stage.oscar.centre() + Vector3.UP * 0.78).y / scale() > stage.subtitle.get_global_rect().end.y - 4)
 		await shot("settings-" + stage.school)
+	await tap(mid(looks.done)); await wait(0.2)
+	await drag_edge(); await wait(0.6)
+	check("a swipe from the left edge goes home", stage.mode == "home")
+	await go("lexicon"); await wait(0.6)
+	var lex: Lexicon = stage.lexicon
+	check("the Lexicon opens with all five books", lex.visible and lex.count() == 318 and lex.books.size() == 5)
+	lex.search.text = "schlussel"; lex.search.text_changed.emit("schlussel"); await wait(0.2)
+	check("search finds Schlüssel without the dots", lex.listed.any(func(o: Dictionary) -> bool: return not o.head and o.row.visible and o.entry.originalTerm == "Schlüssel") and not lex.none.visible)
+	lex.search.text = "qqq"; lex.search.text_changed.emit("qqq"); await wait(0.1)
+	check("and says when there is nothing", lex.none.visible)
+	lex.search.text = ""; lex.search.text_changed.emit(""); await wait(0.2)
+	var row: Button = lex.listed.filter(func(o: Dictionary) -> bool: return not o.head and o.entry.originalTerm == "Ochs")[0].row
+	await tap(mid(row)); await wait(0.4)
+	check("a tap opens the entry", lex.page.visible and lex.entry.originalTerm == "Ochs" and not lex.shelf.visible)
+	lex.follow("meyer1570.long.sturzhau"); await wait(0.3)
+	check("a link opens another one", lex.entry.originalTerm == "Sturzhau")
+	await tap(mid(lex.back)); await wait(0.3)
+	check("and back returns to Ochs", lex.entry.originalTerm == "Ochs")
+	lex.lay(1); await wait(0.3)
+	var place: Dictionary = stage.place_for(["Ochs"], "german", "Danzig")
+	check("Danzig leads to the RDL Ochs", place.school == "danzig" and stage.data.danzig[place.guard].name == "Ochs")
+	stage.show_in_3d(place); await wait(0.6)
+	check("and shows it", stage.mode == "guards" and stage.school == "danzig" and stage.title.text == "Ochs" and not lex.visible)
+	await tap(mid(stage.back)); await wait(0.5)
+	check("back leads to the entry", lex.visible and lex.entry.originalTerm == "Ochs")
+	stage.show_in_3d(stage.place_for(["Krumphau"], "german", "Meyer 1570")); await wait(0.3)
+	check("a cut is struck", stage.school == "meyer" and stage.playing and stage.acts.current == "krumphau")
+	await tap(mid(stage.back)); await wait(0.5); await tap(mid(lex.back)); await wait(0.3)
+	check("then the list", lex.shelf.visible and not lex.page.visible)
+	await tap(mid(lex.back)); await wait(0.5)
+	check("then home", not lex.visible and stage.mode == "home")
+	var broken := 0
+	var shown := 0
+	for b in lex.books.size():
+		lex.turn_to(b)
+		for e: Dictionary in lex.books[b]:
+			lex.entry = e
+			for v: Dictionary in lex.voices():
+				for key in ["briefDescription", "fullDescription", "briefApplication", "fullApplication"]:
+					if v.get(key): lex.linked(v[key])
+				if not stage.place_for(lex.names_of(e), lex.BOOKS[b].id, v.get("label", "")).is_empty(): shown += 1
+			if not e.category in Lexicon.ORDER: broken += 1
+	check("every entry has a place in the list, %d readings lead to 3D" % shown, broken == 0 and shown > 50)
+	for s: String in stage.SCHOOLS:
+		for g: Dictionary in stage.data[s]:
+			var name: String = stage.plain_name(g.name)
+			if not lex.books[1 if s == "messer" else 0].any(func(e: Dictionary) -> bool: return lex.names_of(e).any(func(n: String) -> bool: return stage.plain_name(n) == name)): print("no text for ", s, " ", g.name)
 	print("TOUCH ", bad, " failed" if bad else " all passed")
 	get_tree().quit(bad)
+
+func drag_edge() -> void:
+	touch(0, Vector2(6, 400), true); await get_tree().process_frame
+	for k in 8: slide(0, Vector2(6 + k * 14, 400), Vector2(20 + k * 14, 400)); await get_tree().process_frame
+	touch(0, Vector2(118, 400), false)

@@ -8,7 +8,7 @@ func _ready() -> void:
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	await wait(0.3)
-	await tap(stage.tabs[3])
+	await go("duel")
 	for hand: String in (OS.get_environment("HAND") if OS.has_environment("HAND") else "right,left").split(","):
 		if hand == "left":
 			stage.change_hands()

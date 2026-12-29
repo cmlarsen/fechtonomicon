@@ -16,6 +16,7 @@ const PAPER := Color("1a2a31")
 var looks := START.duplicate(true)
 var side := 0
 var lefty := false
+var wheel_known := false
 var kept := false
 var sheet := PanelContainer.new()
 var sides: Array[Button] = []
@@ -136,9 +137,17 @@ func take_hand(left: bool) -> void:
 		return
 	lefty = left
 	show_choice()
-	if kept:
-		FileAccess.open(HAND_SAVE, FileAccess.WRITE).store_string(JSON.stringify({"left": lefty}))
+	save_hand()
 	handed.emit()
+
+func learn_wheel() -> void:
+	if not wheel_known:
+		wheel_known = true
+		save_hand()
+
+func save_hand() -> void:
+	if kept:
+		FileAccess.open(HAND_SAVE, FileAccess.WRITE).store_string(JSON.stringify({"left": lefty, "wheel": wheel_known}))
 
 func open() -> void:
 	side = 0
@@ -211,6 +220,7 @@ func recall() -> void:
 	if FileAccess.file_exists(HAND_SAVE):
 		var hand: Variant = JSON.parse_string(FileAccess.get_file_as_string(HAND_SAVE))
 		lefty = hand is Dictionary and hand.get("left") == true
+		wheel_known = hand is Dictionary and hand.get("wheel") == true
 	show_choice()
 	if not FileAccess.file_exists(SAVE):
 		return

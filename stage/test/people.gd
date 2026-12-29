@@ -3,6 +3,7 @@ extends Node
 func _ready() -> void:
 	var stage: Node3D = load("res://stage.tscn").instantiate()
 	add_child(stage)
+	stage.enter("guards")
 	OS.low_processor_usage_mode = false
 	stage.set_process(false)
 	stage.title.get_parent().visible = false

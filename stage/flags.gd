@@ -12,10 +12,9 @@ static func all_on() -> void:
 	drills = true
 
 static func modes() -> Array[String]:
-	var out: Array[String] = ["guards"]
+	var out: Array[String] = ["guards", "steps", "lexicon"]
 	if cuts:
 		out.append("cuts")
-	out.append("steps")
 	if duel:
 		out.append("duel")
 	if spar:

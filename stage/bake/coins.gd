@@ -7,6 +7,7 @@ var camera: Camera3D
 func _ready() -> void:
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
+	stage.enter("guards")
 	stage.set_process(false)
 	stage.title.get_parent().visible = false
 	stage.slab_node.visible = false

@@ -4,11 +4,13 @@ The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, foot
 
     stage.gd      room, camera, playback, controls        dial.gd, timeline.gd   the row of round pictures, the time line
     fencer.gd     one figure: skeleton, colours, sword trail
-    chain.gd      moves in a row that run into each other  acts.gd                the row of cuts, thrust and step back
+    chain.gd      moves in a row that run into each other  wheel.gd               the action button and its wheel of cuts
     prints.gd     footprints on the floor
+    home.gd, back.gd, chooser.gd  the cards, the way back, the dropdown
+    lexicon.gd    the terms, their readings and sources
     flags.gd      what the release shows                   gear.gd, outfit/looks.gd  the gear button and the settings it opens
-    duel/         the fourth tab: one exchange against an opponent who answers, see duel/README.md
-    spar/         the fifth tab: two fencers who choose for themselves, see spar/README.md
+    duel/         hidden for now: one exchange against an opponent who answers, see duel/README.md
+    spar/         hidden for now: two fencers who choose for themselves, see spar/README.md
     bake/         turns solved poses and moves into `data/` and `tex/`
     test/         flow (largest movement in one frame), chain (random rows of cuts and guards: grip, feet, jumps), touch (gestures), flick (the row keeps its speed), fuzz (random fingers), shots and film (pictures)
 
@@ -21,6 +23,7 @@ The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, foot
     SEED=1 N=60 godot --headless --path . res://test/chain.tscn                        # grip slip at most about 3 mm, feet under 0.1 cm off
     godot --path . --resolution 390x844 res://test/touch.tscn                          # must say "all passed"
     godot --path . --resolution 390x844 res://test/release.tscn                        # the app as it ships; must say "all passed"
+    godot --path . --resolution 390x844 res://test/scroll.tscn                         # a finger in the Lexicon; must say "all passed"
     SEED=1 MS=40000 godot --path . --resolution 390x844 res://test/fuzz.tscn           # no errors
     zsh build.sh && PHONE=<device id> zsh phone.sh                                     # restarts the app on the phone
 
@@ -30,9 +33,17 @@ The beige fencer is Oscar and the blue one, his opponent, is Bart. These are nam
 
 ## Feature flags and settings
 
-`flags.gd` says what the app shows: `cuts`, `duel`, `spar` (tabs) and `drills` (the yellow rows of cuts such as Drill, Five cuts, Four openings and Six cuts). All four are off for the release; set one to `true` there to bring it back. Duel and Spar are not built at all while they are off. The tests of the hidden parts call `Flags.all_on()` before they load the stage; `test/release.tscn` tests the app as it ships, and `FLAGS=all` turns everything on for `test/fuzz.tscn`.
+`flags.gd` says what the app shows: `cuts`, `duel`, `spar` (cards on the home screen) and `drills` (the yellow rows of cuts such as Drill, Five cuts, Four openings and Six cuts). All four are off for the release; set one to `true` there to bring it back. Duel and Spar are not built at all while they are off. The tests of the hidden parts call `Flags.all_on()` before they load the stage; `test/release.tscn` tests the app as it ships, and `FLAGS=all` turns everything on for `test/fuzz.tscn`.
 
-The gear in the upper right opens the settings: sword hand, person, outfit and colour. They are kept in `user://hand.json` and `user://looks.json`. The choice between You and Opponent appears only when a tab with an opponent is on.
+The gear in the upper right opens the settings: sword hand, person, outfit and colour. They are kept in `user://hand.json` and `user://looks.json`. The choice between You and Opponent appears only when a part with an opponent is on.
+
+## Home, wheel and Lexicon
+
+The app opens on the cards of `home.gd`; the back button and a swipe from the left edge lead back (`go_back()`). There is no tab bar: where this file says tab, read card.
+
+The round button strikes the last cut on a tap. Held for a quarter of a second, or dragged, it brings up the wheel: slide to a cut and let go. Let go on the button itself and the wheel stays up for a tap. Lighter fields begin from where he stands. Up to ten cuts are written level, more along the spokes.
+
+The Lexicon reads the same files as the React Native app: `bake/lexicon.sh` copies `assets/data/*-data.json` to `data/lexicon/` (`build.sh` runs it; run it once before the tests in a fresh copy). Correct a text in `assets/data/`, never in the copy. `place_for()` finds the guard or cut that belongs to an entry by its name; `ALSO` holds the few that are named differently.
 
 ## Cuts, thrusts and steps
 
@@ -44,7 +55,7 @@ The Steps tab plays the moves in `steps` over and over; `stood` carries his plac
 
 ## Meyer, RDL and Messer
 
-The switch beside Left | Right changes `school` (`Meyer | RDL | Messer`; the code says `meyer`, `danzig`, `messer`): `learn()` puts the guards after Ringeck, Danzig and Lew (`danzig` in `data/stage.dat`) or Hans Lecküchner's *Langes Messer* (`messer`, *Cgm 582* 1482) in the place of Meyer's, and `Fencer.set_weapon()` swaps between the two-handed feder and the one-handed Langes Messer (single-edged blade, crossguard, side Nagel, hooked pommel, and free left hand during move overlaps). For RDL, they stand taller, so they have a view of their own (`DANZIG_VIEW`); Messer uses `MESSER_VIEW` with 9 canonical Lecküchner guards (14 solved stations in `oscar/meyer/motion/solved/flow_messer.jsonl`, restored automatically by `stage/bake/gather_messer.py`), 17 isolated strikes/actions (`ROWS.messer`, `messer_acts`, including the Six Hidden Cuts drill `six`), and the 8 two-man Messer plays (`oscar/docs/REPRODUCE.md`) in the Cuts tab (`exchanges.messer` in `data/cuts.dat`). The solved plays are not in git: without their folders in `WORK` the bake leaves them out, and the Cuts tab greys the Messer out. The fingers have to be made once (`gather_messer.py` says how). `TURN` swings the camera further round for a guard whose arms would hide the face from the usual side: only the right Ochs, by 24 degrees. There is a move from each to each other. All seven have both sides, 14 guards and 182 moves; `ens` holds two subtitles where the sides differ in more than the side (the Tags on the left are ours, Alber on the right is Lew's with the left foot in front). The row of actions has its own list (`ROWS`, `known()`, `danzig_acts` in `data/stage.dat`): the rows Five cuts and Four openings, Thrust, Oberhau, the five hidden cuts, the low Zwerchhau, Fehler, Verkehrer, Krone, the two slices and Händedrücken. Pressing goes from the lower slice, so from any other place than Ochs the slice comes first. A cut comes from the side the sword is on, so a row of cuts changes sides by itself. From the left the glosses name only the Zwerchhau and the Krumphau, which starts from the left Schrankhut with the short edge; the others are ours (`OURS`, the subtitle says so). Not built: Mittelhau (the glosses do not name it), Unterhau (they never describe it), a step back. The Cuts tab has the same switch: under RDL it shows the plays for two of `oscar/meyer/motion/plays.py` (`PLAYS` in `bake/bake.gd`), so far Absetzen; the left side of it is ours and the subtitle says so (`turned`). The Steps, Duel and Spar tabs are Meyer's. `SCHOOL=danzig` or `SCHOOL=messer` lets `test/flow.tscn` and `test/chain.tscn` run through them.
+The dropdown beside the gear changes `school` (`Meyer | RDL | Messer`; the code says `meyer`, `danzig`, `messer`): `learn()` puts the guards after Ringeck, Danzig and Lew (`danzig` in `data/stage.dat`) or Hans Lecküchner's *Langes Messer* (`messer`, *Cgm 582* 1482) in the place of Meyer's, and `Fencer.set_weapon()` swaps between the two-handed feder and the one-handed Langes Messer (single-edged blade, crossguard, side Nagel, hooked pommel, and free left hand during move overlaps). For RDL, they stand taller, so they have a view of their own (`DANZIG_VIEW`); Messer uses `MESSER_VIEW` with 9 canonical Lecküchner guards (14 solved stations in `oscar/meyer/motion/solved/flow_messer.jsonl`, restored automatically by `stage/bake/gather_messer.py`), 17 isolated strikes/actions (`ROWS.messer`, `messer_acts`, including the Six Hidden Cuts drill `six`), and the 8 two-man Messer plays (`oscar/docs/REPRODUCE.md`) in the Cuts tab (`exchanges.messer` in `data/cuts.dat`). The solved plays are not in git: without their folders in `WORK` the bake leaves them out, and the Cuts tab greys the Messer out. The fingers have to be made once (`gather_messer.py` says how). `TURN` swings the camera further round for a guard whose arms would hide the face from the usual side: only the right Ochs, by 24 degrees. There is a move from each to each other. All seven have both sides, 14 guards and 182 moves; `ens` holds two subtitles where the sides differ in more than the side (the Tags on the left are ours, Alber on the right is Lew's with the left foot in front). The row of actions has its own list (`ROWS`, `known()`, `danzig_acts` in `data/stage.dat`): the rows Five cuts and Four openings, Thrust, Oberhau, the five hidden cuts, the low Zwerchhau, Fehler, Verkehrer, Krone, the two slices and Händedrücken. Pressing goes from the lower slice, so from any other place than Ochs the slice comes first. A cut comes from the side the sword is on, so a row of cuts changes sides by itself. From the left the glosses name only the Zwerchhau and the Krumphau, which starts from the left Schrankhut with the short edge; the others are ours (`OURS`, the subtitle says so). Not built: Mittelhau (the glosses do not name it), Unterhau (they never describe it), a step back. The Cuts tab has the same switch: under RDL it shows the plays for two of `oscar/meyer/motion/plays.py` (`PLAYS` in `bake/bake.gd`), so far Absetzen; the left side of it is ours and the subtitle says so (`turned`). The Steps, Duel and Spar tabs are Meyer's. `SCHOOL=danzig` or `SCHOOL=messer` lets `test/flow.tscn` and `test/chain.tscn` run through them.
 
 ## Sides and hands
 

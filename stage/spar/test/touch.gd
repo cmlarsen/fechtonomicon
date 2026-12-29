@@ -11,12 +11,10 @@ func _ready() -> void:
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	await wait(1.2)
-	await tap(stage.tabs[4])
+	await go("spar")
 	var spar: Spar = stage.spar
 	check("the Spar tab opens the fight", stage.mode == "spar" and spar.visible and spar.panel.visible and stage.title.text == "Spar")
 	check("the other tabs are away", not stage.oscar.visible and not stage.bart.visible and not stage.dial.visible and not stage.timeline.visible and not stage.sides.visible and not stage.bout.visible and not stage.bout.panel.visible)
-	check("five tabs fit beside the half-speed button", stage.tabs[4].get_global_rect().end.x < stage.slow.get_global_rect().position.x and stage.slow.visible)
-	check("the words and buttons lie above the tabs", spar.panel.get_global_rect().end.y <= stage.tabs[4].get_global_rect().position.y)
 	var calls := [0]
 	spar.ring.called.connect(func(_i: int, _w: Dictionary) -> void: calls[0] += 1)
 	await wait(12.0, true)
@@ -42,17 +40,17 @@ func _ready() -> void:
 	stage.change_hands()
 	await wait(0.4)
 	check("and back", not stage.lefty and spar.ring.men[0].skeleton.global_transform.basis.determinant() > 0.0)
-	for k in 3:
-		await tap(stage.tabs[k])
+	for to in ["guards", "cuts", "steps"]:
+		await go(to)
 		await wait(0.3)
-		check("%s comes back clean" % stage.tabs[k].text, not spar.visible and not spar.panel.visible and stage.oscar.visible)
-		await tap(stage.tabs[4])
+		check("%s comes back clean" % to, not spar.visible and not spar.panel.visible and stage.oscar.visible)
+		await go("spar")
 		await wait(0.7)
 		check("and Spar again", spar.visible and spar.ring.clock > 0.3 and not stage.oscar.visible)
-	await tap(stage.tabs[3])
+	await go("duel")
 	await wait(0.4)
 	check("Duel comes back clean", stage.bout.visible and not spar.visible)
-	await tap(stage.tabs[4])
+	await go("spar")
 	var most := 0.0
 	var seen := 0
 	before = spar.ring.clock
@@ -97,3 +95,9 @@ func check(what: String, ok: bool) -> void:
 
 func screen_x(i: int) -> float:
 	return stage.camera.unproject_position(stage.pair()[i].centre()).x
+
+func go(to: String) -> void:
+	if stage.mode != "home":
+		await tap(stage.back)
+		await get_tree().create_timer(0.3).timeout
+	await tap(stage.home.cards[to])

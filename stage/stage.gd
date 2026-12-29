@@ -2,6 +2,10 @@ extends Node3D
 
 const FACING := deg_to_rad(-45.0)
 const SCHOOLS := ["meyer", "danzig", "messer"]
+const SCHOOL_NAMES := ["Meyer", "RDL", "Messer"]
+const EDGE := 22.0
+const SWIPE := 70.0
+const ALSO := {"stich": "thrust", "abzug": "back", "verkehren": "verkehrer", "schnitt": "slice_over"}
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
 const DANZIG_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.66}
 const MESSER_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.2, "fov": 40.0, "high": 0.56}
@@ -89,23 +93,27 @@ var dial := Dial.new()
 var timeline := Timeline.new()
 var title := Label.new()
 var subtitle := Label.new()
-var tabs: Array[Button] = []
 var slow := Button.new()
 var sides := PanelContainer.new()
 var side_tabs: Array[Button] = []
-var schools := PanelContainer.new()
-var school_tabs: Array[Button] = []
+var schools := Chooser.new()
+var home := Home.new()
+var lexicon := Lexicon.new()
+var back := Back.new()
 var gear := Gear.new()
 var modes := Flags.modes()
 var looks := Looks.new()
 var cover := TextureRect.new()
 var bout: Bout
 var spar: Spar
-var acts := Acts.new()
+var acts := Wheel.new()
 var prints := Prints.new()
 var shade := TextureRect.new()
 
 var mode := "guards"
+var from_lexicon := false
+var edge := -1
+var edge_at := Vector2.ZERO
 var guard := 2
 var tab := 1
 var lefty := false
@@ -162,13 +170,14 @@ func _ready() -> void:
 		looks.recall()
 		lefty = looks.lefty
 	dress()
-	enter("guards")
+	acts.known = looks.wheel_known
+	enter("home")
 	Input.vibrate_handheld(1, 0.0)
 	if OS.get_environment("STAGE_BENCH") != "":
 		add_child(load("res://bench.gd").new())
 
 func learn() -> void:
-	var key := school if mode == "guards" and data.has(school) else "meyer"
+	var key := school if posed() and data.has(school) else "meyer"
 	data.guards = data[key]
 	cut_list = exchanges.get(school, [])
 	spots.clear()
@@ -176,7 +185,7 @@ func learn() -> void:
 		var id := called(i)
 		if not spots.has(id):
 			spots[id] = i
-	var w := "messer" if school == "messer" and (mode == "guards" or mode == "cuts") else "feder"
+	var w := "messer" if school == "messer" and (posed() or mode == "cuts") else "feder"
 	if oscar != null:
 		oscar.set_weapon(w)
 	if bart != null:
@@ -270,10 +279,9 @@ func build_controls() -> void:
 	var safe := DisplayServer.get_display_safe_area()
 	if OS.has_feature("mobile") and safe.position.y > 0:
 		top = maxf(top, safe.position.y * 390.0 / DisplayServer.window_get_size().x + 4.0)
-	place_control(screen, title, Rect2(20, top, -40, 44), false)
-	place_control(screen, subtitle, Rect2(20, top + 42, -40, 24), false)
+	place_control(screen, title, Rect2(20, top + 50, -40, 44), false)
+	place_control(screen, subtitle, Rect2(20, top + 92, -40, 24), false)
 	side_tabs = make_pair(screen, sides, medium, 64, ["Left", "Right"], take_side)
-	school_tabs = make_pair(screen, schools, medium, 64, ["Meyer", "RDL", "Messer"], func(i: int) -> void: take_school(SCHOOLS[i]))
 	if Flags.duel:
 		bout = Bout.new()
 		add_child(bout)
@@ -286,48 +294,48 @@ func build_controls() -> void:
 		spar.build(screen, plain, strong, ACTS, data.guards)
 		spar.open(false)
 		spar.said.connect(func(head: String, below: String) -> void: title.text = head; subtitle.text = below)
-	sides.position = Vector2(20, top + 76)
-	schools.position = Vector2(164, top + 76)
+	pin(sides, 0.0, Rect2(20, -248, 0, 44))
 	gear.tooltip_text = "Settings"
 	gear.focus_mode = Control.FOCUS_NONE
 	gear.pressed.connect(func() -> void: looks.close() if looks.visible else looks.open())
 	screen.add_child(gear)
-	pin(gear, 1.0, Rect2(-64, top, 44, 44))
-	gear.anchor_top = 0.0
-	gear.anchor_bottom = 0.0
+	pin_top(gear, 1.0, Rect2(-64, top, 44, 44))
+	back.tooltip_text = "Back"
+	back.focus_mode = Control.FOCUS_NONE
+	back.pressed.connect(go_back)
+	screen.add_child(back)
+	pin_top(back, 0.0, Rect2(20, top, 44, 44))
+	skin_button(back, false, 22, true)
 	skin_button(gear, false, 22, true)
 	timeline.scrubbed.connect(scrub)
 	timeline.grabbed.connect(func(on: bool) -> void: scrubbing = on)
-	acts.font = medium
-	fill_acts()
-	acts.called.connect(perform)
-	place_control(screen, acts, Rect2(0, -290, 0, 46), true)
-	place_control(screen, timeline, Rect2(0, -244, 0, 40), true)
+	place_control(screen, timeline, Rect2(0, -188, 0, 40), true)
 	dial.font = medium
 	dial.chosen.connect(on_chosen)
 	dial.pressed_current.connect(on_coin)
-	place_control(screen, dial, Rect2(0, -196, 0, 100), true)
-	var pill := PanelContainer.new()
-	pill.add_theme_stylebox_override("panel", rounded(Color(1, 1, 1, 0.13), 26, 4))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 0)
-	pill.add_child(row)
-	for to in modes:
-		var tab := make_tab(medium, 14, Vector2(56 if modes.size() > 3 else 88, 44))
-		tab.text = to.capitalize()
-		tab.pressed.connect(enter.bind(to))
-		row.add_child(tab)
-		tabs.append(tab)
-	screen.add_child(pill)
-	pin(pill, 0.0, Rect2(16, -80, 0, 52))
+	place_control(screen, dial, Rect2(0, -138, 0, 100), true)
 	slow.text = "½×"
 	slow.focus_mode = Control.FOCUS_NONE
 	slow.add_theme_font_override("font", medium)
 	slow.add_theme_font_size_override("font_size", 17)
 	slow.pressed.connect(toggle_slow)
 	screen.add_child(slow)
-	pin(slow, 1.0, Rect2(-72, -80, 52, 52))
 	skin_button(slow, false, 26, true)
+	screen.add_child(schools.build(self, medium, SCHOOL_NAMES, 104, 170, 74, top))
+	schools.chosen.connect(func(i: int) -> void: take_school(SCHOOLS[i]))
+	acts.font = medium
+	acts.strong = strong
+	acts.set_anchors_preset(Control.PRESET_FULL_RECT)
+	screen.add_child(acts)
+	fill_acts()
+	acts.called.connect(perform)
+	acts.opened.connect(looks.learn_wheel)
+	lexicon.build(self, plain, medium, strong, top)
+	lexicon.left.connect(func() -> void: dissolve(); lexicon.visible = false)
+	lexicon.wanted.connect(show_in_3d)
+	home.build(self, modes, lexicon.count(), plain, strong)
+	home.chosen.connect(go)
+	screen.add_child(home)
 	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	cover.visible = false
@@ -336,6 +344,7 @@ func build_controls() -> void:
 	looks.turned_to.connect(func(_side: int) -> void: dress())
 	looks.closed.connect(dress)
 	looks.handed.connect(change_hands)
+	screen.add_child(lexicon)
 	screen.add_child(cover)
 	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -389,6 +398,11 @@ func place_control(screen: Control, node: Control, box: Rect2, low: bool) -> voi
 	node.offset_top = box.position.y
 	node.offset_bottom = box.position.y + box.size.y
 
+func pin_top(node: Control, across: float, box: Rect2) -> void:
+	pin(node, across, box)
+	node.anchor_top = 0.0
+	node.anchor_bottom = 0.0
+
 func pin(node: Control, across: float, box: Rect2) -> void:
 	node.anchor_left = across
 	node.anchor_right = across
@@ -423,14 +437,72 @@ func skin_button(button: Button, on: bool, radius: int, glass: bool) -> void:
 		button.add_theme_color_override(state, ink)
 
 func alone() -> bool:
-	return mode == "guards" or mode == "steps"
+	return posed() or mode == "steps"
+
+func posed() -> bool:
+	return mode == "guards" or mode == "home"
 
 func shelf() -> Array:
-	return {"guards": data.guards, "cuts": cut_list, "steps": STEPS}[mode]
+	return {"guards": data.guards, "home": data.guards, "cuts": cut_list, "steps": STEPS}[mode]
+
+func go(to: String) -> void:
+	dissolve()
+	if to == "lexicon":
+		lexicon.open()
+	else:
+		enter(to)
+
+func go_back() -> void:
+	if lexicon.visible:
+		lexicon.go_back()
+	elif looks.visible:
+		looks.close()
+	elif acts.is_open:
+		acts.close()
+	elif mode != "home":
+		dissolve()
+		enter("home")
+		lexicon.visible = from_lexicon
+		from_lexicon = false
+
+func plain_name(words: String) -> String:
+	return lexicon.folded(words).strip_edges()
+
+func place_for(names: Array, book: String, voice: String) -> Dictionary:
+	var order: Array = {"messer": ["messer"], "german": ["danzig", "meyer"] if voice == "Danzig" else ["meyer", "danzig"]}.get(book, [])
+	var wanted := names.map(plain_name)
+	for s: String in order:
+		var words: String = SCHOOL_NAMES[SCHOOLS.find(s)]
+		var guards: Array = data[s]
+		for i in guards.size():
+			if plain_name(guards[i].name) in wanted:
+				return {"school": s, "guard": i, "act": "", "words": words}
+		for act: String in ROWS[s]:
+			if not DRILLS.has(act) and (plain_name(ACTS[act].name) in wanted or wanted.any(func(w: String) -> bool: return ALSO.get(w, "") == act)):
+				return {"school": s, "guard": -1, "act": act, "words": words}
+	return {}
+
+func show_in_3d(place: Dictionary) -> void:
+	dissolve()
+	lexicon.visible = false
+	from_lexicon = true
+	if school != place.school:
+		guard_dial[school] = dial.goal
+		school = place.school
+		dial.coins.clear()
+		fill_acts()
+	elif mode == "home":
+		dial.coins.clear()
+	if place.guard >= 0:
+		guard_dial[school] = float(place.guard)
+	enter("guards")
+	if place.act != "":
+		acts.current = place.act
+		perform(place.act)
 
 func enter(to: String) -> void:
 	if not dial.coins.is_empty():
-		if mode == "guards":
+		if posed():
 			guard_dial[school] = dial.goal
 		elif mode == "cuts":
 			cut_dial[school] = dial.goal
@@ -443,10 +515,16 @@ func enter(to: String) -> void:
 	learn()
 	var guards := mode == "guards"
 	var duel := mode == "duel" or mode == "spar"
-	for i in tabs.size():
-		skin_button(tabs[i], modes[i] == mode, 22, false)
+	var at_home := mode == "home"
+	home.visible = at_home
+	back.visible = not at_home
+	title.offset_top = back.offset_top + (0 if at_home else 50)
+	title.offset_bottom = title.offset_top + 44
+	subtitle.visible = not at_home
+	acts.close()
+	schools.open(false)
 	oscar.visible = not duel
-	oscar.only_cuts = guards
+	oscar.only_cuts = posed()
 	bart.visible = mode == "cuts"
 	oscar.clear_trail()
 	bart.clear_trail()
@@ -458,13 +536,14 @@ func enter(to: String) -> void:
 		spar.mirror(lefty)
 		spar.open(mode == "spar")
 		dress()
-	dial.visible = not duel
+	dial.visible = not duel and not at_home
 	timeline.visible = mode == "cuts" or mode == "steps"
 	slow.visible = timeline.visible or mode == "spar"
+	pin(slow, 1.0, Rect2(-160, -248, 48, 44) if guards else (Rect2(-68, -248, 48, 44) if not duel else Rect2(-72, -80, 52, 52)))
 	sides.visible = guards or mode == "cuts"
 	schools.visible = guards or mode == "cuts"
 	acts.visible = guards
-	shade.offset_top = -390 if guards else -330
+	shade.offset_top = -330
 	if duel:
 		halt()
 		look(DUEL_VIEW if mode == "duel" else SPAR_VIEW)
@@ -477,15 +556,15 @@ func enter(to: String) -> void:
 		names.append(item.get("coin", item.name))
 	dial.flipped = alone() and lefty
 	dial.show_play = false
-	dial.fill(faces(), names, {"guards": guard_dial[school], "cuts": cut_dial[school], "steps": step_dial}[mode])
+	dial.fill(faces(), names, {"guards": guard_dial[school], "home": guard_dial[school], "cuts": cut_dial[school], "steps": step_dial}[mode])
 	var gview := DANZIG_VIEW if school == "danzig" else (MESSER_VIEW if school == "messer" else GUARD_VIEW)
-	look({"guards": gview, "cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
+	look({"guards": gview, "home": gview, "cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
 	if mode == "cuts":
 		open_cut(dial.index())
 	else:
 		line = 0.0
 		entitle(shelf()[dial.index()])
-		if guards:
+		if posed():
 			settle(place(dial.index()))
 		else:
 			open_step(dial.index())
@@ -496,7 +575,7 @@ func faces() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
 	for item in shelf():
 		var file := "s-%s" % item.id
-		if mode == "guards":
+		if posed():
 			file = "t-%s" % called(place(out.size()))
 		elif mode == "cuts":
 			file = "c-%s%s" % [take(item), "_lefty" if lefty else ""]
@@ -523,15 +602,15 @@ func look(to: Dictionary) -> void:
 	spin = Vector2.ZERO
 
 func entitle(item: Dictionary) -> void:
+	if mode == "home":
+		title.text = "Fechtonomicon"
+		return
 	title.text = item.name
 	subtitle.text = words(item, on_left()) + (", " + item.get("turned", "the film mirrored") if mode == "cuts" and take(item) != item.id else "")
 	for i in 2:
 		skin_button(side_tabs[i], i == tab, 19, false)
 		side_tabs[i].disabled = not item.get("both", true)
-	for i in school_tabs.size():
-		var s: String = SCHOOLS[i]
-		skin_button(school_tabs[i], s == school, 19, false)
-		school_tabs[i].disabled = not data.has(s) if mode == "guards" else not has_plays(s)
+	schools.show_choice(SCHOOLS.find(school), SCHOOLS.map(func(of: String) -> bool: return data.has(of) if mode == "guards" else has_plays(of)))
 	sides.modulate.a = 1.0 if item.get("both", true) else 0.4
 
 func words(item: Dictionary, on_left: bool) -> String:
@@ -576,7 +655,7 @@ func has_plays(of: String) -> bool:
 
 func fill_acts() -> void:
 	var row: Array = ROWS[school].filter(func(act: String) -> bool: return Flags.drills or not DRILLS.has(act))
-	acts.fill(row, row.map(func(act: String) -> String: return ACTS[act].name), DRILLS.keys())
+	acts.fill(row, row.map(func(act: String) -> String: return ACTS[act].name), row.map(func(act: String) -> String: return ACTS[act].en), DRILLS.keys())
 
 func known() -> Dictionary:
 	return data.messer_acts if school == "messer" else (data.danzig_acts if school == "danzig" else data.acts)
@@ -1086,7 +1165,7 @@ func advance(delta: float) -> void:
 	seek(clock + delta * rate * lerpf(0.3, 1.0, near))
 
 func turn_wanted() -> float:
-	if mode != "guards":
+	if not posed():
 		return 0.0
 	return TURN.get(move.get("to", called(guard)), 0.0) * (-1 if lefty else 1)
 
@@ -1103,7 +1182,7 @@ func move_camera(delta: float) -> void:
 	elif not move.is_empty():
 		focus = pan_from + move.chain.pan(now()) + move.chain.lean(now())
 	fit = lerpf(fit, room_needed(), 1.0 - exp((-4.0 if mode == "guards" else -7.0) * delta))
-	aside = lerpf(aside, 1.0 if looks.visible else 0.0, 1.0 - exp(-9.0 * delta))
+	aside = lerpf(aside, 1.0 if looks.visible else (0.8 if mode == "home" else 0.0), 1.0 - exp(-9.0 * delta))
 	camera.v_offset = -0.085 * far * aside
 	var back := far * fit * (1.0 + 0.42 * aside)
 	var arm := Basis(Vector3.UP, yaw + line + turn) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, back)
@@ -1116,6 +1195,20 @@ func move_camera(delta: float) -> void:
 		ground.set_shader_parameter("pool", Vector2(focus.x, focus.z))
 		air.fog_depth_begin = back + 0.3
 		air.fog_depth_end = back + 7.8
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed and edge < 0 and event.position.x < EDGE:
+			edge = event.index
+			edge_at = event.position
+		elif not event.pressed and event.index == edge:
+			edge = -1
+	elif event is InputEventScreenDrag and event.index == edge:
+		var out: Vector2 = event.position - edge_at
+		if out.x > SWIPE and out.x > absf(out.y) * 1.5:
+			edge = -1
+			touches.clear()
+			go_back()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:

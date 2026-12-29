@@ -9,11 +9,10 @@ func _ready() -> void:
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	await wait(0.3)
-	await tap(stage.tabs[3])
+	await go("duel")
 	await shot("0-ready")
 	check("the Duel tab opens the duel", stage.mode == "duel" and stage.title.text == "Barring Alber" and stage.bout.visible)
 	check("guards, cuts and their controls are away", not stage.oscar.visible and not stage.bart.visible and not stage.dial.visible and not stage.timeline.visible and not stage.slow.visible and not stage.sides.visible)
-	check("the tab row fits beside the half-speed button", stage.tabs[3].get_global_rect().end.x < stage.slow.get_global_rect().position.x)
 	for action in 3:
 		await fight(action)
 		var r: Dictionary = stage.bout.play.result()
@@ -39,14 +38,14 @@ func _ready() -> void:
 	check("a left-handed exchange ends as the rules say", l.won == l.expected)
 	await tap(button("Again"))
 	await wait(0.5)
-	await tap(stage.tabs[1])
+	await go("cuts")
 	await wait(0.3)
 	check("leaving in the middle opens the cuts", stage.mode == "cuts" and stage.bart.visible and not stage.bout.visible and not stage.bout.panel.visible and stage.dial.visible and stage.playing)
-	await tap(stage.tabs[3])
+	await go("duel")
 	check("and coming back starts at the beginning", stage.bout.play.phase == "ready" and button("Fall on the sword") != null)
 	stage.change_hands()
 	await wait(0.5)
-	await tap(stage.tabs[0])
+	await go("guards")
 	await wait(0.3)
 	check("guards are as before", stage.mode == "guards" and stage.title.text == "Ochs" and stage.oscar.visible and stage.sides.visible and stage.dial.visible)
 	print("DUEL ", "all passed" if bad == 0 else "%d failed" % bad)
@@ -100,3 +99,9 @@ func shot(name: String) -> void:
 		return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, name])
+
+func go(to: String) -> void:
+	if stage.mode != "home":
+		await tap(stage.back)
+		await get_tree().create_timer(0.3).timeout
+	await tap(stage.home.cards[to])

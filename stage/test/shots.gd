@@ -2,6 +2,7 @@ extends Node
 func _ready() -> void:
 	var stage: Node3D = load("res://stage.tscn").instantiate()
 	add_child(stage)
+	stage.enter("guards")
 	var jobs: Array = JSON.parse_string(OS.get_environment("JOBS"))
 	for j in jobs:
 		if j.mode in ["guards", "cuts"]: stage.tab = 0 if j.get("side", "right") == "left" else 1

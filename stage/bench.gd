@@ -12,6 +12,7 @@ func _ready() -> void:
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	await wait(1.0)
 	note("%s screen %s at %d Hz, ready %d ms after launch" % [OS.get_model_name(), DisplayServer.screen_get_size(), DisplayServer.screen_get_refresh_rate(), ready_at])
+	stage.enter("guards")
 	await snap("guard")
 	await measure("guards", 7.0, wander)
 	if Flags.cuts:

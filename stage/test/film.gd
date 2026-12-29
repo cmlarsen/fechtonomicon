@@ -2,6 +2,7 @@ extends Node
 func _ready() -> void:
 	var stage: Node = load("res://stage.tscn").instantiate()
 	add_child(stage)
+	stage.enter("guards")
 	await get_tree().process_frame
 	stage.set_process(false)
 	var n := 0

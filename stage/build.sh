@@ -1,4 +1,5 @@
 cd "${0:h}"
+zsh bake/lexicon.sh > /dev/null
 rm -rf build/ios && mkdir -p build/ios && touch build/.gdignore
 godot --headless --path . --export-release iPhone build/ios/Stage.xcodeproj > build/export.log 2>&1
 grep -E 'SCRIPT ERROR|^ERROR|Parse Error' build/export.log

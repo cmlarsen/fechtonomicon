@@ -3,6 +3,7 @@ var stage: Node
 var rng := RandomNumberGenerator.new()
 var down := {}
 var count := 0
+var visits := {}
 var recent: Array = []
 
 func _ready() -> void:
@@ -15,19 +16,20 @@ func _ready() -> void:
 		act()
 		for i in rng.randi_range(0, 4): await get_tree().process_frame
 		check()
-	print("FUZZ seed ", rng.seed, ": ", count, " touches, mode ", stage.mode, ", ", stage.school, ", side ", ["left", "right"][stage.tab], ", left-handed ", stage.lefty, ", nodes ", get_tree().get_node_count(), ", memory ", OS.get_static_memory_usage() / 1048576, " MB")
+	print("FUZZ seed ", rng.seed, ": ", count, " touches, mode ", stage.mode, " (visits ", visits, "), ", stage.school, ", side ", ["left", "right"][stage.tab], ", left-handed ", stage.lefty, ", nodes ", get_tree().get_node_count(), ", memory ", OS.get_static_memory_usage() / 1048576, " MB")
 	get_tree().quit()
 
 func spot() -> Vector2:
 	match rng.randi_range(0, 15):
-		0, 1, 2, 3: return Vector2(rng.randf_range(0, 390), rng.randf_range(650, 725))
+		0, 1, 2: return Vector2(rng.randf_range(0, 390), rng.randf_range(706, 800))
+		3: return Vector2(rng.randf_range(0, 390), rng.randf_range(660, 695))
 		4: return Vector2(rng.randf_range(0, 390), rng.randf_range(600, 640))
-		5: return Vector2([57, 123, 189, 255, 344][rng.randi_range(0, 4)], 790) if rng.randf() < 0.9 else stage.looks.done.get_global_rect().get_center()
-		6: return Vector2([50, 110, 150][rng.randi_range(0, 2)], 155)
+		5, 6: return Vector2(rng.randf_range(20, 370), rng.randf_range(500, 800))
 		7: return stage.gear.get_global_rect().get_center()
-		15: return Vector2([202, 275][rng.randi_range(0, 1)], 155)
-		8: return Vector2([110, 280][rng.randi_range(0, 1)], [600, 655, 720][rng.randi_range(0, 2)])
-		9, 10: return Vector2(rng.randf_range(0, 390), 577)
+		8: return stage.looks.done.get_global_rect().get_center() if stage.looks.visible else stage.schools.button.get_global_rect().get_center()
+		9: return Vector2(rng.randf_range(210, 370), rng.randf_range(110, 270))
+		10, 11: return stage.acts.knob.get_global_rect().get_center()
+		12: return stage.back.get_global_rect().get_center() if rng.randf() < 0.4 else Vector2(10, 400)
 		_: return Vector2(rng.randf_range(-20, 410), rng.randf_range(-20, 864))
 
 func act() -> void:
@@ -48,6 +50,8 @@ func send(e: InputEvent) -> void:
 	Input.parse_input_event(e)
 
 func check() -> void:
+	var here: String = "lexicon" if stage.lexicon.visible else stage.mode
+	visits[here] = visits.get(here, 0) + 1
 	stage.move_camera(0.0)
 	var c: Vector3 = stage.pair()[0].centre()
 	if not c.is_finite() or c.y < 0.3 or c.y > 1.6 or not stage.camera.global_position.is_finite() or stage.camera.global_position.distance_to(stage.focus) > 25 or stage.alone() and Vector2(c.x - stage.focus.x, c.z - stage.focus.z).length() > 1.0:
