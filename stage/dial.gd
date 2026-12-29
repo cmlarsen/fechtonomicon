@@ -33,6 +33,12 @@ var flipped := false
 func _ready() -> void:
 	resized.connect(func() -> void: rest_at(int(goal)))
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCROLL_BEGIN and held:
+		held = false
+		aimed = -1
+		queue_redraw()
+
 func fill(textures: Array[Texture2D], names: PackedStringArray, at: float) -> void:
 	coins = textures
 	labels = names

@@ -7,6 +7,8 @@ const SWIPE := 10.0
 const RECENT := 0.1
 const FULL_HOME := 3
 const CARD_DROP := 0.3
+const HERO := 0.4
+const LOW := 80.0
 const ALSO := {"stich": "thrust", "abzug": "back", "verkehren": "verkehrer", "schnitt": "slice_over"}
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
 const DANZIG_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.66}
@@ -116,6 +118,7 @@ var spar: Spar
 var acts := Wheel.new()
 var prints := Prints.new()
 var shade := TextureRect.new()
+var story := Story.new()
 
 var mode := "guards"
 var from_lexicon := false
@@ -289,6 +292,8 @@ func build_controls() -> void:
 	shade.texture = fade
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place_control(screen, shade, Rect2(0, -330, 0, 330), true)
+	screen.add_child(story.build(self))
+	story.moved.connect(arrange)
 	var strong := system_font(700, 28)
 	var medium := system_font(600, 17)
 	var plain := system_font(400, 17)
@@ -504,7 +509,7 @@ func place_for(names: Array, i: int) -> Dictionary:
 func change_room(to: String) -> void:
 	passage.slide(to != "home")
 	enter(to)
-	aside = 0.8 if to == "home" else 0.0
+	aside = aside_wanted()
 	drop = drop_wanted()
 
 func leave_lexicon() -> void:
@@ -515,15 +520,18 @@ func leave_lexicon() -> void:
 	school = kept.school
 	tab = kept.tab
 	guard_dial = kept.guards
+	var was := kept
 	kept = {}
 	dial.coins.clear()
 	fill_acts()
-	enter("home")
+	enter(was.mode)
+	story.put(was.scroll)
+	aside = aside_wanted()
 	drop = drop_wanted()
 
 func turn_to_place(place: Dictionary, left: bool) -> void:
 	if kept.is_empty():
-		kept = {"school": school, "tab": tab, "guards": guard_dial.duplicate()}
+		kept = {"school": school, "tab": tab, "guards": guard_dial.duplicate(), "mode": "home", "scroll": 0.0}
 	school = place.school
 	tab = 0 if left else 1
 	dial.coins.clear()
@@ -563,7 +571,7 @@ func show_in_3d(place: Dictionary, left := false) -> void:
 	lexicon.visible = false
 	from_lexicon = true
 	enter("guards")
-	aside = 0.0
+	aside = aside_wanted()
 	drop = 0.0
 	if place.act != "":
 		acts.current = place.act
@@ -587,8 +595,6 @@ func enter(to: String) -> void:
 	var at_home := mode == "home"
 	home.visible = at_home
 	back.visible = not at_home
-	title.offset_top = back.offset_top + (0 if at_home else 50)
-	title.offset_bottom = title.offset_top + 44
 	subtitle.visible = not at_home
 	acts.close()
 	home.traditions.open(false)
@@ -610,8 +616,8 @@ func enter(to: String) -> void:
 	slow.visible = timeline.visible or mode == "spar"
 	sides.visible = guards or mode == "cuts"
 	acts.visible = guards and Flags.attacks
-	pin(slow, 1.0, Rect2(-160, -248, 48, 44) if acts.visible else (Rect2(-68, -248, 48, 44) if not duel else Rect2(-72, -80, 52, 52)))
-	shade.offset_top = -330
+	story.visible = guards
+	story.reset()
 	if duel:
 		halt()
 		look(DUEL_VIEW if mode == "duel" else SPAR_VIEW)
@@ -638,6 +644,46 @@ func enter(to: String) -> void:
 			open_step(dial.index())
 	focus = aim()
 	fit = room_needed()
+
+func arrange() -> void:
+	var low := mode == "guards"
+	var up := story.at if low else 0.0
+	var row := -248.0 - (LOW + up if low else 0.0)
+	pin(sides, 0.0, Rect2(20, row, 0, 44))
+	if arena():
+		pin(slow, 1.0, Rect2(-72, -80, 52, 52))
+	else:
+		pin(slow, 1.0, Rect2(-160 if acts.visible else -68, row, 48, 44))
+	acts.lift(LOW + up if low else 0.0)
+	set_line(title, low, -280.0 - up if low else back.offset_top + (0.0 if mode == "home" else 50.0), 44.0)
+	set_line(subtitle, low, -236.0 - up if low else back.offset_top + 92.0, 24.0)
+	set_line(timeline, true, -206.0 - up if low else -188.0, 40.0)
+	set_line(dial, true, -162.0 - up if low else -138.0, 100.0)
+	shade.offset_top = -430.0 if low else -330.0
+	for button: Button in [back, gear]:
+		button.modulate.a = 1.0 - smoothstep(20.0, 110.0, up)
+		button.mouse_filter = Control.MOUSE_FILTER_STOP if button.modulate.a > 0.3 else Control.MOUSE_FILTER_IGNORE
+
+func set_line(node: Control, low: bool, top: float, high: float) -> void:
+	node.anchor_top = 1.0 if low else 0.0
+	node.anchor_bottom = node.anchor_top
+	node.offset_top = top
+	node.offset_bottom = top + high
+
+func let_go_of_view() -> void:
+	touches.clear()
+	spin = Vector2.ZERO
+
+func read_about(id: String) -> void:
+	var i := SCHOOLS.find(school)
+	for e: Dictionary in lexicon.books[i]:
+		if e.id == id:
+			if kept.is_empty():
+				guard_dial[school] = dial.goal
+				kept = {"school": school, "tab": tab, "guards": guard_dial.duplicate(), "mode": "guards", "scroll": story.at}
+			from_lexicon = false
+			lexicon.lend(e)
+			return
 
 func faces() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
@@ -674,6 +720,8 @@ func entitle(item: Dictionary) -> void:
 		title.text = "Fechtonomicon"
 		return
 	title.text = item.name
+	if mode == "guards":
+		story.tell(lexicon.about(item.name, SCHOOLS.find(school)))
 	subtitle.text = words(item, on_left()) + (", " + item.get("turned", "the film mirrored") if mode == "cuts" and take(item) != item.id else "")
 	for i in 2:
 		skin_button(side_tabs[i], i == tab, 19, false)
@@ -758,7 +806,7 @@ func shift(x: float) -> void:
 	camera.set_frustum(high, Vector2(-x * high / get_viewport().get_visible_rect().size.y, 0), camera.near, camera.far)
 
 func way_back() -> Callable:
-	var was := {"mode": mode, "school": school, "tab": tab, "guards": guard_dial.duplicate(), "kept": kept.duplicate(true), "from": from_lexicon, "read": lexicon.visible, "page": lexicon.marker()}
+	var was := {"mode": mode, "school": school, "tab": tab, "guards": guard_dial.duplicate(), "kept": kept.duplicate(true), "from": from_lexicon, "read": lexicon.visible, "page": lexicon.marker(), "scroll": story.at}
 	return func() -> void:
 		kept = was.kept
 		from_lexicon = was.from
@@ -772,7 +820,8 @@ func way_back() -> Callable:
 		guard_dial = was.guards
 		fill_acts()
 		enter(was.mode)
-		aside = 0.0
+		story.put(was.scroll)
+		aside = aside_wanted()
 		drop = 0.0
 
 func change_hands() -> void:
@@ -1278,6 +1327,9 @@ func turn_wanted() -> float:
 		return 0.0
 	return TURN.get(move.get("to", called(guard)), 0.0) * (-1 if lefty else 1)
 
+func aside_wanted() -> float:
+	return 1.0 if looks.is_open else {"home": 0.8, "guards": HERO}.get(mode, 0.0)
+
 func drop_wanted() -> float:
 	return CARD_DROP * maxi(0, FULL_HOME - rooms().size()) if mode == "home" and not looks.is_open else 0.0
 
@@ -1294,7 +1346,7 @@ func move_camera(delta: float) -> void:
 	elif not move.is_empty():
 		focus = pan_from + move.chain.pan(now()) + move.chain.lean(now())
 	fit = lerpf(fit, room_needed(), 1.0 - exp((-4.0 if mode == "guards" else -7.0) * delta))
-	aside = lerpf(aside, 1.0 if looks.is_open else (0.8 if mode == "home" else 0.0), 1.0 - exp(-9.0 * delta))
+	aside = lerpf(aside, aside_wanted(), 1.0 - exp(-9.0 * delta))
 	drop = lerpf(drop, drop_wanted(), 1.0 - exp(-9.0 * delta))
 	camera.v_offset = -0.085 * far * aside + drop
 	var back := far * fit * (1.0 + 0.42 * aside)
@@ -1362,6 +1414,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			touches.erase(event.index)
 	elif event is InputEventScreenDrag and touches.has(event.index):
+		if story.deciding():
+			touches[event.index] = event.position
+			return
 		if touches.size() == 1:
 			yaw -= event.relative.x * 0.009
 			pitch = clampf(pitch + event.relative.y * 0.007, -0.08, 1.45)
@@ -1371,5 +1426,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var before: float = touches[event.index].distance_to(other)
 			var after: float = event.position.distance_to(other)
 			far = clampf(far * before / maxf(after, 1.0), 1.6, 8.5)
+			if mode == "guards":
+				pitch = clampf(pitch + event.relative.y * 0.0035, -0.08, 1.45)
 			spin = Vector2.ZERO
 		touches[event.index] = event.position

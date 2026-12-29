@@ -45,7 +45,8 @@ func _ready() -> void:
 	await tap(mid(stage.gear))
 	for i in 3:
 		stage.take_school(stage.SCHOOLS[i]); stage.dial.go([1, 1, 0][i]); await wait(3.6)
-		check("his head is clear of the title in %s" % stage.school, stage.camera.unproject_position(stage.oscar.centre() + Vector3.UP * 0.78).y / scale() > stage.subtitle.get_global_rect().end.y - 4)
+		var seen := [Vector3.UP * 0.78, Vector3.DOWN * stage.oscar.centre().y].map(func(v: Vector3) -> float: return stage.camera.unproject_position(stage.oscar.centre() + v).y / scale())
+		check("he stands between the buttons and the settings in %s" % stage.school, seen[0] > stage.back.get_global_rect().end.y - 4 and seen[1] < looks.sheet.global_position.y + 12 and stage.title.global_position.y > looks.sheet.global_position.y)
 		await shot("settings-" + stage.school)
 	stage.take_school("meyer"); await wait(0.5)
 	await tap(mid(looks.done)); await wait(0.2)

@@ -16,6 +16,10 @@ func _gui_input(event: InputEvent) -> void:
 		scrubbed.emit(spot(event.position.x))
 	accept_event()
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCROLL_BEGIN:
+		grabbed.emit(false)
+
 func spot(x: float) -> float:
 	return clampf((x - 28.0) / (size.x - 56.0), 0.0, 1.0)
 

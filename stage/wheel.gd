@@ -47,11 +47,14 @@ func _ready() -> void:
 	knob.anchor_bottom = 1.0
 	knob.offset_left = -108
 	knob.offset_right = -12
-	knob.offset_top = -290
-	knob.offset_bottom = -194
+	lift(0.0)
 	knob.draw.connect(draw_knob)
 	knob.gui_input.connect(on_knob)
 	add_child(knob)
+
+func lift(up: float) -> void:
+	knob.offset_top = -290 - up
+	knob.offset_bottom = -194 - up
 
 func fill(to: Array, words: Array, below: Array, special: Array) -> void:
 	ids = to

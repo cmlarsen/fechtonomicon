@@ -35,6 +35,8 @@ var place := {}
 var left_side := false
 var faces: Array[Button] = []
 var laid := ""
+var borrowed := false
+var indexed := -1
 
 func count() -> int:
 	return books[book].size()
@@ -119,9 +121,10 @@ func open() -> void:
 		show_list()
 
 func marker() -> Dictionary:
-	return {"entry": entry, "reading": reading, "scroll": page.scroll_vertical, "trail": trail.duplicate(), "left": left_side}
+	return {"entry": entry, "reading": reading, "scroll": page.scroll_vertical, "trail": trail.duplicate(), "left": left_side, "borrowed": borrowed}
 
 func return_to(was: Dictionary) -> void:
+	borrowed = was.borrowed
 	if was.entry.is_empty():
 		show_list()
 		return
@@ -130,6 +133,19 @@ func return_to(was: Dictionary) -> void:
 	left_side = was.left
 	place = {}
 	lay(was.reading, was.scroll, false)
+
+func lend(e: Dictionary) -> void:
+	borrowed = entry.is_empty() or borrowed
+	visible = true
+	read_entry(e)
+
+func about(name: String, i: int) -> Dictionary:
+	var wanted: String = stage.plain_name(name)
+	for e: Dictionary in books[i]:
+		if names_of(e).any(func(n: String) -> bool: return stage.plain_name(n) == wanted):
+			index(i)
+			return e
+	return {}
 
 func resume() -> void:
 	visible = true
@@ -175,14 +191,7 @@ func turn_to(i: int) -> void:
 	for one in listed:
 		one.row.queue_free()
 	listed.clear()
-	targets.clear()
-	var words := []
-	for e: Dictionary in books[i]:
-		for name in names_of(e):
-			targets[name.to_lower()] = e
-			words.append(name)
-	words.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
-	links.compile("(?i)(?<![\\p{L}\\p{N}])(" + "|".join(words.map(quoted)) + ")(?![\\p{L}\\p{N}])")
+	index(i)
 	for kind: String in ORDER:
 		var group: Array = books[i].filter(func(e: Dictionary) -> bool: return e.category == kind)
 		if group.is_empty():
@@ -198,6 +207,19 @@ func turn_to(i: int) -> void:
 			listed.append({"row": row, "head": false, "text": folded("%s %s %s" % [e.originalTerm, e.englishTerm, e.briefDescription]), "entry": e})
 	shelf.scroll_vertical = 0
 	sift()
+
+func index(i: int) -> void:
+	if i == indexed:
+		return
+	indexed = i
+	targets.clear()
+	var words := []
+	for e: Dictionary in books[i]:
+		for name in names_of(e):
+			targets[name.to_lower()] = e
+			words.append(name)
+	words.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	links.compile("(?i)(?<![\\p{L}\\p{N}])(" + "|".join(words.map(quoted)) + ")(?![\\p{L}\\p{N}])")
 
 func names_of(e: Dictionary) -> Array:
 	var out := []
@@ -289,6 +311,10 @@ func go_back() -> void:
 	if entry.is_empty():
 		search.release_focus()
 		left.emit()
+	elif trail.is_empty() and borrowed:
+		borrowed = false
+		show_list()
+		left.emit()
 	elif trail.is_empty():
 		stage.passage.slide(false)
 		show_list()
@@ -308,6 +334,7 @@ func lay(at: int, scroll := 0, afresh := true) -> void:
 	var turned: bool = afresh and laid != entry.id
 	laid = entry.id
 	reading = at
+	index(book)
 	for part in [shelf, search, heading]:
 		part.visible = false
 	page.visible = true
@@ -347,10 +374,7 @@ func lay(at: int, scroll := 0, afresh := true) -> void:
 	var by: Variant = voice.get("attribution")
 	if by or not sources.is_empty():
 		add_head("Sources")
-		if by:
-			leaf.add_child(make_words(by, fonts[0], 15, Color(1, 1, 1, 0.76), true))
-		for source: Dictionary in sources:
-			add_source(source)
+		add_sources(by, sources, leaf)
 	page.scroll_vertical = 0
 	if scroll > 0:
 		await get_tree().process_frame
@@ -394,7 +418,13 @@ func add_head(words: String) -> void:
 	out.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	leaf.add_child(out)
 
-func add_text(words: Variant, big: int) -> void:
+func add_sources(by: Variant, sources: Array, into: Control) -> void:
+	if by:
+		into.add_child(make_words(by, fonts[0], 15, Color(1, 1, 1, 0.76), true))
+	for source: Dictionary in sources:
+		add_source(source, into)
+
+func add_text(words: Variant, big: int, into: Control = leaf, own: String = entry.id, chosen: Callable = follow) -> void:
 	if not words:
 		return
 	var out := RichTextLabel.new()
@@ -406,17 +436,17 @@ func add_text(words: Variant, big: int) -> void:
 	out.add_theme_font_size_override("normal_font_size", big)
 	out.add_theme_color_override("default_color", Color(1, 1, 1, 0.94))
 	out.add_theme_constant_override("line_separation", 5)
-	out.text = linked(words)
-	out.meta_clicked.connect(follow)
-	leaf.add_child(out)
+	out.text = linked(words, own)
+	out.meta_clicked.connect(chosen)
+	into.add_child(out)
 
-func linked(words: String) -> String:
+func linked(words: String, own := "") -> String:
 	var out := ""
 	var from := 0
 	var seen := {}
 	for hit in links.search_all(words):
 		var to: Dictionary = targets[hit.get_string().to_lower()]
-		if to.id == entry.id or seen.has(to.id):
+		if to.id == own or seen.has(to.id):
 			continue
 		seen[to.id] = true
 		out += plain_text(words.substr(from, hit.get_start() - from)) + "[url=%s][color=%s]%s[/color][/url]" % [to.id, LINK, plain_text(hit.get_string())]
@@ -434,7 +464,7 @@ func follow(id: Variant) -> void:
 			read_entry(e)
 			return
 
-func add_source(source: Dictionary) -> void:
+func add_source(source: Dictionary, into: Control) -> void:
 	var row: Button = stage.make_tab(fonts[1], 16, Vector2(0, 64))
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	stage.skin_button(row, false, 16, true)
@@ -450,4 +480,4 @@ func add_source(source: Dictionary) -> void:
 	var below := [KINDS.get(source.get("type", ""), ""), source.get("author", ""), source.get("note", "")].filter(func(w: Variant) -> bool: return w is String and w != "")
 	box.add_child(make_words("  ·  ".join(below), fonts[0], 14, Color(1, 1, 1, 0.72)))
 	row.pressed.connect(func() -> void: OS.shell_open(source.url))
-	leaf.add_child(row)
+	into.add_child(row)
