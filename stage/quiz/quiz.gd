@@ -12,8 +12,13 @@ const SPACE := 14.0
 const SHORT := 54.0
 const TALL := 58.0
 const AIR := 16.0
+const TIME := {"name": 15.0, "counter": 15.0, "use": 25.0}
+const HURRY := 5
+const LATE := 99
 const RIGHT := Color("2a7d4f")
 const WRONG := Color("a8433a")
+const GOOD := Color("5fd08f")
+const BAD := Color("f08a7c")
 
 var stage: Node
 var fonts: Array[Font] = []
@@ -21,6 +26,8 @@ var facts := Deck.read()
 var deck: Array = []
 var at := 0
 var picked := -1
+var left := 0.0
+var digits: Font
 var marks: Array[bool] = []
 var dim := TextureRect.new()
 var tally := Control.new()
@@ -35,6 +42,9 @@ var passing: Tween
 func build(of: Node, plain: Font, medium: Font, strong: Font, top: float) -> Quiz:
 	stage = of
 	fonts = [plain, medium, strong]
+	digits = medium.duplicate()
+	if digits is FontVariation:
+		digits.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("tnum"): 1}
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
@@ -94,6 +104,8 @@ func show_card() -> void:
 	leave.visible = false
 	below.text = ""
 	head.text = q.ask
+	left = TIME[q.kind]
+	tally.queue_redraw()
 	var long: bool = q.kind == "use"
 	grid.columns = 1 if long else 2
 	for i in choices.size():
@@ -107,6 +119,16 @@ func show_card() -> void:
 		paint(choice, Color(1, 1, 1, 0.13))
 	lay_out()
 	appear()
+
+func _process(delta: float) -> void:
+	if not visible or over() or picked >= 0 or stage.playing or stage.passage.running():
+		return
+	var before := ceili(left)
+	left = maxf(0.0, left - delta)
+	if left == 0.0:
+		answer(LATE)
+	elif ceili(left) != before:
+		tally.queue_redraw()
 
 func answer(i: int) -> void:
 	if picked >= 0 or over():
@@ -125,7 +147,11 @@ func answer(i: int) -> void:
 		else:
 			choices[k].modulate.a = 0.45
 		choices[k].queue_redraw()
-	head.text = "Right" if good else "The answer is %s" % q.choices[q.right] if q.kind != "use" else "Not quite"
+	head.text = "Right"
+	if i == LATE:
+		head.text = "Time's up"
+	elif not good:
+		head.text = "Wrong" if q.kind == "use" else "The answer is %s" % q.choices[q.right]
 	below.text = q.why
 	next.text = "Next" if at < deck.size() - 1 else "See the result"
 	next.visible = true
@@ -180,6 +206,7 @@ func lay_out() -> void:
 		put(next, -FOOT - SHORT - GAP, SHORT)
 		low = -FOOT - SHORT * 2 - GAP - SPACE * 2
 	else:
+		put(next, -FOOT, SHORT)
 		var one := TALL if grid.columns == 1 else SHORT
 		var rows := Deck.CHOICES / grid.columns
 		var high := one * rows + GAP * (rows - 1)
@@ -237,15 +264,14 @@ func draw_tally() -> void:
 	var n := deck.size()
 	if n == 0:
 		return
-	var words := "%d of %d" % [mini(at + 1, n), n]
-	if over():
-		words = "Result"
-	tally.draw_string(fonts[1], Vector2(0, 20), words, HORIZONTAL_ALIGNMENT_CENTER, tally.size.x, 17, Color.WHITE)
+	if not over():
+		var seconds := ceili(left)
+		tally.draw_string(digits, Vector2(0, 20), "0:%02d" % seconds, HORIZONTAL_ALIGNMENT_CENTER, tally.size.x, 17, BAD if seconds <= HURRY else Color.WHITE)
 	var wide := (tally.size.x - 4.0 * (n - 1)) / n
 	for i in n:
 		var ink := Color(1, 1, 1, 0.2)
 		if i < marks.size():
-			ink = Color("5fd08f") if marks[i] else Color("f08a7c")
+			ink = GOOD if marks[i] else BAD
 		elif i == at:
 			ink = Color(1, 1, 1, 0.75)
 		tally.draw_style_box(stage.rounded(ink, 2, 0), Rect2(i * (wide + 4.0), 34, wide, 4))

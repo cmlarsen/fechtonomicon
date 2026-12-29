@@ -34,6 +34,7 @@ func _ready() -> void:
 		var spot := quiz.choices[pick].global_position
 		await tap(mid(quiz.choices[pick])); await wait(0.4)
 		if quiz.marks.size() != i + 1 or quiz.marks[i] != (pick == q.right) or not quiz.next.visible: check("  the answer counts", false)
+		if not under(): check("  Next is under the answers", false)
 		if quiz.choices[pick].global_position != spot: check("  the answers stay where they are", false)
 		await tap(mid(quiz.choices[(pick + 1) % 4])); await wait(0.1)
 		if quiz.picked != pick: check("  one answer is enough", false)
@@ -48,21 +49,36 @@ func _ready() -> void:
 	await tap(mid(quiz.next)); await wait(0.5)
 	check("Play again deals a new round", quiz.at == 0 and quiz.marks.is_empty() and quiz.grid.visible and not quiz.leave.visible)
 	await tap(mid(quiz.choices[quiz.deck[0].right])); await wait(0.3)
+	check("and Next is under the answers in the second round too", under())
 	await tap(mid(quiz.next)); await wait(0.2)
 	await tap(mid(quiz.choices[0])); await tap(mid(quiz.next)); await wait(0.2)
 	await tap(mid(quiz.choices[0])); await tap(mid(quiz.next)); await wait(4.5)
+	var full: float = Quiz.TIME[quiz.deck[3].kind]
+	check("the clock runs once he stands (%.1f of %d)" % [quiz.left, full], quiz.left < full and quiz.left > full - 4.5)
 	check("a quick hand leaves him in the right guard", quiz.at == 3 and stage.called(stage.guard) == stage.called(quiz.place()) and not stage.playing)
 	touch(0, Vector2(4, 300), true); await get_tree().process_frame
 	for k in 4: slide(0, Vector2(4 + k * 20, 300), Vector2(24 + k * 20, 300)); await get_tree().process_frame
 	await wait(0.6)
+	var held: float = quiz.left
+	await wait(0.6)
+	check("the clock stands still during a swipe", quiz.left == held)
 	touch(0, Vector2(84, 300), false); await wait(0.9)
 	check("a short swipe from the edge keeps the question", stage.mode == "quiz" and quiz.visible and quiz.at == 3 and stage.called(stage.guard) == stage.called(quiz.place()))
+	quiz.left = 5.05; await wait(0.3); await shot(name + "-hurry")
+	quiz.left = 0.2; await wait(0.8)
+	check("when it runs out the answer is shown and counts as wrong", quiz.head.text == "Time's up" and quiz.marks.size() == 4 and not quiz.marks[3] and quiz.next.visible and under())
+	await shot(name + "-late")
+	await tap(mid(quiz.choices[quiz.deck[3].right])); await wait(0.2)
+	check("and a late tap changes nothing", quiz.marks.size() == 4 and not quiz.marks[3])
 	await tap(mid(stage.back)); await wait(0.9)
 	check("Back leads home, in the guard he had before", stage.mode == "home" and not quiz.visible and stage.called(stage.guard) == was and stage.title.visible)
 	await go("guards"); await wait(0.9)
 	check("and Guards is as it was", stage.called(stage.guard) == was and stage.dial.visible and stage.title.visible and not quiz.visible)
 	await tap(mid(stage.back)); await wait(0.9)
 	await go("quiz"); await wait(0.9)
-	check("the next quiz begins anew", quiz.at == 0 and quiz.marks.is_empty())
+	check("the next quiz begins anew", quiz.at == 0 and quiz.marks.is_empty() and quiz.left > 13.0)
 	print("TOUCH ", bad, " failed" if bad else " all passed")
 	get_tree().quit(bad)
+
+func under() -> bool:
+	return quiz.next.get_global_rect().position.y >= quiz.grid.get_global_rect().end.y + 8 and quiz.next.get_global_rect().end.y <= stage.get_viewport().get_visible_rect().size.y - 30
