@@ -9,7 +9,7 @@
       "englishTerm": "Woman's Guard",
       "category": "guard",
       "master": ["Fiore dei Liberi", "Filippo Vadi"],
-      "briefDescription": "High, powerful shoulder-or overhead guard that can launch all blows and oppose them, used to seize initiative and break guards with committed strikes.",
+      "briefDescription": "A high, powerful shoulder or overhead guard that can launch all blows and oppose them, used to seize initiative and break guards with committed strikes.",
       "fullDescription": "Stand with the sword chambered on the shoulder (right or left) or lifted high (soprana), hands near the head, point rearward or slightly upward. Body is coiled for a descending fendente or a swift feint-to-thrust. From Donna you can beat aside attacks or enter the bind with advantage; guards similar to it are its counters, but Donna claims the high line and striking momentum.",
       "briefApplication": "Open with mandritto/riverso fendenti; threaten thrusts out of the feint; break static guards by driving through the center.",
       "fullApplication": "Use Donna in the approach to force reactions. If the opponent thrusts high, cross and exchange or break the thrust; if they cut, beat or overbind and finish with fendente or punta. Rotate between Donna and Fenestra to vary lines while keeping upper-line pressure. In Vadi, related high guards keep quick advance-strike-recover timing."
@@ -31,7 +31,7 @@
       "englishTerm": "Left Woman's Guard",
       "category": "guard",
       "master": ["Fiore dei Liberi"],
-      "briefDescription": "Left-side Donna that covers and strikes from the off side, beating thrusts down and launching powerful riversi.",
+      "briefDescription": "The left-side Donna that covers and strikes from the off side, beating thrusts down and launching powerful riversi.",
       "fullDescription": "Chamber the sword on the left shoulder, hips loaded to deliver a riverso fendente or to beat down incoming points. It mirrors the right-side Donna in power and options but threatens different lines and hand targets. In the Getty this same left-side figure is named the left “vera finestra” in its verse, so it is also referred to as Posta di Fenestra la Sinestra.",
       "briefApplication": "Answer right-handers’ inside thrusts by beating down and counter-cutting; open with riverso fendente into mezza spada.",
       "fullApplication": "Use left Donna to invite a forehand and to counter with a strong riverso into bind; feel (sentire) for opposition and wind to thrust if resisted. Transition on the step to Fenestra Sinestra to threaten a quick punta."
@@ -42,7 +42,7 @@
       "englishTerm": "Window Guard",
       "category": "guard",
       "master": ["Fiore dei Liberi"],
-      "briefDescription": "High-line guard at head level (\"window\"), quick for deceit and thrusting, with strong defensive crossings.",
+      "briefDescription": "A high-line guard at head level (\"window\"), quick for deceit and thrusting, with strong defensive crossings.",
       "fullDescription": "Hold the hilt beside the temple, point forward across the line. Fiore shows Fenestra on the right side (its left-side counterpart is the figure the Getty prose calls Posta di Donna la Sinistra). From here, strike with short thrusts, exchange or break incoming thrusts, or deliver mezani. The compact hand position enables a fast parry-riposte.",
       "briefApplication": "Threaten direct punta; if opposed, beat or exchange and riposte; use to bait and counter high blows.",
       "fullApplication": "In the approach, carry Fenestra to set a central threat; when the opponent commits a thrust, shift the point offline and thrust through (scambiar de punta); against cuts, cross high and answer with a short thrust or a redoubled mezano."
@@ -75,7 +75,7 @@
       "englishTerm": "Short Guard",
       "category": "guard",
       "master": ["Fiore dei Liberi", "Filippo Vadi"],
-      "briefDescription": "Close, withdrawn point-on guard—deceptive for short thrusts; Fiore notes it ‘wants a long sword’ and lacks stability as a base.",
+      "briefDescription": "A close, withdrawn point-on guard—deceptive for short thrusts; Fiore notes it ‘wants a long sword’ and lacks stability as a base.",
       "fullDescription": "Arms drawn in, hilt near the chest or face, point centered. It tempts with short lunging thrusts and quick retractions, but the compact structure is not meant for prolonged waiting. In the Getty its rubric labels it stabile, yet the accompanying text says it “has no stability” (nō a stabilita) and is “malicious” and always moving — a well-known internal contradiction; most interpreters treat Breve as an unstable, transitional guard.",
       "briefApplication": "Snipe with short punta; if pressed, slip to Longa or beat to Corona; do not camp here.",
       "fullApplication": "Use briefly to provoke parry; when they extend, take mezzo tempo thrust; if they rush, drop to Iron Gate variants to receive and counter."
@@ -86,7 +86,7 @@
       "englishTerm": "Long Guard",
       "category": "guard",
       "master": ["Fiore dei Liberi", "Filippo Vadi"],
-      "briefDescription": "Extended point-threat with arms long; Fiore calls it ‘full of deception’, ideal for testing defenses and striking with direct thrusts.",
+      "briefDescription": "An extended point-threat with arms long; Fiore calls it ‘full of deception’, ideal for testing defenses and striking with direct thrusts.",
       "fullDescription": "Extend hands and point straight to the target, body balanced. From here, disengage to thrust, void cuts, or convert to binds without ceding the center.",
       "briefApplication": "Use as probing guard to force reactions; exchange thrusts favoring longer reach.",
       "fullApplication": "In the approach, carry Longa to measure; if their point searches, strike in mezzo tempo; if they cut, withdraw the hands and stab as the cut passes; or shift to Corona to catch descending blows."
@@ -97,7 +97,7 @@
       "englishTerm": "Frontal / Crown Guard",
       "category": "guard",
       "master": ["Fiore dei Liberi", "Filippo Vadi"],
-      "briefDescription": "Centered, point-up crossing guard like a ‘crown’; intercepts and deflects high/low attacks with strong crossings.",
+      "briefDescription": "A centered, point-up crossing guard like a ‘crown’; intercepts and deflects high/low attacks with strong crossings.",
       "fullDescription": "Hold the hilt centered, point rising; meet high thrusts by crossing offline, beat low thrusts to the ground, and absorb descending cuts into the crown to riposte. Fiore’s text notes that “some masters call it the Crown (posta di corona),” so Frontale and Corona are one guard; Vadi, by contrast, lists Frontale and Corona as two separate guards.",
       "briefApplication": "Adopt when expecting incoming blows; convert catches to immediate ripostes.",
       "fullApplication": "Use Corona as a defensive hub: invite, catch on the crown, then step to flank and answer with fendente or punta to face/hands. Transition to Bicorno if you need a locked, point-on center threat."
@@ -108,8 +108,8 @@
       "englishTerm": "Middle Iron Gate",
       "category": "guard",
       "master": ["Fiore dei Liberi", "Filippo Vadi"],
-      "briefDescription": "Low, centered Iron Gate with the point forward — a stable waiting guard that easily thrusts into attacks. Its name is mezana (“middle”), not mezza (“half”).",
-      "fullDescription": "Hilt near hip/midline, tip aimed at opponent’s center. Receive blows on the strong, then thrust through the opening or rise with fendente to enter stretto.",
+      "briefDescription": "A low, centered Iron Gate with the point forward — a stable waiting guard that easily thrusts into attacks. Its name is mezana (“middle”), not mezza (“half”).",
+      "fullDescription": "Right foot forward, hilt low before the knee, blade sloping down toward the opponent with the point near the ground. Receive blows on the strong, then thrust through the opening or rise with fendente to enter stretto.",
       "briefApplication": "Wait out attacks; stop-thrust, then cover out; or rise with fendente to hands.",
       "fullApplication": "Against cut entries, let them fall onto your strong, turn the point into their forward line and thrust; if parried, follow with redoubled mezzano. Vadi lists the position among his longsword guards."
     },
@@ -119,7 +119,7 @@
       "englishTerm": "Full Iron Gate",
       "category": "guard",
       "master": ["Fiore dei Liberi", "Filippo Vadi"],
-      "briefDescription": "Very low Iron Gate with blade near the ground (‘flat to the earth’); strong for beating aside thrusts and waiting.",
+      "briefDescription": "A very low Iron Gate with the blade near the ground (‘flat to the earth’); strong for beating aside thrusts and waiting.",
       "fullDescription": "Lower the hands and point so the blade nearly rests to the earth, stance rooted. Beat low thrusts outward and rise into counter-attacks as the opponent extends.",
       "briefApplication": "Adopt when receiving; break thrusts downward and answer with rising cuts or thrusts.",
       "fullApplication": "Use to deny low-line stabs and leg blows; as they overreach, step and deliver sottano → fendente sequence to hands/head, or thrust straight from the lift."
@@ -130,8 +130,8 @@
       "englishTerm": "Long Tail",
       "category": "guard",
       "master": ["Fiore dei Liberi"],
-      "briefDescription": "Rear-weighted, sword extended low behind like a tail; a waiting guard that transitions quickly to thrust or descending cut.",
-      "fullDescription": "Typically right foot back, blade low to right rear. Draws attacks, then steps forward with fendente or uncurls into a thrust as you enter narrow play.",
+      "briefDescription": "A waiting guard, the sword extended low behind you like a tail, that transitions quickly to thrust or descending cut.",
+      "fullDescription": "Left foot forward, right foot back, blade low to right rear. Draws attacks, then steps forward with fendente or uncurls into a thrust as you enter narrow play.",
       "briefApplication": "Bait, then step-cut; or spring a thrust as they advance.",
       "fullApplication": "Use Coda Longa to create tempo; when they strike, slip the target and answer with a step-in fendente to bind, then work stretto. If they hesitate, advance to Longa to take center."
     },
@@ -141,8 +141,8 @@
       "englishTerm": "Boar's Tooth",
       "category": "guard",
       "master": ["Fiore dei Liberi", "Filippo Vadi"],
-      "briefDescription": "Low left-lead guard named for the boar’s tusk; launches rising thrusts and hand-attacks as the opponent enters.",
-      "fullDescription": "Left foot forward, hilt near hip, point angled upward toward the opponent’s hands; attack ‘as a boar with its lower teeth’, then follow with cuts. Excellent counter-offensive base.",
+      "briefDescription": "A low guard with the right foot forward, named for the boar’s tusk; launches rising thrusts and hand-attacks as the opponent enters.",
+      "fullDescription": "Right foot forward, hilt near the left hip, point low toward the ground; attack from below ‘as a boar with its lower teeth’, then follow with cuts. Excellent counter-offensive base.",
       "briefApplication": "Stop-hit the hands with a rising punta; pursue with fendente/mezzano.",
       "fullApplication": "When they extend, stab up the middle to the hands/face; if their blade beats yours, let it pass and redouble with mezzano to forearms; recover to Iron Gate if measure closes awkwardly."
     },
@@ -152,7 +152,7 @@
       "englishTerm": "Middle Boar's Tooth",
       "category": "guard",
       "master": ["Fiore dei Liberi"],
-      "briefDescription": "Variant of Boar’s Tooth at a more central/mid height noted in some traditions of Fiore’s material. (Scholarly note: naming varies across manuscripts.)",
+      "briefDescription": "A variant of Boar’s Tooth at a more central/mid height noted in some traditions of Fiore’s material. (Scholarly note: naming varies across manuscripts.)",
       "fullDescription": "Carry Dente di Cinghiaro slightly higher and centered to emphasize immediate thrusts to the face while retaining low-line counter options. Use as a transitional presentation rather than a static pose.",
       "briefApplication": "Threaten direct centerline punta; drop to full Iron Gate if pressed low.",
       "fullApplication": "Against cautious opponents, show mid-height tusk to provoke a beat; disengage and stab; if they close, sink to Tutta Porta and reset the threat from below."
@@ -163,7 +163,7 @@
       "englishTerm": "Two-Horned Guard",
       "category": "guard",
       "master": ["Fiore dei Liberi"],
-      "briefDescription": "Tight, point-on guard with hilt close and point locked on center so it cannot be displaced.",
+      "briefDescription": "A tight, point-on guard with hilt close and point locked on center so it cannot be displaced.",
       "fullDescription": "Hands near the face/chest, quillons like ‘two horns’; point threatens straight ahead. Ideal for holding center against entries and for sudden straight thrusts.",
       "briefApplication": "Fix the opponent in the line; take the first intention thrust when they move.",
       "fullApplication": "If they attempt to beat, yield minimally and replace the point into their advance; if they cut, raise to Corona or slip and stab from the close."

@@ -48,6 +48,22 @@ const messerOrder = [
   'HangenderOrt',
   'GewappneteHand',
 ];
+const fiorePath = new URL('./in/fiore.json', import.meta.url);
+const fiore = fs.existsSync(fiorePath) ? JSON.parse(fs.readFileSync(fiorePath)) : null;
+const fioreOrder = [
+  'F_DonnaDestra',
+  'F_DonnaSinistra',
+  'F_Finestra',
+  'F_Longa',
+  'F_Breve',
+  'F_PortaDiFerro',
+  'F_PortaMezana',
+  'F_Dente',
+  'F_DenteMezano',
+  'F_CodaLonga',
+  'F_Bicorno',
+  'F_Frontale',
+];
 const left = (g) => d.guards[g].side.startsWith('left');
 const linked = (a, b) =>
   a !== b && (left(a) === left(b) || a.replace('_other', '') === b.replace('_other', ''));
@@ -177,6 +193,7 @@ const lay = (d, order, joined, poseMod = P, weapon = 'feder') => {
 lay(d, order, linked);
 lay(danzig, danzigOrder, (a, b) => a !== b);
 if (messer) lay(messer, messerOrder, (a, b) => a !== b, PMesser, 'messer');
+if (fiore) lay(fiore, fioreOrder, (a, b) => a !== b);
 const known = (d, joined) => (id) =>
   id.endsWith('-back') && !d.moves[id.slice(0, -5)] && joined(...id.slice(0, -5).split('-'))
     ? id.slice(0, -5)
@@ -277,6 +294,7 @@ fs.writeFileSync(
     tight: {
       ...danzig.tight,
       ...(messer ? messer.tight : {}),
+      ...(fiore ? fiore.tight : {}),
       ...Object.fromEntries(
         Object.entries(acts.tight).map(([k, v]) => [k.split('>').map(named).join('>'), v])
       ),

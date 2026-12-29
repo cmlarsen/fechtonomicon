@@ -1,7 +1,7 @@
 cd "${0:h}/.."
 : ${WORK:?set WORK to the oscar-motion work folder that holds flow/}
 POSES=${POSES:-$PWD/../oscar/meyer/motion}; PYTHON=${PYTHON:-python3}
-(cd $POSES && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather.py $OLDPWD && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather_danzig.py $OLDPWD && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather_messer.py $OLDPWD) || exit 1
+(cd $POSES && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather.py $OLDPWD && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather_danzig.py $OLDPWD && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather_messer.py $OLDPWD && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather_fiore.py $OLDPWD) || exit 1
 node bake/moves.mjs || exit 1
 rm -rf data/moves; mkdir -p data/moves tex
 $PYTHON -W ignore bake/prints.py $PWD || exit 1
@@ -15,8 +15,11 @@ if [[ -f bake/clips/Luginsland.json ]]; then
   for guard in Luginsland Wacht StierR StierL EberR EberL Bastei BasteiL SchrankhutR SchrankhutL LangerOrt Sprechfenster HangenderOrt GewappneteHand; do run $guard & done
   for k in 0 1; do run messer$k & done
 fi
+if [[ -f bake/clips/F_Longa.json ]]; then
+  for guard in F_DonnaDestra F_DonnaSinistra F_Finestra F_Longa F_Breve F_PortaDiFerro F_PortaMezana F_Dente F_DenteMezano F_CodaLonga F_Bicorno F_Frontale; do run $guard & done
+fi
 wait
 godot --headless --path . --import > /dev/null 2>&1
 PYTHON=$PYTHON zsh spar/bake/bake.sh || exit 1
-godot --path . --resolution 900x900 res://bake/coins.tscn 2>&1 | grep -E 'ERROR|rror:'
+$PYTHON test/quiet.py res://bake/coins.tscn 600 --resolution 900x900 2>&1 | grep -E 'ERROR|rror:'
 godot --headless --path . --import 2>&1 | grep -E 'ERROR'
