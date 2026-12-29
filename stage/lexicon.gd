@@ -2,7 +2,7 @@ class_name Lexicon
 extends Control
 
 signal left
-signal wanted(place: Dictionary)
+signal wanted(place: Dictionary, left: bool)
 
 const BOOKS := [
 	{"id": "german", "name": "German Longsword", "file": "german-longsword-data"},
@@ -37,6 +37,11 @@ var listed: Array = []
 var links := RegEx.new()
 var targets := {}
 var sliding := false
+var pane := Pane.new()
+var place := {}
+var left_side := false
+var faces: Array[Button] = []
+var laid := ""
 
 static func read() -> Array:
 	return BOOKS.map(func(b: Dictionary) -> Array: return JSON.parse_string(FileAccess.get_file_as_string("res://data/lexicon/%s.json" % b.file)).records)
@@ -72,6 +77,9 @@ func build(from: Node, plain: Font, medium: Font, strong: Font, top: float) -> L
 	stage.place_control(self, search, Rect2(20, top + 104, -40, 44), false)
 	make_scroll(shelf, rows, top + 160, 4)
 	make_scroll(page, leaf, top + 56, 14)
+	pane.build(stage, medium)
+	pane.tapped.connect(replay)
+	visibility_changed.connect(func() -> void: get_viewport().disable_3d = visible; watch())
 	stage.style(none, plain, 17, Color(1, 1, 1, 0.7))
 	none.text = "Nothing found"
 	rows.add_child(none)
@@ -81,7 +89,7 @@ func build(from: Node, plain: Font, medium: Font, strong: Font, top: float) -> L
 	add_child(back)
 	stage.pin_top(back, 0.0, Rect2(20, top, 44, 44))
 	stage.skin_button(back, false, 22, true)
-	add_child(chooser.build(stage, medium, BOOKS.map(func(b: Dictionary) -> String: return b.name), 190, 210, 20, top))
+	add_child(chooser.build(stage, medium, BOOKS.map(func(b: Dictionary) -> String: return b.name), 206, 220, 20, top))
 	chooser.chosen.connect(turn_to)
 	return self
 
@@ -115,10 +123,41 @@ func open() -> void:
 	if trail.is_empty():
 		show_list()
 
+func resume() -> void:
+	visible = true
+	place = {}
+	if not entry.is_empty():
+		lay(reading, page.scroll_vertical, false)
+
+func watch() -> void:
+	pane.wake(visible and page.visible and not place.is_empty())
+
+func replay() -> void:
+	if not sliding and place.get("act", "") != "":
+		stage.on_coin()
+
+func face(left: bool) -> void:
+	if left == left_side:
+		return
+	left_side = left
+	if place.act != "":
+		stage.play_act(place.act, left)
+	else:
+		stage.take_side(0 if left else 1)
+	show_faces()
+
+func show_faces() -> void:
+	for i in 2:
+		stage.skin_button(faces[i], left_side == (i == 0), 19, false)
+		faces[i].disabled = not stage.can_face(place, i == 0)
+		faces[i].modulate.a = 0.4 if faces[i].disabled else 1.0
+
 func show_list() -> void:
 	trail.clear()
 	entry = {}
+	place = {}
 	page.visible = false
+	watch()
 	for part in [shelf, search, heading, chooser]:
 		part.visible = true
 
@@ -255,14 +294,17 @@ func voices() -> Array:
 	first["label"] = label if label else "Text"
 	return [first] + (entry.get("interpretations") if entry.get("interpretations") else [])
 
-func lay(at: int, scroll := 0) -> void:
+func lay(at: int, scroll := 0, afresh := true) -> void:
+	var turned: bool = afresh and laid != entry.id
+	laid = entry.id
 	reading = at
 	for part in [shelf, search, heading, chooser]:
 		part.visible = false
 	page.visible = true
 	for old in leaf.get_children():
 		leaf.remove_child(old)
-		old.queue_free()
+		if old != pane:
+			old.queue_free()
 	leaf.add_child(make_words(entry.originalTerm, fonts[2], 34, Color.WHITE, true))
 	leaf.add_child(make_words("%s  ·  %s" % [entry.englishTerm, BOOKS[book].name], fonts[0], 17, Color(1, 1, 1, 0.76), true))
 	var all := voices()
@@ -280,14 +322,11 @@ func lay(at: int, scroll := 0) -> void:
 			chip.pressed.connect(func() -> void: lay(i))
 			chips.add_child(chip)
 	var voice: Dictionary = all[at]
-	var place: Dictionary = stage.place_for(names_of(entry), BOOKS[book].id, voice.get("label", ""))
-	if not place.is_empty():
-		var go: Button = stage.make_tab(fonts[1], 16, Vector2(0, 50))
-		go.mouse_filter = Control.MOUSE_FILTER_PASS
-		go.text = "See it in 3D (%s)" % place.words
-		stage.skin_button(go, true, 25, true)
-		go.pressed.connect(func() -> void: wanted.emit(place))
-		leaf.add_child(go)
+	var found: Dictionary = stage.place_for(names_of(entry), BOOKS[book].id, voice.get("label", ""))
+	if not found.is_empty():
+		add_pane(found, turned)
+	place = found
+	watch()
 	add_text(voice.get("briefDescription"), 19)
 	add_text(voice.get("fullDescription"), 17)
 	if voice.get("briefApplication") or voice.get("fullApplication"):
@@ -307,6 +346,37 @@ func lay(at: int, scroll := 0) -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		page.scroll_vertical = scroll
+
+func add_pane(found: Dictionary, turned: bool) -> void:
+	leaf.add_child(pane)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	leaf.add_child(row)
+	var pair := PanelContainer.new()
+	pair.mouse_filter = Control.MOUSE_FILTER_PASS
+	faces = stage.make_pair(row, pair, fonts[1], 64, ["Left", "Right"], func(i: int) -> void: face(i == 0))
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(gap)
+	var go: Button = stage.make_tab(fonts[1], 14, Vector2(140, 44))
+	go.text = "Open in Guards"
+	stage.skin_button(go, false, 22, true)
+	go.pressed.connect(func() -> void: wanted.emit(place, left_side))
+	row.add_child(go)
+	for button: Button in faces + [go]:
+		button.mouse_filter = Control.MOUSE_FILTER_PASS
+	pane.caption = found.words
+	pane.can_play = found.act != ""
+	if turned:
+		left_side = false
+	if turned or found != place:
+		stage.stage_entry(found, left_side)
+		if not stage.can_face(found, left_side):
+			left_side = not left_side
+			stage.stage_entry(found, left_side)
+	place = found
+	show_faces()
 
 func add_head(words: String) -> void:
 	var out := make_words(words, fonts[2], 20, Color.WHITE)

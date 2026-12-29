@@ -112,6 +112,7 @@ var shade := TextureRect.new()
 
 var mode := "guards"
 var from_lexicon := false
+var kept := {}
 var edge := -1
 var edge_at := Vector2.ZERO
 var guard := 2
@@ -240,15 +241,17 @@ func build_room() -> void:
 	add_child(slab)
 	add_child(camera)
 
-func system_font(weight: int) -> Font:
+func system_font(weight: int, optical: int) -> Font:
 	for path in APPLE_FONTS:
 		if FileAccess.file_exists(path):
 			var file := FontFile.new()
 			if file.load_dynamic_font(path) == OK:
+				file.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_ONE_QUARTER
+				file.hinting = TextServer.HINTING_NONE
 				var cut_of := FontVariation.new()
 				cut_of.base_font = file
 				var tags := TextServerManager.get_primary_interface()
-				cut_of.variation_opentype = {tags.name_to_tag("wght"): weight, tags.name_to_tag("opsz"): 28}
+				cut_of.variation_opentype = {tags.name_to_tag("wght"): weight, tags.name_to_tag("opsz"): optical}
 				return cut_of
 	var f := SystemFont.new()
 	f.font_names = PackedStringArray(["SF Pro Display", "SF Pro", "system-ui", "Helvetica Neue", "Roboto"])
@@ -270,9 +273,9 @@ func build_controls() -> void:
 	shade.texture = fade
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place_control(screen, shade, Rect2(0, -330, 0, 330), true)
-	var strong := system_font(700)
-	var medium := system_font(600)
-	var plain := system_font(400)
+	var strong := system_font(700, 28)
+	var medium := system_font(600, 17)
+	var plain := system_font(400, 17)
 	style(title, strong, 34, Color.WHITE)
 	style(subtitle, plain, 17, Color(1, 1, 1, 0.82))
 	var top := 58.0
@@ -331,10 +334,10 @@ func build_controls() -> void:
 	acts.called.connect(perform)
 	acts.opened.connect(looks.learn_wheel)
 	lexicon.build(self, plain, medium, strong, top)
-	lexicon.left.connect(func() -> void: dissolve(); lexicon.visible = false)
+	lexicon.left.connect(leave_lexicon)
 	lexicon.wanted.connect(show_in_3d)
 	home.build(self, modes, lexicon.count(), plain, strong)
-	home.chosen.connect(go)
+	home.chosen.connect(func(to: String) -> void: if mode == "home" and not lexicon.visible: go(to))
 	screen.add_child(home)
 	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -440,10 +443,10 @@ func alone() -> bool:
 	return posed() or mode == "steps"
 
 func posed() -> bool:
-	return mode == "guards" or mode == "home"
+	return mode in ["guards", "home", "entry"]
 
 func shelf() -> Array:
-	return {"guards": data.guards, "home": data.guards, "cuts": cut_list, "steps": STEPS}[mode]
+	return data.guards if posed() else {"cuts": cut_list, "steps": STEPS}[mode]
 
 func go(to: String) -> void:
 	dissolve()
@@ -462,7 +465,8 @@ func go_back() -> void:
 	elif mode != "home":
 		dissolve()
 		enter("home")
-		lexicon.visible = from_lexicon
+		if from_lexicon:
+			lexicon.resume()
 		from_lexicon = false
 
 func plain_name(words: String) -> String:
@@ -482,23 +486,64 @@ func place_for(names: Array, book: String, voice: String) -> Dictionary:
 				return {"school": s, "guard": -1, "act": act, "words": words}
 	return {}
 
-func show_in_3d(place: Dictionary) -> void:
+func leave_lexicon() -> void:
 	dissolve()
 	lexicon.visible = false
-	from_lexicon = true
-	if school != place.school:
-		guard_dial[school] = dial.goal
-		school = place.school
-		dial.coins.clear()
-		fill_acts()
-	elif mode == "home":
-		dial.coins.clear()
+	if kept.is_empty():
+		return
+	school = kept.school
+	tab = kept.tab
+	guard_dial = kept.guards
+	kept = {}
+	dial.coins.clear()
+	fill_acts()
+	enter("home")
+
+func turn_to_place(place: Dictionary, left: bool) -> void:
+	if kept.is_empty():
+		kept = {"school": school, "tab": tab, "guards": guard_dial.duplicate()}
+	school = place.school
+	tab = 0 if left else 1
+	dial.coins.clear()
+	fill_acts()
+	mode = "entry"
+	learn()
+	var at: int = place.guard if place.guard >= 0 else start_of(place.act, left)
+	guard_dial[school] = float(maxi(at, 0) % data.guards.size())
+
+func stage_entry(place: Dictionary, left: bool) -> void:
+	turn_to_place(place, left)
+	enter("entry")
+	if place.act != "":
+		play_act(place.act, left)
+
+func play_act(act: String, left: bool) -> void:
+	oscar.clear_trail()
+	settle(start_of(act, left))
+	perform(act)
+
+func start_of(act: String, left: bool) -> int:
+	var n: int = data.guards.size()
+	for i in n:
+		var at := i + (n if left != lefty else 0)
+		if (data.guards[i].get("both", true) or not left) and known()[act].get(called(at), []).size() == 1:
+			return at
+	return -1
+
+func can_face(place: Dictionary, left: bool) -> bool:
 	if place.guard >= 0:
-		guard_dial[school] = float(place.guard)
+		return data[place.school][place.guard].get("both", true) or not left
+	return start_of(place.act, left) >= 0
+
+func show_in_3d(place: Dictionary, left := false) -> void:
+	dissolve()
+	turn_to_place(place, left)
+	lexicon.visible = false
+	from_lexicon = true
 	enter("guards")
 	if place.act != "":
 		acts.current = place.act
-		perform(place.act)
+		play_act(place.act, left)
 
 func enter(to: String) -> void:
 	if not dial.coins.is_empty():
@@ -536,7 +581,7 @@ func enter(to: String) -> void:
 		spar.mirror(lefty)
 		spar.open(mode == "spar")
 		dress()
-	dial.visible = not duel and not at_home
+	dial.visible = not duel and not at_home and mode != "entry"
 	timeline.visible = mode == "cuts" or mode == "steps"
 	slow.visible = timeline.visible or mode == "spar"
 	pin(slow, 1.0, Rect2(-160, -248, 48, 44) if guards else (Rect2(-68, -248, 48, 44) if not duel else Rect2(-72, -80, 52, 52)))
@@ -556,9 +601,9 @@ func enter(to: String) -> void:
 		names.append(item.get("coin", item.name))
 	dial.flipped = alone() and lefty
 	dial.show_play = false
-	dial.fill(faces(), names, {"guards": guard_dial[school], "home": guard_dial[school], "cuts": cut_dial[school], "steps": step_dial}[mode])
+	dial.fill(faces(), names, guard_dial[school] if posed() else {"cuts": cut_dial[school], "steps": step_dial}[mode])
 	var gview := DANZIG_VIEW if school == "danzig" else (MESSER_VIEW if school == "messer" else GUARD_VIEW)
-	look({"guards": gview, "home": gview, "cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
+	look(gview if posed() else {"cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
 	if mode == "cuts":
 		open_cut(dial.index())
 	else:
@@ -619,7 +664,7 @@ func words(item: Dictionary, on_left: bool) -> String:
 func take_side(i: int) -> void:
 	if i == tab:
 		return
-	if mode == "guards" and not data.guards[int(dial.goal)].get("both", true):
+	if posed() and not data.guards[int(dial.goal)].get("both", true):
 		return
 	tab = i
 	dial.swap(faces())
@@ -788,7 +833,7 @@ func on_coin() -> void:
 			seek(0.0)
 		play(not playing)
 	elif not move.is_empty() and waiting < 0:
-		if along >= 1.0 and mode == "guards":
+		if along >= 1.0 and posed():
 			oscar.clear_trail()
 			walk(0.0)
 			play(true)
@@ -1145,6 +1190,8 @@ func _process(delta: float) -> void:
 	if bart.visible:
 		bart.draw_trail(delta)
 	move_camera(delta)
+	if mode == "entry" and lexicon.visible:
+		lexicon.pane.frame(delta)
 
 func advance(delta: float) -> void:
 	if not playing or scrubbing:

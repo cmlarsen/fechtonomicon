@@ -21,6 +21,14 @@ func _ready() -> void:
 	var label: RichTextLabel = lex.leaf.get_children().filter(func(n: Node) -> bool: return n is RichTextLabel and "[url" in n.text)[0]
 	await drag(0, Vector2(200, 700), Vector2(200, 400), 12, 0.3); await wait(0.8)
 	check("the page scrolls when the finger starts on the text (%d)" % lex.page.scroll_vertical, lex.page.scroll_vertical > 200 and lex.entry.originalTerm == "Ochs")
+	lex.page.scroll_vertical = 0; await wait(0.5)
+	var yaw: float = stage.yaw
+	var on: Vector2 = mid(lex.pane)
+	await drag(0, on + Vector2(90, 0), on + Vector2(-60, 20), 10); await wait(0.4)
+	check("a finger across the picture turns him and leaves the page", absf(stage.yaw - yaw) > 0.6 and lex.page.scroll_vertical < 5)
+	yaw = stage.yaw
+	await drag(0, on + Vector2(0, 60), on + Vector2(5, -120), 10); await wait(0.6)
+	check("a finger up the picture scrolls the page (%d) and does not turn him" % lex.page.scroll_vertical, lex.page.scroll_vertical > 80 and absf(stage.yaw - yaw) < 0.02)
 	lex.page.ensure_control_visible(label); await wait(0.3)
 	var was: Dictionary = lex.entry
 	for y in range(int(label.global_position.y) + 6, int(label.get_global_rect().end.y), 12):

@@ -46,6 +46,7 @@ func _ready() -> void:
 	await tap(mid(looks.done)); await wait(0.2)
 	await drag_edge(); await wait(0.6)
 	check("a swipe from the left edge goes home", stage.mode == "home")
+	var was: String = stage.school + stage.called(stage.guard)
 	await go("lexicon"); await wait(0.6)
 	var lex: Lexicon = stage.lexicon
 	check("the Lexicon opens with all five books", lex.visible and lex.count() == 318 and lex.books.size() == 5)
@@ -64,16 +65,20 @@ func _ready() -> void:
 	lex.lay(1); await wait(0.3)
 	var place: Dictionary = stage.place_for(["Ochs"], "german", "Danzig")
 	check("Danzig leads to the RDL Ochs", place.school == "danzig" and stage.data.danzig[place.guard].name == "Ochs")
-	stage.show_in_3d(place); await wait(0.6)
-	check("and shows it", stage.mode == "guards" and stage.school == "danzig" and stage.title.text == "Ochs" and not lex.visible)
+	check("the page shows the RDL Ochs on the right", stage.mode == "entry" and stage.school == "danzig" and stage.called(stage.guard) == "OchsRDL" and lex.pane.is_inside_tree() and lex.pane.sub.size.x > 300)
+	await tap(mid(lex.faces[0])); await wait(3.0)
+	check("Left turns it", lex.left_side and stage.called(stage.guard) == "OchsRDL_other" and stage.along == 1.0)
+	stage.lexicon.wanted.emit(lex.place, lex.left_side); await wait(0.6)
+	check("Open in Guards shows it on that side", stage.tab == 0 and stage.mode == "guards" and stage.school == "danzig" and stage.title.text == "Ochs" and not lex.visible)
 	await tap(mid(stage.back)); await wait(0.5)
 	check("back leads to the entry", lex.visible and lex.entry.originalTerm == "Ochs")
+	check("and still on the left", lex.left_side and stage.mode == "entry" and stage.called(stage.guard) == "OchsRDL_other")
 	stage.show_in_3d(stage.place_for(["Krumphau"], "german", "Meyer 1570")); await wait(0.3)
 	check("a cut is struck", stage.school == "meyer" and stage.playing and stage.acts.current == "krumphau")
 	await tap(mid(stage.back)); await wait(0.5); await tap(mid(lex.back)); await wait(0.3)
 	check("then the list", lex.shelf.visible and not lex.page.visible)
 	await tap(mid(lex.back)); await wait(0.5)
-	check("then home", not lex.visible and stage.mode == "home")
+	check("then home, in the guard he had before", not lex.visible and stage.mode == "home" and stage.school + stage.called(stage.guard) == was and stage.kept.is_empty() and not get_viewport().disable_3d)
 	var broken := 0
 	var shown := 0
 	for b in lex.books.size():

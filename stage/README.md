@@ -7,7 +7,7 @@ The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, foot
     chain.gd      moves in a row that run into each other  wheel.gd               the action button and its wheel of cuts
     prints.gd     footprints on the floor
     home.gd, back.gd, chooser.gd  the cards, the way back, the dropdown
-    lexicon.gd    the terms, their readings and sources
+    lexicon.gd, pane.gd  the terms, their readings and sources; the 3D picture of an entry
     flags.gd      what the release shows                   gear.gd, outfit/looks.gd  the gear button and the settings it opens
     duel/         hidden for now: one exchange against an opponent who answers, see duel/README.md
     spar/         hidden for now: two fencers who choose for themselves, see spar/README.md
@@ -43,7 +43,7 @@ The app opens on the cards of `home.gd`; the back button and a swipe from the le
 
 The round button strikes the last cut on a tap. Held for a quarter of a second, or dragged, it brings up the wheel: slide to a cut and let go. Let go on the button itself and the wheel stays up for a tap. Lighter fields begin from where he stands. Up to ten cuts are written level, more along the spokes.
 
-The Lexicon reads the same files as the React Native app: `bake/lexicon.sh` copies `assets/data/*-data.json` to `data/lexicon/` (`build.sh` runs it; run it once before the tests in a fresh copy). Correct a text in `assets/data/`, never in the copy. `place_for()` finds the guard or cut that belongs to an entry by its name; `ALSO` holds the few that are named differently.
+The Lexicon reads the same files as the React Native app: `bake/lexicon.sh` copies `assets/data/*-data.json` to `data/lexicon/` (`build.sh` runs it; run it once before the tests in a fresh copy). Correct a text in `assets/data/`, never in the copy. An entry with a guard or cut of its own shows it at the top (`pane.gd`): a second camera on the same room, so outfit, sword hand and moves are those of the stage, which stands in the mode `entry` meanwhile (`stage_entry()`) and goes back to its own guard afterwards (`kept`, `leave_lexicon()`). The camera fits whatever he covers from 0.15 s ago to 0.55 s ahead. Left | Right picks the side of the guard or the side the cut starts from (`start_of()`); it is dimmed where we have one side only. `PART=0 PARTS=1 test/pane.tscn` goes through all of them and must say "all in the picture". `place_for()` finds the guard or cut that belongs to an entry by its name; `ALSO` holds the few that are named differently.
 
 ## Cuts, thrusts and steps
 
