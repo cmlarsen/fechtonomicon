@@ -71,6 +71,13 @@ const STEPS = {
   triangle2: ['triangle2'],
   broken: ['broken'],
 };
+const MESSER_STEPS = {
+  messer_pass: ['messer_pass', 'messer_pass_other'],
+  messer_follow: ['messer_follow'],
+  messer_back: ['messer_back', 'messer_back_other'],
+  messer_spring: ['messer_spring', 'messer_spring_other'],
+  messer_round: ['messer_round'],
+};
 const rest = {};
 let worst = 0,
   at_ = '';
@@ -234,7 +241,13 @@ const extra = strokes(
 );
 const after = strokes(danzig, planned(danzig.plan), between);
 const messerExtra = messer
-  ? strokes(messer, planned(messer.plan), betweenMesser, PMesser, 'messer')
+  ? strokes(
+      messer,
+      [...planned(messer.plan), ...Object.values(MESSER_STEPS).flat()],
+      betweenMesser,
+      PMesser,
+      'messer'
+    )
   : [];
 const messerNamed = messer ? known(messer, betweenMesser) : (x) => x;
 share('acts', extra, 6);
@@ -268,9 +281,12 @@ fs.writeFileSync(
         Object.entries(acts.tight).map(([k, v]) => [k.split('>').map(named).join('>'), v])
       ),
     },
-    steps: Object.fromEntries(
-      Object.entries(STEPS).map(([k, v]) => [k, v.map((i) => named(i).replace('<', '-home'))])
-    ),
+    steps: {
+      ...Object.fromEntries(
+        Object.entries(STEPS).map(([k, v]) => [k, v.map((i) => named(i).replace('<', '-home'))])
+      ),
+      ...(messer ? MESSER_STEPS : {}),
+    },
   })
 );
 console.log(

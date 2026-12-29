@@ -14,8 +14,9 @@ func _ready() -> void:
 	stage.air.background_color = Color("dfe6e6"); stage.air.fog_enabled = false; stage.air.ambient_light_energy = 0.6
 	camera = stage.camera
 	camera.fov = 24.0
+	var only := OS.get_environment("SCHOOL")
 	for school in ["danzig", "messer", "meyer"]:
-		if not stage.data.has(school): continue
+		if not stage.data.has(school) or only not in ["", school]: continue
 		stage.school = school; stage.learn()
 		var seen := {}
 		for i in stage.data.guards.size() * 2:
@@ -26,7 +27,7 @@ func _ready() -> void:
 			await shoot(stage.oscar, stage.turn, "t-" + tag)
 	stage.bart.visible = false
 	for school in ["danzig", "messer", "meyer"]:
-		if not stage.exchanges.has(school) or stage.exchanges[school].is_empty(): continue
+		if only not in ["", school] or not stage.exchanges.has(school) or stage.exchanges[school].is_empty(): continue
 		stage.school = school; stage.enter("cuts"); stage.dial.coins.clear()
 		stage.title.get_parent().visible = false
 		stage.bart.visible = false

@@ -9,7 +9,7 @@ const PARTS := ["briefDescription", "fullDescription", "briefApplication", "full
 const ALL := [
 	{"id": "meyer", "name": "Meyer", "line": "Longsword, 1570", "school": "meyer", "face": "t-Ochs", "rooms": ["guards", "steps", "lexicon", "cuts", "duel", "spar"], "file": GERMAN, "voices": ["Meyer 1570", ""]},
 	{"id": "danzig", "name": "RDL", "line": "Longsword, 1400s", "school": "danzig", "face": "t-OchsRDL", "rooms": ["guards", "steps", "lexicon", "cuts"], "file": GERMAN, "voices": ["Danzig"]},
-	{"id": "messer", "name": "Messer", "line": "Lecküchner, 1482", "school": "messer", "face": "t-StierR", "rooms": ["guards", "lexicon", "cuts"], "file": "messer-data"},
+	{"id": "messer", "name": "Messer", "line": "Lecküchner, 1482", "school": "messer", "face": "t-StierR", "rooms": ["guards", "steps", "lexicon", "cuts"], "file": "messer-data"},
 	{"id": "fiore", "name": "Fiore", "line": "Longsword, about 1410", "school": "meyer", "face": "", "rooms": ["lexicon"], "file": "italian-longsword-data", "master": "Fiore dei Liberi"},
 	{"id": "vadi", "name": "Vadi", "line": "Longsword, 1480s", "school": "meyer", "face": "", "rooms": ["lexicon"], "file": "vadi-longsword-data"},
 	{"id": "capoferro", "name": "Capo Ferro", "line": "Rapier, 1610", "school": "meyer", "face": "", "rooms": ["lexicon"], "file": "capoferro-rapier-data"},

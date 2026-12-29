@@ -100,6 +100,7 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
     $P move_look.py OUT A-B C-D+elbow ...        # sheets for a fresh judge, with planted faults
     $P flow_store.py save                        # when all is well: into git with it
     $P acts.py restore                           # the strokes and steps of one man; `acts.py cuts` and `acts.py steps` solve them anew
+    $P messer_steps.py restore                   # the footwork with the Messer; without `restore` it is solved anew (needs work/messer_flow), `save` keeps it
     $P strike.py restore                         # the same strokes, and the cuts and thrusts of flow.py, with the timing of a blow; anew: `acts_joins.py page; strike.py all`, 15 minutes
     $P quick.py restore                          # 52 short strokes and feints for Spar; anew: `quick.py base; quick.py feints; quick.py time; quick.py save`, 66 tried, those with a fault are left out
     $P acts_joins.py; $P acts_joins.py whole     # their overlaps and the plan for the stage, 3 minutes with whole sequences; `whole` alone tests only those

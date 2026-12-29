@@ -83,6 +83,8 @@ func paint(man: Node, body: Material, joint: Material) -> void:
 			match mesh.mesh.surface_get_material(s).resource_name:
 				"Oscar clay", "Oscar face": mesh.set_surface_override_material(s, body)
 				"Oscar joint", "Left side blue", "Right side green": mesh.set_surface_override_material(s, joint)
+				"Feder furniture", "Grip leather":
+					if not feder_meshes.has(mesh): feder_meshes.append(mesh)
 				"Feder steel":
 					mesh.set_surface_override_material(s, steel)
 					if not feder_meshes.has(mesh): feder_meshes.append(mesh)
@@ -121,30 +123,9 @@ func build_messer() -> void:
 	attach.name = "MesserAttachment"
 	attach.bone_name = "feder"
 	skeleton.add_child(attach)
-	var root := Node3D.new()
-	root.name = "MesserMesh"
-	root.visible = false
-	attach.add_child(root)
-	var steel := finish(Color("dfe4ea"), 0.28, 0.75)
-	var wood := finish(Color("4e3622"), 0.75, 0.05)
-	var parts := [
-		[Vector3(0.036, 0.005, 0.72), Vector3(0.0, 0.0, 0.36), steel],
-		[Vector3(0.005, 0.006, 0.72), Vector3(0.018, 0.0, 0.36), flat(LONG_EDGE)],
-		[Vector3(0.005, 0.006, 0.22), Vector3(-0.018, 0.0, 0.61), flat(SHORT_EDGE)],
-		[Vector3(0.15, 0.014, 0.012), Vector3(0.0, 0.0, 0.0), steel],
-		[Vector3(0.014, 0.052, 0.014), Vector3(0.0, -0.028, 0.0), steel],
-		[Vector3(0.028, 0.018, 0.145), Vector3(-0.003, 0.0, -0.075), wood],
-		[Vector3(0.038, 0.020, 0.022), Vector3(-0.008, 0.0, -0.148), steel],
-	]
-	for p in parts:
-		var box := BoxMesh.new()
-		box.size = p[0]
-		var mi := MeshInstance3D.new()
-		mi.mesh = box
-		mi.material_override = p[2]
-		mi.position = p[1]
-		root.add_child(mi)
-	messer_node = root
+	messer_node = Messer.new().build(finish(Color("dfe4ea"), 0.28, 0.75), finish(Color("9a6b43"), 0.7, 0.0), finish(Color("23282c"), 0.5, 0.3), flat(LONG_EDGE), flat(SHORT_EDGE))
+	messer_node.visible = false
+	attach.add_child(messer_node)
 
 func set_weapon(kind: String) -> void:
 	var is_messer := kind == "messer"
@@ -271,7 +252,7 @@ func draw_trail(delta: float, pace := 1.0) -> void:
 		t[2] += delta
 	while not trail.is_empty() and trail[0][2] > TRAIL_SECONDS:
 		trail.pop_front()
-	var tip := on_blade(0.72 if one_hand else 0.955)
+	var tip := on_blade(0.745 if one_hand else 0.955)
 	if trail.is_empty() or tip.distance_to(trail[-1][1]) > 0.004:
 		var speed := tip.distance_to(trail[-1][1]) / maxf(trail[-1][2] * pace, 0.001) if not trail.is_empty() else 0.0
 		trail.append([on_blade(0.30 if one_hand else 0.42), tip, 0.0, smoothstep(CUT_SPEED.x, CUT_SPEED.y, speed) if only_cuts else 1.0])

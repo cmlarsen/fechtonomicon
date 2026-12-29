@@ -77,6 +77,13 @@ const STEPS := [
 	{"id": "triangle2", "coin": "Double triangle", "name": "Double triangle", "en": "Three steps around the opponent"},
 	{"id": "broken", "coin": "Broken", "name": "Broken step", "en": "Begin a passing step, then take it back"},
 ]
+const MESSER_STEPS := [
+	{"id": "messer_pass", "name": "Schreiten", "en": "The back foot goes past the front foot"},
+	{"id": "messer_follow", "name": "Nachschritt", "en": "The front foot goes, the back foot gathers up"},
+	{"id": "messer_back", "name": "Rückschritt", "en": "The front foot goes behind the back foot"},
+	{"id": "messer_spring", "name": "Springen", "en": "Off the line, to the right and to the left"},
+	{"id": "messer_round", "name": "Umbeschreiten", "en": "Around the opponent"},
+]
 const APPLE_FONTS := ["/System/Library/Fonts/CoreUI/SFUI.ttf", "/System/Library/Fonts/Core/SFUI.ttf", "/System/Library/Fonts/SFUI.ttf", "/System/Library/Fonts/SFNS.ttf"]
 
 var data: Dictionary
@@ -186,7 +193,8 @@ func _ready() -> void:
 		add_child(load("res://bench.gd").new())
 
 func learn() -> void:
-	var key := school if posed() and data.has(school) else "meyer"
+	var here := posed() or mode == "steps" and school == "messer"
+	var key := school if here and data.has(school) else "meyer"
 	data.guards = data[key]
 	cut_list = exchanges.get(school, [])
 	spots.clear()
@@ -194,7 +202,7 @@ func learn() -> void:
 		var id := called(i)
 		if not spots.has(id):
 			spots[id] = i
-	var w := "messer" if school == "messer" and (posed() or mode == "cuts") else "feder"
+	var w := "messer" if school == "messer" and (here or mode == "cuts") else "feder"
 	if oscar != null:
 		oscar.set_weapon(w)
 	if bart != null:
@@ -450,7 +458,10 @@ func posed() -> bool:
 	return mode in ["guards", "home", "entry"]
 
 func shelf() -> Array:
-	return data.guards if posed() else {"cuts": cut_list, "steps": STEPS}[mode]
+	return data.guards if posed() else {"cuts": cut_list, "steps": steps()}[mode]
+
+func steps() -> Array:
+	return MESSER_STEPS if school == "messer" else STEPS
 
 func go(to: String) -> void:
 	if to == "lexicon":
@@ -719,6 +730,7 @@ func change_school(to: String) -> void:
 	var others: Array = data[to] if posed() else exchanges[to]
 	dials[school] = dial.goal
 	school = to
+	step_dial = 0.0
 	for i in others.size():
 		if others[i].name == here and others[int(dials[to])].name != here:
 			dials[to] = float(i)
@@ -868,7 +880,7 @@ func on_chosen(i: int) -> void:
 		entitle(data.guards[i])
 		change_to(place(i))
 	elif mode == "steps":
-		entitle(STEPS[i])
+		entitle(steps()[i])
 		passage.dissolve()
 		open_step(i)
 	else:
@@ -1086,7 +1098,7 @@ func open_step(i: int) -> void:
 	prints.clear()
 	oscar.clear_trail()
 	oscar.carry = []
-	var first := load_file("res://data/moves/%s.dat" % data.steps[STEPS[i].id][0])
+	var first := load_file("res://data/moves/%s.dat" % data.steps[steps()[i].id][0])
 	put_down(Transform3D.IDENTITY)
 	oscar.pose(first, first.frames, 0.0)
 	focus = aim()
@@ -1097,7 +1109,7 @@ func lay_step() -> void:
 	if not move.is_empty():
 		prints.shift(move.length)
 	open_chain(guard)
-	for id: String in data.steps[STEPS[int(step_dial)].id]:
+	for id: String in data.steps[steps()[int(step_dial)].id]:
 		append(id, "", false, STEP_PAUSE)
 	oscar.carry = []
 	prints.lay(move.chain, Transform3D(facing(), Vector3.ZERO) * stood)

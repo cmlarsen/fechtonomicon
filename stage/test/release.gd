@@ -6,7 +6,7 @@ func _ready() -> void:
 	add_child(stage)
 	await wait(0.4)
 	var looks: Looks = stage.looks
-	check("the cards are Guards, Steps and Lexicon", stage.home.cards.keys() == ["guards", "steps", "lexicon"])
+	check("the cards are Guards, Footwork and Lexicon", stage.home.cards.keys() == ["guards", "steps", "lexicon"])
 	await go("guards"); await wait(0.4)
 	check("no duel and no spar are built", stage.bout == null and stage.spar == null)
 	await shot("guards")
@@ -34,7 +34,7 @@ func _ready() -> void:
 	await tap(mid(stage.gear)); await wait(0.6)
 	check("the gear closes them too", not looks.is_open)
 	await go("steps"); await wait(0.8)
-	check("the second card is Steps", stage.mode == "steps" and stage.playing and stage.lefty)
+	check("the second card is Footwork", Home.CARDS.steps.name == "Footwork" and stage.mode == "steps" and stage.playing and stage.lefty)
 	await shot("steps")
 	await tap(mid(stage.gear)); await wait(0.6)
 	await tap(mid(looks.hands[1])); await wait(0.5)
