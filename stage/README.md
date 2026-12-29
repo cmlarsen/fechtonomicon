@@ -36,7 +36,7 @@ The beige fencer is Oscar and the blue one, his opponent, is Bart. These are nam
 
 `flags.gd` says what the app shows: `cuts`, `duel`, `spar` (cards on the home screen) and `drills` (the yellow rows of cuts such as Drill, Five cuts, Four openings and Six cuts). All four are off for the release; set one to `true` there to bring it back. Duel and Spar are not built at all while they are off. The tests of the hidden parts call `Flags.all_on()` before they load the stage; `test/release.tscn` tests the app as it ships, and `FLAGS=all` turns everything on for `test/fuzz.tscn`.
 
-The gear in the upper right opens the settings: sword hand, person, outfit and colour. They are kept in `user://hand.json` and `user://looks.json`. The choice between You and Opponent appears only when a part with an opponent is on.
+The gear in the upper right of the home screen (Guards and Footwork have none) opens the settings: sword hand, person, outfit and colour. They are kept in `user://hand.json` and `user://looks.json`. The choice between You and Opponent appears only when a part with an opponent is on.
 
 ## Home, wheel and Lexicon
 

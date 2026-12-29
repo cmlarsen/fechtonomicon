@@ -13,6 +13,8 @@ func _ready() -> void:
 	check("and Spar still says Beige and Blue", stage.spar.names == ["Beige", "Blue"])
 	check("a test never writes the saved look", not looks.kept)
 	check("the gear is clear of the switches", not stage.gear.get_global_rect().intersects(stage.sides.get_global_rect()) and not stage.gear.get_global_rect().intersects(stage.back.get_global_rect()))
+	check("Footwork has no gear", not stage.gear.visible)
+	await tap(mid(stage.back)); await wait(0.7)
 	await tap(mid(stage.gear)); await wait(0.6)
 	check("the gear opens the sheet", looks.is_open and looks.side == 0)
 	check("it stays on the screen", looks.sheet.get_global_rect().end.y <= 845 and looks.sheet.get_global_rect().position.y > 380 and looks.sheet.size.x <= 391)

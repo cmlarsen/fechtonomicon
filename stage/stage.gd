@@ -625,7 +625,7 @@ func enter(to: String) -> void:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if guards else HORIZONTAL_ALIGNMENT_LEFT
 	title.add_theme_font_size_override("font_size", 26 if guards else 34)
 	subtitle.add_theme_font_size_override("font_size", 15 if guards else 17)
-	gear.visible = not guards
+	gear.visible = not (guards or mode == "steps")
 	acts.close()
 	home.traditions.open(false)
 	peers.open(false)
