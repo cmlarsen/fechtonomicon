@@ -37,7 +37,7 @@ func _ready() -> void:
 	await tap(mid(looks.done)); await wait(0.3)
 	check("Done closes it and brings you back", not looks.is_open and "Worn mask" in worn(stage.oscar))
 	await go("guards"); await wait(0.7)
-	await tap(coin(4)); await wait(3.0)
+	await tap(coin(at("Pflug"))); await wait(3.0)
 	check("a guard change plays in the kit", stage.title.text == "Pflug" and stage.along == 1.0)
 	await go("cuts"); await wait(0.6)
 	check("the cuts have both", "Worn mask" in worn(stage.oscar) and "Worn braces" in worn(stage.bart) and stage.bart.visible)

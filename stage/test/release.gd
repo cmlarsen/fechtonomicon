@@ -18,7 +18,7 @@ func _ready() -> void:
 	var knob: Vector2 = mid(stage.acts.knob)
 	touch(0, knob, true); await wait(0.6); touch(0, knob, false); await wait(0.2)
 	check("a finger where the button was starts nothing", not stage.playing and not stage.acts.is_open and stage.move.is_empty())
-	await pick(4)
+	await pick(at("Pflug"))
 	check("a change of guard plays", stage.title.text == "Pflug" and stage.along == 1.0)
 	check("Guards has no half speed, line, sides or gear", not stage.slow.visible and not stage.timeline.visible and not stage.sides.visible and not stage.gear.visible)
 	await tap(mid(stage.back)); await wait(0.7)

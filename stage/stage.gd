@@ -72,6 +72,7 @@ const TAGS := {
 	"TagShoulder": "A guard with the left foot forward and the sword held on the right shoulder.",
 	"TagRDL": "A guard with the left foot forward and the sword held high over the head with outstretched arms.",
 }
+const OPENS := {"meyer": "Ochs", "danzig": "TagShoulder", "messer": "Luginsland"}
 const OURS := ["zornhau_other", "schielhau_other", "scheitelhau_other", "fehler_other", "verkehrer_other", "krone_other"]
 const STRIDES := {"pass": "with a passing step", "gather": "with a gathering step"}
 const STEPS := [
@@ -151,7 +152,7 @@ var stood := Transform3D.IDENTITY
 var spots := {}
 var pending: Array[String] = []
 var pan_from := Vector3.ZERO
-var guard_dial := {"meyer": 2.0, "danzig": 0.0, "messer": 0.0}
+var guard_dial := {"meyer": 0.0, "danzig": 0.0, "messer": 0.0}
 var cut_dial := {"meyer": 2.0, "danzig": 0.0, "messer": 0.0}
 var step_dial := 0.0
 var clock := 0.0
@@ -182,6 +183,7 @@ func _ready() -> void:
 	exchanges = load_file("res://data/cuts.dat")
 	cut_list = exchanges.meyer
 	data.meyer = data.guards
+	line_up()
 	learn()
 	build_room()
 	add_child(prints)
@@ -203,6 +205,12 @@ func _ready() -> void:
 	Input.vibrate_handheld(1, 0.0)
 	if OS.get_environment("STAGE_BENCH") != "":
 		add_child(load("res://bench.gd").new())
+
+func line_up() -> void:
+	for s: String in OPENS:
+		if data.has(s):
+			data[s].sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return plain_name(a.name) < plain_name(b.name))
+			guard_dial[s] = float(data[s].find_custom(func(g: Dictionary) -> bool: return g.id == OPENS[s]))
 
 func learn() -> void:
 	var here := posed() or mode == "steps" and school == "messer"
@@ -508,7 +516,7 @@ func place_for(names: Array, i: int) -> Dictionary:
 	var wanted := names.map(plain_name)
 	var guards: Array = data[s]
 	for at in guards.size():
-		if plain_name(term(guards[at])) in wanted:
+		if plain_name(guards[at].name) in wanted:
 			return {"school": s, "guard": at, "act": "", "words": t.name}
 	for act: String in ROWS[s] if Flags.attacks else []:
 		if not DRILLS.has(act) and (plain_name(ACTS[act].name) in wanted or wanted.any(func(w: String) -> bool: return ALSO.get(w, "") == act)):
@@ -684,7 +692,7 @@ func let_go_of_view() -> void:
 
 func guard_of(id: String) -> int:
 	var i := SCHOOLS.find(school)
-	return data.guards.find_custom(func(g: Dictionary) -> bool: return lexicon.about(term(g), i).get("id", "") == id)
+	return data.guards.find_custom(func(g: Dictionary) -> bool: return not g.has("term") and lexicon.about(g.name, i).get("id", "") == id)
 
 func read_about(id: String) -> void:
 	var i := SCHOOLS.find(school)
