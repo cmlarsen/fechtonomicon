@@ -16,7 +16,7 @@ STEPS = dict(
     messer_back=('plan', R, L, True, 0.), messer_back_other=('plan', L, R, True, 0.),
     messer_spring=('plan', L, R, False, -.45), messer_spring_other=('plan', R, L, False, .45),
     messer_follow=('feet', R, [('R', .18, .54, .45, 0, 0), ('L', .56, .92, .45, 0, 0)], 1.2, 0),
-    messer_round=('feet', R, [('R', .18, .56, .10, -.40, 5), ('L', .66, 1.18, .20, -1.17, 25), ('R', 1.28, 1.62, .21, -.69, 25)], 1.95, 25),
+    messer_round=('feet', R, [('R', .18, .56, .10, -.40, 5), ('L', .66, 1.18, .174, -1.129, 25), ('R', 1.28, 1.62, .236, -.731, 25)], 1.95, 25),
 )
 SPREAD = dict(narrow=(-50, 0, 50), wide=(-75, -50, -25, 0, 25, 50, 75), none=())
 WAYS = [(w, 0, out) for w in (0, 1, 3) for out in (0., .12)]

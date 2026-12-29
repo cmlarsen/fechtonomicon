@@ -1256,7 +1256,7 @@ func lay_step() -> void:
 	for id: String in data.steps[steps()[int(step_dial)].id]:
 		append(id, "", false, STEP_PAUSE)
 	oscar.carry = []
-	prints.lay(move.chain, Transform3D(facing(), Vector3.ZERO) * stood)
+	prints.lay(move.chain, Transform3D(facing(), Vector3.ZERO) * stood, oscar, data.rest)
 	show_line()
 	walk(0.0)
 	play(true)
