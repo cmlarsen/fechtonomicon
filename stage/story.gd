@@ -90,6 +90,8 @@ func tell(about: Dictionary, first: String) -> void:
 	var lexicon: Lexicon = stage.lexicon
 	lexicon.add_text(opening, 19, inside, entry.id, read)
 	lexicon.add_text(entry.get("fullDescription"), 17, inside, entry.id, read)
+	if entry.get("original"):
+		lexicon.add_original(entry.original, add_card().get_child(0), func() -> bool: return slid)
 	if entry.get("briefApplication") or entry.get("fullApplication"):
 		var use := add_card("How to use it").get_child(0)
 		lexicon.add_text(entry.get("briefApplication"), 19, use, entry.id, read)

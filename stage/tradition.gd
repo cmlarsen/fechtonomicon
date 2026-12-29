@@ -5,7 +5,7 @@ const SHARED := "General"
 const MODERN := ["Daniel Pope", "James Reilly", "AHF (modern)"]
 const MODERN_AUTHORS := ["Daniel Pope", "Scholar Victoria", "James Reilly", "James Reilly, The Historical Fencing Channel", "The Historical Fencing Channel", "Academy of Historical Fencing"]
 const NAMES := ["originalTerm", "englishTerm"]
-const PARTS := ["briefDescription", "fullDescription", "briefApplication", "fullApplication", "attribution", "sources"]
+const PARTS := ["briefDescription", "fullDescription", "briefApplication", "fullApplication", "attribution", "sources", "original"]
 const ALL := [
 	{"id": "meyer", "name": "Meyer", "line": "Longsword, 1570", "school": "meyer", "face": "t-Ochs", "rooms": ["guards", "steps", "lexicon", "cuts", "duel", "spar"], "file": GERMAN, "voices": ["Meyer 1570", ""]},
 	{"id": "danzig", "name": "RDL", "line": "Longsword, 1400s", "school": "danzig", "face": "t-OchsRDL", "rooms": ["guards", "steps", "lexicon", "cuts"], "file": GERMAN, "voices": ["Danzig"]},

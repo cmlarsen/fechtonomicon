@@ -9,6 +9,8 @@ const HEADS := {"guard": "Guards", "strike": "Cuts", "thrust": "Thrusts", "parry
 const KINDS := {"text": "Text", "plate": "Woodcut", "manuscript": "Manuscript", "article": "Article", "video": "Video"}
 const PAPER := Color("1a2a31")
 const LINK := "#ffd25e"
+const LICENCE := "https://creativecommons.org/licenses/by/4.0/"
+const TONGUES := ["text", "translation"]
 
 var stage: Node
 var fonts: Array[Font] = []
@@ -37,6 +39,7 @@ var faces: Array[Button] = []
 var laid := ""
 var borrowed := false
 var indexed := -1
+var tongue := 1
 
 func count() -> int:
 	return books[book].size()
@@ -376,6 +379,8 @@ func lay(at: int, scroll := 0, afresh := true) -> void:
 		brief = named(brief, names_of(entry)[0])
 	add_text(brief, 19)
 	add_text(voice.get("fullDescription"), 17)
+	if voice.get("original"):
+		add_original(voice.original, leaf, func() -> bool: return sliding)
 	if voice.get("briefApplication") or voice.get("fullApplication"):
 		add_head("How to use it")
 		add_text(voice.get("briefApplication"), 19)
@@ -437,6 +442,11 @@ func add_sources(by: Variant, sources: Array, into: Control) -> void:
 func add_text(words: Variant, big: int, into: Control = leaf, own: String = entry.id, chosen: Callable = follow) -> void:
 	if not words:
 		return
+	var out := make_text(big, into)
+	out.text = linked(words, own)
+	out.meta_clicked.connect(chosen)
+
+func make_text(big: int, into: Control) -> RichTextLabel:
 	var out := RichTextLabel.new()
 	out.bbcode_enabled = true
 	out.fit_content = true
@@ -446,9 +456,38 @@ func add_text(words: Variant, big: int, into: Control = leaf, own: String = entr
 	out.add_theme_font_size_override("normal_font_size", big)
 	out.add_theme_color_override("default_color", Color(1, 1, 1, 0.94))
 	out.add_theme_constant_override("line_separation", 5)
-	out.text = linked(words, own)
-	out.meta_clicked.connect(chosen)
 	into.add_child(out)
+	return out
+
+func add_original(original: Dictionary, into: Control, moving: Callable) -> void:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	into.add_child(row)
+	var head := make_words("Original text", fonts[2], 20, Color.WHITE)
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(head)
+	var pair := PanelContainer.new()
+	pair.mouse_filter = Control.MOUSE_FILTER_PASS
+	var words := make_text(17, into)
+	var tabs: Array[Button] = []
+	var show_words := func(i: int) -> void:
+		tongue = i
+		words.text = plain_text(original[TONGUES[i]])
+		for k in 2:
+			stage.skin_button(tabs[k], k == i, 19, false)
+	tabs.assign(stage.make_pair(row, pair, fonts[1], 68, ["German", "English"], show_words))
+	for tab in tabs:
+		tab.mouse_filter = Control.MOUSE_FILTER_PASS
+	show_words.call(tongue)
+	var place_line := make_text(15, into)
+	place_line.text = "[url=%s][color=%s]%s[/color][/url]" % [original.url, LINK, plain_text(original.place)]
+	var credit := make_text(14, into)
+	credit.add_theme_color_override("default_color", Color(1, 1, 1, 0.66))
+	credit.text = plain_text(original.credit).replace("CC BY 4.0", "[url=%s]CC BY 4.0[/url]" % LICENCE)
+	for line: RichTextLabel in [place_line, credit]:
+		line.meta_clicked.connect(func(url: Variant) -> void:
+			if not moving.call():
+				OS.shell_open(str(url)))
 
 func linked(words: String, own := "") -> String:
 	var out := ""

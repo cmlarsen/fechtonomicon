@@ -18,7 +18,7 @@ func _ready() -> void:
 	if lex.entry.is_empty(): await tap(Vector2(200, 500)); await wait(0.3)
 	check("a tap opens an entry: %s" % lex.entry.get("originalTerm", ""), not lex.entry.is_empty())
 	lex.show_list(); lex.read_entry(lex.books[0][2]); await wait(0.3)
-	var label: RichTextLabel = lex.leaf.get_children().filter(func(n: Node) -> bool: return n is RichTextLabel and "[url" in n.text)[0]
+	var label: RichTextLabel = lex.leaf.get_children().filter(func(n: Node) -> bool: return n is RichTextLabel and "[url" in n.text and not "http" in n.text)[0]
 	await drag(0, Vector2(200, 700), Vector2(200, 400), 12, 0.3); await wait(0.8)
 	check("the page scrolls when the finger starts on the text (%d)" % lex.page.scroll_vertical, lex.page.scroll_vertical > 200 and lex.entry.originalTerm == "Ochs")
 	lex.page.scroll_vertical = 0; await wait(0.5)

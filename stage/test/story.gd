@@ -114,6 +114,25 @@ func _ready() -> void:
 	await shot("linked")
 	stage.go_back(); await wait(0.9)
 	check("and home", stage.mode == "home" and stage.kept.is_empty())
+	await go("guards"); await wait(0.9)
+	stage.dial.go(at("Ochs")); await wait(3.6)
+	story.put(story.dock()); await wait(0.1)
+	check("the original text has its own card, in English at first", tongues().size() == 2 and "Ox" in said())
+	story.put(story.at + tongues()[0].global_position.y - 560); await wait(0.1)
+	await shot("english")
+	await drag(0, mid(tongues()[0]), mid(tongues()[0]) - Vector2(0, 60), 8); await wait(0.6)
+	check("a swipe that begins on the switch changes nothing", stage.lexicon.tongue == 1)
+	var kept: float = story.at
+	await tap(mid(tongues()[0])); await wait(0.3)
+	check("German brings the words of 1570 and moves nothing", "Ochsen" in said() and absf(story.at - kept) < 1.0 and story.at <= story.limit())
+	await shot("german")
+	story.put(story.at + story.box.get_child(1).get_global_rect().end.y - 800); await wait(0.1)
+	await shot("credit")
+	story.put(story.dock()); await wait(0.1)
+	await tap(coin(at("Pflug"))); await wait(3.6)
+	check("the next guard is in German too", "Pflug" in said())
+	stage.lexicon.tongue = 1
+	stage.go_back(); await wait(0.9)
 	await go("lexicon"); await wait(0.9)
 	check("the Lexicon opens with its list", stage.lexicon.shelf.visible and stage.lexicon.rows.get_child_count() > 60)
 	await tap(mid(stage.lexicon.back)); await wait(0.9)
@@ -122,17 +141,20 @@ func _ready() -> void:
 		var none := []
 		var long := []
 		var unnamed := []
+		var bare := []
 		for i in stage.data.guards.size():
 			stage.dial.goal = i; stage.entitle(stage.data.guards[i])
 			await get_tree().process_frame; await get_tree().process_frame; await get_tree().process_frame
 			var words: String = stage.data.guards[i].en
 			print("TEXT ", story.opening)
+			if story.entry.get("original") == null: bare.append(stage.data.guards[i].name)
 			if not story.opening.begins_with(stage.data.guards[i].name + " "): unnamed.append(stage.data.guards[i].name)
 			if wide(stage.subtitle, words) > 350 or wide(stage.title, stage.data.guards[i].name) > 246: long.append(words)
 			if ["—", ",", "("].any(func(c: String) -> bool: return c in words): long.append(words)
 			if story.entry.is_empty() or story.limit() < 100: none.append(stage.data.guards[i].name)
 		check("every guard of %s has a text" % stage.school, none.is_empty())
 		check("and it begins with the name %s" % [unnamed], unnamed.is_empty())
+		check("and the original text, but for Wacht, which has none %s" % [bare], bare == (["Wacht"] if stage.school == "messer" else []))
 		check("and every name fits %s" % [long], long.is_empty())
 		var hits := []
 		var small := {}
@@ -164,11 +186,17 @@ func _ready() -> void:
 func wide(line: Label, words: String) -> float:
 	return line.get_theme_font("font").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, line.get_theme_font_size("font_size")).x
 
+func tongues() -> Array:
+	return story.box.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text in ["German", "English"])
+
+func said() -> String:
+	return tongues()[0].get_parent().get_parent().get_parent().get_parent().get_child(1).text
+
 func card(i: int) -> Rect2:
 	return story.box.get_child(i).get_global_rect()
 
 func find_link(guard: bool) -> String:
 	for words in story.box.find_children("*", "RichTextLabel", true, false):
 		for hit in RegEx.create_from_string("\\[url=([^\\]]+)\\]").search_all(words.text):
-			if (stage.guard_of(hit.get_string(1)) >= 0) == guard: return hit.get_string(1)
+			if not hit.get_string(1).begins_with("http") and (stage.guard_of(hit.get_string(1)) >= 0) == guard: return hit.get_string(1)
 	return ""
