@@ -13,8 +13,8 @@ func _ready() -> void:
 	check("and Spar still says Beige and Blue", stage.spar.names == ["Beige", "Blue"])
 	check("a test never writes the saved look", not looks.kept)
 	check("the gear is clear of the switches", not stage.gear.get_global_rect().intersects(stage.sides.get_global_rect()) and not stage.gear.get_global_rect().intersects(stage.schools.button.get_global_rect()))
-	await tap(mid(stage.gear)); await wait(0.3)
-	check("the gear opens the sheet", looks.visible and looks.side == 0)
+	await tap(mid(stage.gear)); await wait(0.6)
+	check("the gear opens the sheet", looks.is_open and looks.side == 0)
 	check("it stays on the screen", looks.sheet.get_global_rect().end.y <= 845 and looks.sheet.get_global_rect().position.y > 380 and looks.sheet.size.x <= 391)
 	for b: Button in looks.people + looks.outfits + looks.dyes + looks.sides + looks.hands:
 		if b.size.y < 43.9 or b.size.x < 43.9 or b.get_global_rect().end.x > 390:
@@ -35,7 +35,7 @@ func _ready() -> void:
 	check("and dresses the opponent", "Worn braces" in worn(stage.bart) and "Worn braces" in worn(stage.oscar) and looks.looks[0].outfit == "kit")
 	await shot("opponent")
 	await tap(mid(looks.done)); await wait(0.3)
-	check("Done closes it and brings you back", not looks.visible and "Worn mask" in worn(stage.oscar))
+	check("Done closes it and brings you back", not looks.is_open and "Worn mask" in worn(stage.oscar))
 	await tap(coin(4)); await wait(3.0)
 	check("a guard change plays in the kit", stage.title.text == "Pflug" and stage.along == 1.0)
 	await go("cuts"); await wait(0.6)
@@ -47,7 +47,7 @@ func _ready() -> void:
 	check("and Spar", "Worn mask" in worn(stage.spar.ring.men[0]) and "Worn braces" in worn(stage.spar.ring.men[1]))
 	check("Spar names them by their colours", stage.spar.names == ["Red", "Blue"] and stage.spar.tally.text.begins_with("Red "))
 	await shot("spar")
-	await tap(mid(stage.gear)); await wait(0.3)
+	await tap(mid(stage.gear)); await wait(0.6)
 	await tap(mid(looks.dyes[1])); await wait(0.3)
 	check("two of one colour are Left and Right", stage.spar.names == ["Left", "Right"])
 	await tap(mid(looks.outfits[0])); await wait(0.3)

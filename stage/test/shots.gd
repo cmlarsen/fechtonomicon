@@ -6,7 +6,7 @@ func _ready() -> void:
 	var jobs: Array = JSON.parse_string(OS.get_environment("JOBS"))
 	for j in jobs:
 		if j.mode in ["guards", "cuts"]: stage.tab = 0 if j.get("side", "right") == "left" else 1
-		if bool(j.get("lefty", false)) != stage.lefty: stage.change_hands(); stage.cover.hide()
+		if bool(j.get("lefty", false)) != stage.lefty: stage.change_hands(); stage.passage.rest()
 		stage.take_school(j.get("school", stage.school))
 		stage.enter(j.mode)
 		if j.has("yaw"): stage.yaw = j.yaw

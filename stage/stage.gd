@@ -4,9 +4,8 @@ const FACING := deg_to_rad(-45.0)
 const SCHOOLS := ["meyer", "danzig", "messer"]
 const SCHOOL_NAMES := ["Meyer", "RDL", "Messer"]
 const EDGE := 22.0
-const SWIPE := 70.0
-const SLIDE := 0.36
-const PARALLAX := 0.3
+const SWIPE := 10.0
+const RECENT := 0.1
 const ALSO := {"stich": "thrust", "abzug": "back", "verkehren": "verkehrer", "schnitt": "slice_over"}
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
 const DANZIG_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.66}
@@ -105,7 +104,6 @@ var back := Back.new()
 var gear := Gear.new()
 var modes := Flags.modes()
 var looks := Looks.new()
-var cover := TextureRect.new()
 var bout: Bout
 var spar: Spar
 var acts := Wheel.new()
@@ -115,7 +113,10 @@ var shade := TextureRect.new()
 var mode := "guards"
 var from_lexicon := false
 var kept := {}
-var passing: Tween
+var passage := Passage.new()
+var controls: Control
+var swiping := false
+var trace := PackedVector2Array()
 var edge := -1
 var edge_at := Vector2.ZERO
 var guard := 2
@@ -303,7 +304,7 @@ func build_controls() -> void:
 	pin(sides, 0.0, Rect2(20, -248, 0, 44))
 	gear.tooltip_text = "Settings"
 	gear.focus_mode = Control.FOCUS_NONE
-	gear.pressed.connect(func() -> void: looks.close() if looks.visible else looks.open())
+	gear.pressed.connect(func() -> void: looks.close() if looks.is_open else looks.open())
 	screen.add_child(gear)
 	pin_top(gear, 1.0, Rect2(-64, top, 44, 44))
 	back.tooltip_text = "Back"
@@ -342,20 +343,17 @@ func build_controls() -> void:
 	home.build(self, modes, lexicon.count(), plain, strong)
 	home.chosen.connect(func(to: String) -> void: if mode == "home" and not lexicon.visible: go(to))
 	screen.add_child(home)
-	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	cover.visible = false
 	screen.add_child(looks.build(self, medium, strong))
 	looks.changed.connect(func(_side: int) -> void: dress())
 	looks.turned_to.connect(func(_side: int) -> void: dress())
 	looks.closed.connect(dress)
 	looks.handed.connect(change_hands)
-	screen.add_child(lexicon)
-	screen.add_child(cover)
-	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	controls = screen
+	layer.add_child(lexicon)
+	layer.add_child(passage.build(self))
 
 func dress() -> void:
-	var shown: int = looks.side if looks.visible and alone() else 0
+	var shown: int = looks.side if looks.is_open and alone() else 0
 	put_on(oscar, looks.looks[shown])
 	put_on(bart, looks.looks[1])
 	if bout:
@@ -453,7 +451,7 @@ func shelf() -> Array:
 
 func go(to: String) -> void:
 	if to == "lexicon":
-		slide(true)
+		passage.slide(true)
 		lexicon.open()
 	else:
 		change_room(to)
@@ -461,12 +459,12 @@ func go(to: String) -> void:
 func go_back() -> void:
 	if lexicon.visible:
 		lexicon.go_back()
-	elif looks.visible:
+	elif looks.is_open:
 		looks.close()
 	elif acts.is_open:
 		acts.close()
 	elif mode != "home":
-		change_room("home", from_lexicon)
+		change_room("home")
 		if from_lexicon:
 			lexicon.resume()
 		from_lexicon = false
@@ -488,15 +486,13 @@ func place_for(names: Array, book: String, voice: String) -> Dictionary:
 				return {"school": s, "guard": -1, "act": act, "words": words}
 	return {}
 
-func change_room(to: String, covered := false) -> void:
-	if not covered and mode in ["home", "guards"] and to in ["home", "guards"] and move.is_empty():
-		appear()
-	else:
-		dissolve()
+func change_room(to: String) -> void:
+	passage.slide(to != "home")
 	enter(to)
+	aside = 0.8 if to == "home" else 0.0
 
 func leave_lexicon() -> void:
-	slide(false)
+	passage.slide(false)
 	lexicon.visible = false
 	if kept.is_empty():
 		return
@@ -545,11 +541,12 @@ func can_face(place: Dictionary, left: bool) -> bool:
 	return start_of(place.act, left) >= 0
 
 func show_in_3d(place: Dictionary, left := false) -> void:
-	dissolve()
+	passage.slide(true)
 	turn_to_place(place, left)
 	lexicon.visible = false
 	from_lexicon = true
 	enter("guards")
+	aside = 0.0
 	if place.act != "":
 		acts.current = place.act
 		play_act(place.act, left)
@@ -690,7 +687,7 @@ func take_school(to: String) -> void:
 		return
 	if mode == "cuts" and not has_plays(to):
 		return
-	dissolve()
+	passage.dissolve()
 	var here: String = shelf()[int(dial.goal)].name if not shelf().is_empty() else ""
 	var kept: Dictionary = guard_dial if mode == "guards" else cut_dial
 	var others: Array = data[to] if mode == "guards" else exchanges[to]
@@ -714,60 +711,34 @@ func fill_acts() -> void:
 func known() -> Dictionary:
 	return data.messer_acts if school == "messer" else (data.danzig_acts if school == "danzig" else data.acts)
 
-func at_rest() -> void:
-	cover.visible = false
-	for layer: Control in [cover, lexicon]:
-		layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	lexicon.modulate = Color.WHITE
-	home.get_parent().modulate = Color.WHITE
+func shift(x: float) -> void:
+	lexicon.position.x = x if lexicon.visible else 0.0
+	controls.position.x = 0.0 if lexicon.visible else x
+	if controls.position.x == 0.0:
+		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+		return
+	var high := 2.0 * camera.near * tan(deg_to_rad(camera.fov / 2.0))
+	camera.set_frustum(high, Vector2(-x * high / get_viewport().get_visible_rect().size.y, 0), camera.near, camera.far)
 
-func appear() -> void:
-	if passing:
-		passing.kill()
-	at_rest()
-	var screen: Control = home.get_parent()
-	screen.modulate.a = 0.0
-	passing = create_tween()
-	passing.tween_property(screen, "modulate:a", 1.0, 0.3)
-
-func take_picture() -> void:
-	if passing:
-		passing.kill()
-	at_rest()
-	cover.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
-	cover.modulate = Color.WHITE
-	cover.position.x = 0.0
-	cover.visible = true
-	cover.move_to_front()
-
-func dissolve() -> void:
-	take_picture()
-	passing = create_tween()
-	passing.tween_property(cover, "modulate:a", 0.0, 0.3)
-	passing.tween_callback(cover.hide)
-
-func slide(onward: bool) -> void:
-	take_picture()
-	var wide := cover.size.x
-	var under: Control = cover if onward else lexicon
-	var over: Control = lexicon if onward else cover
-	if onward:
-		cover.get_parent().move_child(cover, lexicon.get_index())
-	var dim := Color(0.55, 0.55, 0.55)
-	var place := func(u: float) -> void:
-		var back := u if onward else 1.0 - u
-		over.position.x = wide * (1.0 - back)
-		under.position.x = -wide * PARALLAX * back
-		under.modulate = Color.WHITE.lerp(dim, back)
-	place.call(0.0)
-	passing = create_tween()
-	passing.tween_interval(0.001)
-	passing.tween_interval(0.001)
-	passing.tween_method(place, 0.0, 1.0, SLIDE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	passing.tween_callback(at_rest)
+func way_back() -> Callable:
+	var was := {"mode": mode, "school": school, "tab": tab, "guards": guard_dial.duplicate(), "kept": kept.duplicate(true), "from": from_lexicon, "read": lexicon.visible, "page": lexicon.marker()}
+	return func() -> void:
+		kept = was.kept
+		from_lexicon = was.from
+		lexicon.visible = was.read
+		if was.read:
+			lexicon.return_to(was.page)
+			return
+		school = was.school
+		tab = was.tab
+		dial.coins.clear()
+		guard_dial = was.guards
+		fill_acts()
+		enter(was.mode)
+		aside = 0.0
 
 func change_hands() -> void:
-	dissolve()
+	passage.dissolve()
 	lefty = not lefty
 	looks.lefty = lefty
 	looks.show_choice()
@@ -872,7 +843,7 @@ func on_chosen(i: int) -> void:
 		change_to(place(i))
 	elif mode == "steps":
 		entitle(STEPS[i])
-		dissolve()
+		passage.dissolve()
 		open_step(i)
 	else:
 		entitle(cut_list[i])
@@ -1282,7 +1253,7 @@ func move_camera(delta: float) -> void:
 	elif not move.is_empty():
 		focus = pan_from + move.chain.pan(now()) + move.chain.lean(now())
 	fit = lerpf(fit, room_needed(), 1.0 - exp((-4.0 if mode == "guards" else -7.0) * delta))
-	aside = lerpf(aside, 1.0 if looks.visible else (0.8 if mode == "home" else 0.0), 1.0 - exp(-9.0 * delta))
+	aside = lerpf(aside, 1.0 if looks.is_open else (0.8 if mode == "home" else 0.0), 1.0 - exp(-9.0 * delta))
 	camera.v_offset = -0.085 * far * aside
 	var back := far * fit * (1.0 + 0.42 * aside)
 	var arm := Basis(Vector3.UP, yaw + line + turn) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, back)
@@ -1296,19 +1267,48 @@ func move_camera(delta: float) -> void:
 		air.fog_depth_begin = back + 0.3
 		air.fog_depth_end = back + 7.8
 
+func can_swipe() -> bool:
+	return (lexicon.visible or mode != "home") and not looks.is_open and not acts.is_open and not schools.is_open and not lexicon.chooser.is_open and not passage.running()
+
+func note(x: float) -> void:
+	var now := Time.get_ticks_usec() / 1e6
+	while trace.size() > 1 and now - trace[1].x > RECENT:
+		trace.remove_at(0)
+	trace.append(Vector2(now, x))
+
+func flung() -> float:
+	if trace.size() < 2 or Time.get_ticks_usec() / 1e6 - trace[-1].x > RECENT:
+		return 0.0
+	return (trace[-1].y - trace[0].y) / maxf(trace[-1].x - trace[0].x, 0.016)
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		if event.pressed and edge < 0 and event.position.x < EDGE:
+		if event.pressed and edge < 0 and event.position.x < EDGE and can_swipe():
 			edge = event.index
 			edge_at = event.position
+			trace.clear()
 		elif not event.pressed and event.index == edge:
 			edge = -1
+			if swiping:
+				swiping = false
+				passage.let_go(-Passage.FLING * 2.0 if event.canceled else flung())
 	elif event is InputEventScreenDrag and event.index == edge:
 		var out: Vector2 = event.position - edge_at
-		if out.x > SWIPE and out.x > absf(out.y) * 1.5:
+		if swiping:
+			note(event.position.x)
+			passage.pull(out.x)
+			get_viewport().set_input_as_handled()
+		elif absf(out.y) > SWIPE and absf(out.y) > out.x:
 			edge = -1
+		elif out.x > SWIPE:
+			swiping = true
 			touches.clear()
+			spin = Vector2.ZERO
+			var undo := way_back()
 			go_back()
+			passage.grab(undo)
+			passage.pull(out.x)
+			get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:

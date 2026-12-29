@@ -16,6 +16,8 @@ func _ready() -> void:
 		act()
 		for i in rng.randi_range(0, 4): await get_tree().process_frame
 		check()
+	for i in 60: await get_tree().process_frame
+	if stage.passage.running() and not stage.passage.held: print("FUZZ BAD a transition never ended")
 	print("FUZZ seed ", rng.seed, ": ", count, " touches, mode ", stage.mode, " (visits ", visits, "), ", stage.school, ", side ", ["left", "right"][stage.tab], ", left-handed ", stage.lefty, ", nodes ", get_tree().get_node_count(), ", memory ", OS.get_static_memory_usage() / 1048576, " MB")
 	get_tree().quit()
 
@@ -26,7 +28,7 @@ func spot() -> Vector2:
 		4: return Vector2(rng.randf_range(0, 390), rng.randf_range(600, 640))
 		5, 6: return Vector2(rng.randf_range(20, 370), rng.randf_range(500, 800))
 		7: return stage.gear.get_global_rect().get_center()
-		8: return stage.looks.done.get_global_rect().get_center() if stage.looks.visible else stage.schools.button.get_global_rect().get_center()
+		8: return stage.looks.done.get_global_rect().get_center() if stage.looks.is_open else stage.schools.button.get_global_rect().get_center()
 		9: return Vector2(rng.randf_range(210, 370), rng.randf_range(110, 270))
 		10, 11: return stage.acts.knob.get_global_rect().get_center()
 		12: return stage.back.get_global_rect().get_center() if rng.randf() < 0.4 else Vector2(10, 400)

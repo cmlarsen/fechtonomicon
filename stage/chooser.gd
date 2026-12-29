@@ -3,12 +3,17 @@ extends Control
 
 signal chosen(i: int)
 
+const OPENING := 0.4
+const CLOSING := 0.25
+
 var button := Button.new()
 var rows: Array[Button] = []
 var sheet := PanelContainer.new()
 var names: Array = []
 var stage: Node
 var at := 0
+var is_open := false
+var passing: Tween
 var allowed: Array = []
 
 func build(from: Node, font: Font, words: Array, wide: float, menu_wide: float, right: float, top: float) -> Chooser:
@@ -18,7 +23,7 @@ func build(from: Node, font: Font, words: Array, wide: float, menu_wide: float, 
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button = stage.make_tab(font, 15, Vector2(wide, 44))
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.pressed.connect(func() -> void: open(not sheet.visible))
+	button.pressed.connect(func() -> void: open(not is_open))
 	button.draw.connect(draw_mark)
 	add_child(button)
 	stage.pin_top(button, 1.0, Rect2(-right - wide, top, wide, 44))
@@ -43,8 +48,25 @@ func build(from: Node, font: Font, words: Array, wide: float, menu_wide: float, 
 	return self
 
 func open(on: bool) -> void:
-	sheet.visible = on
+	if on == is_open:
+		return
+	is_open = on
 	button.queue_redraw()
+	if passing:
+		passing.kill()
+	sheet.pivot_offset = Vector2(sheet.size.x, 0)
+	if on:
+		sheet.visible = true
+		sheet.scale = Vector2(0.6, 0.6)
+		sheet.modulate.a = 0.0
+	passing = create_tween().set_parallel()
+	passing.tween_method(func(t: float) -> void: grow(Passage.spring(t), on), 0.0, OPENING if on else CLOSING, OPENING if on else CLOSING)
+	if not on:
+		passing.chain().tween_callback(sheet.hide)
+
+func grow(u: float, on: bool) -> void:
+	sheet.modulate.a = u if on else 1.0 - u
+	sheet.scale = Vector2.ONE * lerpf(0.6, 1.0, u if on else 1.0 - u * 0.4)
 
 func show_choice(i: int, can: Array) -> void:
 	at = i
@@ -57,11 +79,11 @@ func show_choice(i: int, can: Array) -> void:
 
 func draw_mark() -> void:
 	var tip := Vector2(button.size.x - 19, 24.5)
-	var up := -1.0 if sheet.visible else 1.0
+	var up := -1.0 if is_open else 1.0
 	button.draw_polyline(PackedVector2Array([tip + Vector2(-5, -5 * up), tip, tip + Vector2(5, -5 * up)]), Color.WHITE, 2.0, true)
 
 func _input(event: InputEvent) -> void:
-	if sheet.visible and is_visible_in_tree() and event is InputEventScreenTouch and event.pressed:
+	if is_open and is_visible_in_tree() and event is InputEventScreenTouch and event.pressed:
 		var here := make_input_local(event) as InputEventScreenTouch
 		if not sheet.get_rect().has_point(here.position) and not button.get_rect().has_point(here.position):
 			open(false)

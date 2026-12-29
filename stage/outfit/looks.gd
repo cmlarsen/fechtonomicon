@@ -18,6 +18,8 @@ var side := 0
 var lefty := false
 var wheel_known := false
 var kept := false
+var is_open := false
+var passing: Tween
 var sheet := PanelContainer.new()
 var sides: Array[Button] = []
 var hands: Array[Button] = []
@@ -151,13 +153,32 @@ func save_hand() -> void:
 
 func open() -> void:
 	side = 0
+	is_open = true
 	visible = true
 	show_choice()
 	turned_to.emit(side)
+	move_sheet(0.0 if position.y > 0.0 else sheet.get_combined_minimum_size().y)
 
 func close() -> void:
-	visible = false
+	is_open = false
 	closed.emit()
+	move_sheet(0.0)
+
+func move_sheet(start: float) -> void:
+	if passing:
+		passing.kill()
+	if start > 0.0:
+		position.y = start
+	var from := position.y
+	var to := 0.0 if is_open else sheet.get_combined_minimum_size().y
+	passing = create_tween()
+	passing.tween_method(func(t: float) -> void: position.y = lerpf(from, to, Passage.spring(t)), 0.0, Passage.LONG, Passage.LONG)
+	if not is_open:
+		passing.tween_callback(put_away)
+
+func put_away() -> void:
+	visible = false
+	position.y = 0.0
 
 func turn_to(i: int) -> void:
 	if side == i:

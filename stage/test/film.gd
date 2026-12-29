@@ -7,7 +7,7 @@ func _ready() -> void:
 	stage.set_process(false)
 	var n := 0
 	stage.lefty = OS.get_environment("HAND") == "left"
-	if OS.get_environment("SCHOOL") != "": stage.take_school(OS.get_environment("SCHOOL")); stage.cover.hide()
+	if OS.get_environment("SCHOOL") != "": stage.take_school(OS.get_environment("SCHOOL")); stage.passage.rest()
 	if OS.get_environment("STEP") != "": stage.enter("steps")
 	for one in OS.get_environment("STEP").split(",", false):
 		stage.dial.rest_at(int(one)); stage.entitle(stage.STEPS[int(one)]); stage.open_step(int(one)); stage.prints.show_at(0.0, 0)

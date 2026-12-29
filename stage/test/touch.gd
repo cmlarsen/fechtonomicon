@@ -117,7 +117,7 @@ func _ready() -> void:
 	await pick(2)
 	var before: float = stage.oscar.on_blade(0.0).x - stage.oscar.centre().x
 	stage.change_hands(); await wait(0.6)
-	check("Left-handed keeps the guard and the side", stage.lefty and stage.tab == 1 and stage.title.text == "Ochs" and stage.called(stage.guard) == "Ochs_other" and not stage.cover.visible)
+	check("Left-handed keeps the guard and the side", stage.lefty and stage.tab == 1 and stage.title.text == "Ochs" and stage.called(stage.guard) == "Ochs_other" and not stage.passage.running())
 	check("and he faces the other way", signf(stage.oscar.on_blade(0.0).x - stage.oscar.centre().x) == -signf(before))
 	await pick(4)
 	check("he moves like that too", stage.along == 1.0 and stage.title.text == "Pflug")
@@ -180,7 +180,7 @@ func _ready() -> void:
 	await go("guards"); await wait(0.3)
 	check("the footprints are gone in Guards", stage.prints.stands.is_empty() and stage.title.text == "Pflug" and stage.acts.visible)
 	await choose(1); await wait(0.6)
-	check("RDL shows its guards, and the same one", stage.schools.names[1] == "RDL" and stage.school == "danzig" and stage.title.text == "Pflug" and stage.called(stage.guard) == "PflugRDL_other" and stage.dial.coins.size() == 7 and stage.acts.visible and stage.acts.ids.has("scheitelhau") and not stage.acts.ids.has("mittelhau") and not stage.cover.visible)
+	check("RDL shows its guards, and the same one", stage.schools.names[1] == "RDL" and stage.school == "danzig" and stage.title.text == "Pflug" and stage.called(stage.guard) == "PflugRDL_other" and stage.dial.coins.size() == 7 and stage.acts.visible and stage.acts.ids.has("scheitelhau") and not stage.acts.ids.has("mittelhau") and not stage.passage.running())
 	await tap(mid(stage.side_tabs[1])); await wait(3.0)
 	check("Right brings the sword to the right", stage.called(stage.guard) == "PflugRDL" and stage.along == 1.0 and hands() > 0.0)
 	await pick(5)
