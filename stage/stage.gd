@@ -828,7 +828,7 @@ func show_tradition(i: int) -> void:
 	tradition = i
 	change_school(Tradition.ALL[i].school)
 	lexicon.take(i)
-	home.show_tradition(i, rooms(), lexicon.count())
+	home.show_tradition(i, rooms())
 	if i in peer_ids:
 		peers.show_choice(peer_ids.find(i))
 

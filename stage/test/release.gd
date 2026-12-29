@@ -7,6 +7,7 @@ func _ready() -> void:
 	await wait(0.4)
 	var looks: Looks = stage.looks
 	check("the cards are Guards, Footwork and Lexicon", stage.home.cards.keys() == ["guards", "steps", "lexicon"])
+	await shot("home")
 	await go("guards"); await wait(0.4)
 	check("no duel and no spar are built", stage.bout == null and stage.spar == null)
 	await shot("guards")
