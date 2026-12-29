@@ -77,7 +77,7 @@ func _ready() -> void:
 	stage.dial.go(1); await wait(3.6)
 	await drag(0, Vector2(195, 500), Vector2(195, 300), 12)
 	var scroll: float = story.at
-	var link := find_link()
+	var link := find_link(false)
 	check("the text has links", link != "")
 	story.read(link)
 	check("no link opens under a finger that scrolled", not stage.lexicon.visible)
@@ -96,6 +96,22 @@ func _ready() -> void:
 		check("back to the entry", stage.lexicon.visible and stage.lexicon.entry.id == link)
 	stage.go_back(); await wait(0.9)
 	check("back to the guard", not stage.lexicon.visible and stage.mode == "guards" and stage.title.text == "Vom Tag")
+	var way := ""
+	for i in stage.data.guards.size():
+		stage.dial.go(i); await wait(0.1)
+		way = find_link(true)
+		if way != "": break
+	check("some text has a link to a guard", way != "")
+	await wait(4.0)
+	story.put(story.dock() + 120)
+	var there: int = stage.guard_of(way)
+	var left: int = stage.guard
+	story.slid = false
+	story.read(way); await wait(0.2)
+	check("a link to a guard stays in Guards and brings its text from the beginning", stage.mode == "guards" and not stage.lexicon.visible and story.entry.id == way and absf(story.at - story.dock()) < 1.0)
+	await wait(4.0)
+	check("he goes into that guard and its coin is picked", stage.guard != left and stage.guard % stage.data.guards.size() == there and stage.dial.goal == there and stage.along == 1.0 and coin(there).x > 40 and coin(there).x < 350)
+	await shot("linked")
 	stage.go_back(); await wait(0.9)
 	check("and home", stage.mode == "home" and stage.kept.is_empty())
 	await go("lexicon"); await wait(0.9)
@@ -151,8 +167,8 @@ func wide(line: Label, words: String) -> float:
 func card(i: int) -> Rect2:
 	return story.box.get_child(i).get_global_rect()
 
-func find_link() -> String:
+func find_link(guard: bool) -> String:
 	for words in story.box.find_children("*", "RichTextLabel", true, false):
-		var hit := RegEx.create_from_string("\\[url=([^\\]]+)\\]").search(words.text)
-		if hit: return hit.get_string(1)
+		for hit in RegEx.create_from_string("\\[url=([^\\]]+)\\]").search_all(words.text):
+			if (stage.guard_of(hit.get_string(1)) >= 0) == guard: return hit.get_string(1)
 	return ""

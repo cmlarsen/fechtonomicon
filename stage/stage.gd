@@ -682,8 +682,16 @@ func let_go_of_view() -> void:
 	touches.clear()
 	spin = Vector2.ZERO
 
+func guard_of(id: String) -> int:
+	var i := SCHOOLS.find(school)
+	return data.guards.find_custom(func(g: Dictionary) -> bool: return lexicon.about(term(g), i).get("id", "") == id)
+
 func read_about(id: String) -> void:
 	var i := SCHOOLS.find(school)
+	var there := guard_of(id)
+	if there >= 0:
+		dial.go(there)
+		return
 	for e: Dictionary in lexicon.books[i]:
 		if e.id == id:
 			if kept.is_empty():
