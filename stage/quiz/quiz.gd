@@ -15,6 +15,7 @@ const AIR := 16.0
 const TIME := {"name": 15.0, "counter": 15.0, "use": 25.0}
 const HURRY := 5
 const LATE := 99
+const REST := 0.8
 const RIGHT := Color("2a7d4f")
 const WRONG := Color("a8433a")
 const GOOD := Color("5fd08f")
@@ -27,6 +28,7 @@ var deck: Array = []
 var at := 0
 var picked := -1
 var left := 0.0
+var rest := 0.0
 var digits: Font
 var marks: Array[bool] = []
 var dim := TextureRect.new()
@@ -121,7 +123,15 @@ func show_card() -> void:
 	appear()
 
 func _process(delta: float) -> void:
-	if not visible or over() or picked >= 0 or stage.playing or stage.passage.running():
+	if not visible or over() or stage.passage.running():
+		return
+	if picked >= 0:
+		if picked == deck[at].right:
+			rest -= delta
+			if rest <= 0.0:
+				go_on()
+		return
+	if stage.playing:
 		return
 	var before := ceili(left)
 	left = maxf(0.0, left - delta)
@@ -147,17 +157,13 @@ func answer(i: int) -> void:
 		else:
 			choices[k].modulate.a = 0.45
 		choices[k].queue_redraw()
-	head.text = "Right"
-	if i == LATE:
-		head.text = "Time's up"
-	elif not good:
-		head.text = "Wrong" if q.kind == "use" else "The answer is %s" % q.choices[q.right]
-	below.text = q.why
+	tally.queue_redraw()
+	if good:
+		rest = REST
+		return
 	next.text = "Next" if at < deck.size() - 1 else "See the result"
 	next.visible = true
-	tally.queue_redraw()
-	lay_out()
-	appear([head, below, next])
+	appear([next])
 
 func go_on() -> void:
 	if over():
@@ -223,13 +229,7 @@ func put(part: Control, bottom: float, high: float) -> void:
 	part.offset_top = bottom - high
 
 func room() -> float:
-	if deck.is_empty():
-		return 0.0
-	if over():
-		return -head.offset_top
-	var q: Dictionary = deck[at]
-	var told := tall_of("Right", fonts[2], HEAD) + tall_of(q.why, fonts[0], 17) + 4.0
-	return -grid.offset_top + SPACE + maxf(told, tall_of(q.ask, fonts[2], HEAD))
+	return 0.0 if deck.is_empty() else -head.offset_top
 
 func appear(parts: Array = [head, below, grid, next, leave]) -> void:
 	if passing:

@@ -6,10 +6,10 @@ func _ready() -> void:
 	seed(int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 3)
 	Engine.max_fps = 60
 	Engine.time_scale = 2.0
-	get_window().mouse_passthrough = true
-	get_window().unfocusable = true
+	quiet()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
+	await calm()
 	await wait(0.4)
 	quiz = stage.quiz
 	var t := int(OS.get_environment("BOOK"))
@@ -28,13 +28,16 @@ func _ready() -> void:
 		var feet: float = stage.camera.unproject_position(Vector3(stage.focus.x, 0, stage.focus.z)).y / scale()
 		var tip: float = stage.camera.unproject_position(stage.oscar.on_blade(0.75 if stage.oscar.one_hand else 0.98)).y / scale()
 		if feet > quiz.head.get_global_rect().position.y + 2 or tip < quiz.tally.get_global_rect().end.y - 4: check("  he fits between the count and the question (%d, %d)" % [tip, feet], false)
+		var side: float = stage.camera.unproject_position(stage.oscar.on_blade(0.75 if stage.oscar.one_hand else 0.98)).x / scale()
+		if side < 4 or side > 386: check("  the point is on the screen (%d)" % side, false)
 		if quiz.choices.any(func(b: Button) -> bool: return b.get_global_rect().end.x > 390 or b.size.y > 60): check("  the answers fit", false)
 		if not kinds.has(q.kind): await shot("%s-%s-ask" % [name, q.kind])
 		var pick: int = q.right if i % 3 != 1 else (int(q.right) + 1) % 4
 		var spot := quiz.choices[pick].global_position
 		await tap(mid(quiz.choices[pick])); await wait(0.4)
-		if quiz.marks.size() != i + 1 or quiz.marks[i] != (pick == q.right) or not quiz.next.visible: check("  the answer counts", false)
-		if not under(): check("  Next is under the answers", false)
+		if quiz.marks.size() != i + 1 or quiz.marks[i] != (pick == q.right) or quiz.next.visible != (pick != q.right): check("  the answer counts", false)
+		if quiz.head.text != q.ask or quiz.below.text != "": check("  the question stays and nothing is added", false)
+		if pick != q.right and not under(): check("  Next is under the answers", false)
 		if quiz.choices[pick].global_position != spot: check("  the answers stay where they are", false)
 		await tap(mid(quiz.choices[(pick + 1) % 4])); await wait(0.1)
 		if quiz.picked != pick: check("  one answer is enough", false)
@@ -42,17 +45,23 @@ func _ready() -> void:
 		if not kinds.has(key): await shot("%s-%s-told" % [name, key])
 		kinds[q.kind] = true
 		kinds[key] = true
-		await tap(mid(quiz.next)); await wait(0.1)
+		if pick == q.right:
+			await wait(1.0)
+			if quiz.at != i + 1: check("  a right answer goes on by itself", false)
+		else:
+			await wait(1.6)
+			if quiz.at != i: check("  a wrong one waits for Next", false)
+			await tap(mid(quiz.next)); await wait(0.1)
 	await wait(0.6)
 	check("the result says 7 of 10 and what was missed", quiz.over() and quiz.head.text == "7 of 10" and quiz.missed().size() > 0 and quiz.missed().all(func(g: String) -> bool: return g in quiz.below.text) and not quiz.grid.visible)
 	await shot(name + "-result")
 	await tap(mid(quiz.next)); await wait(0.5)
 	check("Play again deals a new round", quiz.at == 0 and quiz.marks.is_empty() and quiz.grid.visible and not quiz.leave.visible)
-	await tap(mid(quiz.choices[quiz.deck[0].right])); await wait(0.3)
+	await tap(mid(quiz.choices[wrong(0)])); await wait(0.3)
 	check("and Next is under the answers in the second round too", under())
 	await tap(mid(quiz.next)); await wait(0.2)
-	await tap(mid(quiz.choices[0])); await tap(mid(quiz.next)); await wait(0.2)
-	await tap(mid(quiz.choices[0])); await tap(mid(quiz.next)); await wait(4.5)
+	await tap(mid(quiz.choices[wrong(1)])); await tap(mid(quiz.next)); await wait(0.2)
+	await tap(mid(quiz.choices[wrong(2)])); await tap(mid(quiz.next)); await wait(4.5)
 	var full: float = Quiz.TIME[quiz.deck[3].kind]
 	check("the clock runs once he stands (%.1f of %d)" % [quiz.left, full], quiz.left < full and quiz.left > full - 4.5)
 	check("a quick hand leaves him in the right guard", quiz.at == 3 and stage.called(stage.guard) == stage.called(quiz.place()) and not stage.playing)
@@ -66,7 +75,7 @@ func _ready() -> void:
 	check("a short swipe from the edge keeps the question", stage.mode == "quiz" and quiz.visible and quiz.at == 3 and stage.called(stage.guard) == stage.called(quiz.place()))
 	quiz.left = 5.05; await wait(0.3); await shot(name + "-hurry")
 	quiz.left = 0.2; await wait(0.8)
-	check("when it runs out the answer is shown and counts as wrong", quiz.head.text == "Time's up" and quiz.marks.size() == 4 and not quiz.marks[3] and quiz.next.visible and under())
+	check("when it runs out the answer is shown and counts as wrong", quiz.head.text == quiz.deck[3].ask and quiz.marks.size() == 4 and not quiz.marks[3] and quiz.next.visible and under())
 	await shot(name + "-late")
 	await tap(mid(quiz.choices[quiz.deck[3].right])); await wait(0.2)
 	check("and a late tap changes nothing", quiz.marks.size() == 4 and not quiz.marks[3])
@@ -79,6 +88,9 @@ func _ready() -> void:
 	check("the next quiz begins anew", quiz.at == 0 and quiz.marks.is_empty() and quiz.left > 13.0)
 	print("TOUCH ", bad, " failed" if bad else " all passed")
 	get_tree().quit(bad)
+
+func wrong(i: int) -> int:
+	return (int(quiz.deck[i].right) + 1) % 4
 
 func under() -> bool:
 	return quiz.next.get_global_rect().position.y >= quiz.grid.get_global_rect().end.y + 8 and quiz.next.get_global_rect().end.y <= stage.get_viewport().get_visible_rect().size.y - 30

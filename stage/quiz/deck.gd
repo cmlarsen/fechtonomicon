@@ -17,7 +17,7 @@ static func deal(facts: Dictionary, poses: Dictionary) -> Array:
 	for g: String in names.slice(0, SHARE.name):
 		out.append(name_card(facts, g))
 	for c: Dictionary in counters:
-		out.append(card("counter", c.guard, c.ask, c.right, c.wrong, c.why))
+		out.append(card("counter", c.guard, c.ask, c.right, c.wrong))
 	for g: String in uses.slice(0, SHARE.use):
 		out.append(use_card(facts, g))
 	out = in_order(out)
@@ -27,16 +27,16 @@ static func deal(facts: Dictionary, poses: Dictionary) -> Array:
 
 static func name_card(facts: Dictionary, g: String) -> Dictionary:
 	var others: Array = facts.guards.keys().filter(func(o: String) -> bool: return o != g and not facts.twins.any(func(pair: Array) -> bool: return g in pair and o in pair))
-	return card("name", g, "Which guard is this?", g, others, facts.guards[g].look)
+	return card("name", g, "Which guard is this?", g, others)
 
 static func use_card(facts: Dictionary, g: String) -> Dictionary:
 	var own: Dictionary = facts.guards[g]
 	var others: Array = facts.guards.keys().filter(func(o: String) -> bool: return o != g and not o in own.like and not g in facts.guards[o].like)
-	return card("use", g, "What is %s good for?" % g, own.use, others.map(func(o: String) -> String: return facts.guards[o].use), own.why)
+	return card("use", g, "What is %s good for?" % g, own.use, others.map(func(o: String) -> String: return facts.guards[o].use))
 
-static func card(kind: String, g: String, ask: String, right: String, wrong: Array, why: String) -> Dictionary:
+static func card(kind: String, g: String, ask: String, right: String, wrong: Array) -> Dictionary:
 	var choices := mixed([right] + mixed(wrong).slice(0, CHOICES - 1))
-	return {"kind": kind, "guard": g, "ask": ask, "choices": choices, "right": choices.find(right), "why": why}
+	return {"kind": kind, "guard": g, "ask": ask, "choices": choices, "right": choices.find(right)}
 
 static func in_order(cards: Array) -> Array:
 	var out := []

@@ -26,8 +26,7 @@ func sources(t: int) -> void:
 	check("%s: every guard has its facts, %d of them" % [name, known.size()], known.all(func(g: String) -> bool: return poses.has(g)) and poses.keys().all(func(g: String) -> bool: return g in known))
 	for g: String in known:
 		check("%s: %s has a card" % [name, g], not stage.lexicon.about(g, t).is_empty())
-		for part: String in ["look", "use", "why"]:
-			if facts.guards[g][part] == "": check("%s: %s has no %s" % [name, g, part], false)
+		if facts.guards[g].use == "": check("%s: %s has no use" % [name, g], false)
 		if stage.plain_name(g) in stage.plain_name(facts.guards[g].use): check("%s: the answer names %s" % [name, g], false)
 		for o: String in facts.guards[g].like:
 			if not o in known: check("%s: %s is like %s, which nobody knows" % [name, g, o], false)
@@ -71,6 +70,7 @@ func decks(t: int) -> void:
 			if q.kind != "name": tactics.append(q.guard)
 			if stage.term(stage.data.guards[q.place % stage.data.guards.size()]) != q.guard: note.call("the pose of %s" % q.guard)
 			stage.quiz.at = i
+			stage.quiz.show_card()
 			rooms.append(stage.quiz.room())
 	check("%s: 400 rounds are in order %s" % [name, faults if faults else ""], faults.is_empty())
 	var all: int = facts.guards.size() * 2 + facts.counters.size()

@@ -321,6 +321,13 @@ func touch(i: int, at: Vector2, down: bool) -> void:
 func slide(i: int, a: Vector2, b: Vector2) -> void:
 	var e := InputEventScreenDrag.new(); e.index = i; e.position = b * scale(); e.relative = (b - a) * scale(); e.velocity = e.relative * 60; Input.parse_input_event(e)
 func scale() -> float: return get_window().size.x / 390.0
+func quiet() -> void:
+	get_window().mouse_passthrough = true
+	get_window().unfocusable = true
+
+func calm() -> void:
+	await get_tree().create_timer(maxf(2.0, float(OS.get_environment("HOLD"))), true, false, true).timeout
+
 func tap(at: Vector2) -> void:
 	touch(0, at, true); await get_tree().process_frame; await get_tree().process_frame; touch(0, at, false); await get_tree().process_frame; await get_tree().process_frame
 func drag(i: int, a: Vector2, b: Vector2, n: int, rest := 0.25) -> void:

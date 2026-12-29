@@ -178,6 +178,7 @@ var aside := 0.0
 var drop := 0.0
 var pushed := 0.0
 var tall := 1.8
+var broad := 1.0
 var focus := Vector3(0, 0.82, 0)
 var touches := {}
 var spin := Vector2.ZERO
@@ -1108,6 +1109,7 @@ func settle(at: int) -> void:
 	oscar.carry = []
 	oscar.pose(still, still.frames, 0.0)
 	tall = height()
+	broad = sideways()
 	halt()
 
 func put_down(base: Transform3D) -> void:
@@ -1227,6 +1229,7 @@ func append(id: String, act := "", lead := false, pause := 0.0) -> void:
 	measure(t)
 	put_down(chain.pose(oscar, chain.length, data.rest))
 	tall = height()
+	broad = sideways()
 	var link := chain.links[-1]
 	link.pan = aim() - pan_from - before
 	if act != "" and not lead:
@@ -1357,6 +1360,7 @@ func settle_here(at: int) -> void:
 	waiting = -1
 	move = {}
 	tall = height()
+	broad = sideways()
 	halt()
 	timeline.visible = false
 	slow.visible = false
@@ -1465,7 +1469,12 @@ func soles() -> float:
 
 func upright() -> float:
 	var space := soles() - ceiling()
-	return maxf(1.0, metre(view.far * (1.0 + 0.42 * HERO)) * (tall + SOLES) / space)
+	return maxf(broad if mode == "quiz" else 1.0, metre(view.far * (1.0 + 0.42 * HERO)) * (tall + SOLES) / space)
+
+func sideways() -> float:
+	var tip := Basis(Vector3.UP, line + turn_wanted()).inverse() * (oscar.on_blade(0.75 if oscar.one_hand else 0.98) - aim())
+	var screen := get_viewport().get_visible_rect().size
+	return maxf(1.0, ((absf(tip.x) + 0.1) / (tan(deg_to_rad(view.fov / 2.0)) * screen.x / screen.y) + tip.z) / (view.far * (1.0 + 0.42 * HERO)))
 
 func height() -> float:
 	return maxf(oscar.on_blade(0.75 if oscar.one_hand else 0.98).y, maxf(oscar.on_blade(-0.25).y, 1.8))

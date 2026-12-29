@@ -2,8 +2,10 @@ extends "res://test/picker.gd"
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	quiet()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
+	await calm()
 	await wait(0.4)
 	var looks: Looks = stage.looks
 	check("the cards are Guards, Footwork, Lexicon and Quiz", stage.home.cards.keys() == ["guards", "steps", "lexicon", "quiz"])
