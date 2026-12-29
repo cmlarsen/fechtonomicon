@@ -1,7 +1,7 @@
 class_name Home
 extends Control
 
-const GOTHIC := preload("res://font/UnifrakturCook-Bold.ttf")
+const FACE := preload("res://font/Iceberg-Regular.ttf")
 
 signal chosen(to: String)
 signal turned_to(i: int)
@@ -65,7 +65,7 @@ func draw_card(card: Button, id: String) -> void:
 	else:
 		card.draw_circle(at, r, Color("ccd6d6"), true, -1, true)
 		var book := id == "lexicon"
-		card.draw_string(GOTHIC if book else strong, at + Vector2(-r, r * (0.36 if book else 0.3)), "Aa" if book else words.left(1), HORIZONTAL_ALIGNMENT_CENTER, r * 2, int(r * (1.15 if book else 0.85)), Color("22343b"))
+		card.draw_string(FACE if book else strong, at + Vector2(-r, r * (0.36 if book else 0.3)), "Aa" if book else words.left(1), HORIZONTAL_ALIGNMENT_CENTER, r * 2, int(r * (1.15 if book else 0.85)), Color("22343b"))
 	var x := at.x + r + 16
 	card.draw_string(strong, Vector2(x, middle + 7), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 	var tip := Vector2(card.size.x - 18, middle)

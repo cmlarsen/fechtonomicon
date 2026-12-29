@@ -641,8 +641,8 @@ func enter(to: String) -> void:
 	subtitle.visible = not at_home
 	for line: Label in [title, subtitle]:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if guards else HORIZONTAL_ALIGNMENT_LEFT
-	title.add_theme_font_override("font", Home.GOTHIC if at_home else plain_title)
-	title.add_theme_font_size_override("font_size", 48 if at_home else 26 if guards else 34)
+	title.add_theme_font_override("font", Home.FACE if at_home else plain_title)
+	title.add_theme_font_size_override("font_size", 43 if at_home else 26 if guards else 34)
 	subtitle.add_theme_font_size_override("font_size", 15 if guards else 17)
 	gear.visible = not (guards or mode == "steps")
 	acts.close()
@@ -704,7 +704,7 @@ func arrange() -> void:
 	else:
 		pin(slow, 1.0, Rect2(-68, -248, 48, 44))
 	acts.lift(LOW + up if low else 0.0)
-	title.offset_top = back.offset_top + (0.0 if low else -16.0 if mode == "home" else 50.0)
+	title.offset_top = back.offset_top + (0.0 if low else -4.0 if mode == "home" else 50.0)
 	title.offset_bottom = title.offset_top + 44.0
 	subtitle.offset_top = back.offset_top + (43.0 if low else 92.0)
 	subtitle.offset_bottom = subtitle.offset_top + 24.0
@@ -1468,7 +1468,7 @@ func upright() -> float:
 	return maxf(1.0, metre(view.far * (1.0 + 0.42 * HERO)) * (tall + SOLES) / space)
 
 func home_fit() -> float:
-	return maxf(1.0, metre(view.far * (1.0 + 0.42 * HOME)) * (tall + SOLES) / (welcome() - title.offset_top - 66.0))
+	return maxf(1.0, metre(view.far * (1.0 + 0.42 * HOME)) * (tall + SOLES) / (welcome() - title.offset_top - 54.0))
 
 func welcome() -> float:
 	return get_viewport().get_visible_rect().size.y - 362.0
