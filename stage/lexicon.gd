@@ -11,6 +11,7 @@ const PAPER := Color("1a2a31")
 const LINK := "#ffd25e"
 const LICENCE := "https://creativecommons.org/licenses/by/4.0/"
 const TONGUES := ["text", "translation"]
+const CREDITS := ["textCredit", "translationCredit"]
 
 var stage: Node
 var fonts: Array[Font] = []
@@ -422,19 +423,19 @@ func lay(at: int, scroll := 0, afresh := true) -> void:
 		brief = named(brief, stage.term(stage.data[found.school][found.guard]))
 	elif entry.category == "guard":
 		brief = named(brief, names_of(entry)[0])
-	add_text(brief, 19)
-	add_text(voice.get("fullDescription"), 17)
+	var first := add_leaf()
+	add_text(brief, 19, first)
+	add_text(voice.get("fullDescription"), 17, first)
 	if voice.get("original"):
-		add_original(voice.original, leaf, func() -> bool: return sliding)
+		add_original(voice.original, add_leaf(), func() -> bool: return sliding)
 	if voice.get("briefApplication") or voice.get("fullApplication"):
-		add_head("How to use it")
-		add_text(voice.get("briefApplication"), 19)
-		add_text(voice.get("fullApplication"), 17)
+		var use := add_leaf("How to use it")
+		add_text(voice.get("briefApplication"), 19, use)
+		add_text(voice.get("fullApplication"), 17, use)
 	var sources: Array = voice.get("sources") if voice.get("sources") else []
 	var by: Variant = voice.get("attribution")
 	if by or not sources.is_empty():
-		add_head("Sources")
-		add_sources(by, sources, leaf)
+		add_sources(by, sources, add_leaf("Sources"))
 	page.scroll_vertical = 0
 	if scroll > 0:
 		await get_tree().process_frame
@@ -472,11 +473,16 @@ func add_pane(found: Dictionary, turned: bool) -> void:
 	place = found
 	show_faces()
 
-func add_head(words: String) -> void:
-	var out := make_words(words, fonts[2], 20, Color.WHITE)
-	out.custom_minimum_size.y = 44
-	out.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	leaf.add_child(out)
+func add_leaf(head := "") -> Control:
+	var card := make_card(leaf, head)
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	return card.get_child(0)
+
+func make_card(into: Control, head := "") -> PanelContainer:
+	var card: PanelContainer = stage.make_card(into)
+	if head != "":
+		card.get_child(0).add_child(make_words(head, fonts[2], 20, Color.WHITE))
+	return card
 
 func add_sources(by: Variant, sources: Array, into: Control) -> void:
 	if by:
@@ -484,7 +490,7 @@ func add_sources(by: Variant, sources: Array, into: Control) -> void:
 	for source: Dictionary in sources:
 		add_source(source, into)
 
-func add_text(words: Variant, big: int, into: Control = leaf, own: String = entry.id, chosen: Callable = follow) -> void:
+func add_text(words: Variant, big: int, into: Control, own: String = entry.id, chosen: Callable = follow) -> void:
 	if not words:
 		return
 	var out := make_text(big, into)
@@ -514,21 +520,22 @@ func add_original(original: Dictionary, into: Control, moving: Callable) -> void
 	var pair := PanelContainer.new()
 	pair.mouse_filter = Control.MOUSE_FILTER_PASS
 	var words := make_text(17, into)
+	var place_line := make_text(15, into)
+	place_line.text = "[url=%s][color=%s]%s[/color][/url]" % [original.url, LINK, plain_text(original.place)]
+	var credit := make_text(14, into)
+	credit.add_theme_color_override("default_color", Color(1, 1, 1, 0.66))
 	var tabs: Array[Button] = []
 	var show_words := func(i: int) -> void:
 		tongue = i
 		words.text = plain_text(original[TONGUES[i]])
+		credit.text = plain_text(original.get(CREDITS[i], "")).replace("CC BY 4.0", "[url=%s]CC BY 4.0[/url]" % LICENCE)
+		credit.visible = credit.text != ""
 		for k in 2:
 			stage.skin_button(tabs[k], k == i, 19, false)
 	tabs.assign(stage.make_pair(row, pair, fonts[1], 68, ["German", "English"], show_words))
 	for tab in tabs:
 		tab.mouse_filter = Control.MOUSE_FILTER_PASS
 	show_words.call(tongue)
-	var place_line := make_text(15, into)
-	place_line.text = "[url=%s][color=%s]%s[/color][/url]" % [original.url, LINK, plain_text(original.place)]
-	var credit := make_text(14, into)
-	credit.add_theme_color_override("default_color", Color(1, 1, 1, 0.66))
-	credit.text = plain_text(original.credit).replace("CC BY 4.0", "[url=%s]CC BY 4.0[/url]" % LICENCE)
 	for line: RichTextLabel in [place_line, credit]:
 		line.meta_clicked.connect(func(url: Variant) -> void:
 			if not moving.call():

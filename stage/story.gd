@@ -55,7 +55,7 @@ func build(of: Node) -> Story:
 	box.anchor_bottom = 1.0
 	box.offset_left = 16
 	box.offset_right = -16
-	var first := add_card()
+	var first: PanelContainer = stage.make_card(box)
 	first.draw.connect(func() -> void: first.draw_style_box(stage.rounded(Color(1, 1, 1, 0.4 * (1.0 - smoothstep(0.0, 60.0, at))), 2, 0), Rect2(first.size.x / 2 - 18, 7, 36, 4)))
 	inside = first.get_child(0)
 	resized.connect(func() -> void: put(at))
@@ -101,16 +101,7 @@ func tell(about: Dictionary, first: String) -> void:
 		lexicon.add_sources(entry.get("attribution"), sources, add_card("Sources").get_child(0))
 
 func add_card(head := "") -> PanelContainer:
-	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", stage.rounded(Color(1, 1, 1, 0.13), 24, 18))
-	var column := VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_PASS
-	column.add_theme_constant_override("separation", 12)
-	card.add_child(column)
-	box.add_child(card)
-	if head != "":
-		column.add_child(stage.lexicon.make_words(head, stage.lexicon.fonts[2], 20, Color.WHITE))
-	return card
+	return stage.lexicon.make_card(box, head)
 
 func read(id: Variant) -> void:
 	if not slid:

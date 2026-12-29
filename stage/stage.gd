@@ -425,6 +425,16 @@ func make_pair(screen: Control, box: PanelContainer, font: Font, wide: float, ca
 	screen.add_child(box)
 	return out
 
+func make_card(into: Control) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", rounded(Color(1, 1, 1, 0.13), 24, 18))
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_PASS
+	column.add_theme_constant_override("separation", 12)
+	card.add_child(column)
+	into.add_child(card)
+	return card
+
 func make_tab(font: Font, size: int, box: Vector2) -> Button:
 	var tab := Button.new()
 	tab.custom_minimum_size = box

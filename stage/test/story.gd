@@ -139,12 +139,14 @@ func _ready() -> void:
 	story.put(story.dock()); await wait(0.1)
 	check("the original text has its own card, in English at first", tongues().size() == 2 and "Ox" in said())
 	story.put(story.at + tongues()[0].global_position.y - 560); await wait(0.1)
+	check("English names the translator only", "Garber" in credit().text and not "Chidester" in credit().text)
 	await shot("english")
 	await drag(0, mid(tongues()[0]), mid(tongues()[0]) - Vector2(0, 60), 8); await wait(0.6)
 	check("a swipe that begins on the switch changes nothing", stage.lexicon.tongue == 1)
 	var kept: float = story.at
 	await tap(mid(tongues()[0])); await wait(0.3)
 	check("German brings the words of 1570 and moves nothing", "Ochsen" in said() and absf(story.at - kept) < 1.0 and story.at <= story.limit())
+	check("German names no translator", "Chidester" in credit().text and not "ranslation" in credit().text)
 	await shot("german")
 	story.put(story.at + story.box.get_child(1).get_global_rect().end.y - 800); await wait(0.1)
 	await shot("credit")
@@ -187,6 +189,11 @@ func _ready() -> void:
 			await get_tree().process_frame; await get_tree().process_frame; await get_tree().process_frame
 			var words: String = stage.data.guards[i].en
 			print("TEXT ", story.opening)
+			if stage.school != "meyer" and story.entry.get("original") != null:
+				stage.lexicon.tongue = 0; story.entry = {}; stage.entitle(stage.data.guards[i])
+				if credit().visible: unnamed.append("credit of " + stage.data.guards[i].name)
+				stage.lexicon.tongue = 1; story.entry = {}; stage.entitle(stage.data.guards[i])
+				if credit().text != "Machine translation": unnamed.append("credit of " + stage.data.guards[i].name)
 			if story.entry.get("original") == null: bare.append(stage.data.guards[i].name)
 			if not story.opening.begins_with(stage.data.guards[i].name + " "): unnamed.append(stage.data.guards[i].name)
 			for line: Label in [stage.title, stage.subtitle]:
@@ -232,6 +239,9 @@ func wide(line: Label, words: String) -> float:
 
 func tongues() -> Array:
 	return story.box.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text in ["German", "English"])
+
+func credit() -> RichTextLabel:
+	return tongues()[0].get_parent().get_parent().get_parent().get_parent().get_child(3)
 
 func said() -> String:
 	return tongues()[0].get_parent().get_parent().get_parent().get_parent().get_child(1).text

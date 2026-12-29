@@ -72,7 +72,8 @@ export interface OriginalText {
   text: string;
   translation: string;
   place: string;
-  credit: string;
+  textCredit?: string;
+  translationCredit: string;
   url: string;
 }
 
