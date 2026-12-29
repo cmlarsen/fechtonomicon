@@ -6,7 +6,7 @@ func _ready() -> void:
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	await wait(0.4)
-	await go("guards"); await wait(0.4)
+	await go("steps"); await wait(0.6)
 	check("and no yielding cloth or tilting head to pay for", not stage.oscar.skeleton.has_node("Worn give"))
 	var looks: Looks = stage.looks
 	check("Oscar is as he was, with nothing on", worn(stage.oscar).is_empty() and stage.oscar.clay[0].albedo_color.is_equal_approx(Color("e0a873")) and stage.bart.clay[0].albedo_color.is_equal_approx(Color("6d8ba3")))
@@ -36,6 +36,7 @@ func _ready() -> void:
 	await shot("opponent")
 	await tap(mid(looks.done)); await wait(0.3)
 	check("Done closes it and brings you back", not looks.is_open and "Worn mask" in worn(stage.oscar))
+	await go("guards"); await wait(0.7)
 	await tap(coin(4)); await wait(3.0)
 	check("a guard change plays in the kit", stage.title.text == "Pflug" and stage.along == 1.0)
 	await go("cuts"); await wait(0.6)

@@ -7,8 +7,8 @@ const SWIPE := 10.0
 const RECENT := 0.1
 const FULL_HOME := 3
 const CARD_DROP := 0.3
-const HERO := 0.4
-const LOW := 80.0
+const HERO := 0.12
+const LOW := 66.0
 const ALSO := {"stich": "thrust", "abzug": "back", "verkehren": "verkehrer", "schnitt": "slice_over"}
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
 const DANZIG_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.66}
@@ -292,7 +292,7 @@ func build_controls() -> void:
 	shade.texture = fade
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place_control(screen, shade, Rect2(0, -330, 0, 330), true)
-	screen.add_child(story.build(self))
+	screen.add_child(story.build(self, system_font(400, 17), system_font(700, 28)))
 	story.moved.connect(arrange)
 	var strong := system_font(700, 28)
 	var medium := system_font(600, 17)
@@ -336,7 +336,7 @@ func build_controls() -> void:
 	place_control(screen, timeline, Rect2(0, -188, 0, 40), true)
 	dial.font = medium
 	dial.chosen.connect(on_chosen)
-	dial.pressed_current.connect(on_coin)
+	dial.pressed_current.connect(press_coin)
 	place_control(screen, dial, Rect2(0, -138, 0, 100), true)
 	slow.text = "½×"
 	slow.focus_mode = Control.FOCUS_NONE
@@ -595,7 +595,9 @@ func enter(to: String) -> void:
 	var at_home := mode == "home"
 	home.visible = at_home
 	back.visible = not at_home
-	subtitle.visible = not at_home
+	title.visible = not guards
+	subtitle.visible = not at_home and not guards
+	gear.visible = not guards
 	acts.close()
 	home.traditions.open(false)
 	oscar.visible = not duel
@@ -614,7 +616,7 @@ func enter(to: String) -> void:
 	dial.visible = not duel and not at_home and mode != "entry"
 	timeline.visible = mode == "cuts" or mode == "steps"
 	slow.visible = timeline.visible or mode == "spar"
-	sides.visible = guards or mode == "cuts"
+	sides.visible = mode == "cuts"
 	acts.visible = guards and Flags.attacks
 	story.visible = guards
 	story.reset()
@@ -648,27 +650,18 @@ func enter(to: String) -> void:
 func arrange() -> void:
 	var low := mode == "guards"
 	var up := story.at if low else 0.0
-	var row := -248.0 - (LOW + up if low else 0.0)
-	pin(sides, 0.0, Rect2(20, row, 0, 44))
+	pin(sides, 0.0, Rect2(20, -248, 0, 44))
 	if arena():
 		pin(slow, 1.0, Rect2(-72, -80, 52, 52))
 	else:
-		pin(slow, 1.0, Rect2(-160 if acts.visible else -68, row, 48, 44))
+		pin(slow, 1.0, Rect2(-68, -248, 48, 44))
 	acts.lift(LOW + up if low else 0.0)
-	set_line(title, low, -280.0 - up if low else back.offset_top + (0.0 if mode == "home" else 50.0), 44.0)
-	set_line(subtitle, low, -236.0 - up if low else back.offset_top + 92.0, 24.0)
-	set_line(timeline, true, -206.0 - up if low else -188.0, 40.0)
-	set_line(dial, true, -162.0 - up if low else -138.0, 100.0)
-	shade.offset_top = -430.0 if low else -330.0
-	for button: Button in [back, gear]:
-		button.modulate.a = 1.0 - smoothstep(20.0, 110.0, up)
-		button.mouse_filter = Control.MOUSE_FILTER_STOP if button.modulate.a > 0.3 else Control.MOUSE_FILTER_IGNORE
-
-func set_line(node: Control, low: bool, top: float, high: float) -> void:
-	node.anchor_top = 1.0 if low else 0.0
-	node.anchor_bottom = node.anchor_top
-	node.offset_top = top
-	node.offset_bottom = top + high
+	title.offset_top = back.offset_top + (0.0 if mode == "home" else 50.0)
+	title.offset_bottom = title.offset_top + 44.0
+	dial.offset_top = -Story.PEEK - 128.0 - up if low else -138.0
+	dial.offset_bottom = dial.offset_top + 100.0
+	back.modulate.a = 1.0 - smoothstep(20.0, 110.0, up)
+	back.mouse_filter = Control.MOUSE_FILTER_STOP if back.modulate.a > 0.3 else Control.MOUSE_FILTER_IGNORE
 
 func let_go_of_view() -> void:
 	touches.clear()
@@ -723,6 +716,8 @@ func entitle(item: Dictionary) -> void:
 	if mode == "guards":
 		story.tell(lexicon.about(item.name, SCHOOLS.find(school)))
 	subtitle.text = words(item, on_left()) + (", " + item.get("turned", "the film mirrored") if mode == "cuts" and take(item) != item.id else "")
+	story.call_it(title.text, subtitle.text)
+	dial.badge = ("L" if tab == 0 else "R") if mode == "guards" and item.get("both", true) else ""
 	for i in 2:
 		skin_button(side_tabs[i], i == tab, 19, false)
 		side_tabs[i].disabled = not item.get("both", true)
@@ -938,6 +933,16 @@ func on_chosen(i: int) -> void:
 			cut_dial[school] = i
 			open_cut(i)
 
+func press_coin() -> void:
+	if mode == "guards" and data.guards[int(dial.goal)].get("both", true):
+		Input.vibrate_handheld(12, 0.35)
+		take_side(1 - tab)
+	else:
+		on_coin()
+
+func pace() -> float:
+	return 1.0 if mode == "guards" else rate
+
 func on_coin() -> void:
 	if mode == "cuts":
 		if not playing and clock >= cut.length:
@@ -1055,7 +1060,7 @@ func perform(act: String, sure := false) -> void:
 		return
 	if move.is_empty() or along >= 1.0 or along <= 0.0 and not playing:
 		open_chain(guard if move.is_empty() else (move.target if along >= 1.0 else move.origin))
-		tempo = rate * CHANGE_PACE
+		tempo = pace() * CHANGE_PACE
 	elif busy() and not sure:
 		return
 	var ids: Array = known()[act][standing()]
@@ -1126,9 +1131,9 @@ func measure(t: float) -> void:
 
 func show_line() -> void:
 	timeline.marks = move.chain.hits()
-	timeline.visible = true
+	timeline.visible = mode != "guards"
 	timeline.queue_redraw()
-	slow.visible = true
+	slow.visible = timeline.visible
 
 func begin(from: int, to: int) -> void:
 	open_chain(from)
@@ -1138,7 +1143,7 @@ func begin(from: int, to: int) -> void:
 	show_line()
 	walk(0.0)
 	play(true)
-	tempo = rate * CHANGE_PACE
+	tempo = pace() * CHANGE_PACE
 
 func open_step(i: int) -> void:
 	step_dial = i
@@ -1165,7 +1170,7 @@ func lay_step() -> void:
 	show_line()
 	walk(0.0)
 	play(true)
-	tempo = rate * CHANGE_PACE
+	tempo = pace() * CHANGE_PACE
 
 func walk(u: float) -> void:
 	along = clampf(u, 0.0, 1.0)
@@ -1186,6 +1191,7 @@ func announce(link: Dictionary) -> void:
 	else:
 		title.text = ACTS[link.act].name
 		subtitle.text = ACTS[link.act].en + (", " + STRIDES[link.track.step] if STRIDES.has(link.track.step) and link.act != "back" else "") + (", ours from the left" if link.id in OURS else "")
+	story.call_it(title.text, subtitle.text)
 
 func show_acts() -> void:
 	var here := standing()
@@ -1203,8 +1209,8 @@ func show_acts() -> void:
 func step_change(delta: float) -> void:
 	if move.is_empty() or not playing or scrubbing:
 		return
-	var pace := rate * CHANGE_PACE * (HURRY if waiting >= 0 else 1.0)
-	tempo = move_toward(tempo, heading * pace, TURNAROUND * delta)
+	var quick := pace() * CHANGE_PACE * (HURRY if waiting >= 0 else 1.0)
+	tempo = move_toward(tempo, heading * quick, TURNAROUND * delta)
 	var before := now()
 	walk(along + tempo * delta / move.length)
 	if mode == "guards" and move.chain.lands(before, now()):

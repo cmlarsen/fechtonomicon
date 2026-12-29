@@ -47,7 +47,7 @@ func _ready() -> void:
 	await wait(0.5)
 	await go("guards")
 	await wait(0.3)
-	check("guards are as before", stage.mode == "guards" and stage.title.text == "Ochs" and stage.oscar.visible and stage.sides.visible and stage.dial.visible)
+	check("guards are as before", stage.mode == "guards" and stage.title.text == "Ochs" and stage.oscar.visible and stage.story.visible and stage.dial.visible)
 	print("DUEL ", "all passed" if bad == 0 else "%d failed" % bad)
 	get_tree().quit()
 

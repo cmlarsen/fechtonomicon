@@ -3,7 +3,7 @@ extends Control
 
 signal moved
 
-const PEEK := 60.0
+const PEEK := 118.0
 const FOOT := 40.0
 const SLOP := 9.0
 const RECENT := 0.1
@@ -16,6 +16,9 @@ const SETTLE := 3
 
 var stage: Node
 var box := VBoxContainer.new()
+var name_line := Label.new()
+var below := Label.new()
+var inside: VBoxContainer
 var haze := ColorRect.new()
 var glass := ShaderMaterial.new()
 var entry := {}
@@ -29,7 +32,7 @@ var slid := false
 var fresh := 0
 var trace := PackedVector2Array()
 
-func build(of: Node) -> Story:
+func build(of: Node, plain: Font, strong: Font) -> Story:
 	stage = of
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -47,44 +50,56 @@ func build(of: Node) -> Story:
 	box.anchor_bottom = 1.0
 	box.offset_left = 16
 	box.offset_right = -16
+	var first := add_card()
+	first.draw.connect(func() -> void: first.draw_style_box(stage.rounded(Color(1, 1, 1, 0.4 * (1.0 - smoothstep(0.0, 60.0, at))), 2, 0), Rect2(first.size.x / 2 - 18, 7, 36, 4)))
+	inside = first.get_child(0)
+	var head := VBoxContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	head.add_theme_constant_override("separation", 0)
+	inside.add_child(head)
+	stage.style(name_line, strong, 34, Color.WHITE)
+	stage.style(below, plain, 17, Color(1, 1, 1, 0.82))
+	for line: Label in [name_line, below]:
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		head.add_child(line)
 	put(0.0)
 	return self
+
+func call_it(name: String, words: String) -> void:
+	name_line.text = name
+	below.text = words
 
 func tell(about: Dictionary) -> void:
 	if about == entry:
 		return
 	entry = about
 	fresh = SETTLE
-	for old in box.get_children():
-		box.remove_child(old)
+	for old in inside.get_children().slice(1) + box.get_children().slice(1):
+		old.get_parent().remove_child(old)
 		old.queue_free()
 	if entry.is_empty():
 		return
 	var lexicon: Lexicon = stage.lexicon
-	var first := add_card()
-	first.draw.connect(func() -> void: first.draw_style_box(stage.rounded(Color(1, 1, 1, 0.4 * (1.0 - smoothstep(0.0, 60.0, at))), 2, 0), Rect2(first.size.x / 2 - 18, 7, 36, 4)))
-	var inside: VBoxContainer = first.get_child(0)
 	lexicon.add_text(entry.get("briefDescription"), 19, inside, entry.id, read)
 	lexicon.add_text(entry.get("fullDescription"), 17, inside, entry.id, read)
 	if entry.get("briefApplication") or entry.get("fullApplication"):
-		inside = add_card("How to use it").get_child(0)
-		lexicon.add_text(entry.get("briefApplication"), 19, inside, entry.id, read)
-		lexicon.add_text(entry.get("fullApplication"), 17, inside, entry.id, read)
+		var use := add_card("How to use it").get_child(0)
+		lexicon.add_text(entry.get("briefApplication"), 19, use, entry.id, read)
+		lexicon.add_text(entry.get("fullApplication"), 17, use, entry.id, read)
 	var sources: Array = entry.get("sources") if entry.get("sources") else []
 	if entry.get("attribution") or not sources.is_empty():
-		inside = add_card("Sources").get_child(0)
-		lexicon.add_sources(entry.get("attribution"), sources, inside)
+		lexicon.add_sources(entry.get("attribution"), sources, add_card("Sources").get_child(0))
 
 func add_card(head := "") -> PanelContainer:
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", stage.rounded(Color(1, 1, 1, 0.13), 24, 18))
-	var inside := VBoxContainer.new()
-	inside.mouse_filter = Control.MOUSE_FILTER_PASS
-	inside.add_theme_constant_override("separation", 12)
-	card.add_child(inside)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_PASS
+	column.add_theme_constant_override("separation", 12)
+	card.add_child(column)
 	box.add_child(card)
 	if head != "":
-		inside.add_child(stage.lexicon.make_words(head, stage.lexicon.fonts[2], 20, Color.WHITE))
+		column.add_child(stage.lexicon.make_words(head, stage.lexicon.fonts[2], 20, Color.WHITE))
 	return card
 
 func read(id: Variant) -> void:
@@ -117,8 +132,7 @@ func put(to: float) -> void:
 	var much := clampf(at / BLURRED, 0.0, 1.0)
 	haze.visible = much > 0.0
 	glass.set_shader_parameter("much", much)
-	if box.get_child_count() > 0:
-		box.get_child(0).queue_redraw()
+	box.get_child(0).queue_redraw()
 	moved.emit()
 
 func reset() -> void:

@@ -10,15 +10,16 @@ func _ready() -> void:
 	story = stage.story
 	await go("guards"); await wait(0.9)
 	var high: float = stage.get_viewport().get_visible_rect().size.y
-	check("title and coins stand below the fencer", stage.title.global_position.y > high * 0.6 and stage.dial.global_position.y > stage.subtitle.get_global_rect().end.y)
-	check("the first card looks out below them", card(0).position.y > stage.dial.get_global_rect().end.y - 1 and card(0).position.y < high - 40 and not story.haze.visible)
-	check("his feet are above the title", stage.camera.unproject_position(Vector3(stage.focus.x, 0, stage.focus.z)).y / scale() < stage.sides.global_position.y + 10)
+	check("title and subtitle are in the text", not stage.title.visible and story.name_line.text == "Ochs" and story.below.text == "Ox" and card(0).encloses(story.below.get_global_rect()) and story.below.get_global_rect().end.y < high - 20)
+	check("nothing but Back and the coins is left", stage.back.visible and stage.dial.visible and not [stage.gear, stage.slow, stage.sides, stage.timeline].any(func(c: Control) -> bool: return c.visible))
+	check("the first card looks out below them", card(0).position.y > stage.dial.get_global_rect().end.y + 20 and card(0).position.y < high - 40 and not story.haze.visible)
+	check("his feet are above the coins", stage.camera.unproject_position(Vector3(stage.focus.x, 0, stage.focus.z)).y / scale() < stage.dial.global_position.y + 4)
 	await shot("rest")
 	var yaw: float = stage.yaw
 	var pitch: float = stage.pitch
 	await drag(0, Vector2(195, 400), Vector2(200, 250), 12)
 	check("a swipe up brings the text and leaves the view alone", story.at > 120 and story.at < 160 and stage.yaw == yaw and stage.pitch == pitch)
-	check("the picture blurs and the buttons at the top go", story.haze.visible and stage.back.modulate.a < 0.05 and stage.gear.modulate.a < 0.05)
+	check("the picture blurs and the button at the top goes", story.haze.visible and stage.back.modulate.a < 0.05)
 	await shot("half")
 	await tap(mid(stage.back)); await wait(0.3)
 	check("a button that has gone cannot be pressed", stage.mode == "guards")
@@ -30,10 +31,9 @@ func _ready() -> void:
 	await drag(0, coin(1), coin(1) - Vector2(0, 100), 8)
 	check("a swipe up from a coin picks nothing", stage.dial.goal == goal and stage.move.is_empty() and story.at > 70 and not stage.dial.held)
 	await drag(0, Vector2(195, 200), Vector2(195, 420), 12); await wait(0.8)
-	var side: int = stage.tab
-	var from: Vector2 = mid(stage.side_tabs[0])
-	await drag(0, from, from - Vector2(0, 100), 8)
-	check("a swipe up from Left changes no side", stage.tab == side and story.at > 70)
+	check("the coin says R", stage.tab == 1 and stage.dial.badge == "R")
+	await drag(0, coin(2), coin(2) - Vector2(0, 100), 8)
+	check("a swipe up from the picked coin changes no side", stage.tab == 1 and story.at > 70)
 	await drag(0, Vector2(195, 200), Vector2(195, 420), 12); await wait(0.8)
 	await drag(0, Vector2(195, 600), Vector2(195, 400), 8, 0.0)
 	var let: float = story.at
@@ -48,6 +48,14 @@ func _ready() -> void:
 	await wait(2.5)
 	check("it ends at the last card", absf(story.at - story.limit()) < 0.5 and absf(story.box.get_global_rect().end.y - (high - Story.FOOT)) < 1.0)
 	await shot("end")
+	await drag(0, Vector2(195, 200), Vector2(195, 800), 12); await drag(0, Vector2(195, 200), Vector2(195, 800), 12); await drag(0, Vector2(195, 200), Vector2(195, 800), 12); await wait(0.8)
+	await tap(coin(2)); await wait(0.6)
+	await shot("moving")
+	check("a tap on the picked coin takes the other side", stage.tab == 0 and stage.dial.badge == "L" and route() == "Ochs-Ochs_other" and not stage.timeline.visible and not stage.slow.visible)
+	await wait(3.0); await shot("left")
+	await tap(coin(2)); await wait(3.6)
+	check("and another one brings him back", stage.tab == 1 and stage.dial.badge == "R" and stage.called(stage.guard) == "Ochs")
+	await drag(0, Vector2(195, 500), Vector2(195, 300), 12)
 	touch(0, Vector2(4, 400), true); await get_tree().process_frame
 	for k in 10: slide(0, Vector2(4 + k * 30, 400), Vector2(34 + k * 30, 400)); await get_tree().process_frame
 	touch(0, Vector2(304, 400), false); await wait(0.9)
@@ -57,7 +65,6 @@ func _ready() -> void:
 	await pick(8)
 	check("another guard has its own text", story.entry.originalTerm == "Hengetort")
 	stage.dial.go(1); await wait(3.6)
-	await tap(mid(stage.slow)); check("half speed can still be pressed", stage.rate == 0.5); await tap(mid(stage.slow))
 	await drag(0, Vector2(195, 500), Vector2(195, 300), 12)
 	var scroll: float = story.at
 	var link := find_link()
@@ -68,7 +75,7 @@ func _ready() -> void:
 	story.read(link); await wait(0.9)
 	check("a link opens the Lexicon", stage.lexicon.visible and stage.lexicon.entry.id == link)
 	await tap(mid(stage.lexicon.back)); await wait(0.9)
-	check("and Back returns to the same guard and place", not stage.lexicon.visible and stage.mode == "guards" and stage.title.text == "Vom Tag" and absf(story.at - scroll) < 1.0)
+	check("and Back returns to the same guard and place", not stage.lexicon.visible and stage.mode == "guards" and story.name_line.text == "Vom Tag" and absf(story.at - scroll) < 1.0)
 	await shot("back")
 	story.slid = false
 	story.read(link); await wait(0.9)
