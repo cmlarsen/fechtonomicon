@@ -1,0 +1,68 @@
+extends "res://test/picker.gd"
+
+var quiz: Quiz
+
+func _ready() -> void:
+	seed(int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 3)
+	Engine.max_fps = 60
+	Engine.time_scale = 2.0
+	get_window().mouse_passthrough = true
+	get_window().unfocusable = true
+	stage = load("res://stage.tscn").instantiate()
+	add_child(stage)
+	await wait(0.4)
+	quiz = stage.quiz
+	var t := int(OS.get_environment("BOOK"))
+	if t > 0: stage.take_tradition(t); await wait(0.5)
+	var name: String = Tradition.ALL[t].name
+	var was: String = stage.called(stage.guard)
+	await shot("home-" + name)
+	await go("quiz"); await wait(0.9)
+	check("%s: the card opens the quiz" % name, stage.mode == "quiz" and quiz.visible and quiz.at == 0 and stage.called(stage.guard) == stage.called(quiz.place()))
+	check("nothing on the screen gives the name away", not [stage.title, stage.subtitle, stage.dial, stage.story, stage.gear, stage.timeline, stage.slow, stage.peers].any(func(c: Control) -> bool: return c.visible))
+	var kinds := {}
+	for i in 10:
+		var q: Dictionary = quiz.deck[i]
+		await wait(2.6)
+		check("%d %s: he stands in %s" % [i + 1, q.kind, q.guard], stage.called(stage.guard) == stage.called(q.place) and stage.along in [0.0, 1.0] and not stage.playing)
+		var feet: float = stage.camera.unproject_position(Vector3(stage.focus.x, 0, stage.focus.z)).y / scale()
+		var tip: float = stage.camera.unproject_position(stage.oscar.on_blade(0.75 if stage.oscar.one_hand else 0.98)).y / scale()
+		if feet > quiz.head.get_global_rect().position.y + 2 or tip < quiz.tally.get_global_rect().end.y - 4: check("  he fits between the count and the question (%d, %d)" % [tip, feet], false)
+		if quiz.choices.any(func(b: Button) -> bool: return b.get_global_rect().end.x > 390 or b.size.y > 60): check("  the answers fit", false)
+		if not kinds.has(q.kind): await shot("%s-%s-ask" % [name, q.kind])
+		var pick: int = q.right if i % 3 != 1 else (int(q.right) + 1) % 4
+		var spot := quiz.choices[pick].global_position
+		await tap(mid(quiz.choices[pick])); await wait(0.4)
+		if quiz.marks.size() != i + 1 or quiz.marks[i] != (pick == q.right) or not quiz.next.visible: check("  the answer counts", false)
+		if quiz.choices[pick].global_position != spot: check("  the answers stay where they are", false)
+		await tap(mid(quiz.choices[(pick + 1) % 4])); await wait(0.1)
+		if quiz.picked != pick: check("  one answer is enough", false)
+		var key: String = q.kind + ("" if pick == q.right else "-wrong")
+		if not kinds.has(key): await shot("%s-%s-told" % [name, key])
+		kinds[q.kind] = true
+		kinds[key] = true
+		await tap(mid(quiz.next)); await wait(0.1)
+	await wait(0.6)
+	check("the result says 7 of 10 and what was missed", quiz.over() and quiz.head.text == "7 of 10" and quiz.missed().size() > 0 and quiz.missed().all(func(g: String) -> bool: return g in quiz.below.text) and not quiz.grid.visible)
+	await shot(name + "-result")
+	await tap(mid(quiz.next)); await wait(0.5)
+	check("Play again deals a new round", quiz.at == 0 and quiz.marks.is_empty() and quiz.grid.visible and not quiz.leave.visible)
+	await tap(mid(quiz.choices[quiz.deck[0].right])); await wait(0.3)
+	await tap(mid(quiz.next)); await wait(0.2)
+	await tap(mid(quiz.choices[0])); await tap(mid(quiz.next)); await wait(0.2)
+	await tap(mid(quiz.choices[0])); await tap(mid(quiz.next)); await wait(4.5)
+	check("a quick hand leaves him in the right guard", quiz.at == 3 and stage.called(stage.guard) == stage.called(quiz.place()) and not stage.playing)
+	touch(0, Vector2(4, 300), true); await get_tree().process_frame
+	for k in 4: slide(0, Vector2(4 + k * 20, 300), Vector2(24 + k * 20, 300)); await get_tree().process_frame
+	await wait(0.6)
+	touch(0, Vector2(84, 300), false); await wait(0.9)
+	check("a short swipe from the edge keeps the question", stage.mode == "quiz" and quiz.visible and quiz.at == 3 and stage.called(stage.guard) == stage.called(quiz.place()))
+	await tap(mid(stage.back)); await wait(0.9)
+	check("Back leads home, in the guard he had before", stage.mode == "home" and not quiz.visible and stage.called(stage.guard) == was and stage.title.visible)
+	await go("guards"); await wait(0.9)
+	check("and Guards is as it was", stage.called(stage.guard) == was and stage.dial.visible and stage.title.visible and not quiz.visible)
+	await tap(mid(stage.back)); await wait(0.9)
+	await go("quiz"); await wait(0.9)
+	check("the next quiz begins anew", quiz.at == 0 and quiz.marks.is_empty())
+	print("TOUCH ", bad, " failed" if bad else " all passed")
+	get_tree().quit(bad)

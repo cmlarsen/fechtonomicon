@@ -8,6 +8,7 @@ const CARDS := {
 	"guards": {"name": "Guards", "face": ""},
 	"steps": {"name": "Footwork", "face": "s-pass"},
 	"lexicon": {"name": "Lexicon", "face": ""},
+	"quiz": {"name": "Quiz", "face": ""},
 	"cuts": {"name": "Cuts", "face": "c-krumphau"},
 	"duel": {"name": "Duel", "face": ""},
 	"spar": {"name": "Spar", "face": ""},
@@ -62,7 +63,7 @@ func draw_card(card: Button, id: String) -> void:
 		card.draw_texture_rect(face, Rect2(at - Vector2(r, r), Vector2(r, r) * 2), false)
 	else:
 		card.draw_circle(at, r, Color("ccd6d6"), true, -1, true)
-		card.draw_string(strong, at + Vector2(-r, r * 0.3), "Aa" if words == "Lexicon" else words.left(1), HORIZONTAL_ALIGNMENT_CENTER, r * 2, int(r * 0.85), Color("22343b"))
+		card.draw_string(strong, at + Vector2(-r, r * 0.3), {"lexicon": "Aa", "quiz": "?"}.get(id, words.left(1)), HORIZONTAL_ALIGNMENT_CENTER, r * 2, int(r * 0.85), Color("22343b"))
 	var x := at.x + r + 16
 	card.draw_string(strong, Vector2(x, middle + 7), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 	var tip := Vector2(card.size.x - 18, middle)

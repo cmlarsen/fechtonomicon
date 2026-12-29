@@ -6,7 +6,7 @@ func _ready() -> void:
 	add_child(stage)
 	await wait(0.4)
 	var looks: Looks = stage.looks
-	check("the cards are Guards, Footwork and Lexicon", stage.home.cards.keys() == ["guards", "steps", "lexicon"])
+	check("the cards are Guards, Footwork, Lexicon and Quiz", stage.home.cards.keys() == ["guards", "steps", "lexicon", "quiz"])
 	await shot("home")
 	await go("guards"); await wait(0.4)
 	check("no duel and no spar are built", stage.bout == null and stage.spar == null)
@@ -65,7 +65,7 @@ func _ready() -> void:
 		sizes.append(lex.count())
 		var t: Dictionary = Tradition.ALL[i]
 		var cards: Array = stage.home.cards.keys().filter(func(id: String) -> bool: return stage.home.cards[id].visible)
-		check("%s shows %s and %d terms" % [t.name, cards, lex.count()], cards == ["guards", "steps", "lexicon"].filter(func(id: String) -> bool: return id in t.rooms) and stage.school == t.school and stage.mode == "home" and lex.count() > 30)
+		check("%s shows %s and %d terms" % [t.name, cards, lex.count()], cards == ["guards", "steps", "lexicon", "quiz"].filter(func(id: String) -> bool: return id in t.rooms) and stage.school == t.school and stage.mode == "home" and lex.count() > 30)
 		await go("lexicon"); await wait(0.7)
 		check("  and the list holds only those", lex.listed.filter(func(o: Dictionary) -> bool: return not o.head).size() == lex.count() and lex.shelf.scroll_vertical == 0)
 		await tap(mid(lex.back)); await wait(0.7)

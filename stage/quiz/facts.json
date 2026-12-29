@@ -1,0 +1,282 @@
+{
+  "meyer": {
+    "twins": [["Pflug", "Eisenport"], ["Wechsel", "Nebenhut"]],
+    "guards": {
+      "Zornhut": {
+        "look": "The Wrath guard: drawn back at the shoulder, as if about to strike in anger.",
+        "use": "Drive a strong slanting cut down from the shoulder",
+        "why": "The Zornhau comes straight from here. Meyer says you can also fence everything from it that comes from Ochs.",
+        "like": ["Vom Tag", "Ochs"]
+      },
+      "Vom Tag": {
+        "look": "From the Roof: the sword high over the head, the point straight up.",
+        "use": "Open with cuts from above",
+        "why": "Meyer warns against waiting here. Cut as soon as you can reach, or move on into another guard.",
+        "like": ["Zornhut", "Ochs"]
+      },
+      "Ochs": {
+        "look": "The Ox: the hilt high beside the head, the point at the face.",
+        "use": "Threaten the face and cut to the upper openings",
+        "why": "Meyer moves through Ochs as part of an attack. The Sturzhau drops into it and the Unterhau starts from it.",
+        "like": ["Zornhut", "Vom Tag", "Einhorn", "Langort", "Schlüssel"]
+      },
+      "Langort": {
+        "look": "The Long Point: the arms stretched out, the point at the face.",
+        "use": "Hold them off with the point and work from the bind",
+        "why": "If they cut at your sword to beat it aside, drop the point through underneath and cut to the other side.",
+        "like": ["Ochs", "Schlüssel", "Eisenport"]
+      },
+      "Pflug": {
+        "look": "The Plow: the hilt low beside the forward knee, the point up at the face.",
+        "use": "Threaten from below, then lift into a hanging or a Kronhau",
+        "why": "When they cut at you, lift the hilt, catch the cut on the flat or the crossguard and strike.",
+        "like": ["Eisenport", "Hengetort"]
+      },
+      "Alber": {
+        "look": "The Fool: the sword stretched out low in front, the point toward the ground.",
+        "use": "Take their cut aside first, then recover into your own strike",
+        "why": "No complete strike comes straight from Alber, so use it to receive and don't wait in it without a plan.",
+        "like": ["Schrankhut", "Eisenport", "Hengetort", "Schlüssel", "Nebenhut", "Wechsel"]
+      },
+      "Einhorn": {
+        "look": "The Unicorn: the crossed hands high, the point up and outward.",
+        "use": "Thrust or wind down from high with crossed hands",
+        "why": "Meyer reaches it out of a bind or from the Key, by winging the crossed hands up.",
+        "like": ["Ochs", "Schlüssel"]
+      },
+      "Schlüssel": {
+        "look": "The Key: the crossed hands before the chest, the point at the face.",
+        "use": "Close the high line and keep the point at the face",
+        "why": "The crossed hands bar a cut from above while the point stays ready to thrust or wind.",
+        "like": ["Langort", "Ochs", "Einhorn", "Alber", "Eisenport"]
+      },
+      "Hengetort": {
+        "look": "The Hanging Point: the arms stretched forward, the blade hanging toward the ground.",
+        "use": "Catch a cut on the flat, then wind the short edge to the head",
+        "why": "Then turn quickly into Langort, so that the long edge pushes their next work away.",
+        "like": ["Alber", "Pflug", "Schrankhut"]
+      },
+      "Eisenport": {
+        "look": "The Iron Gate: the body sunk low, the hilt before the knee, the point up at the face.",
+        "use": "Sink low, turn cuts aside and threaten a thrust up at the face",
+        "why": "Meyer says it had fallen out of use, because Germans no longer thrust with the longsword.",
+        "like": ["Pflug", "Alber", "Langort", "Schlüssel", "Schrankhut"]
+      },
+      "Schrankhut": {
+        "look": "The Barrier guard: the crossed hands low in front, the point toward the ground.",
+        "use": "Catch a cut on the strong, then cut at the arms from below",
+        "why": "Cut as they pull the sword back. Meyer gives these plays under the name Eisenport.",
+        "like": ["Alber", "Eisenport", "Hengetort", "Nebenhut", "Wechsel"]
+      },
+      "Nebenhut": {
+        "look": "The Side guard: held low at one side, the point toward the ground.",
+        "use": "Leap out of their cut and strike over the blade with a Krumphau",
+        "why": "Meyer says to fence from the Side guard mainly with the Krumphau.",
+        "like": ["Wechsel", "Schrankhut", "Alber"]
+      },
+      "Wechsel": {
+        "look": "The Change guard: held low at one side, the short edge toward the opponent.",
+        "use": "Invite a high attack, then rise with an Unterhau or change lines",
+        "why": "It is a place to change from. Don't stay in it for long.",
+        "like": ["Nebenhut", "Schrankhut", "Alber"]
+      }
+    },
+    "counters": [
+      {
+        "guard": "Vom Tag",
+        "ask": "Which cut counters everything that comes from Vom Tag?",
+        "right": "Zwerchhau",
+        "wrong": ["Krumphau", "Schielhau", "Mittelhau"],
+        "why": "Meyer's verse says the Zwerchhau counteracts everything that comes from the Day."
+      },
+      {
+        "guard": "Pflug",
+        "ask": "Which cut does Meyer recommend against Pflug?",
+        "right": "Schielhau",
+        "wrong": ["Zwerchhau", "Krumphau", "Unterhau", "Kronhau"],
+        "why": "As they rise to meet the Schielhau, work to the lower openings and then to all four."
+      },
+      {
+        "guard": "Langort",
+        "ask": "Which cut does Meyer turn his feint into against Langort?",
+        "right": "Schielhau",
+        "wrong": ["Zwerchhau", "Kronhau", "Unterhau", "Mittelhau"],
+        "why": "Threaten a long cut from above, turn it into a Schielhau on top of their sword, then push the point at the face."
+      },
+      {
+        "guard": "Alber",
+        "ask": "What beats an opponent who rises from Alber?",
+        "right": "Überlaufen",
+        "wrong": ["Ablaufen", "Zucken", "Duplieren", "Verkehren"],
+        "why": "Überlaufen falls on the low attack from above with the long edge, then runs over to the next opening."
+      }
+    ]
+  },
+  "danzig": {
+    "twins": [["Alber", "Schrankhut"]],
+    "guards": {
+      "Vom Tag": {
+        "look": "From the Roof: at the shoulder or high over the head. The gloss counts both as one guard.",
+        "use": "Let their long cut fall short, then step in and cut to the head",
+        "why": "This is Nachreisen. Your cut lands before their sword comes back up.",
+        "like": []
+      },
+      "Ochs": {
+        "look": "The Ox: the hilt before the head, the point hanging in at the face.",
+        "use": "Wind against a cut from above and thrust to the face",
+        "why": "If they force the thrust aside, stay on the sword, wind back to the other side and thrust again.",
+        "like": ["Pflug", "Langort"]
+      },
+      "Pflug": {
+        "look": "The Plow: the pommel down at the hip, the point up at the face.",
+        "use": "Invite a thrust, set it aside and thrust in the same action",
+        "why": "This is Absetzen. It works against a cut to the head too, if you wind up with the hilt before your head.",
+        "like": ["Ochs"]
+      },
+      "Langort": {
+        "look": "The Long Point: the arms stretched out, the point at the face or chest.",
+        "use": "Hold the point at the face and answer whatever they do about it",
+        "why": "If they cut at your sword instead of your body, change through and thrust on the other side.",
+        "like": ["Ochs"]
+      },
+      "Alber": {
+        "look": "The Fool: the arms stretched out in front, the point toward the ground.",
+        "use": "Work from underneath when they fall on your sword",
+        "why": "Heave upward with the short edge. If they press down hard, slash off their blade and cut in above on the other side.",
+        "like": []
+      },
+      "Schrankhut": {
+        "look": "The Barrier guard: held low, the point near the ground at one side.",
+        "use": "Draw a cut, spring away from it and strike the hands",
+        "why": "Leave one side open. When they cut there, spring out and strike their hands with a Krumphau.",
+        "like": []
+      }
+    },
+    "counters": [
+      {
+        "guard": "Ochs",
+        "ask": "Which cut breaks Ochs?",
+        "right": "Krumphau",
+        "wrong": ["Zwerchhau", "Schielhau", "Scheitelhau", "Zornhau"],
+        "why": "The Krumphau breaks Ochs by striking over the hands."
+      },
+      {
+        "guard": "Vom Tag",
+        "ask": "Which cut breaks Vom Tag?",
+        "right": "Zwerchhau",
+        "wrong": ["Krumphau", "Schielhau", "Scheitelhau"],
+        "why": "The Zwerchhau strikes to the head with the hilt before your own, which covers you against the cut from above."
+      },
+      {
+        "guard": "Pflug",
+        "ask": "Which cut breaks Pflug?",
+        "right": "Schielhau",
+        "wrong": ["Krumphau", "Zwerchhau", "Scheitelhau", "Zornhau"],
+        "why": "Cut the Schielhau long from above as they thrust from below, and shoot the point to the chest."
+      },
+      {
+        "guard": "Alber",
+        "ask": "Which cut breaks Alber?",
+        "right": "Scheitelhau",
+        "wrong": ["Krumphau", "Zwerchhau", "Schielhau", "Zornhau"],
+        "why": "The Scheitelhau comes long from above to the head. If they parry high, sink the point over the hilt to the chest."
+      },
+      {
+        "guard": "Langort",
+        "ask": "Which cut breaks Langort?",
+        "right": "Schielhau",
+        "wrong": ["Krumphau", "Zwerchhau", "Scheitelhau", "Zornhau"],
+        "why": "Look at the point as if to strike it, cut a Schielhau onto the sword with the short edge and thrust to the neck."
+      }
+    ]
+  },
+  "messer": {
+    "twins": [["Bastei", "Schrankhut"], ["Stier", "Hangender Ort"]],
+    "guards": {
+      "Luginsland": {
+        "look": "The Watchtower: the arm stretched high before the head, the long edge toward the opponent.",
+        "use": "Hold the high line and threaten long strokes from above",
+        "why": "The stretched arm reaches far, and the point can drop to the face or chest at any moment.",
+        "like": ["Wacht", "Stier", "Langer Ort"]
+      },
+      "Wacht": {
+        "look": "The Watch: the Messer upright near the shoulder, the elbow bent.",
+        "use": "Cut down hard while your forearm stays out of their reach",
+        "why": "The bent elbow keeps back the arm that Luginsland stretches out toward the opponent.",
+        "like": ["Luginsland"]
+      },
+      "Stier": {
+        "look": "The Bull: the hilt high before the head, the point down at the face.",
+        "use": "Wind against a stroke from above and thrust down to the face",
+        "why": "If they set the thrust aside, stay on the blade and wind again to the other side.",
+        "like": ["Eber", "Hangender Ort", "Luginsland"]
+      },
+      "Eber": {
+        "look": "The Boar: the hilt at the hip, the point up at the face like a tusk.",
+        "use": "Bait a thrust, set it aside and thrust up to the face or chest",
+        "why": "Leave one side open. When they thrust there, wind so that your point hits as theirs is set aside.",
+        "like": ["Stier", "Bastei"]
+      },
+      "Bastei": {
+        "look": "The Bastion: the arm stretched out low in front, the point toward the ground.",
+        "use": "Let them rush in, strip the blow aside and thrust up from below",
+        "why": "If they reach for your Messer, change through to the next opening.",
+        "like": ["Eber", "Langer Ort", "Schrankhut"]
+      },
+      "Schrankhut": {
+        "look": "The Barrier guard: the arm barred low across the body, the point toward the ground.",
+        "use": "Bait a stroke from above, spring aside and strike the Wecker",
+        "why": "The point is already low and the arm coiled, so the Wecker comes with almost no warning.",
+        "like": ["Bastei"]
+      },
+      "Langer Ort": {
+        "look": "The Long Point: the arm stretched out, the point at the face.",
+        "use": "Keep the point at the face, so that they must deal with it first",
+        "why": "Lecküchner calls it the best defense with the Messer. A stroke cannot protect itself once the point is there.",
+        "like": ["Luginsland", "Bastei"]
+      },
+      "Hangender Ort": {
+        "look": "The Hanging Point: the hilt high, the point sinking toward the chest.",
+        "use": "Cover against a crosswise blow and sink the point to the chest",
+        "why": "When they strike crosswise at your ears, the hanging point pushes them away.",
+        "like": ["Stier"]
+      },
+      "Gewappnete Hand": {
+        "look": "The Armed Hand: the free hand holds the blade.",
+        "use": "Thrust, press and lock with both hands at close range",
+        "why": "With the free hand on the blade, the Messer becomes a short lever for binds and wrestling.",
+        "like": []
+      }
+    },
+    "counters": [
+      {
+        "guard": "Luginsland",
+        "ask": "Which cut breaks Luginsland?",
+        "right": "Entrüsthau",
+        "wrong": ["Zwinger", "Wecker", "Unterhau"],
+        "why": "The Entrüsthau raises the hilt before your head against the blow and drops the short edge onto theirs."
+      },
+      {
+        "guard": "Stier",
+        "ask": "Which cut breaks Stier?",
+        "right": "Wecker",
+        "wrong": ["Zwinger", "Geférhau", "Entrüsthau", "Wincker"],
+        "why": "The Wecker leaps out of the line, strikes the long edge onto their Messer and winds the point to the face."
+      },
+      {
+        "guard": "Eber",
+        "ask": "Which cut breaks Eber?",
+        "right": "Zwinger",
+        "wrong": ["Entrüsthau", "Geférhau", "Wincker"],
+        "why": "The Zwinger comes long over their Messer with the short edge. Lecküchner rates the long point surer still."
+      },
+      {
+        "guard": "Bastei",
+        "ask": "Which cut breaks Bastei?",
+        "right": "Geférhau",
+        "wrong": ["Zwinger", "Wecker", "Entrüsthau", "Wincker"],
+        "why": "The Geférhau threatens from above. When they lift to parry, change through and thrust to the face."
+      }
+    ]
+  }
+}
