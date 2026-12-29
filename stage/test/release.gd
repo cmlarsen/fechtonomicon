@@ -43,13 +43,34 @@ func _ready() -> void:
 		stage.take_school(stage.SCHOOLS[i]); stage.dial.go([1, 1, 0][i]); await wait(3.6)
 		check("his head is clear of the title in %s" % stage.school, stage.camera.unproject_position(stage.oscar.centre() + Vector3.UP * 0.78).y / scale() > stage.subtitle.get_global_rect().end.y - 4)
 		await shot("settings-" + stage.school)
+	stage.take_school("meyer"); await wait(0.5)
 	await tap(mid(looks.done)); await wait(0.2)
 	await drag_edge(); await wait(0.6)
 	check("a swipe from the left edge goes home", stage.mode == "home")
 	var was: String = stage.school + stage.called(stage.guard)
-	await go("lexicon"); await wait(0.6)
 	var lex: Lexicon = stage.lexicon
-	check("the Lexicon opens with all five books", lex.visible and lex.count() == 318 and lex.books.size() == 5)
+	var sizes := []
+	for i in Tradition.ALL.size():
+		await choose(i)
+		sizes.append(lex.count())
+		var t: Dictionary = Tradition.ALL[i]
+		var cards: Array = stage.home.cards.keys().filter(func(id: String) -> bool: return stage.home.cards[id].visible)
+		check("%s shows %s and %d terms" % [t.name, cards, lex.count()], cards == ["guards", "steps", "lexicon"].filter(func(id: String) -> bool: return id in t.rooms) and stage.school == t.school and stage.mode == "home" and lex.count() > 30)
+		await go("lexicon"); await wait(0.7)
+		check("  and the list holds only those", lex.listed.filter(func(o: Dictionary) -> bool: return not o.head).size() == lex.count() and lex.shelf.scroll_vertical == 0)
+		await tap(mid(lex.back)); await wait(0.7)
+	check("the books are %s" % [sizes], sizes == [68, 35, 88, 36, 71, 46])
+	var living := []
+	for b in lex.books:
+		for e: Dictionary in b:
+			if e.get("interpretations"): living.append(e.id)
+			for s: Dictionary in (e.get("sources") if e.get("sources") else []):
+				if s.get("author", "") in Tradition.MODERN_AUTHORS: living.append(e.id)
+			if not e.briefDescription or not e.fullDescription: living.append(e.id)
+	check("no modern master is left, and no entry is empty", living.is_empty())
+	await choose(0)
+	stage.enter("home"); was = stage.school + stage.called(stage.guard)
+	await go("lexicon"); await wait(0.7)
 	lex.search.text = "schlussel"; lex.search.text_changed.emit("schlussel"); await wait(0.2)
 	check("search finds Schlüssel without the dots", lex.listed.any(func(o: Dictionary) -> bool: return not o.head and o.row.visible and o.entry.originalTerm == "Schlüssel") and not lex.none.visible)
 	lex.search.text = "qqq"; lex.search.text_changed.emit("qqq"); await wait(0.1)
@@ -62,9 +83,13 @@ func _ready() -> void:
 	check("a link opens another one", lex.entry.originalTerm == "Sturzhau")
 	await tap(mid(lex.back)); await wait(0.3)
 	check("and back returns to Ochs", lex.entry.originalTerm == "Ochs")
-	lex.lay(1); await wait(0.3)
-	var place: Dictionary = stage.place_for(["Ochs"], "german", "Danzig")
-	check("Danzig leads to the RDL Ochs", place.school == "danzig" and stage.data.danzig[place.guard].name == "Ochs")
+	check("Meyer's page shows Meyer's Ochs", stage.school == "meyer" and stage.called(stage.guard) == "Ochs" and lex.voices().size() == 1)
+	await tap(mid(lex.back)); await wait(0.7); await tap(mid(lex.back)); await wait(0.7)
+	await choose(1); was = stage.school + stage.called(stage.guard)
+	await go("lexicon"); await wait(0.7)
+	lex.read_entry(lex.books[1].filter(func(e: Dictionary) -> bool: return e.originalTerm == "Ochs")[0]); await wait(0.7)
+	var place: Dictionary = stage.place_for(["Ochs"], 1)
+	check("RDL leads to the RDL Ochs", place.school == "danzig" and stage.data.danzig[place.guard].name == "Ochs")
 	check("the page shows the RDL Ochs on the right", stage.mode == "entry" and stage.school == "danzig" and stage.called(stage.guard) == "OchsRDL" and lex.pane.is_inside_tree() and lex.pane.sub.size.x > 300)
 	await tap(mid(lex.faces[0])); await wait(3.0)
 	check("Left turns it", lex.left_side and stage.called(stage.guard) == "OchsRDL_other" and stage.along == 1.0)
@@ -73,8 +98,8 @@ func _ready() -> void:
 	await tap(mid(stage.back)); await wait(0.5)
 	check("back leads to the entry", lex.visible and lex.entry.originalTerm == "Ochs")
 	check("and still on the left", lex.left_side and stage.mode == "entry" and stage.called(stage.guard) == "OchsRDL_other")
-	stage.show_in_3d(stage.place_for(["Krumphau"], "german", "Meyer 1570")); await wait(0.3)
-	check("a cut is struck", stage.school == "meyer" and stage.playing and stage.acts.current == "krumphau")
+	stage.show_in_3d(stage.place_for(["Krumphau"], 1)); await wait(0.3)
+	check("a cut is struck", stage.school == "danzig" and stage.playing and stage.acts.current == "krumphau")
 	await tap(mid(stage.back)); await wait(0.5); await tap(mid(lex.back)); await wait(0.3)
 	check("then the list", lex.shelf.visible and not lex.page.visible)
 	await tap(mid(lex.back)); await wait(0.5)
@@ -88,13 +113,13 @@ func _ready() -> void:
 			for v: Dictionary in lex.voices():
 				for key in ["briefDescription", "fullDescription", "briefApplication", "fullApplication"]:
 					if v.get(key): lex.linked(v[key])
-				if not stage.place_for(lex.names_of(e), lex.BOOKS[b].id, v.get("label", "")).is_empty(): shown += 1
+				if not stage.place_for(lex.names_of(e), b).is_empty(): shown += 1
 			if not e.category in Lexicon.ORDER: broken += 1
 	check("every entry has a place in the list, %d readings lead to 3D" % shown, broken == 0 and shown > 50)
 	for s: String in stage.SCHOOLS:
 		for g: Dictionary in stage.data[s]:
 			var name: String = stage.plain_name(g.name)
-			if not lex.books[1 if s == "messer" else 0].any(func(e: Dictionary) -> bool: return lex.names_of(e).any(func(n: String) -> bool: return stage.plain_name(n) == name)): print("no text for ", s, " ", g.name)
+			if not lex.books[stage.SCHOOLS.find(s)].any(func(e: Dictionary) -> bool: return lex.names_of(e).any(func(n: String) -> bool: return stage.plain_name(n) == name)): print("no text for ", s, " ", g.name)
 	print("TOUCH ", bad, " failed" if bad else " all passed")
 	get_tree().quit(bad)
 

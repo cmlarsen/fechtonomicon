@@ -4,13 +4,6 @@ extends Control
 signal left
 signal wanted(place: Dictionary, left: bool)
 
-const BOOKS := [
-	{"id": "german", "name": "German Longsword", "file": "german-longsword-data"},
-	{"id": "messer", "name": "Messer", "file": "messer-data"},
-	{"id": "italian", "name": "Italian Longsword", "file": "italian-longsword-data"},
-	{"id": "vadi", "name": "Vadi Longsword", "file": "vadi-longsword-data"},
-	{"id": "rapier", "name": "Capo Ferro Rapier", "file": "capoferro-rapier-data"},
-]
 const ORDER := ["guard", "strike", "thrust", "parry", "defensive", "handwork", "technique", "footwork", "wrestling", "timing", "tactical", "concept", "blade part", "weapon"]
 const HEADS := {"guard": "Guards", "strike": "Cuts", "thrust": "Thrusts", "parry": "Parries", "defensive": "Defence", "handwork": "Handwork", "technique": "Techniques", "footwork": "Footwork", "wrestling": "Wrestling", "timing": "Timing", "tactical": "Tactics", "concept": "Ideas", "blade part": "Parts of the sword", "weapon": "The weapon"}
 const KINDS := {"text": "Text", "plate": "Woodcut", "manuscript": "Manuscript", "article": "Article", "video": "Video"}
@@ -21,10 +14,10 @@ var stage: Node
 var fonts: Array[Font] = []
 var books: Array = []
 var book := 0
+var stale := true
 var entry := {}
 var reading := 0
 var trail: Array = []
-var chooser := Chooser.new()
 var back := Back.new()
 var search := LineEdit.new()
 var shelf := ScrollContainer.new()
@@ -43,16 +36,20 @@ var left_side := false
 var faces: Array[Button] = []
 var laid := ""
 
-static func read() -> Array:
-	return BOOKS.map(func(b: Dictionary) -> Array: return JSON.parse_string(FileAccess.get_file_as_string("res://data/lexicon/%s.json" % b.file)).records)
-
 func count() -> int:
-	return books.reduce(func(sum: int, b: Array) -> int: return sum + b.size(), 0)
+	return books[book].size()
+
+func take(i: int) -> void:
+	if i == book:
+		return
+	book = i
+	stale = true
+	search.text = ""
 
 func build(from: Node, plain: Font, medium: Font, strong: Font, top: float) -> Lexicon:
 	stage = from
 	fonts = [plain, medium, strong]
-	books = read()
+	books = Tradition.read()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
@@ -89,8 +86,6 @@ func build(from: Node, plain: Font, medium: Font, strong: Font, top: float) -> L
 	add_child(back)
 	stage.pin_top(back, 0.0, Rect2(20, top, 44, 44))
 	stage.skin_button(back, false, 22, true)
-	add_child(chooser.build(stage, medium, BOOKS.map(func(b: Dictionary) -> String: return b.name), 206, 220, 20, top))
-	chooser.chosen.connect(turn_to)
 	return self
 
 func make_scroll(box: ScrollContainer, inside: VBoxContainer, top: float, gap: int) -> void:
@@ -118,7 +113,7 @@ func _input(event: InputEvent) -> void:
 
 func open() -> void:
 	visible = true
-	if listed.is_empty():
+	if stale:
 		turn_to(book)
 	if trail.is_empty():
 		show_list()
@@ -150,7 +145,7 @@ func replay() -> void:
 		stage.on_coin()
 
 func face(left: bool) -> void:
-	if left == left_side:
+	if left == left_side or place.is_empty():
 		return
 	left_side = left
 	if place.act != "":
@@ -171,12 +166,12 @@ func show_list() -> void:
 	place = {}
 	page.visible = false
 	watch()
-	for part in [shelf, search, heading, chooser]:
+	for part in [shelf, search, heading]:
 		part.visible = true
 
 func turn_to(i: int) -> void:
 	book = i
-	chooser.show_choice(i, BOOKS.map(func(_b: Dictionary) -> bool: return true))
+	stale = false
 	for one in listed:
 		one.row.queue_free()
 	listed.clear()
@@ -291,7 +286,6 @@ func read_entry(e: Dictionary, at := 0) -> void:
 	lay(at)
 
 func go_back() -> void:
-	chooser.open(false)
 	if entry.is_empty():
 		search.release_focus()
 		left.emit()
@@ -314,7 +308,7 @@ func lay(at: int, scroll := 0, afresh := true) -> void:
 	var turned: bool = afresh and laid != entry.id
 	laid = entry.id
 	reading = at
-	for part in [shelf, search, heading, chooser]:
+	for part in [shelf, search, heading]:
 		part.visible = false
 	page.visible = true
 	for old in leaf.get_children():
@@ -322,7 +316,7 @@ func lay(at: int, scroll := 0, afresh := true) -> void:
 		if old != pane:
 			old.queue_free()
 	leaf.add_child(make_words(entry.originalTerm, fonts[2], 34, Color.WHITE, true))
-	leaf.add_child(make_words("%s  ·  %s" % [entry.englishTerm, BOOKS[book].name], fonts[0], 17, Color(1, 1, 1, 0.76), true))
+	leaf.add_child(make_words("%s  ·  %s" % [entry.englishTerm, Tradition.ALL[book].name], fonts[0], 17, Color(1, 1, 1, 0.76), true))
 	var all := voices()
 	if all.size() > 1:
 		var chips := HFlowContainer.new()
@@ -338,7 +332,7 @@ func lay(at: int, scroll := 0, afresh := true) -> void:
 			chip.pressed.connect(func() -> void: lay(i))
 			chips.add_child(chip)
 	var voice: Dictionary = all[at]
-	var found: Dictionary = stage.place_for(names_of(entry), BOOKS[book].id, voice.get("label", ""))
+	var found: Dictionary = stage.place_for(names_of(entry), book)
 	if not found.is_empty():
 		add_pane(found, turned)
 	place = found
@@ -378,7 +372,7 @@ func add_pane(found: Dictionary, turned: bool) -> void:
 	var go: Button = stage.make_tab(fonts[1], 14, Vector2(140, 44))
 	go.text = "Open in Guards"
 	stage.skin_button(go, false, 22, true)
-	go.pressed.connect(func() -> void: wanted.emit(place, left_side))
+	go.pressed.connect(func() -> void: if not place.is_empty(): wanted.emit(place, left_side))
 	row.add_child(go)
 	for button: Button in faces + [go]:
 		button.mouse_filter = Control.MOUSE_FILTER_PASS

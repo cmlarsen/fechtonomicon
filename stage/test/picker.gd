@@ -12,7 +12,7 @@ func _ready() -> void:
 	check("Oscar is as he was, with nothing on", worn(stage.oscar).is_empty() and stage.oscar.clay[0].albedo_color.is_equal_approx(Color("e0a873")) and stage.bart.clay[0].albedo_color.is_equal_approx(Color("6d8ba3")))
 	check("and Spar still says Beige and Blue", stage.spar.names == ["Beige", "Blue"])
 	check("a test never writes the saved look", not looks.kept)
-	check("the gear is clear of the switches", not stage.gear.get_global_rect().intersects(stage.sides.get_global_rect()) and not stage.gear.get_global_rect().intersects(stage.schools.button.get_global_rect()))
+	check("the gear is clear of the switches", not stage.gear.get_global_rect().intersects(stage.sides.get_global_rect()) and not stage.gear.get_global_rect().intersects(stage.back.get_global_rect()))
 	await tap(mid(stage.gear)); await wait(0.6)
 	check("the gear opens the sheet", looks.is_open and looks.side == 0)
 	check("it stays on the screen", looks.sheet.get_global_rect().end.y <= 845 and looks.sheet.get_global_rect().position.y > 380 and looks.sheet.size.x <= 391)

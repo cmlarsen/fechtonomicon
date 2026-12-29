@@ -17,6 +17,7 @@ var looks := START.duplicate(true)
 var side := 0
 var lefty := false
 var wheel_known := false
+var tradition := ""
 var kept := false
 var is_open := false
 var passing: Tween
@@ -147,9 +148,13 @@ func learn_wheel() -> void:
 		wheel_known = true
 		save_hand()
 
+func learn_tradition(id: String) -> void:
+	tradition = id
+	save_hand()
+
 func save_hand() -> void:
 	if kept:
-		FileAccess.open(HAND_SAVE, FileAccess.WRITE).store_string(JSON.stringify({"left": lefty, "wheel": wheel_known}))
+		FileAccess.open(HAND_SAVE, FileAccess.WRITE).store_string(JSON.stringify({"left": lefty, "wheel": wheel_known, "tradition": tradition}))
 
 func open() -> void:
 	side = 0
@@ -242,6 +247,7 @@ func recall() -> void:
 		var hand: Variant = JSON.parse_string(FileAccess.get_file_as_string(HAND_SAVE))
 		lefty = hand is Dictionary and hand.get("left") == true
 		wheel_known = hand is Dictionary and hand.get("wheel") == true
+		tradition = str(hand.get("tradition", "")) if hand is Dictionary else ""
 	show_choice()
 	if not FileAccess.file_exists(SAVE):
 		return

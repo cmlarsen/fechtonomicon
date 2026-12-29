@@ -2,9 +2,10 @@ class_name Home
 extends Control
 
 signal chosen(to: String)
+signal turned_to(i: int)
 
 const CARDS := {
-	"guards": {"name": "Guards", "line": "Take a guard, then strike from it", "face": "t-Ochs"},
+	"guards": {"name": "Guards", "line": "Take a guard, then strike from it", "face": ""},
 	"steps": {"name": "Steps", "line": "Footwork and footprints", "face": "s-pass"},
 	"lexicon": {"name": "Lexicon", "line": "", "face": ""},
 	"cuts": {"name": "Cuts", "line": "Plays for two", "face": "c-krumphau"},
@@ -13,10 +14,13 @@ const CARDS := {
 }
 
 var cards := {}
+var faces := {}
+var traditions := Chooser.new()
+var terms := 0
 var strong: Font
 var plain: Font
 
-func build(stage: Node, modes: Array[String], terms: int, plain_font: Font, strong_font: Font) -> Home:
+func build(stage: Node, modes: Array[String], plain_font: Font, medium: Font, strong_font: Font, top: float) -> Home:
 	plain = plain_font
 	strong = strong_font
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -35,15 +39,27 @@ func build(stage: Node, modes: Array[String], terms: int, plain_font: Font, stro
 	for id in modes:
 		var card: Button = stage.make_tab(strong, 20, Vector2(0, high))
 		stage.skin_button(card, false, 24, true)
-		var line: String = CARDS[id].line if id != "lexicon" else "%d terms explained" % terms
-		var face: Texture2D = load("res://tex/%s.png" % CARDS[id].face) if CARDS[id].face != "" else null
-		card.draw.connect(draw_card.bind(card, CARDS[id].name, line, face))
+		card.draw.connect(draw_card.bind(card, id))
 		card.pressed.connect(func() -> void: chosen.emit(id))
 		list.add_child(card)
 		cards[id] = card
+	add_child(traditions.build(stage, medium, plain, Tradition.ALL.map(func(t: Dictionary) -> String: return t.name), Tradition.ALL.map(func(t: Dictionary) -> String: return t.line), 300, 20, top))
+	traditions.chosen.connect(func(i: int) -> void: turned_to.emit(i))
 	return self
 
-func draw_card(card: Button, words: String, line: String, face: Texture2D) -> void:
+func show_tradition(i: int, rooms: Array, count: int) -> void:
+	terms = count
+	traditions.show_choice(i)
+	for id: String in cards:
+		var picture: String = Tradition.ALL[i].face if id == "guards" else CARDS[id].face
+		faces[id] = load("res://tex/%s.png" % picture) if picture != "" else null
+		cards[id].visible = id in rooms
+		cards[id].queue_redraw()
+
+func draw_card(card: Button, id: String) -> void:
+	var words: String = CARDS[id].name
+	var line: String = CARDS[id].line if id != "lexicon" else "%d terms explained" % terms
+	var face: Texture2D = faces.get(id)
 	var middle := card.size.y / 2
 	var r := middle - 13.0
 	var at := Vector2(r + 14, middle)

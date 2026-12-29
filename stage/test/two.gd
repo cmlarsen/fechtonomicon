@@ -13,6 +13,6 @@ func _ready() -> void:
 		touch(1, mid(stage.home.cards.steps), true); await wait(0.1)
 		for i in order: touch(i, mid(stage.home.cards[["guards", "steps"][i]]), false); await wait(0.1)
 		await wait(0.3)
-		check("two fingers on two cards open one screen %s, now %s" % [calls, stage.mode], stage.mode == ["guards", "steps"][order[0]] and stage.dial.coins.size() == stage.shelf().size() and stage.schools.visible == (stage.mode == "guards"))
+		check("two fingers on two cards open one screen %s, now %s" % [calls, stage.mode], stage.mode == ["guards", "steps"][order[0]] and stage.dial.coins.size() == stage.shelf().size() and stage.acts.visible == (stage.mode == "guards"))
 	print("TOUCH ", bad, " failed" if bad else " all passed")
 	get_tree().quit(bad)

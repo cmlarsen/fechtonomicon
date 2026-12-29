@@ -2,10 +2,11 @@ extends Node3D
 
 const FACING := deg_to_rad(-45.0)
 const SCHOOLS := ["meyer", "danzig", "messer"]
-const SCHOOL_NAMES := ["Meyer", "RDL", "Messer"]
 const EDGE := 22.0
 const SWIPE := 10.0
 const RECENT := 0.1
+const FULL_HOME := 3
+const CARD_DROP := 0.3
 const ALSO := {"stich": "thrust", "abzug": "back", "verkehren": "verkehrer", "schnitt": "slice_over"}
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
 const DANZIG_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.66}
@@ -97,7 +98,6 @@ var subtitle := Label.new()
 var slow := Button.new()
 var sides := PanelContainer.new()
 var side_tabs: Array[Button] = []
-var schools := Chooser.new()
 var home := Home.new()
 var lexicon := Lexicon.new()
 var back := Back.new()
@@ -123,6 +123,7 @@ var guard := 2
 var tab := 1
 var lefty := false
 var flipped := false
+var tradition := 0
 var school := "meyer"
 var move := {}
 var along := 0.0
@@ -151,6 +152,7 @@ var turn := 0.0
 var turn_speed := 0.0
 var fit := 1.0
 var aside := 0.0
+var drop := 0.0
 var focus := Vector3(0, 0.82, 0)
 var touches := {}
 var spin := Vector2.ZERO
@@ -175,8 +177,10 @@ func _ready() -> void:
 		looks.recall()
 		lefty = looks.lefty
 	dress()
+	show_tradition(Tradition.find(looks.tradition))
 	acts.known = looks.wheel_known
 	enter("home")
+	drop = drop_wanted()
 	Input.vibrate_handheld(1, 0.0)
 	if OS.get_environment("STAGE_BENCH") != "":
 		add_child(load("res://bench.gd").new())
@@ -328,8 +332,6 @@ func build_controls() -> void:
 	slow.pressed.connect(toggle_slow)
 	screen.add_child(slow)
 	skin_button(slow, false, 26, true)
-	screen.add_child(schools.build(self, medium, SCHOOL_NAMES, 104, 170, 74, top))
-	schools.chosen.connect(func(i: int) -> void: take_school(SCHOOLS[i]))
 	acts.font = medium
 	acts.strong = strong
 	acts.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -340,7 +342,8 @@ func build_controls() -> void:
 	lexicon.build(self, plain, medium, strong, top)
 	lexicon.left.connect(leave_lexicon)
 	lexicon.wanted.connect(show_in_3d)
-	home.build(self, modes, lexicon.count(), plain, strong)
+	home.build(self, modes, plain, medium, strong, top + 52)
+	home.turned_to.connect(take_tradition)
 	home.chosen.connect(func(to: String) -> void: if mode == "home" and not lexicon.visible: go(to))
 	screen.add_child(home)
 	screen.add_child(looks.build(self, medium, strong))
@@ -472,24 +475,26 @@ func go_back() -> void:
 func plain_name(words: String) -> String:
 	return lexicon.folded(words).strip_edges()
 
-func place_for(names: Array, book: String, voice: String) -> Dictionary:
-	var order: Array = {"messer": ["messer"], "german": ["danzig", "meyer"] if voice == "Danzig" else ["meyer", "danzig"]}.get(book, [])
+func place_for(names: Array, i: int) -> Dictionary:
+	var t: Dictionary = Tradition.ALL[i]
+	if not "guards" in t.rooms:
+		return {}
+	var s: String = t.school
 	var wanted := names.map(plain_name)
-	for s: String in order:
-		var words: String = SCHOOL_NAMES[SCHOOLS.find(s)]
-		var guards: Array = data[s]
-		for i in guards.size():
-			if plain_name(guards[i].name) in wanted:
-				return {"school": s, "guard": i, "act": "", "words": words}
-		for act: String in ROWS[s]:
-			if not DRILLS.has(act) and (plain_name(ACTS[act].name) in wanted or wanted.any(func(w: String) -> bool: return ALSO.get(w, "") == act)):
-				return {"school": s, "guard": -1, "act": act, "words": words}
+	var guards: Array = data[s]
+	for at in guards.size():
+		if plain_name(guards[at].name) in wanted:
+			return {"school": s, "guard": at, "act": "", "words": t.name}
+	for act: String in ROWS[s]:
+		if not DRILLS.has(act) and (plain_name(ACTS[act].name) in wanted or wanted.any(func(w: String) -> bool: return ALSO.get(w, "") == act)):
+			return {"school": s, "guard": -1, "act": act, "words": t.name}
 	return {}
 
 func change_room(to: String) -> void:
 	passage.slide(to != "home")
 	enter(to)
 	aside = 0.8 if to == "home" else 0.0
+	drop = drop_wanted()
 
 func leave_lexicon() -> void:
 	passage.slide(false)
@@ -503,6 +508,7 @@ func leave_lexicon() -> void:
 	dial.coins.clear()
 	fill_acts()
 	enter("home")
+	drop = drop_wanted()
 
 func turn_to_place(place: Dictionary, left: bool) -> void:
 	if kept.is_empty():
@@ -547,6 +553,7 @@ func show_in_3d(place: Dictionary, left := false) -> void:
 	from_lexicon = true
 	enter("guards")
 	aside = 0.0
+	drop = 0.0
 	if place.act != "":
 		acts.current = place.act
 		play_act(place.act, left)
@@ -573,7 +580,7 @@ func enter(to: String) -> void:
 	title.offset_bottom = title.offset_top + 44
 	subtitle.visible = not at_home
 	acts.close()
-	schools.open(false)
+	home.traditions.open(false)
 	oscar.visible = not duel
 	oscar.only_cuts = posed()
 	bart.visible = mode == "cuts"
@@ -592,7 +599,6 @@ func enter(to: String) -> void:
 	slow.visible = timeline.visible or mode == "spar"
 	pin(slow, 1.0, Rect2(-160, -248, 48, 44) if guards else (Rect2(-68, -248, 48, 44) if not duel else Rect2(-72, -80, 52, 52)))
 	sides.visible = guards or mode == "cuts"
-	schools.visible = guards or mode == "cuts"
 	acts.visible = guards
 	shade.offset_top = -330
 	if duel:
@@ -661,7 +667,6 @@ func entitle(item: Dictionary) -> void:
 	for i in 2:
 		skin_button(side_tabs[i], i == tab, 19, false)
 		side_tabs[i].disabled = not item.get("both", true)
-	schools.show_choice(SCHOOLS.find(school), SCHOOLS.map(func(of: String) -> bool: return data.has(of) if mode == "guards" else has_plays(of)))
 	sides.modulate.a = 1.0 if item.get("both", true) else 0.4
 
 func words(item: Dictionary, on_left: bool) -> String:
@@ -680,26 +685,46 @@ func take_side(i: int) -> void:
 	entitle(data.guards[int(dial.goal)])
 	change_to(place(int(dial.goal)))
 
-func take_school(to: String) -> void:
-	if to == school:
-		return
-	if mode == "guards" and not data.has(to):
-		return
-	if mode == "cuts" and not has_plays(to):
+func take_tradition(i: int) -> void:
+	if i == tradition:
 		return
 	passage.dissolve()
+	show_tradition(i)
+	looks.learn_tradition(Tradition.ALL[i].id)
+	enter("home")
+	drop = drop_wanted()
+
+func show_tradition(i: int) -> void:
+	tradition = i
+	change_school(Tradition.ALL[i].school)
+	lexicon.take(i)
+	home.show_tradition(i, rooms(), lexicon.count())
+
+func rooms() -> Array:
+	var t: Dictionary = Tradition.ALL[tradition]
+	return modes.filter(func(room: String) -> bool: return room in t.rooms and (room != "cuts" or has_plays(t.school)))
+
+func take_school(to: String) -> void:
+	if to == school or not (data.has(to) if posed() else has_plays(to)):
+		return
+	passage.dissolve()
+	change_school(to)
+	enter(mode)
+
+func change_school(to: String) -> void:
+	if to == school:
+		return
 	var here: String = shelf()[int(dial.goal)].name if not shelf().is_empty() else ""
-	var kept: Dictionary = guard_dial if mode == "guards" else cut_dial
-	var others: Array = data[to] if mode == "guards" else exchanges[to]
-	kept[school] = dial.goal
+	var dials: Dictionary = guard_dial if posed() else cut_dial
+	var others: Array = data[to] if posed() else exchanges[to]
+	dials[school] = dial.goal
 	school = to
 	for i in others.size():
-		if others[i].name == here and (others.is_empty() or others[int(kept[to])].name != here):
-			kept[to] = float(i)
+		if others[i].name == here and others[int(dials[to])].name != here:
+			dials[to] = float(i)
 	oscar.clear_trail()
 	fill_acts()
 	dial.coins.clear()
-	enter(mode)
 
 func has_plays(of: String) -> bool:
 	return not exchanges.get(of, []).is_empty()
@@ -736,6 +761,7 @@ func way_back() -> Callable:
 		fill_acts()
 		enter(was.mode)
 		aside = 0.0
+		drop = 0.0
 
 func change_hands() -> void:
 	passage.dissolve()
@@ -1240,6 +1266,9 @@ func turn_wanted() -> float:
 		return 0.0
 	return TURN.get(move.get("to", called(guard)), 0.0) * (-1 if lefty else 1)
 
+func drop_wanted() -> float:
+	return CARD_DROP * maxi(0, FULL_HOME - rooms().size()) if mode == "home" and not looks.is_open else 0.0
+
 func move_camera(delta: float) -> void:
 	var beat := minf(delta, 0.05)
 	turn_speed += (12.0 * (turn_wanted() - turn) - 7.0 * turn_speed) * beat
@@ -1254,7 +1283,8 @@ func move_camera(delta: float) -> void:
 		focus = pan_from + move.chain.pan(now()) + move.chain.lean(now())
 	fit = lerpf(fit, room_needed(), 1.0 - exp((-4.0 if mode == "guards" else -7.0) * delta))
 	aside = lerpf(aside, 1.0 if looks.is_open else (0.8 if mode == "home" else 0.0), 1.0 - exp(-9.0 * delta))
-	camera.v_offset = -0.085 * far * aside
+	drop = lerpf(drop, drop_wanted(), 1.0 - exp(-9.0 * delta))
+	camera.v_offset = -0.085 * far * aside + drop
 	var back := far * fit * (1.0 + 0.42 * aside)
 	var arm := Basis(Vector3.UP, yaw + line + turn) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, back)
 	var eye := focus + arm
@@ -1268,7 +1298,7 @@ func move_camera(delta: float) -> void:
 		air.fog_depth_end = back + 7.8
 
 func can_swipe() -> bool:
-	return (lexicon.visible or mode != "home") and not looks.is_open and not acts.is_open and not schools.is_open and not lexicon.chooser.is_open and not passage.running()
+	return (lexicon.visible or mode != "home") and not looks.is_open and not acts.is_open and not passage.running()
 
 func note(x: float) -> void:
 	var now := Time.get_ticks_usec() / 1e6

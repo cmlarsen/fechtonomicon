@@ -180,7 +180,7 @@ func _ready() -> void:
 	await go("guards"); await wait(0.3)
 	check("the footprints are gone in Guards", stage.prints.stands.is_empty() and stage.title.text == "Pflug" and stage.acts.visible)
 	await choose(1); await wait(0.6)
-	check("RDL shows its guards, and the same one", stage.schools.names[1] == "RDL" and stage.school == "danzig" and stage.title.text == "Pflug" and stage.called(stage.guard) == "PflugRDL_other" and stage.dial.coins.size() == 7 and stage.acts.visible and stage.acts.ids.has("scheitelhau") and not stage.acts.ids.has("mittelhau") and not stage.passage.running())
+	check("RDL shows its guards, and the same one", stage.home.traditions.names[1] == "RDL" and stage.school == "danzig" and stage.title.text == "Pflug" and stage.called(stage.guard) == "PflugRDL_other" and stage.dial.coins.size() == 7 and stage.acts.visible and stage.acts.ids.has("scheitelhau") and not stage.acts.ids.has("mittelhau") and not stage.passage.running())
 	await tap(mid(stage.side_tabs[1])); await wait(3.0)
 	check("Right brings the sword to the right", stage.called(stage.guard) == "PflugRDL" and stage.along == 1.0 and hands() > 0.0)
 	await pick(5)
@@ -217,8 +217,8 @@ func _ready() -> void:
 	check("and ends in the Schrankhut on the left", stage.called(stage.guard) == "SchrankhutRDL_other" and stage.title.text == "Schrankhut")
 	await tap(mid(stage.side_tabs[1])); await wait(0.1); await still()
 	await pick(1); await still()
-	await go("steps"); await wait(0.8)
-	check("the steps play from there", stage.mode == "steps" and stage.playing)
+	await tap(mid(stage.back)); await wait(0.7)
+	check("RDL has no card for Meyer's steps", not stage.home.cards.steps.visible and not stage.home.cards.duel.visible and stage.home.cards.guards.visible)
 	await go("guards"); await wait(0.4)
 	check("and Guards comes back to RDL", stage.school == "danzig" and stage.title.text == "Vom Tag" and stage.subtitle.text.ends_with("overhead"))
 	await press_pill("openings"); await wait(0.1)
@@ -236,7 +236,7 @@ func _ready() -> void:
 	await still()
 	await pick(1)
 	await go("cuts"); await wait(0.5)
-	check("the Cuts tab shows the RDL plays", stage.mode == "cuts" and stage.title.text == "Absetzen" and stage.schools.visible and stage.bart.visible and stage.playing and stage.subtitle.text == "Setting a thrust aside")
+	check("the Cuts tab shows the RDL plays", stage.mode == "cuts" and stage.title.text == "Absetzen" and stage.bart.visible and stage.playing and stage.subtitle.text == "Setting a thrust aside")
 	await tap(mid(stage.side_tabs[0])); await wait(0.4)
 	check("Left shows it from the other side and says whose it is", stage.flipped and stage.take(stage.cut_list[0]) == "absetzen_other" and stage.subtitle.text.ends_with("ours on this side"))
 	await tap(mid(stage.side_tabs[1])); await wait(0.3)
@@ -250,7 +250,7 @@ func _ready() -> void:
 	check("Meyer again, still in Vom Tag", stage.school == "meyer" and stage.called(stage.guard) == "Tag" and stage.acts.visible and stage.acts.ids.has("mittelhau"))
 	if stage.data.has("messer"):
 		await choose(2); await wait(0.6)
-		check("Messer selector shows Lecküchner guards and Messer weapon", stage.schools.names[2] == "Messer" and stage.school == "messer" and stage.oscar.one_hand and stage.dial.coins.size() == 9 and stage.acts.ids.has("wecker") and stage.acts.ids.has("six"))
+		check("Messer selector shows Lecküchner guards and Messer weapon", stage.home.traditions.names[2] == "Messer" and stage.school == "messer" and stage.oscar.one_hand and stage.dial.coins.size() == 9 and stage.acts.ids.has("wecker") and stage.acts.ids.has("six"))
 		await pick(2)
 		check("Stier switches between right and left sides", stage.title.text == "Stier" and not stage.side_tabs[0].disabled)
 		await tap(mid(stage.side_tabs[0])); await wait(0.1); await still()
@@ -261,7 +261,7 @@ func _ready() -> void:
 		check("Luginsland, with one side only, can be asked for twice", stage.called(stage.guard) == "Luginsland" and stage.along == 1.0)
 		await pick(2); await tap(mid(stage.side_tabs[1])); await wait(0.1); await still()
 		await go("cuts"); await wait(0.5)
-		check("Cuts keeps the Messer only when it has plays", not stage.cut_list.is_empty() and stage.school == ("messer" if stage.has_plays("messer") else "meyer") and stage.schools.allowed[2] == stage.has_plays("messer"))
+		check("Cuts keeps the Messer only when it has plays", not stage.cut_list.is_empty() and stage.school == ("messer" if stage.has_plays("messer") else "meyer"))
 		await go("guards"); await wait(0.6)
 		await choose(0); await wait(0.6)
 		check("Back to Meyer restores two-handed feder", stage.school == "meyer" and not stage.oscar.one_hand)
@@ -285,7 +285,10 @@ func go(to: String) -> void:
 	await tap(mid(stage.home.cards[to]))
 
 func choose(i: int) -> void:
-	await tap(mid(stage.schools.button)); await tap(mid(stage.schools.rows[i]))
+	var was: String = stage.mode
+	if was != "home": await tap(mid(stage.back)); await wait(0.7)
+	await tap(mid(stage.home.traditions.button)); await wait(0.5); await tap(mid(stage.home.traditions.rows[i])); await wait(0.4)
+	if was != "home" and stage.home.cards[was].visible: await go(was)
 
 func mid(b: Control) -> Vector2: return b.get_global_rect().get_center()
 func hands() -> float: return (stage.oscar.on_blade(-0.15) - stage.oscar.centre()).dot(Basis(Vector3.UP, stage.FACING) * Vector3.BACK)

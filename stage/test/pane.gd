@@ -11,11 +11,11 @@ func _ready() -> void:
 	var parts := maxi(1, OS.get_environment("PARTS").to_int())
 	var seen := 0
 	var n := 0
-	for b in 2:
+	for b in 3:
 		lex.turn_to(b)
 		for e: Dictionary in lex.books[b]:
 			n += 1
-			if n % parts != part or stage.place_for(lex.names_of(e), lex.BOOKS[b].id, "").is_empty(): continue
+			if n % parts != part or stage.place_for(lex.names_of(e), b).is_empty(): continue
 			lex.show_list(); lex.read_entry(e)
 			for left in [false, true]:
 				if not stage.can_face(lex.place, left): print("PANE one side only: ", e.originalTerm); continue
