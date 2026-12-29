@@ -20,6 +20,7 @@ var passing: Tween
 var big := 17
 var pad := 18
 var gap := 6
+var on_right := false
 
 func build(from: Node, name_font: Font, note_font: Font, words: Array, lines: Array, menu_wide: float, left: float, top: float) -> Chooser:
 	stage = from
@@ -34,14 +35,15 @@ func build(from: Node, name_font: Font, note_font: Font, words: Array, lines: Ar
 	button.pressed.connect(func() -> void: open(not is_open))
 	button.draw.connect(draw_mark)
 	add_child(button)
-	stage.pin_top(button, 0.0, Rect2(left, top, 0, 44))
+	stage.pin_top(button, 1.0 if on_right else 0.0, Rect2(-left if on_right else left, top, 0, 44))
 	stage.skin_button(button, false, 22, true)
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		button.get_theme_stylebox(state).content_margin_left = pad
 	sheet.add_theme_stylebox_override("panel", stage.rounded(Color("2b3f48"), 20, 6))
 	sheet.visible = false
 	add_child(sheet)
-	stage.pin_top(sheet, 0.0, Rect2(left, top + 44 + gap, menu_wide, 0))
+	stage.pin_top(sheet, 1.0 if on_right else 0.0, Rect2(-left - menu_wide if on_right else left, top + 44 + gap, menu_wide, 0))
+	sheet.pivot_offset.x = menu_wide if on_right else 0.0
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 2)
 	sheet.add_child(list)
@@ -79,7 +81,11 @@ func grow(u: float, on: bool) -> void:
 func show_choice(i: int) -> void:
 	at = i
 	button.text = names[i]
-	button.offset_right = button.offset_left + font.get_string_size(names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, big).x + pad * 2 + 24
+	var wide := font.get_string_size(names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, big).x + pad * 2 + 24
+	if on_right:
+		button.offset_left = button.offset_right - wide
+	else:
+		button.offset_right = button.offset_left + wide
 	button.queue_redraw()
 	for k in rows.size():
 		stage.skin_button(rows[k], k == at, 14, false)
