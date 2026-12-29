@@ -11,19 +11,19 @@ func _ready() -> void:
 	var at: Vector3 = Vector3.ZERO
 	for who in OS.get_environment("WHO").split(","):
 		var bits := who.split(":")
-		Person.wear(stage.you, {"who": bits[0], "outfit": bits[1], "dye": int(bits[2]) if bits.size() > 2 else 0})
+		Person.wear(stage.oscar, {"who": bits[0], "outfit": bits[1], "dye": int(bits[2]) if bits.size() > 2 else 0})
 		for shot: Dictionary in JSON.parse_string(OS.get_environment("JOBS")):
 			if shot.has("move"):
 				var track: Dictionary = stage.load_file("res://data/moves/%s.dat" % shot.move)
-				stage.you.pose(track, track.frames, shot.frame)
-				if stage.you.skeleton.has_node("Worn give"):
-					stage.you.skeleton.get_node("Worn give").fresh = true
+				stage.oscar.pose(track, track.frames, shot.frame)
+				if stage.oscar.skeleton.has_node("Worn give"):
+					stage.oscar.skeleton.get_node("Worn give").fresh = true
 			else:
 				stage.settle(ids.find(shot.guard) + (ids.size() if shot.get("left", false) else 0))
-			stage.you.clear_trail()
-			at = stage.you.centre()
+			stage.oscar.clear_trail()
+			at = stage.oscar.centre()
 			if shot.has("bone"):
-				var sk: Skeleton3D = stage.you.skeleton
+				var sk: Skeleton3D = stage.oscar.skeleton
 				at = sk.global_transform * sk.get_bone_global_pose(sk.find_bone(shot.bone)).origin
 			at.y += shot.get("up", 0.0)
 			stage.camera.fov = 30.0

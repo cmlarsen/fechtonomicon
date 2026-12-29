@@ -22,20 +22,20 @@ func _ready() -> void:
 			if seen.has(tag): continue
 			seen[tag] = true
 			stage.settle(i)
-			await shoot(stage.you, stage.turn, "t-" + tag)
-	stage.them.visible = false
+			await shoot(stage.oscar, stage.turn, "t-" + tag)
+	stage.bart.visible = false
 	for school in ["danzig", "messer", "meyer"]:
 		if not stage.exchanges.has(school) or stage.exchanges[school].is_empty(): continue
 		stage.school = school; stage.enter("cuts"); stage.dial.coins.clear()
 		stage.title.get_parent().visible = false
-		stage.them.visible = false
+		stage.bart.visible = false
 		for l in 2:
 			for t in 2:
 				stage.lefty = l == 1; stage.tab = t
 				for i in stage.cut_list.size():
 					stage.open_cut(i); stage.play(false)
 					stage.seek(stage.cut_list[i].shown if stage.cut_list[i].has("shown") else stage.cut.hits[0][0] if not stage.cut.hits.is_empty() else stage.cut.length * 0.5)
-					await shoot(stage.you, stage.yaw + stage.line, "c-%s%s" % [stage.take(stage.cut_list[i]), "_lefty" if l == 1 else ""])
+					await shoot(stage.oscar, stage.yaw + stage.line, "c-%s%s" % [stage.take(stage.cut_list[i]), "_lefty" if l == 1 else ""])
 		stage.lefty = false; stage.tab = 1
 	get_tree().quit()
 

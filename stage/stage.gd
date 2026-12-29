@@ -77,8 +77,8 @@ var data: Dictionary
 var exchanges: Dictionary
 var cut_list: Array
 var cut: Dictionary
-var you: Fencer
-var them: Fencer
+var oscar: Fencer
+var bart: Fencer
 var camera := Camera3D.new()
 var sun := DirectionalLight3D.new()
 var fill := DirectionalLight3D.new()
@@ -151,12 +151,12 @@ func _ready() -> void:
 	learn()
 	build_room()
 	add_child(prints)
-	you = Fencer.new()
-	add_child(you)
-	you.setup(Color("e0a873"), Color("b9824f"), Color(1.0, 0.8, 0.36, 0.62))
-	them = Fencer.new()
-	add_child(them)
-	them.setup(Color("6d8ba3"), Color("4d6a82"), Color(0.56, 0.78, 1.0, 0.4))
+	oscar = Fencer.new()
+	add_child(oscar)
+	oscar.setup(Color("e0a873"), Color("b9824f"), Color(1.0, 0.8, 0.36, 0.62))
+	bart = Fencer.new()
+	add_child(bart)
+	bart.setup(Color("6d8ba3"), Color("4d6a82"), Color(0.56, 0.78, 1.0, 0.4))
 	build_controls()
 	if get_tree().current_scene == self:
 		looks.recall()
@@ -177,10 +177,10 @@ func learn() -> void:
 		if not spots.has(id):
 			spots[id] = i
 	var w := "messer" if school == "messer" and (mode == "guards" or mode == "cuts") else "feder"
-	if you != null:
-		you.set_weapon(w)
-	if them != null:
-		them.set_weapon(w)
+	if oscar != null:
+		oscar.set_weapon(w)
+	if bart != null:
+		bart.set_weapon(w)
 
 func load_file(path: String) -> Dictionary:
 	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
@@ -341,8 +341,8 @@ func build_controls() -> void:
 
 func dress() -> void:
 	var shown: int = looks.side if looks.visible and alone() else 0
-	put_on(you, looks.looks[shown])
-	put_on(them, looks.looks[1])
+	put_on(oscar, looks.looks[shown])
+	put_on(bart, looks.looks[1])
 	if bout:
 		put_on(bout.play.a, looks.looks[0])
 		put_on(bout.play.b, looks.looks[1])
@@ -445,11 +445,11 @@ func enter(to: String) -> void:
 	var duel := mode == "duel" or mode == "spar"
 	for i in tabs.size():
 		skin_button(tabs[i], modes[i] == mode, 22, false)
-	you.visible = not duel
-	you.only_cuts = guards
-	them.visible = mode == "cuts"
-	you.clear_trail()
-	them.clear_trail()
+	oscar.visible = not duel
+	oscar.only_cuts = guards
+	bart.visible = mode == "cuts"
+	oscar.clear_trail()
+	bart.clear_trail()
 	prints.clear()
 	if bout and (bout.visible or mode == "duel"):
 		bout.open(mode == "duel")
@@ -566,7 +566,7 @@ func take_school(to: String) -> void:
 	for i in others.size():
 		if others[i].name == here and (others.is_empty() or others[int(kept[to])].name != here):
 			kept[to] = float(i)
-	you.clear_trail()
+	oscar.clear_trail()
 	fill_acts()
 	dial.coins.clear()
 	enter(mode)
@@ -598,8 +598,8 @@ func change_hands() -> void:
 		arena().mirror(lefty)
 		focus = aim()
 		return
-	you.clear_trail()
-	them.clear_trail()
+	oscar.clear_trail()
+	bart.clear_trail()
 	dial.coins = faces()
 	dial.flipped = alone() and lefty
 	dial.queue_redraw()
@@ -641,17 +641,17 @@ func open_cut(i: int) -> void:
 	seek(0.0)
 	fit = room_needed()
 	focus = aim()
-	you.clear_trail()
-	them.clear_trail()
+	oscar.clear_trail()
+	bart.clear_trail()
 	play(true)
 
 func stand_pair() -> void:
 	var mirror := Transform3D(Basis.from_scale(Vector3(1, 1, -1 if lefty else 1)), Vector3.ZERO)
-	you.skeleton.global_transform = mirror * cut.men[0].root
-	them.skeleton.global_transform = mirror * cut.men[1].root
+	oscar.skeleton.global_transform = mirror * cut.men[0].root
+	bart.skeleton.global_transform = mirror * cut.men[1].root
 	var now := clock
 	seek(cut.hits[0][0] if not cut.hits.is_empty() else cut.length * 0.5)
-	var across := them.centre() - you.centre()
+	var across := bart.centre() - oscar.centre()
 	line = atan2(-across.z, across.x)
 	seek(now)
 
@@ -675,8 +675,8 @@ func toggle_slow() -> void:
 
 func seek(t: float) -> void:
 	clock = clampf(t, 0.0, cut.length)
-	you.pose(cut.men[0], cut.frames, clock * cut.fps)
-	them.pose(cut.men[1], cut.frames, clock * cut.fps)
+	oscar.pose(cut.men[0], cut.frames, clock * cut.fps)
+	bart.pose(cut.men[1], cut.frames, clock * cut.fps)
 	timeline.show_at(clock / cut.length)
 
 func scrub(u: float) -> void:
@@ -710,7 +710,7 @@ func on_coin() -> void:
 		play(not playing)
 	elif not move.is_empty() and waiting < 0:
 		if along >= 1.0 and mode == "guards":
-			you.clear_trail()
+			oscar.clear_trail()
 			walk(0.0)
 			play(true)
 		else:
@@ -746,12 +746,12 @@ func settle(at: int) -> void:
 	turn = turn_wanted()
 	turn_speed = 0.0
 	put_down(Transform3D.IDENTITY)
-	you.carry = []
-	you.pose(still, still.frames, 0.0)
+	oscar.carry = []
+	oscar.pose(still, still.frames, 0.0)
 	halt()
 
 func put_down(base: Transform3D) -> void:
-	you.skeleton.global_transform = Transform3D(facing(), Vector3.ZERO) * stood * base * data.rest
+	oscar.skeleton.global_transform = Transform3D(facing(), Vector3.ZERO) * stood * base * data.rest
 
 func facing() -> Basis:
 	return Basis.from_scale(Vector3(-1 if lefty else 1, 1, 1)) * Basis(Vector3.UP, FACING)
@@ -858,14 +858,14 @@ func append(id: String, act := "", lead := false, pause := 0.0) -> void:
 	var t := now()
 	var over := -pause
 	if chain.links.is_empty():
-		you.carry_into(track, data.rest.basis.inverse() * move.stepped)
+		oscar.carry_into(track, data.rest.basis.inverse() * move.stepped)
 		move.merge({"from": track.from, "to": track.to, "via": track.via})
 	elif pause == 0.0:
 		over = clampf(data.tight.get("%s>%s" % [chain.links[-1].id, id], 0.0), 0.0, maxf(chain.length - t - 0.02, 0.0))
 	var before := chain.pan(INF)
 	chain.add(id, track, over, act, lead, t)
 	measure(t)
-	put_down(chain.pose(you, chain.length, data.rest))
+	put_down(chain.pose(oscar, chain.length, data.rest))
 	var link := chain.links[-1]
 	link.pan = aim() - pan_from - before
 	if act != "" and not lead:
@@ -876,9 +876,9 @@ func survey(link: Dictionary) -> void:
 	link.seen = []
 	for k in 12:
 		var t: float = lerpf(link.start, link.end, (k + 1) / 12.0)
-		put_down(move.chain.pose(you, t, data.rest))
-		var from := level(you.centre())
-		var tip := you.on_blade(0.72 if you.one_hand else 0.96)
+		put_down(move.chain.pose(oscar, t, data.rest))
+		var from := level(oscar.centre())
+		var tip := oscar.on_blade(0.72 if oscar.one_hand else 0.96)
 		link.seen.append([t, tip, from])
 		if level(tip - from).length() > out.length():
 			out = level(tip - from)
@@ -910,11 +910,11 @@ func open_step(i: int) -> void:
 	move = {}
 	stood = Transform3D.IDENTITY
 	prints.clear()
-	you.clear_trail()
-	you.carry = []
+	oscar.clear_trail()
+	oscar.carry = []
 	var first := load_file("res://data/moves/%s.dat" % data.steps[STEPS[i].id][0])
 	put_down(Transform3D.IDENTITY)
-	you.pose(first, first.frames, 0.0)
+	oscar.pose(first, first.frames, 0.0)
 	focus = aim()
 	lay_step()
 	fit = room_needed()
@@ -925,7 +925,7 @@ func lay_step() -> void:
 	open_chain(guard)
 	for id: String in data.steps[STEPS[int(step_dial)].id]:
 		append(id, "", false, STEP_PAUSE)
-	you.carry = []
+	oscar.carry = []
 	prints.lay(move.chain, Transform3D(facing(), Vector3.ZERO) * stood)
 	show_line()
 	walk(0.0)
@@ -935,7 +935,7 @@ func lay_step() -> void:
 func walk(u: float) -> void:
 	along = clampf(u, 0.0, 1.0)
 	var t := now()
-	put_down(move.chain.pose(you, t, data.rest, 1.0 - smoothstep(0.0, 0.35 * move.chain.links[0].track.length, t)))
+	put_down(move.chain.pose(oscar, t, data.rest, 1.0 - smoothstep(0.0, 0.35 * move.chain.links[0].track.length, t)))
 	timeline.show_at(along)
 	if mode == "steps":
 		prints.show_at(t, move.chain.link_at(t))
@@ -1000,10 +1000,10 @@ func settle_here(at: int) -> void:
 	slow.visible = false
 
 func reach() -> float:
-	return clampf(maxf(you.on_blade(0.0).y, you.on_blade(-0.25).y) - 1.55, 0.0, 0.6)
+	return clampf(maxf(oscar.on_blade(0.0).y, oscar.on_blade(-0.25).y) - 1.55, 0.0, 0.6)
 
 func pair() -> Array:
-	return arena().men() if arena() else [you, them]
+	return arena().men() if arena() else [oscar, bart]
 
 func arena() -> Node3D:
 	return {"duel": bout, "spar": spar}.get(mode)
@@ -1040,8 +1040,8 @@ func stretch() -> float:
 func aim() -> Vector3:
 	var at: Vector3
 	if alone():
-		at = you.centre()
-		var tip := you.on_blade(0.72 if you.one_hand else 0.95) - at
+		at = oscar.centre()
+		var tip := oscar.on_blade(0.72 if oscar.one_hand else 0.95) - at
 		at += Vector3(tip.x, 0, tip.z) * 0.18
 	else:
 		at = pair()[1].centre().lerp(pair()[0].centre(), arena().lead(lefty) if arena() else 0.5)
@@ -1062,9 +1062,9 @@ func _process(delta: float) -> void:
 		line = lerp_angle(line, spar.across(), 1.0 - exp(-2.5 * delta))
 	else:
 		advance(delta)
-	you.draw_trail(delta, absf(tempo) / CHANGE_PACE if you.only_cuts and playing else 1.0)
-	if them.visible:
-		them.draw_trail(delta)
+	oscar.draw_trail(delta, absf(tempo) / CHANGE_PACE if oscar.only_cuts and playing else 1.0)
+	if bart.visible:
+		bart.draw_trail(delta)
 	move_camera(delta)
 
 func advance(delta: float) -> void:
@@ -1074,8 +1074,8 @@ func advance(delta: float) -> void:
 		waited += delta
 		if waited > REST_AT_END:
 			waited = 0.0
-			you.clear_trail()
-			them.clear_trail()
+			oscar.clear_trail()
+			bart.clear_trail()
 			seek(0.0)
 			fit = room_needed()
 			focus = aim()

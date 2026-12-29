@@ -13,7 +13,7 @@ func _ready() -> void:
 	stage.set_process(false); stage.dial.set_process(false); stage.acts.set_process(false)
 	if OS.get_environment("SCHOOL") != "": stage.take_school(OS.get_environment("SCHOOL"))
 	var n: int = stage.data.guards.size()
-	man = stage.you; rest = stage.data.rest
+	man = stage.oscar; rest = stage.data.rest
 	var rng := RandomNumberGenerator.new(); rng.seed = int(OS.get_environment("SEED"))
 	var acts: Array = stage.ROWS[stage.school]
 	for i in int(OS.get_environment("N")):

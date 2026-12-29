@@ -14,7 +14,7 @@ func _ready() -> void:
 	await tap(stage.tabs[4])
 	var spar: Spar = stage.spar
 	check("the Spar tab opens the fight", stage.mode == "spar" and spar.visible and spar.panel.visible and stage.title.text == "Spar")
-	check("the other tabs are away", not stage.you.visible and not stage.them.visible and not stage.dial.visible and not stage.timeline.visible and not stage.sides.visible and not stage.bout.visible and not stage.bout.panel.visible)
+	check("the other tabs are away", not stage.oscar.visible and not stage.bart.visible and not stage.dial.visible and not stage.timeline.visible and not stage.sides.visible and not stage.bout.visible and not stage.bout.panel.visible)
 	check("five tabs fit beside the half-speed button", stage.tabs[4].get_global_rect().end.x < stage.slow.get_global_rect().position.x and stage.slow.visible)
 	check("the words and buttons lie above the tabs", spar.panel.get_global_rect().end.y <= stage.tabs[4].get_global_rect().position.y)
 	var calls := [0]
@@ -45,10 +45,10 @@ func _ready() -> void:
 	for k in 3:
 		await tap(stage.tabs[k])
 		await wait(0.3)
-		check("%s comes back clean" % stage.tabs[k].text, not spar.visible and not spar.panel.visible and stage.you.visible)
+		check("%s comes back clean" % stage.tabs[k].text, not spar.visible and not spar.panel.visible and stage.oscar.visible)
 		await tap(stage.tabs[4])
 		await wait(0.7)
-		check("and Spar again", spar.visible and spar.ring.clock > 0.3 and not stage.you.visible)
+		check("and Spar again", spar.visible and spar.ring.clock > 0.3 and not stage.oscar.visible)
 	await tap(stage.tabs[3])
 	await wait(0.4)
 	check("Duel comes back clean", stage.bout.visible and not spar.visible)

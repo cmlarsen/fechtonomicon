@@ -24,6 +24,10 @@ The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, foot
     SEED=1 MS=40000 godot --path . --resolution 390x844 res://test/fuzz.tscn           # no errors
     zsh build.sh && PHONE=<device id> zsh phone.sh                                     # restarts the app on the phone
 
+## The two fencers
+
+The beige fencer is Oscar and the blue one, his opponent, is Bart. These are names for the code and for us (`oscar` and `bart` in `stage.gd`); the app never shows them.
+
 ## Feature flags and settings
 
 `flags.gd` says what the app shows: `cuts`, `duel`, `spar` (tabs) and `drills` (the yellow rows of cuts such as Drill, Five cuts, Four openings and Six cuts). All four are off for the release; set one to `true` there to bring it back. Duel and Spar are not built at all while they are off. The tests of the hidden parts call `Flags.all_on()` before they load the stage; `test/release.tscn` tests the app as it ships, and `FLAGS=all` turns everything on for `test/fuzz.tscn`.

@@ -24,7 +24,7 @@ func _ready() -> void:
 	await tap(mid(looks.hands[0])); await wait(0.6)
 	check("Left makes him left-handed", stage.lefty and looks.lefty and not stage.cover.visible)
 	await tap(mid(looks.outfits[1])); await wait(0.3)
-	check("an outfit goes on", "Worn mask" in worn(stage.you))
+	check("an outfit goes on", "Worn mask" in worn(stage.oscar))
 	await shot("settings-left")
 	await tap(mid(stage.gear)); await wait(0.6)
 	check("the gear closes them too", not looks.visible)
@@ -40,7 +40,7 @@ func _ready() -> void:
 	await tap(mid(stage.gear))
 	for i in 3:
 		stage.take_school(stage.SCHOOLS[i]); stage.dial.go([1, 1, 0][i]); await wait(3.6)
-		check("his head is clear of the switches in %s" % stage.school, stage.camera.unproject_position(stage.you.centre() + Vector3.UP * 0.78).y / scale() > stage.sides.get_global_rect().end.y)
+		check("his head is clear of the switches in %s" % stage.school, stage.camera.unproject_position(stage.oscar.centre() + Vector3.UP * 0.78).y / scale() > stage.sides.get_global_rect().end.y)
 		await shot("settings-" + stage.school)
 	print("TOUCH ", bad, " failed" if bad else " all passed")
 	get_tree().quit(bad)

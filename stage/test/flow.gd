@@ -62,7 +62,7 @@ func tick(name: String) -> void:
 	stage.step_change(STEP); stage.move_camera(STEP); watch(name, true)
 
 func watch(name: String, on: bool) -> void:
-	var sk: Skeleton3D = stage.you.skeleton
+	var sk: Skeleton3D = stage.oscar.skeleton
 	for b in ["hips", "foot.L", "foot.R", "head", "hand.R"]:
 		var p: Vector3 = sk.global_transform * sk.get_bone_global_pose(sk.find_bone(b)).origin
 		if on: top(b, p.distance_to(last[b]) * 100.0, name)
