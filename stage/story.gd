@@ -152,7 +152,7 @@ func reset() -> void:
 	put(0.0)
 
 func awake() -> bool:
-	return visible and not stage.lexicon.visible and not stage.looks.is_open and not stage.acts.is_open and not stage.passage.running()
+	return visible and not stage.lexicon.visible and not stage.looks.is_open and not stage.acts.is_open and not stage.peers.is_open and not stage.passage.running()
 
 func on_knob(at: Vector2) -> bool:
 	return stage.acts.visible and stage.acts.knob.get_global_rect().has_point(at)

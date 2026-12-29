@@ -7,16 +7,19 @@ const MODERN_AUTHORS := ["Daniel Pope", "Scholar Victoria", "James Reilly", "Jam
 const NAMES := ["originalTerm", "englishTerm"]
 const PARTS := ["briefDescription", "fullDescription", "briefApplication", "fullApplication", "attribution", "sources", "original"]
 const ALL := [
-	{"id": "meyer", "name": "Meyer", "line": "Longsword, 1570", "school": "meyer", "face": "t-Ochs", "rooms": ["guards", "steps", "lexicon", "cuts", "duel", "spar"], "file": GERMAN, "voices": ["Meyer 1570", ""]},
-	{"id": "danzig", "name": "RDL", "line": "Longsword, 1400s", "school": "danzig", "face": "t-OchsRDL", "rooms": ["guards", "steps", "lexicon", "cuts"], "file": GERMAN, "voices": ["Danzig"]},
-	{"id": "messer", "name": "Messer", "line": "Lecküchner, 1482", "school": "messer", "face": "t-StierR", "rooms": ["guards", "steps", "lexicon", "cuts"], "file": "messer-data"},
-	{"id": "fiore", "name": "Fiore", "line": "Longsword, about 1410", "school": "meyer", "face": "", "rooms": ["lexicon"], "file": "italian-longsword-data", "master": "Fiore dei Liberi"},
-	{"id": "vadi", "name": "Vadi", "line": "Longsword, 1480s", "school": "meyer", "face": "", "rooms": ["lexicon"], "file": "vadi-longsword-data"},
-	{"id": "capoferro", "name": "Capo Ferro", "line": "Rapier, 1610", "school": "meyer", "face": "", "rooms": ["lexicon"], "file": "capoferro-rapier-data"},
+	{"id": "meyer", "name": "Meyer", "line": "Longsword, 1570", "weapon": "longsword", "school": "meyer", "face": "t-Ochs", "rooms": ["guards", "steps", "lexicon", "cuts", "duel", "spar"], "file": GERMAN, "voices": ["Meyer 1570", ""]},
+	{"id": "danzig", "name": "RDL", "line": "Longsword, 1400s", "weapon": "longsword", "school": "danzig", "face": "t-OchsRDL", "rooms": ["guards", "steps", "lexicon", "cuts"], "file": GERMAN, "voices": ["Danzig"]},
+	{"id": "messer", "name": "Messer", "line": "Lecküchner, 1482", "weapon": "messer", "school": "messer", "face": "t-StierR", "rooms": ["guards", "steps", "lexicon", "cuts"], "file": "messer-data"},
+	{"id": "fiore", "name": "Fiore", "line": "Longsword, about 1410", "weapon": "longsword", "school": "meyer", "face": "", "rooms": ["lexicon"], "file": "italian-longsword-data", "master": "Fiore dei Liberi"},
+	{"id": "vadi", "name": "Vadi", "line": "Longsword, 1480s", "weapon": "longsword", "school": "meyer", "face": "", "rooms": ["lexicon"], "file": "vadi-longsword-data"},
+	{"id": "capoferro", "name": "Capo Ferro", "line": "Rapier, 1610", "weapon": "rapier", "school": "meyer", "face": "", "rooms": ["lexicon"], "file": "capoferro-rapier-data"},
 ]
 
 static func find(id: String) -> int:
 	return maxi(0, ALL.find_custom(func(t: Dictionary) -> bool: return t.id == id))
+
+static func peers(weapon: String, room: String) -> Array:
+	return range(ALL.size()).filter(func(i: int) -> bool: return ALL[i].weapon == weapon and room in ALL[i].rooms)
 
 static func read() -> Array:
 	return ALL.map(entries)

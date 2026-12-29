@@ -17,6 +17,9 @@ var plain: Font
 var at := 0
 var is_open := false
 var passing: Tween
+var big := 17
+var pad := 18
+var gap := 6
 
 func build(from: Node, name_font: Font, note_font: Font, words: Array, lines: Array, menu_wide: float, left: float, top: float) -> Chooser:
 	stage = from
@@ -26,7 +29,7 @@ func build(from: Node, name_font: Font, note_font: Font, words: Array, lines: Ar
 	notes = lines
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	button = stage.make_tab(font, 17, Vector2(0, 44))
+	button = stage.make_tab(font, big, Vector2(0, 44))
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.pressed.connect(func() -> void: open(not is_open))
 	button.draw.connect(draw_mark)
@@ -34,11 +37,11 @@ func build(from: Node, name_font: Font, note_font: Font, words: Array, lines: Ar
 	stage.pin_top(button, 0.0, Rect2(left, top, 0, 44))
 	stage.skin_button(button, false, 22, true)
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		button.get_theme_stylebox(state).content_margin_left = 18
+		button.get_theme_stylebox(state).content_margin_left = pad
 	sheet.add_theme_stylebox_override("panel", stage.rounded(Color("2b3f48"), 20, 6))
 	sheet.visible = false
 	add_child(sheet)
-	stage.pin_top(sheet, 0.0, Rect2(left, top + 50, menu_wide, 0))
+	stage.pin_top(sheet, 0.0, Rect2(left, top + 44 + gap, menu_wide, 0))
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 2)
 	sheet.add_child(list)
@@ -76,7 +79,7 @@ func grow(u: float, on: bool) -> void:
 func show_choice(i: int) -> void:
 	at = i
 	button.text = names[i]
-	button.offset_right = button.offset_left + font.get_string_size(names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 60
+	button.offset_right = button.offset_left + font.get_string_size(names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, big).x + pad * 2 + 24
 	button.queue_redraw()
 	for k in rows.size():
 		stage.skin_button(rows[k], k == at, 14, false)
@@ -85,7 +88,7 @@ func draw_note(row: Button, note: String) -> void:
 	row.draw_string(plain, Vector2(0, 29), note, HORIZONTAL_ALIGNMENT_RIGHT, row.size.x - 14, 15, Color(1, 1, 1, 0.72))
 
 func draw_mark() -> void:
-	var tip := Vector2(button.size.x - 22, 24.5)
+	var tip := Vector2(button.size.x - pad - 4, 24.5)
 	var up := -1.0 if is_open else 1.0
 	button.draw_polyline(PackedVector2Array([tip + Vector2(-5, -5 * up), tip, tip + Vector2(5, -5 * up)]), Color.WHITE, 2.0, true)
 

@@ -121,6 +121,8 @@ var back := Back.new()
 var gear := Gear.new()
 var modes := Flags.modes()
 var looks := Looks.new()
+var peers := Chooser.new()
+var peer_ids := Tradition.peers("longsword", "guards")
 var bout: Bout
 var spar: Spar
 var acts := Wheel.new()
@@ -376,6 +378,11 @@ func build_controls() -> void:
 	home.turned_to.connect(take_tradition)
 	home.chosen.connect(func(to: String) -> void: if mode == "home" and not lexicon.visible: go(to))
 	screen.add_child(home)
+	peers.big = 15
+	peers.pad = 10
+	peers.gap = 1
+	screen.add_child(peers.build(self, medium, plain, peer_ids.map(func(i: int) -> String: return Tradition.ALL[i].name), peer_ids.map(func(i: int) -> String: return Tradition.ALL[i].line.get_slice(", ", 1)), 220, 68, top))
+	peers.chosen.connect(func(k: int) -> void: take_peer(peer_ids[k]))
 	screen.add_child(looks.build(self, medium, strong))
 	looks.changed.connect(func(_side: int) -> void: dress())
 	looks.turned_to.connect(func(_side: int) -> void: dress())
@@ -620,6 +627,8 @@ func enter(to: String) -> void:
 	gear.visible = not guards
 	acts.close()
 	home.traditions.open(false)
+	peers.open(false)
+	peers.visible = guards and tradition in peer_ids and peer_ids.size() > 1
 	oscar.visible = not duel
 	oscar.only_cuts = posed()
 	bart.visible = mode == "cuts"
@@ -684,7 +693,19 @@ func arrange() -> void:
 	dial.offset_bottom = dial.offset_top + 100.0
 	title.modulate.a = 1.0 - smoothstep(20.0, 110.0, up)
 	subtitle.modulate.a = title.modulate.a
+	peers.modulate.a = title.modulate.a
+	peers.button.disabled = title.modulate.a < 0.5
+	centre()
 	lens()
+
+func centre() -> void:
+	var aside_by := 0.0
+	if peers.visible and mode == "guards":
+		var half := title.get_theme_font("font").get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title.get_theme_font_size("font_size")).x / 2.0
+		aside_by = maxf(0.0, peers.button.offset_right + 8.0 + half - controls.size.x / 2.0)
+	for line: Label in [title, subtitle]:
+		line.offset_left = 20.0 + aside_by
+		line.offset_right = -20.0 + aside_by
 
 func let_go_of_view() -> void:
 	touches.clear()
@@ -753,6 +774,7 @@ func entitle(item: Dictionary) -> void:
 		skin_button(side_tabs[i], i == tab, 19, false)
 		side_tabs[i].disabled = not item.get("both", true)
 	sides.modulate.a = 1.0 if item.get("both", true) else 0.4
+	centre()
 
 func term(item: Dictionary) -> String:
 	return item.get("term", item.name)
@@ -779,11 +801,26 @@ func take_tradition(i: int) -> void:
 	enter("home")
 	drop = drop_wanted()
 
+func take_peer(i: int) -> void:
+	if i == tradition or mode != "guards":
+		return
+	passage.dissolve()
+	from_lexicon = false
+	kept = {}
+	lexicon.forget()
+	show_tradition(i)
+	looks.learn_tradition(Tradition.ALL[i].id)
+	enter("guards")
+	aside = aside_wanted()
+	drop = drop_wanted()
+
 func show_tradition(i: int) -> void:
 	tradition = i
 	change_school(Tradition.ALL[i].school)
 	lexicon.take(i)
 	home.show_tradition(i, rooms(), lexicon.count())
+	if i in peer_ids:
+		peers.show_choice(peer_ids.find(i))
 
 func rooms() -> Array:
 	var t: Dictionary = Tradition.ALL[tradition]
@@ -1430,7 +1467,7 @@ func move_camera(delta: float) -> void:
 		air.fog_depth_end = back + 7.8
 
 func can_swipe() -> bool:
-	return (lexicon.visible or mode != "home") and not looks.is_open and not acts.is_open and not passage.running()
+	return (lexicon.visible or mode != "home") and not looks.is_open and not acts.is_open and not peers.is_open and not passage.running()
 
 func note(x: float) -> void:
 	var now := Time.get_ticks_usec() / 1e6

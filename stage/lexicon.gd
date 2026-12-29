@@ -155,6 +155,10 @@ func named(words: String, name: String) -> String:
 		return words
 	return "%s is %s%s" % [name, words[0].to_lower(), words.substr(1)]
 
+func forget() -> void:
+	borrowed = false
+	show_list()
+
 func resume() -> void:
 	visible = true
 	place = {}

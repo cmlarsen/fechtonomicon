@@ -10,7 +10,7 @@ func _ready() -> void:
 	story = stage.story
 	await go("guards"); await wait(0.9)
 	var high: float = stage.get_viewport().get_visible_rect().size.y
-	check("title and English name stand at the top, level with Back", stage.title.visible and stage.title.text == "Ochs" and stage.subtitle.text == "Ox" and absf(mid(stage.title).y - mid(stage.back).y) < 1.0 and absf(mid(stage.title).x - 195) < 1.0 and stage.subtitle.global_position.y >= mid(stage.title).y + 14)
+	check("title and English name stand at the top, level with Back", stage.title.visible and stage.title.text == "Ochs" and stage.subtitle.text == "Ox" and absf(mid(stage.title).y - mid(stage.back).y) < 1.0 and absf(mid(stage.title).x - 195) < 4.0 and stage.subtitle.global_position.y >= mid(stage.title).y + 14)
 	check("nothing but Back and the coins is left", stage.back.visible and stage.dial.visible and not [stage.gear, stage.slow, stage.sides, stage.timeline].any(func(c: Control) -> bool: return c.visible))
 	check("the first card looks out below them", card(0).position.y > stage.dial.get_global_rect().end.y + 20 and card(0).position.y < high - 40)
 	check("his feet are above the coins", stage.camera.unproject_position(Vector3(stage.focus.x, 0, stage.focus.z)).y / scale() < stage.dial.global_position.y + 4)
@@ -115,6 +115,25 @@ func _ready() -> void:
 	stage.go_back(); await wait(0.9)
 	check("and home", stage.mode == "home" and stage.kept.is_empty())
 	await go("guards"); await wait(0.9)
+	var peers: Chooser = stage.peers
+	check("the longsword traditions stand beside Back, level with the name", peers.is_visible_in_tree() and peers.names == ["Meyer", "RDL"] and peers.button.text == "Meyer" and absf(mid(peers.button).y - mid(stage.title).y) < 1.0 and not peers.button.get_global_rect().intersects(stage.back.get_global_rect()))
+	stage.dial.go(at("Pflug")); await wait(3.6)
+	await tap(coin(at("Pflug"))); await wait(3.6)
+	var on: int = stage.tab
+	await tap(mid(peers.button)); await wait(0.6); await shot("peers")
+	var before: float = stage.yaw
+	await drag(0, Vector2(300, 400), Vector2(200, 200), 10); await wait(0.4)
+	check("a finger elsewhere only closes the list", not peers.is_open and stage.yaw == before and story.at == 0.0)
+	await tap(mid(peers.button)); await wait(0.6); await tap(mid(peers.rows[1])); await wait(0.6)
+	check("RDL shows the same guard on the same side, still in Guards", stage.mode == "guards" and stage.school == "danzig" and stage.title.text == "Pflug" and stage.tab == on and peers.button.text == "RDL" and "Danzig" in story.entry.original.place)
+	await shot("peers-rdl")
+	await drag(0, Vector2(195, 400), Vector2(195, 200), 12)
+	check("it goes with the name when the text comes up", peers.modulate.a < 0.05 and peers.button.disabled)
+	await drag(0, Vector2(195, 200), Vector2(195, 500), 12); await wait(0.8)
+	await tap(mid(stage.back)); await wait(0.9)
+	check("and Home has it too", stage.mode == "home" and stage.home.traditions.button.text == "RDL")
+	await choose(0); await wait(0.6)
+	await go("guards"); await wait(0.9)
 	stage.dial.go(at("Ochs")); await wait(3.6)
 	story.put(story.dock()); await wait(0.1)
 	check("the original text has its own card, in English at first", tongues().size() == 2 and "Ox" in said())
@@ -142,6 +161,8 @@ func _ready() -> void:
 		var long := []
 		var unnamed := []
 		var bare := []
+		var tight := []
+		check("only the longsword has the choice", stage.peers.visible == (stage.school != "messer"))
 		for i in stage.data.guards.size():
 			stage.dial.goal = i; stage.entitle(stage.data.guards[i])
 			await get_tree().process_frame; await get_tree().process_frame; await get_tree().process_frame
@@ -149,12 +170,16 @@ func _ready() -> void:
 			print("TEXT ", story.opening)
 			if story.entry.get("original") == null: bare.append(stage.data.guards[i].name)
 			if not story.opening.begins_with(stage.data.guards[i].name + " "): unnamed.append(stage.data.guards[i].name)
+			for line: Label in [stage.title, stage.subtitle]:
+				var half := wide(line, line.text) / 2
+				if mid(line).x + half > 372 or line == stage.title and stage.peers.visible and mid(line).x - half < stage.peers.button.get_global_rect().end.x + 6: tight.append(line.text)
 			if wide(stage.subtitle, words) > 350 or wide(stage.title, stage.data.guards[i].name) > 246: long.append(words)
 			if ["—", ",", "("].any(func(c: String) -> bool: return c in words): long.append(words)
 			if story.entry.is_empty() or story.limit() < 100: none.append(stage.data.guards[i].name)
 		check("every guard of %s has a text" % stage.school, none.is_empty())
 		check("and it begins with the name %s" % [unnamed], unnamed.is_empty())
 		check("and the original text, but for Wacht, which has none %s" % [bare], bare == (["Wacht"] if stage.school == "messer" else []))
+		check("and every name is clear of the choice %s" % [tight], tight.is_empty())
 		check("and every name fits %s" % [long], long.is_empty())
 		var hits := []
 		var small := {}
