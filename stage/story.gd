@@ -3,7 +3,7 @@ extends Control
 
 signal moved
 
-const PEEK := 118.0
+const PEEK := 100.0
 const FOOT := 40.0
 const SLOP := 9.0
 const RECENT := 0.1
@@ -16,8 +16,6 @@ const SETTLE := 3
 
 var stage: Node
 var box := VBoxContainer.new()
-var name_line := Label.new()
-var below := Label.new()
 var inside: VBoxContainer
 var haze := ColorRect.new()
 var glass := ShaderMaterial.new()
@@ -32,7 +30,7 @@ var slid := false
 var fresh := 0
 var trace := PackedVector2Array()
 
-func build(of: Node, plain: Font, strong: Font) -> Story:
+func build(of: Node) -> Story:
 	stage = of
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -53,28 +51,15 @@ func build(of: Node, plain: Font, strong: Font) -> Story:
 	var first := add_card()
 	first.draw.connect(func() -> void: first.draw_style_box(stage.rounded(Color(1, 1, 1, 0.4 * (1.0 - smoothstep(0.0, 60.0, at))), 2, 0), Rect2(first.size.x / 2 - 18, 7, 36, 4)))
 	inside = first.get_child(0)
-	var head := VBoxContainer.new()
-	head.mouse_filter = Control.MOUSE_FILTER_PASS
-	head.add_theme_constant_override("separation", 0)
-	inside.add_child(head)
-	stage.style(name_line, strong, 34, Color.WHITE)
-	stage.style(below, plain, 17, Color(1, 1, 1, 0.82))
-	for line: Label in [name_line, below]:
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		head.add_child(line)
 	put(0.0)
 	return self
-
-func call_it(name: String, words: String) -> void:
-	name_line.text = name
-	below.text = words
 
 func tell(about: Dictionary) -> void:
 	if about == entry:
 		return
 	entry = about
 	fresh = SETTLE
-	for old in inside.get_children().slice(1) + box.get_children().slice(1):
+	for old in inside.get_children() + box.get_children().slice(1):
 		old.get_parent().remove_child(old)
 		old.queue_free()
 	if entry.is_empty():

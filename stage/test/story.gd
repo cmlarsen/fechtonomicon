@@ -10,7 +10,7 @@ func _ready() -> void:
 	story = stage.story
 	await go("guards"); await wait(0.9)
 	var high: float = stage.get_viewport().get_visible_rect().size.y
-	check("title and subtitle are in the text", not stage.title.visible and story.name_line.text == "Ochs" and story.below.text == "Ox" and card(0).encloses(story.below.get_global_rect()) and story.below.get_global_rect().end.y < high - 20)
+	check("title and English name stand at the top, level with Back", stage.title.visible and stage.title.text == "Ochs" and stage.subtitle.text == "Ox" and absf(mid(stage.title).y - mid(stage.back).y) < 1.0 and absf(mid(stage.title).x - 195) < 1.0 and stage.subtitle.global_position.y >= mid(stage.title).y + 14)
 	check("nothing but Back and the coins is left", stage.back.visible and stage.dial.visible and not [stage.gear, stage.slow, stage.sides, stage.timeline].any(func(c: Control) -> bool: return c.visible))
 	check("the first card looks out below them", card(0).position.y > stage.dial.get_global_rect().end.y + 20 and card(0).position.y < high - 40 and not story.haze.visible)
 	check("his feet are above the coins", stage.camera.unproject_position(Vector3(stage.focus.x, 0, stage.focus.z)).y / scale() < stage.dial.global_position.y + 4)
@@ -19,7 +19,7 @@ func _ready() -> void:
 	var pitch: float = stage.pitch
 	await drag(0, Vector2(195, 400), Vector2(200, 250), 12)
 	check("a swipe up brings the text and leaves the view alone", story.at > 120 and story.at < 160 and stage.yaw == yaw and stage.pitch == pitch)
-	check("the picture blurs and the button at the top goes", story.haze.visible and stage.back.modulate.a < 0.05)
+	check("the picture blurs, Back and the title go", story.haze.visible and stage.title.modulate.a < 0.05 and stage.back.modulate.a < 0.05)
 	await shot("half")
 	await tap(mid(stage.back)); await wait(0.3)
 	check("a button that has gone cannot be pressed", stage.mode == "guards")
@@ -75,7 +75,7 @@ func _ready() -> void:
 	story.read(link); await wait(0.9)
 	check("a link opens the Lexicon", stage.lexicon.visible and stage.lexicon.entry.id == link)
 	await tap(mid(stage.lexicon.back)); await wait(0.9)
-	check("and Back returns to the same guard and place", not stage.lexicon.visible and stage.mode == "guards" and story.name_line.text == "Vom Tag" and absf(story.at - scroll) < 1.0)
+	check("and Back returns to the same guard and place", not stage.lexicon.visible and stage.mode == "guards" and stage.title.text == "Vom Tag" and absf(story.at - scroll) < 1.0)
 	await shot("back")
 	story.slid = false
 	story.read(link); await wait(0.9)
@@ -94,17 +94,37 @@ func _ready() -> void:
 	for t in 3:
 		await choose(t); await go("guards"); await wait(0.9)
 		var none := []
+		var long := []
 		for i in stage.data.guards.size():
 			stage.dial.goal = i; stage.entitle(stage.data.guards[i])
 			await get_tree().process_frame; await get_tree().process_frame; await get_tree().process_frame
+			for side in 2:
+				var words: String = stage.words(stage.data.guards[i], side == 0)
+				if wide(stage.subtitle, words) > 350 or wide(stage.title, stage.data.guards[i].name) > 246: long.append(words)
 			if story.entry.is_empty() or story.limit() < 100: none.append(stage.data.guards[i].name)
 		check("every guard of %s has a text" % stage.school, none.is_empty())
+		check("and every name fits %s" % [long], long.is_empty())
+		var hits := []
+		for i in stage.data.guards.size() * 2:
+			stage.settle(i); stage.oscar.clear_trail(); stage.entitle(stage.data.guards[i % stage.data.guards.size()]); stage.focus = stage.aim(); stage.fit = stage.room_needed(); stage.drop = stage.drop_wanted(); stage.turn = stage.turn_wanted()
+			await wait(0.05)
+			var top := INF
+			var low := -INF
+			for p: Vector3 in stage.lexicon.pane.body():
+				var y: float = stage.camera.unproject_position(p).y / scale()
+				top = minf(top, y); low = maxf(low, y)
+			if top < stage.subtitle.get_global_rect().end.y - 2 or low > stage.dial.global_position.y + 6: hits.append("%s %d %d" % [stage.called(i), top, low])
+			if i in [0, 1, 2]: await shot("%s-%d" % [stage.school, i])
+		check("no guard of %s touches its name or the coins %s" % [stage.school, hits], hits.is_empty())
 		await shot(stage.school)
 		await drag(0, Vector2(195, 400), Vector2(195, 60), 12); await shot(stage.school + "-text")
 		await drag(0, Vector2(195, 200), Vector2(195, 700), 12); await wait(0.8)
 		await tap(mid(stage.back)); await wait(0.8)
 	print("TOUCH ", bad, " all passed" if bad == 0 else " failed")
 	get_tree().quit()
+
+func wide(line: Label, words: String) -> float:
+	return line.get_theme_font("font").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, line.get_theme_font_size("font_size")).x
 
 func card(i: int) -> Rect2:
 	return story.box.get_child(i).get_global_rect()

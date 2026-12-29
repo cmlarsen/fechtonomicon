@@ -7,7 +7,10 @@ const SWIPE := 10.0
 const RECENT := 0.1
 const FULL_HOME := 3
 const CARD_DROP := 0.3
-const HERO := 0.12
+const HERO := 0.25
+const CLEAR := 30.0
+const UNDER_NAME := 0.17
+const SOLES := 0.3
 const LOW := 66.0
 const ALSO := {"stich": "thrust", "abzug": "back", "verkehren": "verkehrer", "schnitt": "slice_over"}
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
@@ -163,6 +166,7 @@ var turn_speed := 0.0
 var fit := 1.0
 var aside := 0.0
 var drop := 0.0
+var tall := 1.8
 var focus := Vector3(0, 0.82, 0)
 var touches := {}
 var spin := Vector2.ZERO
@@ -292,7 +296,7 @@ func build_controls() -> void:
 	shade.texture = fade
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place_control(screen, shade, Rect2(0, -330, 0, 330), true)
-	screen.add_child(story.build(self, system_font(400, 17), system_font(700, 28)))
+	screen.add_child(story.build(self))
 	story.moved.connect(arrange)
 	var strong := system_font(700, 28)
 	var medium := system_font(600, 17)
@@ -572,7 +576,7 @@ func show_in_3d(place: Dictionary, left := false) -> void:
 	from_lexicon = true
 	enter("guards")
 	aside = aside_wanted()
-	drop = 0.0
+	drop = drop_wanted()
 	if place.act != "":
 		acts.current = place.act
 		play_act(place.act, left)
@@ -595,8 +599,11 @@ func enter(to: String) -> void:
 	var at_home := mode == "home"
 	home.visible = at_home
 	back.visible = not at_home
-	title.visible = not guards
-	subtitle.visible = not at_home and not guards
+	subtitle.visible = not at_home
+	for line: Label in [title, subtitle]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if guards else HORIZONTAL_ALIGNMENT_LEFT
+	title.add_theme_font_size_override("font_size", 26 if guards else 34)
+	subtitle.add_theme_font_size_override("font_size", 15 if guards else 17)
 	gear.visible = not guards
 	acts.close()
 	home.traditions.open(false)
@@ -656,11 +663,15 @@ func arrange() -> void:
 	else:
 		pin(slow, 1.0, Rect2(-68, -248, 48, 44))
 	acts.lift(LOW + up if low else 0.0)
-	title.offset_top = back.offset_top + (0.0 if mode == "home" else 50.0)
+	title.offset_top = back.offset_top + (0.0 if low or mode == "home" else 50.0)
 	title.offset_bottom = title.offset_top + 44.0
+	subtitle.offset_top = back.offset_top + (43.0 if low else 92.0)
+	subtitle.offset_bottom = subtitle.offset_top + 24.0
 	dial.offset_top = -Story.PEEK - 128.0 - up if low else -138.0
 	dial.offset_bottom = dial.offset_top + 100.0
 	back.modulate.a = 1.0 - smoothstep(20.0, 110.0, up)
+	title.modulate.a = back.modulate.a
+	subtitle.modulate.a = back.modulate.a
 	back.mouse_filter = Control.MOUSE_FILTER_STOP if back.modulate.a > 0.3 else Control.MOUSE_FILTER_IGNORE
 
 func let_go_of_view() -> void:
@@ -716,7 +727,6 @@ func entitle(item: Dictionary) -> void:
 	if mode == "guards":
 		story.tell(lexicon.about(item.name, SCHOOLS.find(school)))
 	subtitle.text = words(item, on_left()) + (", " + item.get("turned", "the film mirrored") if mode == "cuts" and take(item) != item.id else "")
-	story.call_it(title.text, subtitle.text)
 	dial.badge = ("L" if tab == 0 else "R") if mode == "guards" and item.get("both", true) else ""
 	for i in 2:
 		skin_button(side_tabs[i], i == tab, 19, false)
@@ -817,7 +827,7 @@ func way_back() -> Callable:
 		enter(was.mode)
 		story.put(was.scroll)
 		aside = aside_wanted()
-		drop = 0.0
+		drop = drop_wanted()
 
 func change_hands() -> void:
 	passage.dissolve()
@@ -988,6 +998,7 @@ func settle(at: int) -> void:
 	put_down(Transform3D.IDENTITY)
 	oscar.carry = []
 	oscar.pose(still, still.frames, 0.0)
+	tall = height()
 	halt()
 
 func put_down(base: Transform3D) -> void:
@@ -1106,6 +1117,7 @@ func append(id: String, act := "", lead := false, pause := 0.0) -> void:
 	chain.add(id, track, over, act, lead, t)
 	measure(t)
 	put_down(chain.pose(oscar, chain.length, data.rest))
+	tall = height()
 	var link := chain.links[-1]
 	link.pan = aim() - pan_from - before
 	if act != "" and not lead:
@@ -1191,7 +1203,6 @@ func announce(link: Dictionary) -> void:
 	else:
 		title.text = ACTS[link.act].name
 		subtitle.text = ACTS[link.act].en + (", " + STRIDES[link.track.step] if STRIDES.has(link.track.step) and link.act != "back" else "") + (", ours from the left" if link.id in OURS else "")
-	story.call_it(title.text, subtitle.text)
 
 func show_acts() -> void:
 	var here := standing()
@@ -1236,6 +1247,7 @@ func settle_here(at: int) -> void:
 	guard = at
 	waiting = -1
 	move = {}
+	tall = height()
 	halt()
 	timeline.visible = false
 	slow.visible = false
@@ -1251,7 +1263,7 @@ func arena() -> Node3D:
 
 func room_needed() -> float:
 	if alone():
-		return maxf(1.0 + reach() * 0.42, stretch())
+		return maxf(upright() if mode == "guards" else 1.0 + reach() * 0.42, stretch())
 	var men := pair()
 	var across: Vector3 = men[1].centre() - men[0].centre()
 	across.y = 0
@@ -1333,10 +1345,26 @@ func turn_wanted() -> float:
 		return 0.0
 	return TURN.get(move.get("to", called(guard)), 0.0) * (-1 if lefty else 1)
 
+func metre(away: float) -> float:
+	return get_viewport().get_visible_rect().size.y / (2.0 * tan(deg_to_rad(view.fov / 2.0)) * away)
+
+func ceiling() -> float:
+	return subtitle.offset_bottom + CLEAR
+
+func upright() -> float:
+	var space := get_viewport().get_visible_rect().size.y + dial.offset_top + story.at - 10.0 - ceiling()
+	return maxf(1.0, metre(view.far * (1.0 + 0.42 * HERO)) * (tall + SOLES) / space)
+
+func height() -> float:
+	return maxf(oscar.on_blade(0.75 if oscar.one_hand else 0.98).y, maxf(oscar.on_blade(-0.25).y, 1.8))
+
 func aside_wanted() -> float:
 	return 1.0 if looks.is_open else {"home": 0.8, "guards": HERO}.get(mode, 0.0)
 
 func drop_wanted() -> float:
+	if mode == "guards" and not looks.is_open:
+		var one := metre(view.far * upright() * (1.0 + 0.42 * HERO))
+		return maxf(UNDER_NAME, tall - focus.y - (get_viewport().get_visible_rect().size.y / 2.0 - ceiling()) / one + 0.085 * view.far * HERO)
 	return CARD_DROP * maxi(0, FULL_HOME - rooms().size()) if mode == "home" and not looks.is_open else 0.0
 
 func move_camera(delta: float) -> void:
@@ -1353,7 +1381,7 @@ func move_camera(delta: float) -> void:
 		focus = pan_from + move.chain.pan(now()) + move.chain.lean(now())
 	fit = lerpf(fit, room_needed(), 1.0 - exp((-4.0 if mode == "guards" else -7.0) * delta))
 	aside = lerpf(aside, aside_wanted(), 1.0 - exp(-9.0 * delta))
-	drop = lerpf(drop, drop_wanted(), 1.0 - exp(-9.0 * delta))
+	drop = lerpf(drop, drop_wanted(), 1.0 - exp((-4.0 if mode == "guards" else -9.0) * delta))
 	camera.v_offset = -0.085 * far * aside + drop
 	var back := far * fit * (1.0 + 0.42 * aside)
 	var arm := Basis(Vector3.UP, yaw + line + turn) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, back)
