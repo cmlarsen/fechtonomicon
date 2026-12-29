@@ -147,6 +147,11 @@ func about(name: String, i: int) -> Dictionary:
 			return e
 	return {}
 
+func named(words: String, name: String) -> String:
+	if not words.get_slice(" ", 0) in ["A", "An", "The", "One"]:
+		return words
+	return "%s is %s%s" % [name, words[0].to_lower(), words.substr(1)]
+
 func resume() -> void:
 	visible = true
 	place = {}
@@ -364,7 +369,12 @@ func lay(at: int, scroll := 0, afresh := true) -> void:
 		add_pane(found, turned)
 	place = found
 	watch()
-	add_text(voice.get("briefDescription"), 19)
+	var brief: String = voice.briefDescription if voice.get("briefDescription") else ""
+	if found.get("guard", -1) >= 0:
+		brief = named(brief, stage.term(stage.data[found.school][found.guard]))
+	elif entry.category == "guard":
+		brief = named(brief, names_of(entry)[0])
+	add_text(brief, 19)
 	add_text(voice.get("fullDescription"), 17)
 	if voice.get("briefApplication") or voice.get("fullApplication"):
 		add_head("How to use it")

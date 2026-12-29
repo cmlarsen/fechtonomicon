@@ -11,7 +11,8 @@ const SLOWING := 2.002
 const STRETCH := 0.55
 const SPRING := 10.9
 const CATCH := 30.0
-const BLURRED := 220.0
+const SHARP := 136.0
+const BLURRED := 300.0
 const SETTLE := 3
 
 var stage: Node
@@ -20,6 +21,7 @@ var inside: VBoxContainer
 var haze := ColorRect.new()
 var glass := ShaderMaterial.new()
 var entry := {}
+var opening := ""
 var at := 0.0
 var speed := 0.0
 var finger := -1
@@ -54,10 +56,11 @@ func build(of: Node) -> Story:
 	put(0.0)
 	return self
 
-func tell(about: Dictionary) -> void:
-	if about == entry:
+func tell(about: Dictionary, first: String) -> void:
+	if about == entry and first == opening:
 		return
 	entry = about
+	opening = first
 	fresh = SETTLE
 	for old in inside.get_children() + box.get_children().slice(1):
 		old.get_parent().remove_child(old)
@@ -65,7 +68,7 @@ func tell(about: Dictionary) -> void:
 	if entry.is_empty():
 		return
 	var lexicon: Lexicon = stage.lexicon
-	lexicon.add_text(entry.get("briefDescription"), 19, inside, entry.id, read)
+	lexicon.add_text(opening, 19, inside, entry.id, read)
 	lexicon.add_text(entry.get("fullDescription"), 17, inside, entry.id, read)
 	if entry.get("briefApplication") or entry.get("fullApplication"):
 		var use := add_card("How to use it").get_child(0)
@@ -114,7 +117,7 @@ func put(to: float) -> void:
 	at = to
 	box.offset_top = -PEEK - at
 	box.offset_bottom = box.offset_top
-	var much := clampf(at / BLURRED, 0.0, 1.0)
+	var much := clampf((at - SHARP) / (BLURRED - SHARP), 0.0, 1.0)
 	haze.visible = much > 0.0
 	glass.set_shader_parameter("much", much)
 	box.get_child(0).queue_redraw()

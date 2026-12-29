@@ -68,6 +68,10 @@ const ROWS := {
 	"danzig": ["five", "openings", "thrust", "oberhau", "zornhau", "krumphau", "zwerchhau", "zwerch_low", "schielhau", "scheitelhau", "fehler", "verkehrer", "krone", "slice_over", "slice_under", "press"],
 	"messer": ["messer_drill", "six", "thrust", "back", "oberhau", "unterhau", "mittelhau", "zornhau", "wecker", "entrusthau", "zwinger", "geferhau", "wincker", "umschlagen", "schnitt", "fehlen", "durchwechseln", "abnehmen", "halbmesser"],
 }
+const TAGS := {
+	"TagShoulder": "A guard with the left foot forward and the sword held on the right shoulder.",
+	"TagRDL": "A guard with the left foot forward and the sword held high over the head with outstretched arms.",
+}
 const OURS := ["zornhau_other", "schielhau_other", "scheitelhau_other", "fehler_other", "verkehrer_other", "krone_other"]
 const STRIDES := {"pass": "with a passing step", "gather": "with a gathering step"}
 const STEPS := [
@@ -725,7 +729,8 @@ func entitle(item: Dictionary) -> void:
 		return
 	title.text = item.name
 	if mode == "guards":
-		story.tell(lexicon.about(term(item), SCHOOLS.find(school)))
+		var about: Dictionary = lexicon.about(term(item), SCHOOLS.find(school))
+		story.tell(about, lexicon.named(TAGS.get(item.id, about.get("briefDescription", "")), item.name))
 	subtitle.text = item.en + (", " + item.get("turned", "the film mirrored") if mode == "cuts" and take(item) != item.id else "")
 	dial.badge = ("L" if tab == 0 else "R") if mode == "guards" and item.get("both", true) else ""
 	for i in 2:

@@ -19,8 +19,14 @@ func _ready() -> void:
 	var pitch: float = stage.pitch
 	await drag(0, Vector2(195, 400), Vector2(200, 250), 12)
 	check("a swipe up brings the text and leaves the view alone", story.at > 120 and story.at < 160 and stage.yaw == yaw and stage.pitch == pitch)
-	check("the picture blurs, Back and the title go", story.haze.visible and stage.title.modulate.a < 0.05 and stage.back.modulate.a < 0.05)
+	check("Back and the title go", stage.title.modulate.a < 0.05 and stage.back.modulate.a < 0.05)
+	story.put(Story.SHARP); await wait(0.1)
+	check("he stays sharp until the text is well up", not story.haze.visible)
 	await shot("half")
+	story.put(Story.SHARP + 10); await wait(0.1)
+	check("then the picture blurs", story.haze.visible)
+	story.put(Story.BLURRED); await wait(0.1); await shot("blurred")
+	story.put(Story.SHARP); await wait(0.1)
 	await tap(mid(stage.back)); await wait(0.3)
 	check("a button that has gone cannot be pressed", stage.mode == "guards")
 	await drag(0, Vector2(195, 200), Vector2(195, 420), 12); await wait(0.8)
@@ -95,14 +101,18 @@ func _ready() -> void:
 		await choose(t); await go("guards"); await wait(0.9)
 		var none := []
 		var long := []
+		var unnamed := []
 		for i in stage.data.guards.size():
 			stage.dial.goal = i; stage.entitle(stage.data.guards[i])
 			await get_tree().process_frame; await get_tree().process_frame; await get_tree().process_frame
 			var words: String = stage.data.guards[i].en
+			print("TEXT ", story.opening)
+			if not story.opening.begins_with(stage.data.guards[i].name + " "): unnamed.append(stage.data.guards[i].name)
 			if wide(stage.subtitle, words) > 350 or wide(stage.title, stage.data.guards[i].name) > 246: long.append(words)
 			if ["—", ",", "("].any(func(c: String) -> bool: return c in words): long.append(words)
 			if story.entry.is_empty() or story.limit() < 100: none.append(stage.data.guards[i].name)
 		check("every guard of %s has a text" % stage.school, none.is_empty())
+		check("and it begins with the name %s" % [unnamed], unnamed.is_empty())
 		check("and every name fits %s" % [long], long.is_empty())
 		var hits := []
 		for i in stage.data.guards.size() * 2:
