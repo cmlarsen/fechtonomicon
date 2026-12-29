@@ -271,6 +271,7 @@ func make_row(e: Dictionary) -> Button:
 func read_entry(e: Dictionary, at := 0) -> void:
 	if search.has_focus():
 		search.release_focus()
+	stage.slide(true)
 	if not entry.is_empty():
 		trail.append([entry, reading, page.scroll_vertical])
 	entry = e
@@ -282,8 +283,10 @@ func go_back() -> void:
 		search.release_focus()
 		left.emit()
 	elif trail.is_empty():
+		stage.slide(false)
 		show_list()
 	else:
+		stage.slide(false)
 		var last: Array = trail.pop_back()
 		entry = last[0]
 		lay(last[1], last[2])

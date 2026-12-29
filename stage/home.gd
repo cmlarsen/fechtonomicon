@@ -5,7 +5,7 @@ signal chosen(to: String)
 
 const CARDS := {
 	"guards": {"name": "Guards", "line": "Take a guard, then strike from it", "face": "t-Ochs"},
-	"steps": {"name": "Steps", "line": "Footwork, with the prints on the floor", "face": "s-pass"},
+	"steps": {"name": "Steps", "line": "Footwork and footprints", "face": "s-pass"},
 	"lexicon": {"name": "Lexicon", "line": "", "face": ""},
 	"cuts": {"name": "Cuts", "line": "Plays for two", "face": "c-krumphau"},
 	"duel": {"name": "Duel", "line": "One exchange, your choice", "face": ""},

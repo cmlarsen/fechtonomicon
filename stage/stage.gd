@@ -5,6 +5,8 @@ const SCHOOLS := ["meyer", "danzig", "messer"]
 const SCHOOL_NAMES := ["Meyer", "RDL", "Messer"]
 const EDGE := 22.0
 const SWIPE := 70.0
+const SLIDE := 0.36
+const PARALLAX := 0.3
 const ALSO := {"stich": "thrust", "abzug": "back", "verkehren": "verkehrer", "schnitt": "slice_over"}
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
 const DANZIG_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.66}
@@ -113,6 +115,7 @@ var shade := TextureRect.new()
 var mode := "guards"
 var from_lexicon := false
 var kept := {}
+var passing: Tween
 var edge := -1
 var edge_at := Vector2.ZERO
 var guard := 2
@@ -349,7 +352,7 @@ func build_controls() -> void:
 	looks.handed.connect(change_hands)
 	screen.add_child(lexicon)
 	screen.add_child(cover)
-	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func dress() -> void:
 	var shown: int = looks.side if looks.visible and alone() else 0
@@ -449,11 +452,11 @@ func shelf() -> Array:
 	return data.guards if posed() else {"cuts": cut_list, "steps": STEPS}[mode]
 
 func go(to: String) -> void:
-	dissolve()
 	if to == "lexicon":
+		slide(true)
 		lexicon.open()
 	else:
-		enter(to)
+		change_room(to)
 
 func go_back() -> void:
 	if lexicon.visible:
@@ -463,8 +466,7 @@ func go_back() -> void:
 	elif acts.is_open:
 		acts.close()
 	elif mode != "home":
-		dissolve()
-		enter("home")
+		change_room("home", from_lexicon)
 		if from_lexicon:
 			lexicon.resume()
 		from_lexicon = false
@@ -486,8 +488,15 @@ func place_for(names: Array, book: String, voice: String) -> Dictionary:
 				return {"school": s, "guard": -1, "act": act, "words": words}
 	return {}
 
+func change_room(to: String, covered := false) -> void:
+	if not covered and mode in ["home", "guards"] and to in ["home", "guards"] and move.is_empty():
+		appear()
+	else:
+		dissolve()
+	enter(to)
+
 func leave_lexicon() -> void:
-	dissolve()
+	slide(false)
 	lexicon.visible = false
 	if kept.is_empty():
 		return
@@ -705,13 +714,57 @@ func fill_acts() -> void:
 func known() -> Dictionary:
 	return data.messer_acts if school == "messer" else (data.danzig_acts if school == "danzig" else data.acts)
 
-func dissolve() -> void:
+func at_rest() -> void:
+	cover.visible = false
+	for layer: Control in [cover, lexicon]:
+		layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lexicon.modulate = Color.WHITE
+	home.get_parent().modulate = Color.WHITE
+
+func appear() -> void:
+	if passing:
+		passing.kill()
+	at_rest()
+	var screen: Control = home.get_parent()
+	screen.modulate.a = 0.0
+	passing = create_tween()
+	passing.tween_property(screen, "modulate:a", 1.0, 0.3)
+
+func take_picture() -> void:
+	if passing:
+		passing.kill()
+	at_rest()
 	cover.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
-	cover.modulate.a = 1.0
+	cover.modulate = Color.WHITE
+	cover.position.x = 0.0
 	cover.visible = true
-	var fade := create_tween()
-	fade.tween_property(cover, "modulate:a", 0.0, 0.3)
-	fade.tween_callback(cover.hide)
+	cover.move_to_front()
+
+func dissolve() -> void:
+	take_picture()
+	passing = create_tween()
+	passing.tween_property(cover, "modulate:a", 0.0, 0.3)
+	passing.tween_callback(cover.hide)
+
+func slide(onward: bool) -> void:
+	take_picture()
+	var wide := cover.size.x
+	var under: Control = cover if onward else lexicon
+	var over: Control = lexicon if onward else cover
+	if onward:
+		cover.get_parent().move_child(cover, lexicon.get_index())
+	var dim := Color(0.55, 0.55, 0.55)
+	var place := func(u: float) -> void:
+		var back := u if onward else 1.0 - u
+		over.position.x = wide * (1.0 - back)
+		under.position.x = -wide * PARALLAX * back
+		under.modulate = Color.WHITE.lerp(dim, back)
+	place.call(0.0)
+	passing = create_tween()
+	passing.tween_interval(0.001)
+	passing.tween_interval(0.001)
+	passing.tween_method(place, 0.0, 1.0, SLIDE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	passing.tween_callback(at_rest)
 
 func change_hands() -> void:
 	dissolve()
