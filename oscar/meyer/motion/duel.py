@@ -29,8 +29,8 @@ def blend(up,low,sw,x=0.,pel=(0,0,0),y=0.):
     for s in 'RL': b['ball'+s]=b['ball'+s]+T_([x,y])
     b['pel']=b['pel']+T_([x+pel[0],y+pel[1],pel[2]]); b['cross'],b['Rs']=sw; return {k:T_(v).float()[None] for k,v in b.items()}
 def begin(a):
-    """the body that can hold the sword there, from one start of the elbows; like: the guard whose elbows it keeps, within `free` m. look: the point he looks at; aim: (metres from the crossguard, where that point of the blade must be); hips, feet: how far they may move, m"""
-    b,like,e,o=a; o=dict(dict(firm=.006,turn=3,iters=450,hips=.06,feet=.02,look=None,lean=1.,free=.07,aim=None),**o)
+    """the body that can hold the sword there, from one start of the elbows; like: the guard whose elbows it keeps, within `free` m. look: the point he looks at; aim: (metres from the crossguard, where that point of the blade must be); under: how far the pommel lies below his right forearm and how far to the right of it, m; hips, feet: how far they may move, m"""
+    b,like,e,o=a; o=dict(dict(firm=.006,turn=3,iters=450,hips=.06,feet=.02,look=None,lean=1.,free=.07,aim=None,under=None),**o)
     def cost(q,d,add):
         a=possible(q,add); add('sword',(d['sw']/o['firm'])**2); add('sword',(d['sr']/rad(o['turn']))**2)
         for k,w in(('pel',o['hips']),('foot',o['feet']),('fy',rad(10)),('lf',rad(10)),('air',.003),('roll',rad(20)),('tiltR',rad(6)),('tiltL',rad(12)),('clR',rad(8)),('clL',rad(8)),('pt',rad(12)*o['lean']),('s0',rad(8)*o['lean']),('s1',rad(8)*o['lean']),('s2',rad(8)*o['lean']),('hd',rad(12)),('kth',rad(15)),('eth',rad(40))): add('like',(d[k]/w)**2,.5)
@@ -38,6 +38,8 @@ def begin(a):
         add('balance',(pos(sway(q)-.03)/.02)**2)
         if o['look'] is not None: add('look',(pos(.94-(-(q['Rhead'][...,1])*unit(T_(o['look'])-q['head'])).sum(-1))/.05)**2)
         if o['aim'] is not None: add('aim',((q['cross']+unit(q['tip']-q['cross'])*o['aim'][0]-T_(o['aim'][1]).float()).norm(dim=-1)/.008)**2)
+        if o['under'] is not None:
+            f=seg(q['elR'],q['wrR'],12); v=f-q['pommel'][:,None]; i=v.norm(dim=-1).argmin(1); n=v[torch.arange(len(i)),i]; add('under',(pos(o['under'][0]-n[...,2])/.012)**2); add('under',(pos(o['under'][1]-(n*q['Rch'][...,0]).sum(-1))/.012)**2)
         for s in 'RL': add('elbows',rho(pos(((q['el'+s]-q['sh'+s])[...,None,:]@q['Rch']-out[s]).norm(dim=-1)-o['free'])/.03),1.5)
     out={s:(T_(like['el'+s])-T_(like['sh'+s]))@T_(like['Rch']) for s in 'RL'}
     d0={k:torch.zeros(1,m) for k,m in VEC.items()}; d0['eth'][0]=T_([rad(e[0]),rad(e[1])]); q,d,E=descend(b,cost,1,o['iters'],d0); return sum(E.values()),e,poses(q,like)[0],{k:round(v,1) for k,v in E.items() if v>.5}
@@ -117,7 +119,7 @@ def route(m,PA,PB,spin=0,out=0.):
         def ends(P): C,S_=T_(P['Rch']),T_(P['sh'+x]); v=unit(T_(P['wr'+x])-S_); h=unit(T_(P['el'+x])-S_); h=h-v*(h*v).sum(); return unit((unit(h) if h.norm()>.02 else T_(P['en'+x]))@C).double()
         N=[ends(PA)]
         for i in range(1,n): k=torch.linalg.cross(u[i-1],u[i]); c=(u[i-1]*u[i]).sum(); v=N[-1]; v=v+torch.linalg.cross(k,v)+torch.linalg.cross(k,torch.linalg.cross(k,v))/(1+c); v=v-u[i]*(v*u[i]).sum(); N.append(v/v.norm())
-        z=ends(PB); d=math.atan2(float((z*torch.linalg.cross(u[-1],N[-1])).sum()),float((z*N[-1]).sum())); o['ref'+x]=torch.stack(N).float(); o['eth'+x]=(d*s).float()
+        z=ends(PB); d=math.atan2(float((z*torch.linalg.cross(u[-1],N[-1])).sum()),float((z*N[-1]).sum()))+(m.get('swing') or 0)*2*math.pi*(x=='R'); o['ref'+x]=torch.stack(N).float(); o['eth'+x]=(d*s).float()
     m=dict(m,T=T,n=n,turn=turn,weight=[round(float(g.norm(dim=-1).max()),3),round(float(left.max()),3)],shift=[0.,0.,0.],step='pass' if step else 'gather' if foot else 'none',stay=stay,foot=list(foot or (0,0))); m['from'],m['to']=m['a'],m['b']; return m,o,t
 def bend_to(m,PA,PB,lib):
     """a solved guard move with the same feet, bent so that it ends in PB: arms, grip and steps are already on a way that works"""

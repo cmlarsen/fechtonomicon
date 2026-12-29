@@ -99,8 +99,9 @@ No new move was needed for two things: Krumphau to the blade and Schielhau with 
 1. Test the left Pflug wrist, then make the guards.
 2. Zornhau with the point and the Scheitelhau: they differ most clearly from Meyer.
 3. Absetzen as the first exchange for two, beside Meyer's own Absetzen. Done against a thrust, 27 December 2026 (`meyer/motion/plays.py`); against a cut, 28 December 2026.
-4. Zornhau with the point, Abnehmen and winding above. Done, 28 December 2026 (`meyer/motion/follow.py`). Next: Mutieren, Duplieren.
-5. The rest of the table.
+4. Zornhau with the point, Abnehmen and winding above. Done, 28 December 2026 (`meyer/motion/follow.py`).
+5. Mutieren and Duplieren out of the same bind, both sides. Done, 28 December 2026. Next: Durchwechseln, Nachreisen, Zucken, Überlaufen.
+6. The rest of the table.
 
 ## Rules for the app
 

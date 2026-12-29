@@ -38,7 +38,7 @@ def away(D,m,half=False):
     own=possible; g=lambda f:T_(np.array([f(p) for p in D],float)).float(); c0,c1=g(lambda p:p['cross']),g(lambda p:p['tip']); pm=g(lambda p:p['pommel']); gu=[g(lambda p,e=e:np_(p['cross'])+np_(p['Rs'])[:,0]*e) for e in(-.11,.11)]; n=len(D); t=torch.arange(n)/FPS; b0,b1=m['bind']; on_=((t>=b0)&(t<=b1)).float(); near_=ramp(t,b0-.10,b0)*(1-ramp(t,b1,b1+.12) if m.get('leaves') else 1.)
     line_=ramp(t,m.get('aims',0.),m.get('aims',0.)+.12)
     pl=m.get('place'); mark=torch.exp(-((t-b0)/.035)**2)
-    A_={(a+s):g(lambda p,k=a+s:p[k]) for a in('sh','el','wr','ha') for s in 'RL'}; hd=g(lambda p:p['head']); ch=g(lambda p:p['Jsp'][2])
+    A_={(a+s):g(lambda p,k=a+s:p[k]) for a in('sh','el','wr','ha') for s in 'RL'}; hd=g(lambda p:p['head']); ch=g(lambda p:p['Jsp'][2]); pl_=g(lambda p:p['pel'])*.5+ch*.5
     def f(q,add,quick=False,arm=''):
         a=own(q,add,quick,arm)
         if quick or len(q['pel'])!=n: return a
@@ -47,8 +47,8 @@ def away(D,m,half=False):
         for u in(0.,.33,.67):
             k=(lambda x:x) if u==0 else (lambda x:x[:-1]*(1-u)+x[1:]*u); w=k(on_); wn=k(near_); p0,p1,q0,q1=k(q['cross']),k(q['tip']),k(c0),k(c1); A=seg(k(q['pommel']),p1,40); B=seg(k(pm),q1,40); d=(A[:,:,None]-B[:,None]).norm(dim=-1).flatten(1).amin(1)
             add('apart',(pos(.020+.05*(1-wn)-d)/.005)**2*(.1+.9*wn),2.); add('bind',(pos(d-.026)/.010)**2*w,1.)
-            U,V_=p1-p0,q1-q0; N=torch.linalg.cross(U,V_); N=N*torch.sign(N[:,1:2]).detach()*m['side']; sd=((q0-p0)*N).sum(-1)/N.norm(dim=-1).clamp_min(.05); add('side',(pos(.018-sd)/.008)**2*wn,2.); nn=N/N.norm(dim=-1,keepdim=True).clamp_min(.05); add('edge',(pos(m.get('lead',.6)+m['short']*(k(q['Rs'][...,0])*nn).sum(-1))/.15)**2*wn*(k(ramp(t,m['turns']-.08,m['turns']+.08)) if m.get('turns') else 1.),2.)
-            his=seg(q0,q1,30); at_=unit(k(hd)*.6+k(ch)*.4-p0); add('threat',(pos(.966-(unit(U)*at_).sum(-1))/.02)**2*k(line_)*(1-k(ramp(t,b1-.05,b1+.05)) if m.get('leaves') else 1.)*m.get('threat',1.),1.)
+            U,V_=p1-p0,q1-q0; N=torch.linalg.cross(U,V_); N=-N*m['side'] if m.get('over') else N*torch.sign(N[:,1:2]).detach()*m['side']; sd=((q0-p0)*N).sum(-1)/N.norm(dim=-1).clamp_min(.05); add('side',(pos(.018-sd)/.008)**2*wn,2.); nn=N/N.norm(dim=-1,keepdim=True).clamp_min(.05); add('edge',(pos(m.get('lead',.6)+m['short']*(k(q['Rs'][...,0])*nn).sum(-1))/.15)**2*wn*(k(ramp(t,m['turns']-.08,m['turns']+.08)) if m.get('turns') else 1.),2.)
+            his=seg(q0,q1,30); at_=unit((k(pl_) if m.get('low') else k(hd)*.6+k(ch)*.4)-p0); add('threat',(pos(.966-(unit(U)*at_).sum(-1))/.02)**2*k(line_)*(1-k(ramp(t,b1-.05,b1+.05)) if m.get('leaves') else 1.)*m.get('threat',1.),1.)
             for s in 'RL':
                 for a_,b_,r in(('sh','el',.075),('el','wr',.065),('wr','ha',.06)): add('arms',3.*(pos(r+m.get('free',0.)-(seg(k(q[a_+s]),k(q[b_+s]),7)[:,:,None]-his[:,None]).norm(dim=-1).flatten(1).amin(1))/.012)**2,1.)
                 for a_,b_,r in(('sh','el',.065),('el','wr',.06),('wr','ha',.055)): add('arms',(pos(r-(seg(k(A_[a_+s]),k(A_[b_+s]),7)[:,:,None]-A[:,None]).norm(dim=-1).flatten(1).amin(1))/.012)**2,1.)
@@ -75,7 +75,7 @@ def begun_late(n,m,ease):
 def one(a):
     n,m,PA,PB,D,spin,out=a; t0=time.time(); m,base,t=bend_to(dict(m),PA,PB,m['lib'] if m.get('ready') else (begun_late if 'skip' in m else sped if D is not None else struck)(n,m,out)) if 'lib' in m else route(dict(m),PA,PB,spin,out)
     if D is not None: k=m['n']; i=np.clip(np.arange(k)+round(m['start']*FPS),0,len(D)-1); D=[D[j] for j in i]
-    d0=None if 'lib' in m and not spin else search(base,m['n'],(-50,-25,0,25,50),(-50,0,50))[0]; own=F.possible
+    d0=None if ('lib' in m or m.get('swing')) and not spin else search(base,m['n'],(-50,-25,0,25,50),(-50,0,50))[0]; own=F.possible
     if D is not None: F.possible=away(D,m)
     try: m,M,E=move(m['a'],m['b'],PA,PB,m,base,t,d0,380)
     finally: F.possible=own
@@ -123,11 +123,14 @@ def restore(want):
 def together(n):
     """both men on one clock, 30 poses a second; seconds of the first touch and of the hit"""
     p=PLAYS[n]; A,B=(json.load(open(OUT/f'{n}.{w}.json'))['men'][0] for w in 'AB'); B=[across(q,p['room']) for q in B]; s=p['A']['start']; T=LEAD+max(s+p['A']['T'],p['B']['T'])+HOLD; k=np.arange(round(T*FPS)+1); at=lambda M,u:[M[int(i)] for i in np.clip(k-round(u*FPS),0,len(M)-1)]; return at(A,LEAD+s),at(B,LEAD),LEAD+p['B']['touch']+p['B'].get('land',0.),LEAD+s+p['A']['T']-.06
-def pressing(B,A,touch,deg,until=None):
-    """the man who is set aside does not give way by himself: from the touch on his hands turn the sword against the blade that turns it away, and only the steel holds it off"""
-    o=[]
+def pressing(B,A,touch,deg,until=None,square=False):
+    """the man who is set aside does not give way by himself: from the touch on his hands turn the sword against the blade that turns it away, and only the steel holds it off; square: straight against that blade, on the side where the two met"""
+    o=[]; own=None
     for i,(p,q) in enumerate(zip(B,A)):
-        w=float(ramp(torch.tensor(i/FPS),touch-.10,touch+.02)); w*=1. if until is None else 1-float(ramp(torch.tensor(i/FPS),until-.06,until+.06)); a,b=np_(p['cross']),np_(p['Rs'])[:,2]; c,z=np_(q['cross']),np_(q['Rs'])[:,2]; k=np.cross(b,z); k=k/np.linalg.norm(k); d=np.dot(np.cross(z,b),a-c); k=-k*np.sign(np.dot(np.cross(k,b),np.cross(z,b))*d); r=Ro.from_rotvec(k*np.radians(deg)*w).as_matrix(); g=lambda v:(a+r@(np_(v)-a)).tolist(); x=dict(p,Rs=(r@np_(p['Rs'])).tolist(),tip=g(p['tip']),pommel=g(p['pommel']))
+        w=float(ramp(torch.tensor(i/FPS),touch-.10,touch+.02)); w*=1. if until is None else 1-float(ramp(torch.tensor(i/FPS),until-.06,until+.06)); a,b=np_(p['cross']),np_(p['Rs'])[:,2]; c,z=np_(q['cross']),np_(q['Rs'])[:,2]; k=np.cross(b,z); k=k/np.linalg.norm(k); d=np.dot(np.cross(z,b),a-c); k=-k*np.sign(np.dot(np.cross(k,b),np.cross(z,b))*d);
+        if square:
+            N=np.cross(z,b); d=float(N@(a-c)); own=np.sign(d) if own is None and i/FPS>=touch-.10 else own; k=-(own or 0)*np.cross(b,N)
+        r=Ro.from_rotvec(k*np.radians(deg)*w).as_matrix(); g=lambda v:(a+r@(np_(v)-a)).tolist(); x=dict(p,Rs=(r@np_(p['Rs'])).tolist(),tip=g(p['tip']),pommel=g(p['pommel']))
         for s in 'RL': x['wr'+s],x['ha'+s]=g(p['wr'+s]),g(p['ha'+s]); x['Rh'+s]=(r@np_(p['Rh'+s])).tolist()
         o.append(x)
     return o
@@ -136,7 +139,7 @@ def meet(P,want):
     import contextlib,physics as H,film_other as O; from human import test as judge_
     for n in want:
         A,B,touch,hit=together(n); at=(WORK if OUT==WORK/'plays' else OUT)/n; at.mkdir(exist_ok=True); J=dict(name=n,trim=[0,len(A)-1],fps=FPS,men=[A,B]); json.dump(J,open(at/'motion.json','w'))
-        B=pressing(B,A,touch,PLAYS[n]['B'].get('press',3.),leaves(n) if leaves else None); rec,tch,src=H.simulate([A,B],firm=(0,hit)); t=np.arange(len(rec[0]))/H.OUT; out=[]
+        B=pressing(B,A,touch,PLAYS[n]['B'].get('press',3.),leaves(n) if leaves else None,PLAYS[n]['B'].get('square')); rec,tch,src=H.simulate([A,B],firm=(0,hit)); t=np.arange(len(rec[0]))/H.OUT; out=[]
         for i in(0,1):
             q=src[i](t); c0,t0_=q['cross'].copy(),q['tip'].copy(); q=H.sword(q,rec[i][:,:3],Ro.from_quat(rec[i][:,[4,5,6,3]]).as_matrix()); d=np.linalg.norm(q['cross']-c0,axis=1)*100; e=np.linalg.norm(q['tip']-t0_,axis=1)*100; print(f"{n} {'AB'[i]}: hilt moved at most {d.max():.1f} cm at {t[d.argmax()]:.2f} s, point {e.max():.1f} at {t[e.argmax()]:.2f}"); r=H.rows(q,[A,B][i]); [x.update(bend=np.round(b_,5).tolist()) for x,b_ in zip(r,rec[i][:,7:])]; out.append(r)
         ev=H.impacts(tch,least=.05); [print(f"   {e['kind']} at {e['t']:.2f} s: {e['parts'][0]} on {e['parts'][1]}, {e['impulse']:.2f} N s, at {np.round(e['at'],2)}") for e in ev]; [print('   SNAP',x) for x in H.snaps(out,0)]
