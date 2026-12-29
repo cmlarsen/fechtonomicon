@@ -83,6 +83,7 @@ func _ready() -> void:
 	check("no link opens under a finger that scrolled", not stage.lexicon.visible)
 	await tap(Vector2(195, 300)); await wait(0.1)
 	story.read(link); await wait(0.9)
+	check("a page opened from a guard keeps its tradition", not stage.lexicon.peers.visible)
 	check("a link opens the Lexicon", stage.lexicon.visible and stage.lexicon.entry.id == link)
 	await tap(mid(stage.lexicon.back)); await wait(0.9)
 	check("and Back returns to the same guard and place", not stage.lexicon.visible and stage.mode == "guards" and stage.title.text == "Vom Tag" and absf(story.at - scroll) < 1.0)
@@ -153,6 +154,24 @@ func _ready() -> void:
 	stage.lexicon.tongue = 1
 	stage.go_back(); await wait(0.9)
 	await go("lexicon"); await wait(0.9)
+	var books: Chooser = stage.lexicon.peers
+	check("the Lexicon has the longsword traditions, opposite Back", books.is_visible_in_tree() and books.names == ["Meyer", "RDL", "Fiore", "Vadi"] and books.button.text == "Meyer" and absf(mid(books.button).y - mid(stage.lexicon.back).y) < 1.0 and absf(390 - books.button.get_global_rect().end.x - stage.lexicon.back.global_position.x) < 1.0)
+	await tap(mid(books.button)); await wait(0.6); await shot("books")
+	await tap(mid(books.rows[1])); await wait(0.6)
+	check("RDL turns the list over", stage.lexicon.visible and stage.lexicon.shelf.visible and stage.lexicon.book == 1 and books.button.text == "RDL" and stage.school == "danzig")
+	for e: Dictionary in stage.lexicon.books[1]:
+		if e.originalTerm == "Ochs": stage.lexicon.read_entry(e)
+	await wait(0.9); await shot("books-ochs")
+	check("RDL has its Ochs", stage.lexicon.place.school == "danzig" and stage.called(stage.guard).begins_with("OchsRDL"))
+	await tap(mid(books.button)); await wait(0.6); await tap(mid(books.rows[0])); await wait(0.6)
+	check("on a page the other tradition brings the same term and its own figure", stage.lexicon.entry.originalTerm == "Ochs" and stage.lexicon.place.school == "meyer" and "1570" in stage.lexicon.entry.original.place and not "RDL" in stage.called(stage.guard) and stage.lexicon.trail.is_empty())
+	await shot("books-page")
+	await tap(mid(books.button)); await wait(0.6); await tap(mid(books.rows[2])); await wait(0.6)
+	check("a term Fiore does not have leads to his list", stage.lexicon.book == 3 and stage.lexicon.shelf.visible and stage.lexicon.entry.is_empty() and books.button.text == "Fiore")
+	await tap(mid(stage.lexicon.back)); await wait(0.9)
+	check("Back goes home, to the same tradition", stage.mode == "home" and not stage.lexicon.visible and stage.home.traditions.button.text == "Fiore" and stage.kept.is_empty())
+	await go("lexicon"); await wait(0.9)
+	await tap(mid(books.button)); await wait(0.6); await tap(mid(books.rows[0])); await wait(0.6)
 	check("the Lexicon opens with its list", stage.lexicon.shelf.visible and stage.lexicon.rows.get_child_count() > 60)
 	await tap(mid(stage.lexicon.back)); await wait(0.9)
 	for t in 3:

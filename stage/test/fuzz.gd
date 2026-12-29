@@ -28,7 +28,7 @@ func spot() -> Vector2:
 		4: return Vector2(rng.randf_range(0, 390), rng.randf_range(600, 640))
 		5, 6: return Vector2(rng.randf_range(20, 370), rng.randf_range(500, 800))
 		7: return stage.gear.get_global_rect().get_center()
-		8: return stage.looks.done.get_global_rect().get_center() if stage.looks.is_open else stage.peers.button.get_global_rect().get_center() if stage.peers.visible else stage.home.traditions.button.get_global_rect().get_center()
+		8: return stage.looks.done.get_global_rect().get_center() if stage.looks.is_open else stage.peers.button.get_global_rect().get_center() if stage.peers.visible else stage.lexicon.peers.button.get_global_rect().get_center() if stage.lexicon.peers.is_visible_in_tree() else stage.home.traditions.button.get_global_rect().get_center()
 		9: return Vector2(rng.randf_range(20, 320), rng.randf_range(110, 450))
 		10, 11: return stage.acts.knob.get_global_rect().get_center()
 		12: return stage.back.get_global_rect().get_center() if rng.randf() < 0.4 else Vector2(10, 400)

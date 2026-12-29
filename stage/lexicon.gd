@@ -40,6 +40,8 @@ var laid := ""
 var borrowed := false
 var indexed := -1
 var tongue := 1
+var peers := Chooser.new()
+var peer_ids := Tradition.peers("longsword", "lexicon")
 
 func count() -> int:
 	return books[book].size()
@@ -91,7 +93,44 @@ func build(from: Node, plain: Font, medium: Font, strong: Font, top: float) -> L
 	add_child(back)
 	stage.pin_top(back, 0.0, Rect2(20, top, 44, 44))
 	stage.skin_button(back, false, 22, true)
+	peers.big = 15
+	peers.pad = 10
+	peers.on_right = true
+	add_child(peers.build(stage, medium, plain, peer_ids.map(func(i: int) -> String: return Tradition.ALL[i].name), peer_ids.map(func(i: int) -> String: return Tradition.ALL[i].line.get_slice(", ", 1)), 190, 20, top))
+	peers.chosen.connect(func(k: int) -> void: stage.take_book(peer_ids[k]))
 	return self
+
+func mark() -> void:
+	peers.open(false)
+	peers.visible = book in peer_ids and stage.kept.get("mode", "") != "guards"
+	if peers.visible:
+		peers.show_choice(peer_ids.find(book))
+
+func turn_over(was: Dictionary, wish: String) -> void:
+	search.release_focus()
+	turn_to(book)
+	search.text = wish
+	sift()
+	trail.clear()
+	borrowed = false
+	place = {}
+	entry = twin(was)
+	if entry.is_empty():
+		show_list()
+	else:
+		lay(0)
+
+func twin(of: Dictionary) -> Dictionary:
+	if of.is_empty():
+		return {}
+	for e: Dictionary in books[book]:
+		if e.id == of.id:
+			return e
+	for name: String in names_of(of):
+		var found := about(name, book)
+		if not found.is_empty():
+			return found
+	return {}
 
 func make_scroll(box: ScrollContainer, inside: VBoxContainer, top: float, gap: int) -> void:
 	add_child(box)
@@ -196,6 +235,7 @@ func show_list() -> void:
 	watch()
 	for part in [shelf, search, heading]:
 		part.visible = true
+	mark()
 
 func turn_to(i: int) -> void:
 	book = i
@@ -349,6 +389,7 @@ func lay(at: int, scroll := 0, afresh := true) -> void:
 	index(book)
 	for part in [shelf, search, heading]:
 		part.visible = false
+	mark()
 	page.visible = true
 	for old in leaf.get_children():
 		leaf.remove_child(old)

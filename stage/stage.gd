@@ -804,6 +804,26 @@ func take_peer(i: int) -> void:
 	aside = aside_wanted()
 	drop = drop_wanted()
 
+func take_book(i: int) -> void:
+	if i == tradition:
+		return
+	passage.dissolve()
+	var was := lexicon.entry
+	var wish := lexicon.search.text
+	if not kept.is_empty():
+		school = kept.school
+		tab = kept.tab
+		guard_dial = kept.guards
+		kept = {}
+		dial.coins.clear()
+		fill_acts()
+		enter("home")
+	show_tradition(i)
+	looks.learn_tradition(Tradition.ALL[i].id)
+	enter("home")
+	drop = drop_wanted()
+	lexicon.turn_over(was, wish)
+
 func show_tradition(i: int) -> void:
 	tradition = i
 	change_school(Tradition.ALL[i].school)
@@ -1457,7 +1477,7 @@ func move_camera(delta: float) -> void:
 		air.fog_depth_end = back + 7.8
 
 func can_swipe() -> bool:
-	return (lexicon.visible or mode != "home") and not looks.is_open and not acts.is_open and not peers.is_open and not passage.running()
+	return (lexicon.visible or mode != "home") and not looks.is_open and not acts.is_open and not peers.is_open and not lexicon.peers.is_open and not passage.running()
 
 func note(x: float) -> void:
 	var now := Time.get_ticks_usec() / 1e6
