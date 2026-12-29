@@ -11,15 +11,16 @@ const SLOWING := 2.002
 const STRETCH := 0.55
 const SPRING := 10.9
 const CATCH := 30.0
-const SHARP := 136.0
-const BLURRED := 300.0
+const HEADER := 324.0
+const FADE := 26.0
+const DARK := Color("14222a")
 const SETTLE := 3
 
 var stage: Node
 var box := VBoxContainer.new()
 var inside: VBoxContainer
-var haze := ColorRect.new()
-var glass := ShaderMaterial.new()
+var haze := Control.new()
+var window := Control.new()
 var entry := {}
 var opening := ""
 var at := 0.0
@@ -36,15 +37,19 @@ func build(of: Node) -> Story:
 	stage = of
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	glass.shader = preload("res://blur.gdshader")
-	haze.material = glass
 	haze.set_anchors_preset(Control.PRESET_FULL_RECT)
 	haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	haze.visible = false
+	haze.draw.connect(func() -> void: veil(haze, Color(DARK, 0.0), Color(DARK, 0.94), 110.0))
 	add_child(haze)
+	window.set_anchors_preset(Control.PRESET_FULL_RECT)
+	window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	window.clip_contents = true
+	window.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	window.draw.connect(func() -> void: veil(window, Color(1, 1, 1, 0), Color.WHITE, FADE))
+	add_child(window)
 	box.add_theme_constant_override("separation", 12)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(box)
+	window.add_child(box)
 	box.anchor_right = 1.0
 	box.anchor_top = 1.0
 	box.anchor_bottom = 1.0
@@ -53,8 +58,20 @@ func build(of: Node) -> Story:
 	var first := add_card()
 	first.draw.connect(func() -> void: first.draw_style_box(stage.rounded(Color(1, 1, 1, 0.4 * (1.0 - smoothstep(0.0, 60.0, at))), 2, 0), Rect2(first.size.x / 2 - 18, 7, 36, 4)))
 	inside = first.get_child(0)
+	resized.connect(func() -> void: put(at))
 	put(0.0)
 	return self
+
+func veil(on: Control, from: Color, to: Color, deep: float) -> void:
+	var wide := on.size.x
+	on.draw_polygon([Vector2.ZERO, Vector2(wide, 0), Vector2(wide, deep), Vector2(0, deep)], [from, from, to, to])
+	on.draw_rect(Rect2(0, deep, wide, maxf(0.0, on.size.y - deep)), to)
+
+func dock() -> float:
+	return maxf(1.0, size.y - PEEK - HEADER - stage.back.offset_top)
+
+func risen() -> float:
+	return minf(at, dock())
 
 func tell(about: Dictionary, first: String) -> void:
 	if about == entry and first == opening:
@@ -62,6 +79,9 @@ func tell(about: Dictionary, first: String) -> void:
 	entry = about
 	opening = first
 	fresh = SETTLE
+	if at > dock():
+		speed = 0.0
+		put(dock())
 	for old in inside.get_children() + box.get_children().slice(1):
 		old.get_parent().remove_child(old)
 		old.queue_free()
@@ -95,7 +115,7 @@ func read(id: Variant) -> void:
 		stage.read_about(str(id))
 
 func limit() -> float:
-	return maxf(0.0, box.get_combined_minimum_size().y + FOOT - PEEK)
+	return maxf(dock(), box.get_combined_minimum_size().y + FOOT - PEEK)
 
 func band(x: float) -> float:
 	var end := limit()
@@ -117,9 +137,9 @@ func put(to: float) -> void:
 	at = to
 	box.offset_top = -PEEK - at
 	box.offset_bottom = box.offset_top
-	var much := clampf((at - SHARP) / (BLURRED - SHARP), 0.0, 1.0)
-	haze.visible = much > 0.0
-	glass.set_shader_parameter("much", much)
+	window.offset_top = size.y - PEEK - dock() - FADE
+	haze.offset_top = size.y - PEEK - risen() - 128.0
+	haze.modulate.a = clampf(at / dock(), 0.0, 1.0)
 	box.get_child(0).queue_redraw()
 	moved.emit()
 

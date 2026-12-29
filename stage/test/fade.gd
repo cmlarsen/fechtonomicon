@@ -44,6 +44,7 @@ func moves(what: String, act: Callable) -> void:
 	var seen := {}
 	var jump := 0.0
 	var last := 0.0
+	var moved := 0.0
 	var began := Time.get_ticks_usec()
 	var pictures := 0
 	while stage.passage.running():
@@ -52,11 +53,12 @@ func moves(what: String, act: Callable) -> void:
 		var u: float = stage.passage.at
 		jump = maxf(jump, u - last)
 		last = u
+		moved = maxf(moved, maxf(absf(stage.lexicon.position.x), absf(stage.controls.position.x)))
 		seen[snappedf(u, 0.001)] = true
 		if OS.get_environment("OUT") != "" and pictures < 2 and u > [0.25, 0.7][pictures]:
 			pictures += 1
 			await shot("%s-%d" % [what, pictures])
-	check("%s: %d positions in %.2f s, largest jump %.2f" % [what, seen.size(), (Time.get_ticks_usec() - began) / 1e6, jump], seen.size() > 15 and jump < 0.2 and clean())
+	check("%s: %d positions in %.2f s, largest jump %.2f" % [what, seen.size(), (Time.get_ticks_usec() - began) / 1e6, jump], seen.size() > 15 and jump < 0.2 and moved > 40 and clean())
 	await wait(0.2)
 
 func swipe(what: String, far: float, goes: bool, flick := false) -> void:

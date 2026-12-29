@@ -170,6 +170,7 @@ var turn_speed := 0.0
 var fit := 1.0
 var aside := 0.0
 var drop := 0.0
+var pushed := 0.0
 var tall := 1.8
 var focus := Vector3(0, 0.82, 0)
 var touches := {}
@@ -660,7 +661,7 @@ func enter(to: String) -> void:
 
 func arrange() -> void:
 	var low := mode == "guards"
-	var up := story.at if low else 0.0
+	var up := story.risen() if low else 0.0
 	pin(sides, 0.0, Rect2(20, -248, 0, 44))
 	if arena():
 		pin(slow, 1.0, Rect2(-72, -80, 52, 52))
@@ -673,10 +674,9 @@ func arrange() -> void:
 	subtitle.offset_bottom = subtitle.offset_top + 24.0
 	dial.offset_top = -Story.PEEK - 128.0 - up if low else -138.0
 	dial.offset_bottom = dial.offset_top + 100.0
-	back.modulate.a = 1.0 - smoothstep(20.0, 110.0, up)
-	title.modulate.a = back.modulate.a
-	subtitle.modulate.a = back.modulate.a
-	back.mouse_filter = Control.MOUSE_FILTER_STOP if back.modulate.a > 0.3 else Control.MOUSE_FILTER_IGNORE
+	title.modulate.a = 1.0 - smoothstep(20.0, 110.0, up)
+	subtitle.modulate.a = title.modulate.a
+	lens()
 
 func let_go_of_view() -> void:
 	touches.clear()
@@ -809,11 +809,21 @@ func known() -> Dictionary:
 func shift(x: float) -> void:
 	lexicon.position.x = x if lexicon.visible else 0.0
 	controls.position.x = 0.0 if lexicon.visible else x
-	if controls.position.x == 0.0:
+	pushed = controls.position.x
+	lens()
+
+func lens() -> void:
+	var up := story.risen() if mode == "guards" else 0.0
+	if is_zero_approx(pushed) and is_zero_approx(up):
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 		return
 	var high := 2.0 * camera.near * tan(deg_to_rad(camera.fov / 2.0))
-	camera.set_frustum(high, Vector2(-x * high / get_viewport().get_visible_rect().size.y, 0), camera.near, camera.far)
+	var room := get_viewport().get_visible_rect().size.y
+	var docked := (soles() - story.dock() - back.offset_top - 8.0) / (soles() - ceiling())
+	var small := lerpf(1.0, docked, maxf(up, 0.0) / story.dock())
+	var low := room / 2.0 - soles()
+	var lifted := (small * low - low - up) / small
+	camera.set_frustum(high / small, Vector2(-pushed / small, lifted) * high / room, camera.near, camera.far)
 
 func way_back() -> Callable:
 	var was := {"mode": mode, "school": school, "tab": tab, "guards": guard_dial.duplicate(), "kept": kept.duplicate(true), "from": from_lexicon, "read": lexicon.visible, "page": lexicon.marker(), "scroll": story.at}
@@ -1356,8 +1366,11 @@ func metre(away: float) -> float:
 func ceiling() -> float:
 	return subtitle.offset_bottom + CLEAR
 
+func soles() -> float:
+	return get_viewport().get_visible_rect().size.y - Story.PEEK - 138.0
+
 func upright() -> float:
-	var space := get_viewport().get_visible_rect().size.y + dial.offset_top + story.at - 10.0 - ceiling()
+	var space := soles() - ceiling()
 	return maxf(1.0, metre(view.far * (1.0 + 0.42 * HERO)) * (tall + SOLES) / space)
 
 func height() -> float:
