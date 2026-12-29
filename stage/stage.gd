@@ -83,11 +83,11 @@ const STEPS := [
 	{"id": "broken", "coin": "Broken", "name": "Broken step", "en": "Begin a passing step, then take it back"},
 ]
 const MESSER_STEPS := [
-	{"id": "messer_pass", "name": "Schreiten", "en": "The back foot goes past the front foot"},
-	{"id": "messer_follow", "name": "Nachschritt", "en": "The front foot goes, the back foot gathers up"},
-	{"id": "messer_back", "name": "Rückschritt", "en": "The front foot goes behind the back foot"},
-	{"id": "messer_spring", "name": "Springen", "en": "Off the line, to the right and to the left"},
-	{"id": "messer_round", "name": "Umbeschreiten", "en": "Around the opponent"},
+	{"id": "messer_pass", "name": "Schreiten", "en": "Passing step"},
+	{"id": "messer_follow", "name": "Nachschritt", "en": "Gathering step"},
+	{"id": "messer_back", "name": "Rückschritt", "en": "Step back"},
+	{"id": "messer_spring", "name": "Springen", "en": "Leaping"},
+	{"id": "messer_round", "name": "Umbeschreiten", "en": "Stepping around"},
 ]
 const APPLE_FONTS := ["/System/Library/Fonts/CoreUI/SFUI.ttf", "/System/Library/Fonts/Core/SFUI.ttf", "/System/Library/Fonts/SFUI.ttf", "/System/Library/Fonts/SFNS.ttf"]
 
@@ -503,7 +503,7 @@ func place_for(names: Array, i: int) -> Dictionary:
 	var wanted := names.map(plain_name)
 	var guards: Array = data[s]
 	for at in guards.size():
-		if plain_name(guards[at].name) in wanted:
+		if plain_name(term(guards[at])) in wanted:
 			return {"school": s, "guard": at, "act": "", "words": t.name}
 	for act: String in ROWS[s] if Flags.attacks else []:
 		if not DRILLS.has(act) and (plain_name(ACTS[act].name) in wanted or wanted.any(func(w: String) -> bool: return ALSO.get(w, "") == act)):
@@ -725,16 +725,16 @@ func entitle(item: Dictionary) -> void:
 		return
 	title.text = item.name
 	if mode == "guards":
-		story.tell(lexicon.about(item.name, SCHOOLS.find(school)))
-	subtitle.text = words(item, on_left()) + (", " + item.get("turned", "the film mirrored") if mode == "cuts" and take(item) != item.id else "")
+		story.tell(lexicon.about(term(item), SCHOOLS.find(school)))
+	subtitle.text = item.en + (", " + item.get("turned", "the film mirrored") if mode == "cuts" and take(item) != item.id else "")
 	dial.badge = ("L" if tab == 0 else "R") if mode == "guards" and item.get("both", true) else ""
 	for i in 2:
 		skin_button(side_tabs[i], i == tab, 19, false)
 		side_tabs[i].disabled = not item.get("both", true)
 	sides.modulate.a = 1.0 if item.get("both", true) else 0.4
 
-func words(item: Dictionary, on_left: bool) -> String:
-	return item.ens[0 if on_left else 1] if item.has("ens") else item.en
+func term(item: Dictionary) -> String:
+	return item.get("term", item.name)
 
 func take_side(i: int) -> void:
 	if i == tab:
@@ -778,14 +778,14 @@ func take_school(to: String) -> void:
 func change_school(to: String) -> void:
 	if to == school:
 		return
-	var here: String = shelf()[int(dial.goal)].name if not shelf().is_empty() else ""
+	var here: String = term(shelf()[int(dial.goal)]) if not shelf().is_empty() else ""
 	var dials: Dictionary = guard_dial if posed() else cut_dial
 	var others: Array = data[to] if posed() else exchanges[to]
 	dials[school] = dial.goal
 	school = to
 	step_dial = 0.0
 	for i in others.size():
-		if others[i].name == here and others[int(dials[to])].name != here:
+		if term(others[i]) == here and term(others[int(dials[to])]) != here:
 			dials[to] = float(i)
 	oscar.clear_trail()
 	fill_acts()
@@ -1199,7 +1199,7 @@ func announce(link: Dictionary) -> void:
 		var at: int = spots[link.track.to] if not link.is_empty() else move.target
 		var item: Dictionary = data.guards[at % data.guards.size()]
 		title.text = item.name
-		subtitle.text = words(item, at >= data.guards.size())
+		subtitle.text = item.en
 	else:
 		title.text = ACTS[link.act].name
 		subtitle.text = ACTS[link.act].en + (", " + STRIDES[link.track.step] if STRIDES.has(link.track.step) and link.act != "back" else "") + (", ours from the left" if link.id in OURS else "")

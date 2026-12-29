@@ -124,7 +124,7 @@ func _ready() -> void:
 	check("every entry has a place in the list, %d readings lead to 3D" % shown, broken == 0 and shown > 25)
 	for s: String in stage.SCHOOLS:
 		for g: Dictionary in stage.data[s]:
-			var name: String = stage.plain_name(g.name)
+			var name: String = stage.plain_name(stage.term(g))
 			if not lex.books[stage.SCHOOLS.find(s)].any(func(e: Dictionary) -> bool: return lex.names_of(e).any(func(n: String) -> bool: return stage.plain_name(n) == name)): print("no text for ", s, " ", g.name)
 	print("TOUCH ", bad, " failed" if bad else " all passed")
 	get_tree().quit(bad)

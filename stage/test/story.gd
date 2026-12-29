@@ -98,9 +98,9 @@ func _ready() -> void:
 		for i in stage.data.guards.size():
 			stage.dial.goal = i; stage.entitle(stage.data.guards[i])
 			await get_tree().process_frame; await get_tree().process_frame; await get_tree().process_frame
-			for side in 2:
-				var words: String = stage.words(stage.data.guards[i], side == 0)
-				if wide(stage.subtitle, words) > 350 or wide(stage.title, stage.data.guards[i].name) > 246: long.append(words)
+			var words: String = stage.data.guards[i].en
+			if wide(stage.subtitle, words) > 350 or wide(stage.title, stage.data.guards[i].name) > 246: long.append(words)
+			if ["—", ",", "("].any(func(c: String) -> bool: return c in words): long.append(words)
 			if story.entry.is_empty() or story.limit() < 100: none.append(stage.data.guards[i].name)
 		check("every guard of %s has a text" % stage.school, none.is_empty())
 		check("and every name fits %s" % [long], long.is_empty())
