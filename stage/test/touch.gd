@@ -329,7 +329,7 @@ func calm() -> void:
 	await get_tree().create_timer(maxf(2.0, float(OS.get_environment("HOLD"))), true, false, true).timeout
 
 func tap(at: Vector2) -> void:
-	touch(0, at, true); await get_tree().process_frame; await get_tree().process_frame; touch(0, at, false); await get_tree().process_frame; await get_tree().process_frame
+	touch(0, at, true); await get_tree().process_frame; await get_tree().process_frame; slide(0, at, at); touch(0, at, false); await get_tree().process_frame; await get_tree().process_frame
 func drag(i: int, a: Vector2, b: Vector2, n: int, rest := 0.25) -> void:
 	touch(i, a, true); await get_tree().process_frame
 	for k in n: slide(i, a.lerp(b, k / float(n)), a.lerp(b, (k + 1) / float(n))); await get_tree().process_frame

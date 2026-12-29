@@ -6,6 +6,7 @@ func _ready() -> void:
 	seed(int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 1)
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
+	records()
 	for t in Tradition.ALL.size():
 		if "quiz" in Tradition.ALL[t].rooms:
 			stage.show_tradition(t)
@@ -14,6 +15,23 @@ func _ready() -> void:
 			decks(t)
 	print("TOUCH ", bad, " failed" if bad else " all passed")
 	get_tree().quit(bad)
+
+func records() -> void:
+	Record.file = "user://quiz-facts.json"
+	DirAccess.remove_absolute(Record.file)
+	check("without a file there are no rounds", Record.read().is_empty())
+	var rounds := []
+	for r: Array in [[7, 5.0], [9, 6.0], [7, 4.0], [10, 9.0], [8, 3.0]]: rounds = Record.add("meyer", r[0], r[1])
+	check("more right answers rank first, then the quicker round", Record.ranked(rounds) == [3, 1, 4, 2, 0])
+	Record.add("danzig", 2, 9.0)
+	rounds = Record.add("meyer", 1, 3.0)
+	var rows := Record.rows(rounds)
+	check("a weak round is shown last, with its own rank", rows.map(func(r: Dictionary) -> int: return r.rank) == [1, 2, 3, 4, 6] and rows[-1].latest and rows[-1].right == 1)
+	check("the averages count all rounds of the tradition", is_equal_approx(Record.average(rounds, "right"), 7.0) and is_equal_approx(Record.average(rounds, "time"), 5.0) and Record.read().danzig.size() == 1)
+	check("the day of a round is told", Record.day(Time.get_unix_time_from_system()) == "Today" and Record.day(Time.get_unix_time_from_datetime_string("2025-11-22T12:00:00")) in ["22 Nov 2025", "23 Nov 2025"])
+	var f := FileAccess.open(Record.file, FileAccess.WRITE); f.store_string("{broken"); f.close()
+	check("a broken file starts anew", Record.read().is_empty() and Record.add("meyer", 5, 5.0).size() == 1 and Record.read().meyer.size() == 1)
+	DirAccess.remove_absolute(Record.file)
 
 func words(e: Dictionary, parts: Array) -> String:
 	return stage.plain_name(" ".join(parts.map(func(p: String) -> String: return str(e.get(p, "")))))

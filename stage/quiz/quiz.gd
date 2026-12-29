@@ -12,6 +12,9 @@ const SPACE := 14.0
 const SHORT := 54.0
 const TALL := 58.0
 const AIR := 16.0
+const LINE := 4.0
+const ROW := 34.0
+const FIGURES := 62.0
 const TIME := {"name": 15.0, "counter": 15.0, "use": 25.0}
 const HURRY := 5
 const LATE := 99
@@ -31,8 +34,12 @@ var left := 0.0
 var rest := 0.0
 var digits: Font
 var marks: Array[bool] = []
+var taken := 0.0
+var rounds: Array = []
 var dim := TextureRect.new()
 var tally := Control.new()
+var clock := Control.new()
+var board := Control.new()
 var head := Label.new()
 var below := Label.new()
 var grid := GridContainer.new()
@@ -56,6 +63,12 @@ func build(of: Node, plain: Font, medium: Font, strong: Font, top: float) -> Qui
 	stage.place_control(self, tally, Rect2(76, top, -152, 44), false)
 	tally.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tally.draw.connect(draw_tally)
+	stage.place_control(self, clock, Rect2(0, 0, 0, 0), true)
+	clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clock.draw.connect(draw_clock)
+	stage.place_control(self, board, Rect2(EDGE, 0, -EDGE * 2, 0), true)
+	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board.draw.connect(draw_board)
 	stage.style(head, strong, HEAD, Color.WHITE)
 	stage.style(below, plain, 17, Color(1, 1, 1, 0.86))
 	for line: Label in [head, below]:
@@ -90,6 +103,7 @@ func start(school: String, poses: Dictionary) -> void:
 	deck = Deck.deal(facts[school], poses)
 	at = 0
 	marks.clear()
+	taken = 0.0
 	show_card()
 
 func over() -> bool:
@@ -102,12 +116,15 @@ func show_card() -> void:
 	picked = -1
 	var q: Dictionary = deck[at]
 	grid.visible = true
+	clock.visible = true
+	board.visible = false
 	next.visible = false
 	leave.visible = false
 	below.text = ""
 	head.text = q.ask
 	left = TIME[q.kind]
 	tally.queue_redraw()
+	clock.queue_redraw()
 	var long: bool = q.kind == "use"
 	grid.columns = 1 if long else 2
 	for i in choices.size():
@@ -133,12 +150,10 @@ func _process(delta: float) -> void:
 		return
 	if stage.playing:
 		return
-	var before := ceili(left)
 	left = maxf(0.0, left - delta)
+	clock.queue_redraw()
 	if left == 0.0:
 		answer(LATE)
-	elif ceili(left) != before:
-		tally.queue_redraw()
 
 func answer(i: int) -> void:
 	if picked >= 0 or over():
@@ -147,6 +162,7 @@ func answer(i: int) -> void:
 	var q: Dictionary = deck[at]
 	var good: bool = i == q.right
 	marks.append(good)
+	taken += TIME[q.kind] - left
 	Input.vibrate_handheld(12 if good else 35, 0.35 if good else 0.9)
 	for k in choices.size():
 		choices[k].disabled = true
@@ -182,7 +198,11 @@ func again() -> void:
 
 func show_result() -> void:
 	var good := marks.count(true)
+	rounds = Record.add(stage.school, good, taken / deck.size())
 	grid.visible = false
+	clock.visible = false
+	board.visible = true
+	board.queue_redraw()
 	next.text = "Play again"
 	next.visible = true
 	leave.visible = true
@@ -207,17 +227,23 @@ func tall_of(words: String, font: Font, big: int) -> float:
 
 func lay_out() -> void:
 	var low := -FOOT - SHORT - SPACE
+	put(next, -FOOT, SHORT)
+	next.anchor_left = 0.5 if over() else 0.0
+	next.offset_left = GAP / 2.0 if over() else EDGE
 	if over():
 		put(leave, -FOOT, SHORT)
-		put(next, -FOOT - SHORT - GAP, SHORT)
-		low = -FOOT - SHORT * 2 - GAP - SPACE * 2
+		leave.anchor_right = 0.5
+		leave.offset_right = -GAP / 2.0
+		var high := ROW * mini(rounds.size(), Record.SHOWN) + GAP * 2 + FIGURES
+		put(board, low, high)
+		low -= high + SPACE
 	else:
-		put(next, -FOOT, SHORT)
 		var one := TALL if grid.columns == 1 else SHORT
 		var rows := Deck.CHOICES / grid.columns
 		var high := one * rows + GAP * (rows - 1)
 		put(grid, low, high)
-		low -= high + SPACE
+		put(clock, low - high - SPACE, LINE)
+		low -= high + LINE + SPACE * 2
 	var small := tall_of(below.text, fonts[0], 17)
 	put(below, low, small)
 	put(head, low - small - (4.0 if small > 0.0 else 0.0), tall_of(head.text, fonts[2], HEAD))
@@ -231,10 +257,10 @@ func put(part: Control, bottom: float, high: float) -> void:
 func room() -> float:
 	return 0.0 if deck.is_empty() else -head.offset_top
 
-func appear(parts: Array = [head, below, grid, next, leave]) -> void:
+func appear(parts: Array = [head, below, clock, grid, board, next, leave]) -> void:
 	if passing:
 		passing.kill()
-	for part: Control in [head, below, grid, next, leave]:
+	for part: Control in [head, below, clock, grid, board, next, leave]:
 		part.modulate.a = 1.0
 	passing = create_tween().set_parallel()
 	for part: Control in parts:
@@ -264,9 +290,6 @@ func draw_tally() -> void:
 	var n := deck.size()
 	if n == 0:
 		return
-	if not over():
-		var seconds := ceili(left)
-		tally.draw_string(digits, Vector2(0, 20), "0:%02d" % seconds, HORIZONTAL_ALIGNMENT_CENTER, tally.size.x, 17, BAD if seconds <= HURRY else Color.WHITE)
 	var wide := (tally.size.x - 4.0 * (n - 1)) / n
 	for i in n:
 		var ink := Color(1, 1, 1, 0.2)
@@ -274,4 +297,31 @@ func draw_tally() -> void:
 			ink = GOOD if marks[i] else BAD
 		elif i == at:
 			ink = Color(1, 1, 1, 0.75)
-		tally.draw_style_box(stage.rounded(ink, 2, 0), Rect2(i * (wide + 4.0), 34, wide, 4))
+		tally.draw_style_box(stage.rounded(ink, 2, 0), Rect2(i * (wide + 4.0), 20, wide, 4))
+
+func draw_clock() -> void:
+	if over():
+		return
+	clock.draw_rect(Rect2(0, 0, clock.size.x * left / TIME[deck[at].kind], LINE), BAD if left <= HURRY else Color.WHITE)
+
+func draw_board() -> void:
+	var rows := Record.rows(rounds)
+	var wide := board.size.x
+	board.draw_style_box(stage.rounded(Color(1, 1, 1, 0.1), 18, 0), Rect2(0, 0, wide, ROW * rows.size() + GAP))
+	for i in rows.size():
+		var row: Dictionary = rows[i]
+		var top := GAP / 2.0 + ROW * i
+		var ink := Color.WHITE if row.latest else Color(1, 1, 1, 0.7)
+		if row.latest:
+			board.draw_style_box(stage.rounded(Color(1, 1, 1, 0.2), 14, 0), Rect2(GAP / 2.0, top, wide - GAP, ROW))
+		var base := top + 23.0
+		board.draw_string(digits, Vector2(16, base), str(row.rank), HORIZONTAL_ALIGNMENT_LEFT, 40, 16, ink)
+		board.draw_string(digits, Vector2(60, base), "%d of %d" % [row.right, deck.size()], HORIZONTAL_ALIGNMENT_LEFT, 90, 16, ink)
+		board.draw_string(digits, Vector2(150, base), "%.1f s" % row.time, HORIZONTAL_ALIGNMENT_RIGHT, 60, 16, ink)
+		board.draw_string(digits, Vector2(wide - 136, base), "This round" if row.latest else Record.day(row.at), HORIZONTAL_ALIGNMENT_RIGHT, 120, 16, ink)
+	var low := board.size.y - FIGURES
+	var half := wide / 2.0
+	for k in 2:
+		var told: String = ["%.1f of %d" % [Record.average(rounds, "right"), deck.size()], "%.1f s" % Record.average(rounds, "time")][k]
+		board.draw_string(digits, Vector2(half * k, low + 30), told, HORIZONTAL_ALIGNMENT_CENTER, half, 22, Color.WHITE)
+		board.draw_string(fonts[0], Vector2(half * k, low + 52), ["Average score", "Average time per answer"][k], HORIZONTAL_ALIGNMENT_CENTER, half, 13, Color(1, 1, 1, 0.7))
