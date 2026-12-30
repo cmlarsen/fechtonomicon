@@ -1,144 +1,41 @@
-# Support for The Fechtonomicon
+# Support for Fechtonomicon
 
-Welcome to The Fechtonomicon support page! Here you'll find answers to common questions and ways to get help.
+Fechtonomicon shows the guards and footwork of the old fencing masters in 3D, with a lexicon of their terms and a quiz. This page is about version 2.0 for iPhone and iPad (iOS 17 or later).
 
-## About The Fechtonomicon
+**Questions, mistakes in a text, bugs:** open an [issue on GitHub](https://github.com/cmlarsen/fechtonomicon/issues). Issues are public. For a bug, please add your device, your iOS version and what you did just before.
 
-The Fechtonomicon is an educational flashcard app for studying Historical European Martial Arts (HEMA). It features terminology and techniques from legendary masters like Joachim Meyer, presented in a beautiful medieval-manuscript aesthetic.
+## How it works
 
-## Getting Started
+- **Pick a tradition.** The menu under the name on the home screen offers Meyer, RDL and Messer. Everything else in the app follows it.
+- **Guards.** Swipe along the row of round pictures and tap a guard: the fencer moves into it. Tap the same picture again to change between left and right. Drag across the fencer to turn him, use two fingers to zoom and tilt. Swipe up to read about the guard.
+- **Footwork.** Each step is repeated, with footprints on the floor. A white outline is the next footfall, gold is a foot that stands.
+- **Lexicon.** Browse or search the terms. Words in color lead to other terms, and the sources are at the end of each text.
+- **Quiz.** Ten questions about the guards of the tradition you picked, against the clock. Your best rounds are listed at the end.
+- **Settings.** The gear on the home screen changes the sword hand, the figure, the outfit and the color.
 
-### How to Use the App
-1. **Swipe through flashcards** - Swipe left/right to navigate
-2. **Tap for details** - Tap any card to see full information
-3. **Use the widget** - Add the widget to your home screen for quick learning
-4. **Select disciplines** - Go to Settings to choose which systems to study
-5. **Search terms** - Use the search tab to find specific techniques
+## Questions
 
-### Adding the iOS Widget
-1. Long-press on your home screen
-2. Tap the "+" button in the top left
-3. Search for "The Fechtonomicon"
-4. Select your preferred widget size
-5. Tap "Add Widget"
+### What does RDL mean?
+Ringeck, Danzig and Lew: the 15th-century commentaries on the longsword verses of Johannes Liechtenauer.
 
-The widget updates automatically throughout the day with random flashcards.
+### I am left-handed.
+Tap the gear on the home screen and choose the left hand. The fencer then holds the sword the other way round everywhere.
 
-## Common Questions
+### Where are the flashcards, the widget, Fiore, Vadi and Capo Ferro?
+Version 2.0 is a new app under the same name. For now it covers the longsword of Meyer and of the Liechtenauer tradition, and Lecküchner's Messer. The flashcards, the widget and the Italian texts of version 1 are not in it.
 
-### How do I reset my progress?
-Your progress is stored locally on your device. To reset, simply delete and reinstall the app.
+### Is my progress from version 1 still there?
+No. Version 2.0 does not take over viewed cards or quiz scores.
 
-### Can I suggest corrections or improvements?
-Yes! Tap the pencil icon (✏️) next to any editable text field to submit corrections. Your suggestions will be reviewed and may be incorporated into future updates.
+### Does it work offline?
+Yes. Only links to outside sources need a connection.
 
-### Does the app work offline?
-Yes! All content is stored locally on your device. You don't need an internet connection except for:
-- Watching embedded YouTube videos
-- Submitting correction suggestions
+### How do I delete my quiz results?
+Delete the app and install it again. This also resets the settings.
 
-### Which disciplines are included?
-Currently:
-- **German Longsword** (Joachim Meyer, 1570)
-- **Italian Longsword** (Various masters)
-
-More disciplines are planned for future updates!
-
-### How do I hide cards I've already studied?
-The app automatically tracks which cards you've viewed and prioritizes showing you new cards. Once you've seen all cards, the cycle starts over.
-
-## Troubleshooting
-
-### The app isn't opening
-- Try restarting your device
-- Make sure you have the latest version
-- Delete and reinstall if issues persist
-
-### The widget isn't updating
-- Check that the widget is properly added to your home screen
-- The widget updates hourly - wait a bit and check again
-- Try removing and re-adding the widget
-
-### Videos aren't playing
-- Check your internet connection
-- Some videos may be region-restricted by YouTube
-- Try opening the video link in Safari if available
-
-### I found incorrect information
-Please submit a correction using the pencil icon (✏️) in the app, or contact us directly at caleb@yetanothersidequest.com
-
-## Feature Requests
-
-Have an idea for improving The Fechtonomicon? We'd love to hear it!
-
-- **Email:** caleb@yetanothersidequest.com
-- **GitHub Issues:** https://github.com/yetanothersidequest/Fechtonomiconnomicon/issues
-
-Future features we're considering:
-- Additional disciplines (Rapier, Sword & Buckler, Messer, etc.)
-- Quiz mode for testing your knowledge
-- Spaced repetition system
-- Custom flashcard creation
-- Progress statistics and achievements
-
-## Bug Reports
-
-Found a bug? Please report it!
-
-**Email:** caleb@yetanothersidequest.com
-
-Please include:
-- Description of the bug
-- Steps to reproduce
-- Device model and iOS version
-- Screenshots if applicable
-
-## About Historical Sources
-
-The content in The Fechtonomicon is based on historical treatises and modern HEMA interpretations. We strive for accuracy but interpretations may vary. For detailed study, we recommend:
-
-- **Wiktenauer** - https://wiktenauer.com
-- Your local HEMA club or instructor
-- Original treatise translations
+### I found a mistake.
+Please open an issue. Name the tradition and the term, and the source if you have one.
 
 ## Privacy
 
-The Fechtonomicon does not collect any personal data. All your progress and preferences are stored locally on your device. For more information, see our [Privacy Policy](https://github.com/yetanothersidequest/Fechtonomiconnomicon/blob/main/PRIVACY.md).
-
-## Updates
-
-The app is regularly updated with:
-- New flashcard content
-- Bug fixes
-- Feature improvements
-- Additional disciplines
-
-Make sure to keep your app updated for the best experience!
-
-## Connect With Us
-
-- **Email:** caleb@yetanothersidequest.com
-- **GitHub:** https://github.com/yetanothersidequest/Fechtonomicon
-- **Project Website:** https://yetanothersidequest.com
-
-## Credits
-
-**Developer:** Caleb Larsen
-
-**Content Sources:**
-- Joachim Meyer's 1570 treatise
-- Wiktenauer historical fencing wiki
-- Modern HEMA community interpretations
-
-**Special Thanks:**
-- The HEMA community for preserving and sharing historical martial arts
-- Wiktenauer for making historical sources accessible
-- All the dedicated practitioners and scholars
-
-## License
-
-The Fechtonomicon is open source software. For licensing information, see the [LICENSE](https://github.com/yetanothersidequest/Fechtonomicon/blob/main/LICENSE) file in our repository.
-
----
-
-**Thank you for using The Fechtonomicon! Happy training! ⚔️**
+Version 2.0 collects no data: [Privacy Policy](https://github.com/cmlarsen/fechtonomicon/blob/main/PRIVACY.md).

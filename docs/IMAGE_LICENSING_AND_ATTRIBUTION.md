@@ -8,7 +8,7 @@ practical, contributor-facing checklist.
 > **Not legal advice.** This is a good-faith summary of copyright and licensing
 > rules, written to keep us safe by default. It flags jurisdictional nuance and
 > deliberately never says something is "always legal." Because Fechtonomicon is
-> a **commercial** app (paid + monetized) *and* a free public website, get a
+> a **commercial** app (paid + monetized) (and has a free website), get a
 > qualified IP attorney to sign off on the final sourcing manifest before we
 > ship images.
 
@@ -123,18 +123,10 @@ availability is not a license** — always confirm the per-object rights stateme
 
 ## 4. Video (YouTube) vs hotlinking a still image
 
-- **Embedding YouTube via the official player is fine** — it rests on an
-  **express platform license** (YouTube API Services ToS), not a contested
-  copyright doctrine. The current approach (nocookie iframe on web,
-  `react-native-youtube-iframe` on native) is the sanctioned mechanism. Honor
-  the ToS: unmodified official player, no overlays, no downloading/caching the
-  content, skip videos where the uploader disabled embedding or that are
-  age-restricted.
-- **Privacy caveat (EU/UK):** the `youtube-nocookie.com` embed still writes
-  persistent identifiers to `localStorage`/IndexedDB on iframe **load** (before
-  Play). Under EU/UK ePrivacy rules that's a consent gap. Fix with a
-  **click-to-load facade** (thumbnail + play button; inject the iframe only on
-  click) and disclose the YouTube embed **and PostHog** in the privacy policy.
+- **The app embeds no video.** The Lexicon links to YouTube, and the link opens
+  outside the app. Should a player come back, it must be YouTube's official one,
+  unmodified, under the YouTube API Services ToS, and the privacy policy must
+  say so.
 - **Hotlinking a still image you don't host is different and riskier.** US
   circuits split on whether inline-embedding a third-party image infringes the
   display right — the 9th Cir. "server test" (*Perfect 10 v. Amazon*; reaffirmed
@@ -160,12 +152,12 @@ For **CC BY / BY-SA** (and as courtesy for CC0/PD), provide:
 
 CC guidance allows attribution "in any reasonable manner based on the medium."
 For our app: carry TASL as **machine-readable metadata** on every image, surface
-a compact credit strip under each image, tap-to-expand into the `CitationSheet`,
+a compact credit strip under each image, with the full record under Sources,
 and maintain an app-wide **Image & Content Credits** screen (also our App Store
 evidence surface).
 
-**Enforce it in code:** no image renders without `alt` **+** `license` **+**
-`attribution` (the `isRenderableImage` gate in the design doc). This makes "no
+**Enforce it in code:** no image is shown without `alt` **+** `license` **+**
+`attribution`. This makes "no
 attribution → no image" a code invariant satisfying both legal and accessibility.
 
 ---
@@ -194,7 +186,7 @@ Run this for **every** image before it ships:
 - [ ] **No restrictive click-through/account/paywall terms were accepted** to obtain the file (or, if they were, they permit this use)?
 - [ ] **Self-hosted** a derivative copy (not hotlinked)?
 - [ ] TASL captured in the data model; license linked to its **specific deed**?
-- [ ] `alt` / `accessibilityLabel` written?
+- [ ] `alt` written?
 - [ ] Manifest row created (source URL, institution, basis, retrieval date)?
 
 ---
@@ -222,11 +214,9 @@ legal basis is auditable:
 1. Attorney sign-off on the sourcing manifest.
 2. A **commercially-clear Meyer** image set (**not** the `NoC-NC` BSB scan).
 3. Each shipped image's rights statement recorded and commercial-compatible.
-4. Privacy policy updated for the YouTube embed + PostHog.
-5. An App Store **Image & Content Credits** screen in place.
+4. An App Store **Image & Content Credits** screen in place.
 
 ---
 
 *See [`MEDIA_IN_TERM_DESCRIPTIONS.md`](./MEDIA_IN_TERM_DESCRIPTIONS.md) for the
-full design (data model, `ImageEmbed` component, IIIF crop tooling, community
-pipeline, and phased implementation plan).*
+longer research: the law, the sources and IIIF crops.*

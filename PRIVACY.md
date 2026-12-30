@@ -1,94 +1,45 @@
-# Privacy Policy for The Fechtonomicon
+# Privacy Policy for Fechtonomicon
 
-**Last Updated:** November 9, 2025
+**Last updated:** December 30, 2026
 
-## Overview
+## In short
 
-The Fechtonomicon ("the App") is committed to protecting your privacy. This privacy policy explains how we handle information in relation to the App.
+Fechtonomicon 2.0 collects no data. It has no accounts, no analytics, no ads and no tracking, and it sends nothing to us or to anyone else.
 
-## Data Collection
+Versions 1.x worked differently. See [Versions 1.x](#versions-1x) below.
 
-**The Fechtonomicon does NOT collect, store, transmit, or share any personal data.**
+## What stays on your device
 
-All data related to your use of the App is stored locally on your device and is never transmitted to our servers or any third party.
+The app saves these things in its own storage on your iPhone or iPad:
 
-## Local Data Storage
+- your settings: sword hand, figure, outfit and color
+- your quiz results: right answers, time and date of each round
 
-The App stores the following information locally on your device:
-- Your study progress (which flashcards you've viewed)
-- Your selected disciplines
-- Your quiz scores and history
-- App preferences and settings
+We cannot see them. They may be part of your own device backup, if you have one turned on. Deleting the app deletes them from the device.
 
-This data is stored using:
-- **iOS**: UserDefaults and App Groups (for widget functionality)
-- **Local storage only** - never synced to the cloud
+## Links to other sites
 
-You can delete all this data at any time by deleting the App from your device.
+The Lexicon links to sources, articles and videos, for example on Wiktenauer and YouTube. A link opens outside the app, and only when you tap it. The site you open has its own privacy policy.
 
-## Third-Party Services
+## Versions 1.x
 
-### YouTube Embedded Videos
+Versions 1.0 to 1.2.1 of the app, and the old web version, send the following:
 
-The App contains embedded YouTube videos for educational purposes. When you play a video within the App, YouTube may collect data according to their privacy policy. We do not control YouTube's data collection practices.
+- **Usage events.** They use [PostHog](https://posthog.com/privacy), an analytics service in the United States. The events say, for example, that the app was opened, that a quiz was started or finished, which disciplines were picked, or that a correction was sent. They carry a random ID made on your device, not your name or email address.
+- **Corrections.** If you send a correction to a text, it goes through our server at Netlify to GitHub, together with the random ID, and is published there as a pull request that anyone can read.
 
-- YouTube Privacy Policy: https://policies.google.com/privacy
+Updating to 2.0 ends both. An earlier edition of this policy said that the app had no analytics. That was wrong for these versions.
 
-### GitHub (Optional Edit Suggestions)
+To ask about data from a 1.x version, or to have it deleted, contact us as described below.
 
-If you choose to submit a correction or edit suggestion using the in-app feature, your submission is sent through GitHub's API to create a pull request. This is entirely optional and only occurs when you explicitly choose to submit a correction.
+## Children
 
-- GitHub Privacy Policy: https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement
+The app is rated 4+. Version 2.0 collects no information from anyone, children included.
 
-## No Analytics or Tracking
+## Changes
 
-The App does not use:
-- Analytics services
-- Tracking cookies
-- Advertising networks
-- User behavior monitoring
-- Crash reporting that collects personal data
+If this policy changes, the new text appears on this page with a new date.
 
-## No User Accounts
+## Contact
 
-The App does not require or support user accounts, login, or authentication. You can use the App completely anonymously.
-
-## iOS Widget
-
-The App includes an iOS home screen widget that displays flashcards. The widget:
-- Only accesses data stored locally on your device
-- Does not transmit any data
-- Uses App Groups to share data between the main app and widget extension
-- All data remains on your device
-
-## Children's Privacy
-
-The App does not knowingly collect any information from children or anyone else. The App is rated 4+ and is safe for all ages.
-
-## Data Security
-
-Since all data is stored locally on your device and never transmitted, your data security is controlled by your device's security features (passcode, Face ID, etc.).
-
-## Changes to This Privacy Policy
-
-We may update this privacy policy from time to time. We will notify you of any changes by updating the "Last Updated" date at the top of this policy.
-
-## Your Rights
-
-Since we do not collect any personal data, there is no data for us to:
-- Provide to you
-- Correct or update
-- Delete from our servers
-
-All your data is on your device and under your control.
-
-## Contact Us
-
-If you have any questions about this privacy policy, please contact us:
-
-- **Email:** caleb@yetanothersidequest.com
-- **GitHub:** https://github.com/yetanothersidequest/Fechtonomiconnomicon
-
-## Summary
-
-**In short:** The Fechtonomicon is a privacy-first app. Everything stays on your device. We don't collect, transmit, or store any of your data. Your study progress is yours alone.
+Open an [issue on GitHub](https://github.com/cmlarsen/fechtonomicon/issues). Issues are public, so please leave out personal details; we will arrange a private way to talk if one is needed.

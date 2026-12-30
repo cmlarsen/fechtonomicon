@@ -9,7 +9,6 @@ The order of the steps, what each needs, how to know it worked, and the traps. W
 | turn a clip into a motion of two men | 4 |
 | solve the moves between guards from nothing | 5 |
 | change one guard and carry it through to everything | 6 |
-| renew the figures on the app's cards | 7 |
 | know which check finds which fault | 8 |
 | know what the user expects | 9 |
 | avoid what cost us time | 10 |
