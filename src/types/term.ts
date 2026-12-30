@@ -1,4 +1,8 @@
-export type Discipline = 'italian-longsword' | 'german-longsword' | 'vadi-longsword';
+export type Discipline =
+  | 'italian-longsword'
+  | 'meyer-longsword'
+  | 'liechtenauer-longsword'
+  | 'vadi-longsword';
 
 export interface DisciplineInfo {
   name: string;
@@ -8,14 +12,19 @@ export interface DisciplineInfo {
 
 export const DISCIPLINE_INFO: Record<Discipline, DisciplineInfo> = {
   'italian-longsword': {
-    name: 'Italian Longsword',
-    shortName: 'Italian LS',
+    name: 'Fiore Longsword',
+    shortName: 'Fiore LS',
     color: '#8B2C2C',
   },
-  'german-longsword': {
-    name: 'German Longsword',
-    shortName: 'German LS',
+  'meyer-longsword': {
+    name: 'Meyer Longsword',
+    shortName: 'Meyer LS',
     color: '#5C3D2E',
+  },
+  'liechtenauer-longsword': {
+    name: 'Liechtenauer Longsword',
+    shortName: 'Licht. LS',
+    color: '#3F4C3A',
   },
   'vadi-longsword': {
     name: 'Vadi Longsword',

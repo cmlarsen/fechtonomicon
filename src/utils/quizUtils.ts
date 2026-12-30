@@ -118,7 +118,7 @@ export function getRandomDescriptions(
   const otherDisciplineCards = allCards.filter(
     (c) =>
       c.discipline !== currentDiscipline &&
-      selectedDisciplines.includes(c.discipline || 'german-longsword') &&
+      selectedDisciplines.includes(c.discipline || 'meyer-longsword') &&
       c.briefDescription &&
       filterOutTermReferences(c.briefDescription, card.originalTerm, card.englishTerm)
   );
@@ -204,7 +204,7 @@ export function getRandomApplications(
   const otherDisciplineCards = allCards.filter(
     (c) =>
       c.discipline !== currentDiscipline &&
-      selectedDisciplines.includes(c.discipline || 'german-longsword') &&
+      selectedDisciplines.includes(c.discipline || 'meyer-longsword') &&
       c.briefApplication &&
       filterOutTermReferences(c.briefApplication, card.originalTerm, card.englishTerm)
   );

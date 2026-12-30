@@ -1,6 +1,24 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Discipline, STORAGE_KEYS } from '../types/term';
 
+const LEGACY_DISCIPLINE_MAP: Record<string, Discipline> = {
+  'german-longsword': 'meyer-longsword',
+};
+
+function normalizeDisciplines(disciplines: string[] | null): Discipline[] {
+  const rawDisciplines = disciplines ?? ['italian-longsword', 'meyer-longsword'];
+
+  return rawDisciplines
+    .map((discipline) => LEGACY_DISCIPLINE_MAP[discipline] ?? discipline)
+    .filter(
+      (discipline): discipline is Discipline =>
+        discipline === 'italian-longsword' ||
+        discipline === 'meyer-longsword' ||
+        discipline === 'liechtenauer-longsword' ||
+        discipline === 'vadi-longsword'
+    );
+}
+
 export const storage = {
   async getViewedCards(): Promise<string[]> {
     try {
@@ -43,10 +61,10 @@ export const storage = {
   async getSelectedDisciplines(): Promise<Discipline[]> {
     try {
       const data = await AsyncStorage.getItem(STORAGE_KEYS.SELECTED_DISCIPLINES);
-      return data ? JSON.parse(data) : ['italian-longsword', 'german-longsword'];
+      return normalizeDisciplines(data ? JSON.parse(data) : null);
     } catch (error) {
       console.error('Error getting selected disciplines:', error);
-      return ['italian-longsword', 'german-longsword'];
+      return ['italian-longsword', 'meyer-longsword'];
     }
   },
 

@@ -67,28 +67,28 @@ describe('Storage Service', () => {
   describe('getSelectedDisciplines', () => {
     it('should return default disciplines when none are selected', async () => {
       const disciplines = await storage.getSelectedDisciplines();
-      expect(disciplines).toEqual(['italian-longsword', 'german-longsword']);
+      expect(disciplines).toEqual(['italian-longsword', 'meyer-longsword']);
     });
 
     it('should return stored disciplines', async () => {
-      await storage.setSelectedDisciplines(['italian-longsword', 'german-longsword']);
+      await storage.setSelectedDisciplines(['italian-longsword', 'meyer-longsword']);
       const disciplines = await storage.getSelectedDisciplines();
-      expect(disciplines).toEqual(['italian-longsword', 'german-longsword']);
+      expect(disciplines).toEqual(['italian-longsword', 'meyer-longsword']);
     });
   });
 
   describe('setSelectedDisciplines', () => {
     it('should store selected disciplines', async () => {
-      await storage.setSelectedDisciplines(['italian-longsword', 'german-longsword']);
+      await storage.setSelectedDisciplines(['italian-longsword', 'meyer-longsword']);
       const disciplines = await storage.getSelectedDisciplines();
-      expect(disciplines).toEqual(['italian-longsword', 'german-longsword']);
+      expect(disciplines).toEqual(['italian-longsword', 'meyer-longsword']);
     });
 
     it('should overwrite previously stored disciplines', async () => {
       await storage.setSelectedDisciplines(['italian-longsword']);
-      await storage.setSelectedDisciplines(['german-longsword']);
+      await storage.setSelectedDisciplines(['meyer-longsword']);
       const disciplines = await storage.getSelectedDisciplines();
-      expect(disciplines).toEqual(['german-longsword']);
+      expect(disciplines).toEqual(['meyer-longsword']);
     });
   });
 
@@ -133,7 +133,7 @@ describe('Storage Service', () => {
       const lastCard = await storage.getLastCardShown();
 
       expect(viewedCards).toEqual([]);
-      expect(disciplines).toEqual(['italian-longsword', 'german-longsword']);
+      expect(disciplines).toEqual(['italian-longsword', 'meyer-longsword']);
       expect(lastCard).toBeNull();
     });
   });

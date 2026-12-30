@@ -13,7 +13,7 @@ const mockCard: Term = {
   englishTerm: 'From the Roof',
   briefDescription: 'A high guard position.',
   briefApplication: 'Use for overhead strikes.',
-  discipline: 'german-longsword',
+  discipline: 'meyer-longsword',
 };
 
 describe('Quiz Components', () => {

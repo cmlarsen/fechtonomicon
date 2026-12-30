@@ -31,7 +31,7 @@ const mockTerms = [
     originalTerm: 'Card 3',
     englishTerm: 'Card 3',
     briefDescription: 'Description 3',
-    discipline: 'german-longsword' as Discipline,
+    discipline: 'meyer-longsword' as Discipline,
   },
 ] as Term[];
 
@@ -80,19 +80,19 @@ describe('Term Store', () => {
       const { result } = renderHook(() => useTermStore());
 
       act(() => {
-        result.current.toggleDiscipline('german-longsword');
+        result.current.toggleDiscipline('meyer-longsword');
       });
 
-      expect(result.current.selectedDisciplines).toEqual(['german-longsword']);
+      expect(result.current.selectedDisciplines).toEqual(['meyer-longsword']);
     });
 
     it('should switch between disciplines', () => {
       const { result } = renderHook(() => useTermStore());
 
       act(() => {
-        result.current.toggleDiscipline('german-longsword');
+        result.current.toggleDiscipline('meyer-longsword');
       });
-      expect(result.current.selectedDisciplines).toEqual(['german-longsword']);
+      expect(result.current.selectedDisciplines).toEqual(['meyer-longsword']);
 
       act(() => {
         result.current.toggleDiscipline('italian-longsword');
@@ -106,17 +106,17 @@ describe('Term Store', () => {
       const { result } = renderHook(() => useTermStore());
 
       act(() => {
-        result.current.setSelectedDisciplines(['italian-longsword', 'german-longsword']);
+        result.current.setSelectedDisciplines(['italian-longsword', 'meyer-longsword']);
       });
 
-      expect(result.current.selectedDisciplines).toEqual(['italian-longsword', 'german-longsword']);
+      expect(result.current.selectedDisciplines).toEqual(['italian-longsword', 'meyer-longsword']);
     });
 
     it('should persist when changed', async () => {
       const { result } = renderHook(() => useTermStore());
 
       act(() => {
-        result.current.setSelectedDisciplines(['italian-longsword', 'german-longsword']);
+        result.current.setSelectedDisciplines(['italian-longsword', 'meyer-longsword']);
       });
 
       await waitFor(() => {

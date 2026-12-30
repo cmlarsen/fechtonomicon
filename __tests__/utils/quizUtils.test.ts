@@ -19,7 +19,7 @@ const mockCards: Term[] = [
     englishTerm: 'From the Roof',
     briefDescription: 'A high guard position.',
     briefApplication: 'Use for overhead strikes.',
-    discipline: 'german-longsword',
+    discipline: 'meyer-longsword',
   },
   {
     id: 'card2',
@@ -29,7 +29,7 @@ const mockCards: Term[] = [
     englishTerm: 'Fool',
     briefDescription: 'A low guard position.',
     briefApplication: 'Use to bait attacks.',
-    discipline: 'german-longsword',
+    discipline: 'meyer-longsword',
   },
   {
     id: 'card3',
@@ -39,7 +39,7 @@ const mockCards: Term[] = [
     englishTerm: 'Ox',
     briefDescription: 'A high thrusting guard.',
     briefApplication: 'Use for thrusting attacks.',
-    discipline: 'german-longsword',
+    discipline: 'meyer-longsword',
   },
   {
     id: 'card4',
@@ -125,34 +125,34 @@ describe('Quiz Utils', () => {
   describe('getRandomEnglishTerms', () => {
     it('should return random englishTerms from same discipline', () => {
       const card = mockCards[0];
-      const result = getRandomEnglishTerms(card, mockCards, ['german-longsword'], 2);
+      const result = getRandomEnglishTerms(card, mockCards, ['meyer-longsword'], 2);
 
       expect(result.length).toBeLessThanOrEqual(2);
       result.forEach((term) => {
         expect(term).not.toBe(card.englishTerm);
         const sourceCard = mockCards.find((c) => c.englishTerm === term);
-        expect(sourceCard?.discipline).toBe('german-longsword');
+        expect(sourceCard?.discipline).toBe('meyer-longsword');
       });
     });
 
     it('should exclude the current card', () => {
       const card = mockCards[0];
-      const result = getRandomEnglishTerms(card, mockCards, ['german-longsword'], 10);
+      const result = getRandomEnglishTerms(card, mockCards, ['meyer-longsword'], 10);
 
       expect(result).not.toContain(card.englishTerm);
     });
 
     it('should return empty array if no cards available', () => {
       const card = mockCards[0];
-      const result = getRandomEnglishTerms(card, [], ['german-longsword'], 2);
+      const result = getRandomEnglishTerms(card, [], ['meyer-longsword'], 2);
 
       expect(result).toEqual([]);
     });
 
     it('should return fewer terms if not enough available', () => {
       const card = mockCards[0];
-      const germanCards = mockCards.filter((c) => c.discipline === 'german-longsword');
-      const result = getRandomEnglishTerms(card, germanCards, ['german-longsword'], 10);
+      const germanCards = mockCards.filter((c) => c.discipline === 'meyer-longsword');
+      const result = getRandomEnglishTerms(card, germanCards, ['meyer-longsword'], 10);
 
       expect(result.length).toBeLessThanOrEqual(germanCards.length - 1);
     });
@@ -164,7 +164,7 @@ describe('Quiz Utils', () => {
       const result = getRandomDescriptions(
         card,
         mockCards,
-        ['german-longsword', 'italian-longsword'],
+        ['meyer-longsword', 'italian-longsword'],
         2
       );
 
@@ -193,7 +193,7 @@ describe('Quiz Utils', () => {
       const result = getRandomDescriptions(
         card,
         cardsWithReference,
-        ['german-longsword', 'italian-longsword'],
+        ['meyer-longsword', 'italian-longsword'],
         10
       );
 
@@ -220,7 +220,7 @@ describe('Quiz Utils', () => {
       const result = getRandomApplications(
         card,
         mockCards,
-        ['german-longsword', 'italian-longsword'],
+        ['meyer-longsword', 'italian-longsword'],
         2
       );
 
@@ -250,7 +250,7 @@ describe('Quiz Utils', () => {
       const result = getRandomApplications(
         card,
         cardsWithReference,
-        ['german-longsword', 'italian-longsword'],
+        ['meyer-longsword', 'italian-longsword'],
         10
       );
 
@@ -273,16 +273,16 @@ describe('Quiz Utils', () => {
 
   describe('prepareQuickQuiz', () => {
     it('should filter cards by selected disciplines', () => {
-      const result = prepareQuickQuiz(mockCards, ['german-longsword']);
+      const result = prepareQuickQuiz(mockCards, ['meyer-longsword']);
 
       expect(result.length).toBeLessThanOrEqual(10);
       result.forEach((card: Term) => {
-        expect(card.discipline).toBe('german-longsword');
+        expect(card.discipline).toBe('meyer-longsword');
       });
     });
 
     it('should limit to 10 cards', () => {
-      const result = prepareQuickQuiz(mockCards, ['german-longsword', 'italian-longsword']);
+      const result = prepareQuickQuiz(mockCards, ['meyer-longsword', 'italian-longsword']);
 
       expect(result.length).toBeLessThanOrEqual(10);
     });
@@ -296,22 +296,22 @@ describe('Quiz Utils', () => {
 
   describe('prepareFullQuiz', () => {
     it('should filter cards by selected disciplines', () => {
-      const result = prepareFullQuiz(mockCards, ['german-longsword']);
+      const result = prepareFullQuiz(mockCards, ['meyer-longsword']);
 
       result.forEach((card: Term) => {
-        expect(card.discipline).toBe('german-longsword');
+        expect(card.discipline).toBe('meyer-longsword');
       });
     });
 
     it('should limit to 50 cards', () => {
-      const result = prepareFullQuiz(mockCards, ['german-longsword', 'italian-longsword']);
+      const result = prepareFullQuiz(mockCards, ['meyer-longsword', 'italian-longsword']);
 
       expect(result.length).toBeLessThanOrEqual(50);
     });
 
     it('should shuffle the cards', () => {
-      const result1 = prepareFullQuiz(mockCards, ['german-longsword', 'italian-longsword']);
-      const result2 = prepareFullQuiz(mockCards, ['german-longsword', 'italian-longsword']);
+      const result1 = prepareFullQuiz(mockCards, ['meyer-longsword', 'italian-longsword']);
+      const result2 = prepareFullQuiz(mockCards, ['meyer-longsword', 'italian-longsword']);
 
       if (result1.length === result2.length && result1.length > 1) {
         const ids1 = result1.map((c: Term) => c.id);
@@ -326,7 +326,7 @@ describe('Quiz Utils', () => {
   describe('generateQuestion', () => {
     it('should generate a valid question', () => {
       const card = mockCards[0];
-      const question = generateQuestion(card, mockCards, ['german-longsword', 'italian-longsword']);
+      const question = generateQuestion(card, mockCards, ['meyer-longsword', 'italian-longsword']);
 
       expect(question).not.toBeNull();
       if (question) {
@@ -342,7 +342,7 @@ describe('Quiz Utils', () => {
       let attempts = 0;
 
       while (question?.type !== 'translate' && attempts < 50) {
-        question = generateQuestion(card, mockCards, ['german-longsword', 'italian-longsword']);
+        question = generateQuestion(card, mockCards, ['meyer-longsword', 'italian-longsword']);
         attempts++;
       }
 
@@ -355,7 +355,7 @@ describe('Quiz Utils', () => {
 
     it('should generate definition question (description)', () => {
       const card = mockCards[0];
-      const question = generateQuestion(card, mockCards, ['german-longsword', 'italian-longsword']);
+      const question = generateQuestion(card, mockCards, ['meyer-longsword', 'italian-longsword']);
 
       if (question?.type === 'definition') {
         expect(question.options).toContain(card.briefDescription);
@@ -367,7 +367,7 @@ describe('Quiz Utils', () => {
 
     it('should generate application question (application)', () => {
       const card = mockCards[0];
-      const question = generateQuestion(card, mockCards, ['german-longsword', 'italian-longsword']);
+      const question = generateQuestion(card, mockCards, ['meyer-longsword', 'italian-longsword']);
 
       if (question?.type === 'application') {
         expect(question.options).toContain(card.briefApplication);
@@ -383,7 +383,7 @@ describe('Quiz Utils', () => {
 
       for (let i = 0; i < 20; i++) {
         const question = generateQuestion(card, mockCards, [
-          'german-longsword',
+          'meyer-longsword',
           'italian-longsword',
         ]);
         if (question) {
@@ -403,11 +403,11 @@ describe('Quiz Utils', () => {
         englishTerm: '',
         briefDescription: 'A unique test description for this guard position.',
         briefApplication: 'A unique test application for this technique.',
-        discipline: 'german-longsword',
+        discipline: 'meyer-longsword',
       };
 
       const question = generateQuestion(cardWithoutEnglish, mockCards, [
-        'german-longsword',
+        'meyer-longsword',
         'italian-longsword',
       ]);
 
@@ -424,14 +424,14 @@ describe('Quiz Utils', () => {
         originalTerm: 'Test',
         englishTerm: 'Test',
         briefDescription: 'Test',
-        discipline: 'german-longsword',
+        discipline: 'meyer-longsword',
       };
 
       let question: ReturnType<typeof generateQuestion> = null;
       let attempts = 0;
 
       while (question === null && attempts < 20) {
-        question = generateQuestion(cardWithoutApp, mockCards, ['german-longsword']);
+        question = generateQuestion(cardWithoutApp, mockCards, ['meyer-longsword']);
         attempts++;
       }
 

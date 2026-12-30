@@ -1,0 +1,919 @@
+{
+  "meta": {
+    "title": "Liechtenauer Longsword"
+  },
+  "records": [
+    {
+      "id": "liechtenauer.long.vom_tag",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Vom Tag",
+      "englishTerm": "From the Roof",
+      "briefDescription": "One of the four guards: a high striking position from the shoulder or above the head, used to launch descending attacks and threaten the upper openings.",
+      "fullDescription": "In the Liechtenauer glosses, Vom Tag is a working guard tied to action, not a static stance diagram. It is the high line from which strong overcuts are thrown and against which Zwerchhau is classically taught. The guard matters because of what it invites and enables, not because it is held for its own sake.",
+      "briefApplication": "Use Vom Tag to threaten immediate overcuts and to force the opponent to account for the high descending line.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Four guards",
+        "folio_or_marker": "Ringeck/Lew glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, four guards",
+          "note": "Vom Tag among the Vier Leger."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Vier Versetzen / Forgeng Glossary",
+          "note": "Guard terminology and tactical pairings."
+        }
+      ],
+      "related": ["liechtenauer.long.zwerchhau", "liechtenauer.long.zornhau"]
+    },
+    {
+      "id": "liechtenauer.long.alber",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Alber",
+      "englishTerm": "Fool",
+      "briefDescription": "One of the four guards: a low inviting guard that appears open above in order to draw an attack into a prepared answer.",
+      "fullDescription": "In the early gloss tradition, Alber is a tactical invitation rather than merely a 'bad' guard. The point is low, the upper line appears open, and the opponent is tempted to strike into a line that can be overrun or countered. Scheitelhau is the classic answer taught against it.",
+      "briefApplication": "Use Alber to invite a committed attack from above and answer from the line the opponent believes is open.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Four guards",
+        "folio_or_marker": "Ringeck/Lew glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, four guards",
+          "note": "Alber among the Vier Leger."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Vier Versetzen / Forgeng Glossary",
+          "note": "Fool as an inviting low guard."
+        }
+      ],
+      "related": ["liechtenauer.long.scheitelhau"]
+    },
+    {
+      "id": "liechtenauer.long.ochs",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Ochs",
+      "englishTerm": "Ox",
+      "briefDescription": "One of the four guards: a high side guard with the point threatening forward like horns, suited to thrusting and winding in the bind.",
+      "fullDescription": "Ochs in the glosses is not just a shape at the side of the head. It is a point-threatening guard tied to thrusting, to winding, and to the tactical problem Krumphau is meant to solve. Its meaning comes from how it closes the line while keeping the point active.",
+      "briefApplication": "Use Ochs to hold the upper line with the point in presence and to continue immediately into thrusting or winding work.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Four guards",
+        "folio_or_marker": "Ringeck/Lew glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, four guards",
+          "note": "Ochs among the Vier Leger."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Vier Versetzen / Forgeng Glossary",
+          "note": "Traditional tactical link between Ochs and Krumphau."
+        }
+      ],
+      "related": ["liechtenauer.long.krumphau", "liechtenauer.long.winden"]
+    },
+    {
+      "id": "liechtenauer.long.pflug",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Pflug",
+      "englishTerm": "Plow",
+      "briefDescription": "One of the four guards: a low point-forward guard that keeps the hands comparatively safe while threatening a direct thrust.",
+      "fullDescription": "Pflug in the glosses is a low threatening guard, not a passive waiting position. It is associated with keeping the point in the center and with the tactical problem answered by Schielhau. The guard matters because it preserves threat even while sitting low.",
+      "briefApplication": "Use Pflug to keep the point online from below, threaten thrusts, and make the opponent solve the centerline problem first.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Four guards",
+        "folio_or_marker": "Ringeck/Lew glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, four guards",
+          "note": "Pflug among the Vier Leger."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Vier Versetzen / Forgeng Glossary",
+          "note": "Traditional tactical link between Pflug and Schielhau."
+        }
+      ],
+      "related": ["liechtenauer.long.schielhau", "liechtenauer.long.winden"]
+    },
+    {
+      "id": "liechtenauer.long.langort",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Langort",
+      "englishTerm": "Long Point",
+      "briefDescription": "An extended point-on position used to threaten directly, finish actions, and hold the line in front of the body.",
+      "fullDescription": "In the Liechtenauer glosses, Langort is better treated as a functional point-forward condition than as a single rigid stance. It appears when the point is fully extended into the line, often after setting aside or when controlling measure with the sword in presence.",
+      "briefApplication": "Use Langort to finish with the point online and make the opponent clear your point before entering.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Long point and point work",
+        "folio_or_marker": "Ringeck/Lew glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, long point references",
+          "note": "Extended point-forward position in gloss usage."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Langort as long point."
+        }
+      ],
+      "related": ["liechtenauer.long.absetzen", "liechtenauer.long.zornhau"]
+    },
+    {
+      "id": "liechtenauer.long.zornhau",
+      "category": "strike",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Zornhau",
+      "englishTerm": "Wrath Cut",
+      "briefDescription": "A master strike from above used as the standard answer to an opposing overcut, threatening the point through the bind rather than only striking for impact.",
+      "fullDescription": "In the early glosses, Zornhau is not just a diagonal cut shape. It is a tactical counter from above that establishes the bind and immediately raises the question of what the opponent gives you there. That is why source-grounded definitions must include the point threat and the follow-on logic, not just the angle of the swing.",
+      "briefApplication": "Use Zornhau to meet an overcut with authority, bind strongly, and continue at once according to what you feel in contact.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Five master strikes",
+        "folio_or_marker": "Zornhaw glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer / Ringeck / Lew, Zornhaw glosses",
+          "note": "The standard counter from above with immediate point threat."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Zornhaw",
+          "note": "Primary-source collations and glossary support."
+        }
+      ],
+      "related": ["liechtenauer.long.indes", "liechtenauer.long.fuhlen", "liechtenauer.long.winden"]
+    },
+    {
+      "id": "liechtenauer.long.krumphau",
+      "category": "strike",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Krumphau",
+      "englishTerm": "Crooked Cut",
+      "briefDescription": "A master strike that goes crosswise off the line to break the opponent's structure from the side, especially against Ochs.",
+      "fullDescription": "Krumphau is best defined by function: it attacks from the side to take away a threatening high line rather than contesting straight ahead. Modern summaries often flatten it into a mere crossed-arm angle, but in the glosses the tactical break against Ochs is the key idea.",
+      "briefApplication": "Use Krumphau to shut down a high point-forward threat and strike around the opponent's guard or hands.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Five master strikes",
+        "folio_or_marker": "Krumphaw glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer / Ringeck / Lew, Krumphaw glosses",
+          "note": "Crooked strike against Ochs and side-line structures."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Krumphaw",
+          "note": "Primary-source page and glossary context."
+        }
+      ],
+      "related": ["liechtenauer.long.ochs"]
+    },
+    {
+      "id": "liechtenauer.long.zwerchhau",
+      "category": "strike",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Zwerchhau",
+      "englishTerm": "Thwart Cut",
+      "briefDescription": "A master strike delivered crosswise through the upper line, classically used to break Vom Tag and interrupt descending attacks.",
+      "fullDescription": "The glosses treat Zwerchhau as a tactical interruption of the high line. It is not defined only by looking horizontal; it matters because it reaches hands and head while denying the path of the overcut. This is why the traditional pairing with Vom Tag matters more than a purely geometric description.",
+      "briefApplication": "Use Zwerchhau to seize the upper opening before an overcut can finish developing.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Five master strikes",
+        "folio_or_marker": "Twerhaw glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer / Ringeck / Lew, Twerhaw glosses",
+          "note": "Crosswise high-line strike used against Vom Tag."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Twerhaw",
+          "note": "Primary-source page and glossary context."
+        }
+      ],
+      "related": ["liechtenauer.long.vom_tag"]
+    },
+    {
+      "id": "liechtenauer.long.schielhau",
+      "category": "strike",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Schielhau",
+      "englishTerm": "Squinting Cut",
+      "briefDescription": "A master strike that closes and displaces the threatening line while striking through, classically taught against Pflug and strong point-forward positions.",
+      "fullDescription": "Schielhau is one of the terms most often oversimplified by modern shape-first definitions. In the glosses, the point is that it defeats the line of a threatening low or point-forward guard while landing your own action. The name and hand form matter, but the tactical break matters more.",
+      "briefApplication": "Use Schielhau when the opponent's point or low line threatens directly and you need to close it while hitting in one action.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Five master strikes",
+        "folio_or_marker": "Schilhaw glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer / Ringeck / Lew, Schilhaw glosses",
+          "note": "Squinting strike against point-forward threats."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Schilhaw",
+          "note": "Primary-source page and glossary context."
+        }
+      ],
+      "related": ["liechtenauer.long.pflug"]
+    },
+    {
+      "id": "liechtenauer.long.scheitelhau",
+      "category": "strike",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Scheitelhau",
+      "englishTerm": "Parting Cut",
+      "briefDescription": "A master strike descending on the crown or centerline, taught especially as the answer to Alber.",
+      "fullDescription": "Scheitelhau is the shortest direct answer to a low inviting guard. In the gloss tradition its importance is not merely that it goes straight down, but that it overcomes the low invitation before the opponent can meaningfully rise into a stronger cover.",
+      "briefApplication": "Use Scheitelhau when the opponent waits low and the direct line from above is open.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Five master strikes",
+        "folio_or_marker": "Scheitelhaw glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer / Ringeck / Lew, Scheitelhaw glosses",
+          "note": "Direct descending answer to Alber."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Scheitelhaw",
+          "note": "Primary-source page and glossary context."
+        }
+      ],
+      "related": ["liechtenauer.long.alber"]
+    },
+    {
+      "id": "liechtenauer.long.absetzen",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Absetzen",
+      "englishTerm": "Setting Aside",
+      "briefDescription": "A point-driven set-aside that displaces the incoming line while your own point threatens or lands in the same motion.",
+      "fullDescription": "Absetzen is not just any parry. In the glosses it means receiving the attack in a way that keeps the point active and turns defense into immediate counteroffense. Definitions that omit the point threat miss what makes the action distinct.",
+      "briefApplication": "Use Absetzen when you can displace the attack while sending your point into the opening immediately.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Named devices",
+        "folio_or_marker": "Absetzen glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer / Lew, Absetzen glosses",
+          "note": "Setting aside with the point in threat."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Absetzen",
+          "note": "Primary-source page and glossary context."
+        }
+      ],
+      "related": ["liechtenauer.long.langort", "liechtenauer.long.indes"]
+    },
+    {
+      "id": "liechtenauer.long.durchwechseln",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Durchwechseln",
+      "englishTerm": "Changing Through",
+      "briefDescription": "A change-through under the opponent's blade, used when they lift or press against your weapon so the point can emerge on the other side.",
+      "fullDescription": "Durchwechseln in the glosses is a specific disengagement under the opponent's blade, not a catch-all feint term. It depends on the opponent giving pressure or cover in a way that lets your point slip beneath and reappear where the line is now open.",
+      "briefApplication": "Use Durchwechseln when the opponent overcommits to your blade and opens the opposite line under that pressure.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Named devices",
+        "folio_or_marker": "Durchwechseln glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer / Lew, Durchwechseln glosses",
+          "note": "Under-blade change-through to the opposite line."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Durchwechseln",
+          "note": "Primary-source page and glossary context."
+        }
+      ],
+      "related": ["liechtenauer.long.absetzen", "liechtenauer.long.zucken"]
+    },
+    {
+      "id": "liechtenauer.long.duplieren",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Duplieren",
+      "englishTerm": "Doubling",
+      "briefDescription": "A bind response in which you answer around to the other side after the opponent has displaced or opposed your first line strongly.",
+      "fullDescription": "Duplieren belongs to the tight logic of the bind. It is not just 'hit twice'; it is the immediate answer that goes around when the first line is shut out by pressure or displacement. In the glosses it is closely paired with Mutieren as a family of bind responses.",
+      "briefApplication": "Use Duplieren when the first line is strongly taken away and the other side opens as you stay in contact.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Bind responses",
+        "folio_or_marker": "Duplieren glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, Duplieren glosses",
+          "note": "Doubling around from the bind."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer / Forgeng Glossary",
+          "note": "Duplieren in relation to Mutieren."
+        }
+      ],
+      "related": ["liechtenauer.long.mutieren", "liechtenauer.long.fuhlen"]
+    },
+    {
+      "id": "liechtenauer.long.mutieren",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Mutieren",
+      "englishTerm": "Mutating",
+      "briefDescription": "A bind response that changes over the blade and converts the line, often into a lower thrust when the opponent yields softly.",
+      "fullDescription": "Mutieren is a contextual answer from contact, not a free-standing flourish. When the opponent is soft where you need them to be soft, you change the orientation of sword and point and exploit the newly opened lower line. The early glosses treat this as a pressure-sensitive device paired with Duplieren.",
+      "briefApplication": "Use Mutieren when contact shows the opponent is soft enough for your point to change over and enter the lower opening.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Bind responses",
+        "folio_or_marker": "Mutieren glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, Mutieren glosses",
+          "note": "Changing over the blade into a new thrusting line."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer / Forgeng Glossary",
+          "note": "Mutieren in relation to Duplieren."
+        }
+      ],
+      "related": ["liechtenauer.long.duplieren", "liechtenauer.long.fuhlen"]
+    },
+    {
+      "id": "liechtenauer.long.zucken",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Zucken",
+      "englishTerm": "Pulling",
+      "briefDescription": "A deceptive withdrawal from the bind used to avoid a strong response and strike elsewhere before the opponent recovers.",
+      "fullDescription": "Zucken is not just retreat. In the glosses it is a tactical pull-away, often from contact, used when the opponent expects to work on your blade and instead loses that object. The action matters because it robs them of the bind they were using and immediately creates another opening.",
+      "briefApplication": "Use Zucken when the opponent commits onto your blade strongly enough that leaving contact creates the next opening.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Named devices",
+        "folio_or_marker": "Zucken glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer / Lew, Zucken glosses",
+          "note": "Pulling away deceptively from the bind."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Zucken",
+          "note": "Primary-source page and glossary context."
+        }
+      ],
+      "related": ["liechtenauer.long.fuhlen", "liechtenauer.long.durchwechseln"]
+    },
+    {
+      "id": "liechtenauer.long.nachreisen",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Nachreisen",
+      "englishTerm": "Traveling After",
+      "briefDescription": "A follow-on attack that overtakes the opponent as they recover, withdraw, or create an opening through their own motion.",
+      "fullDescription": "Nachreisen is pursuit in a tactical sense, not just chasing feet. The glosses use it for striking after the opponent's action when their recovery or disengagement exposes them. It is one of the clearest expressions of how the system turns the opponent's motion into your opportunity.",
+      "briefApplication": "Use Nachreisen when the opponent tries to leave or reset and gives you a reachable opening in the process.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Named devices",
+        "folio_or_marker": "Nachreisen glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer / Lew, Nachreisen glosses",
+          "note": "Pursuit into the opponent's recovery."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Nachreisen",
+          "note": "Primary-source page and glossary context."
+        }
+      ],
+      "related": ["liechtenauer.long.vor", "liechtenauer.long.nach"]
+    },
+    {
+      "id": "liechtenauer.long.fuhlen",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Fühlen",
+      "englishTerm": "Feeling",
+      "briefDescription": "Tactile judgment in the bind: sensing whether the opponent is hard or soft on the blade so the correct next action can be chosen.",
+      "fullDescription": "Fühlen in the glosses is concrete blade-reading, not vague instinct. It means perceiving pressure through contact and using that information immediately to decide whether to remain, wind, change through, double, mutate, or leave. Modern summaries that make it mystical lose the source's practical clarity.",
+      "briefApplication": "Use Fühlen any time the swords meet; let the opponent's pressure tell you which bind response is available right now.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Bind principles",
+        "folio_or_marker": "Fühlen glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer / Lew, Fühlen glosses",
+          "note": "Hard-versus-soft tactile reading in contact."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Fühlen",
+          "note": "Primary-source page and glossary context."
+        }
+      ],
+      "related": ["liechtenauer.long.indes", "liechtenauer.long.winden", "liechtenauer.long.duplieren", "liechtenauer.long.mutieren"]
+    },
+    {
+      "id": "liechtenauer.long.winden",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Winden",
+      "englishTerm": "Winding",
+      "briefDescription": "A structured turning action in the bind that keeps contact while bringing the point and strong of the sword onto a new line.",
+      "fullDescription": "Winden is central to the bind logic of the gloss tradition. It is not any random twist of the wrists; it is a disciplined reorientation that preserves pressure and point threat while changing the line from which you work. That is why it is so often paired with Fühlen and Indes.",
+      "briefApplication": "Use Winden when you have contact and need to change line without surrendering the bind or letting the point go idle.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Bind principles",
+        "folio_or_marker": "Winden glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer / Lew, Winden glosses",
+          "note": "Turning in the bind while keeping the point active."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer / Forgeng Glossary",
+          "note": "Winding as a bind action, not generic twisting."
+        }
+      ],
+      "related": ["liechtenauer.long.fuhlen", "liechtenauer.long.indes", "liechtenauer.long.ochs", "liechtenauer.long.pflug"]
+    },
+    {
+      "id": "liechtenauer.long.vor",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Vor",
+      "englishTerm": "Before",
+      "briefDescription": "The tactical state of acting first and forcing the opponent into response; a matter of initiative, not simple chronology.",
+      "fullDescription": "In the gloss tradition, Vor means controlling the order of the exchange. The opponent is dealing with your action rather than developing their own. Definitions that reduce Vor to 'earlier in time' miss the tactical sense that matters in the sources.",
+      "briefApplication": "Seek Vor by making the opponent answer your threat instead of comfortably building their own.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Vor und Nach",
+        "folio_or_marker": "Ringeck/Lew glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, Vor und Nach",
+          "note": "Before as initiative and tactical priority."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer / Forgeng Glossary",
+          "note": "Vor as initiative rather than chronology."
+        }
+      ],
+      "related": ["liechtenauer.long.nach", "liechtenauer.long.indes"]
+    },
+    {
+      "id": "liechtenauer.long.nach",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Nach",
+      "englishTerm": "After",
+      "briefDescription": "The tactical state of responding to the opponent's initiative until you can recover control of the exchange.",
+      "fullDescription": "Nach does not merely mean 'later.' In the glosses it is the condition of answering an action that is already forcing you. The art teaches not to remain there passively but to use the bind, pressure, and timing to return to advantage.",
+      "briefApplication": "Recognize when you are in Nach so you can answer intelligently and work back toward initiative.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Vor und Nach",
+        "folio_or_marker": "Ringeck/Lew glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, Vor und Nach",
+          "note": "After as tactical response state."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer / Forgeng Glossary",
+          "note": "Nach as the opposed pair to Vor."
+        }
+      ],
+      "related": ["liechtenauer.long.vor", "liechtenauer.long.indes"]
+    },
+    {
+      "id": "liechtenauer.long.indes",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Indes",
+      "englishTerm": "Meanwhile",
+      "briefDescription": "The decisive in-the-action moment, especially in contact, when the fencer reads and answers without delay.",
+      "fullDescription": "Indes is one of the most mistranslated terms in modern HEMA. In the glosses it is not just 'instantly'; it names the decisive moment within the action, especially in the bind, when perception and response are joined. It is the practical link between feeling pressure and acting on it before the exchange escapes you.",
+      "briefApplication": "Use Indes to act at the moment contact tells you what the opponent is really giving, not after that opportunity has passed.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Vor und Nach / bind principles",
+        "folio_or_marker": "Ringeck/Lew glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, Indes glosses",
+          "note": "The decisive moment within the action and bind."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer / Forgeng Glossary",
+          "note": "Indes as more than literal speed."
+        }
+      ],
+      "related": ["liechtenauer.long.fuhlen", "liechtenauer.long.vor", "liechtenauer.long.nach"]
+    },
+    {
+      "id": "liechtenauer.long.krieg",
+      "category": "phase",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Krieg",
+      "englishTerm": "War",
+      "briefDescription": "The close fighting phase after the first clash, where the fencer works from contact with winding, pressure, short actions, and immediate counters.",
+      "fullDescription": "Krieg is the bind-centered middle of the exchange. It is where the teachings on Fühlen, Winden, Indes, Duplieren, and Mutieren come alive. Defining it merely as 'close range' is too thin; it is the tactical condition of working the swords after they have met.",
+      "briefApplication": "Use Krieg principles once blades have crossed and broad preparatory fencing gives way to close pressure-sensitive work.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "On the war",
+        "folio_or_marker": "Ringeck/Lew glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, Krieg references",
+          "note": "The bind-centered middle of the fight."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer / Forgeng Glossary",
+          "note": "Krieg as handwork after the first clash."
+        }
+      ],
+      "related": ["liechtenauer.long.fuhlen", "liechtenauer.long.winden", "liechtenauer.long.indes"]
+    },
+    {
+      "id": "liechtenauer.long.vier_leger",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Vier Leger",
+      "englishTerm": "Four Guards",
+      "briefDescription": "The named set of the four primary guards: Vom Tag, Alber, Ochs, and Pflug.",
+      "fullDescription": "The collective term matters because the early glosses teach the four guards not only as individual positions but also as a foundational set. Treating them as a named quartet helps users understand the internal structure of the tradition and how the master strikes are often taught in relation to them.",
+      "briefApplication": "Use Four Guards when discussing the foundational guard set as a whole rather than only its individual members.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Four guards / four displacements",
+        "folio_or_marker": "Ringeck/Lew glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, four guards material",
+          "note": "The named set of four guards in the gloss tradition."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Vier Versetzen",
+          "note": "Four-guard related glossary support."
+        }
+      ],
+      "related": ["liechtenauer.long.vom_tag", "liechtenauer.long.alber", "liechtenauer.long.ochs", "liechtenauer.long.pflug"]
+    },
+    {
+      "id": "liechtenauer.long.abschneiden",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Abschneiden",
+      "englishTerm": "Slicing Off",
+      "briefDescription": "A close slicing action against the hands, arms, or exposed line after contact has opened the way.",
+      "fullDescription": "Abschneiden belongs to the close-working vocabulary of the gloss tradition and complements the existing bind and winding entries. It is not just any cut to the wrist; it refers to a close slicing action that exploits the line once contact and position have already been established.",
+      "briefApplication": "Use Slicing Off when the bind or close line has opened the opponent's hands or arms to a short controlling slice.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Named close-work terms",
+        "folio_or_marker": "Lew / later gloss references"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, Abschneiden references",
+          "note": "Close slicing vocabulary in the gloss tradition."
+        }
+      ],
+      "related": ["liechtenauer.long.krieg", "liechtenauer.long.winden"]
+    },
+    {
+      "id": "liechtenauer.long.durchlaufen",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Durchlaufen",
+      "englishTerm": "Running Through",
+      "briefDescription": "A close-entry action of going through under the opponent's arms or line to enter wrestling and close finishing work.",
+      "fullDescription": "Running Through rounds out the gloss tradition's close-entry vocabulary. It is not simply rushing forward; it is a structured passage through the opponent's upper line or arms into close grappling advantage once the bind and measure allow it.",
+      "briefApplication": "Use Running Through when the crossing and distance permit you to pass under the line into wrestling or close control.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Named close-work terms",
+        "folio_or_marker": "Lew references"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, Durchlaufen references",
+          "note": "Running-through entry into close work."
+        }
+      ],
+      "related": ["liechtenauer.long.krieg", "liechtenauer.long.durchwechseln"]
+    },
+    {
+      "id": "liechtenauer.long.hart",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Hart",
+      "englishTerm": "Hard",
+      "briefDescription": "The condition of strong or heavy pressure in the bind, as perceived through feeling.",
+      "fullDescription": "Hard is one half of the pressure vocabulary that makes Fühlen practical. It names the condition in which the opponent presses strongly or firmly in contact, demanding a response that does not simply continue straight into their pressure.",
+      "briefApplication": "Use Hard when the bind tells you the opponent is pressing enough that you should not continue as though the line were empty.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Feeling in the bind",
+        "folio_or_marker": "Ringeck/Lew glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, Fühlen references",
+          "note": "Hard pressure as part of bind reading."
+        }
+      ],
+      "related": ["liechtenauer.long.fuhlen", "liechtenauer.long.weich"]
+    },
+    {
+      "id": "liechtenauer.long.weich",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Weich",
+      "englishTerm": "Soft",
+      "briefDescription": "The condition of yielding or light pressure in the bind, as perceived through feeling.",
+      "fullDescription": "Soft is the complementary half of the bind-pressure vocabulary. It names the condition in which the opponent yields or does not oppose strongly in contact, opening the way for direct continuation, winding, or thrusting through the available line.",
+      "briefApplication": "Use Soft when the bind tells you the opponent is yielding enough that the direct line or winding continuation is available.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Feeling in the bind",
+        "folio_or_marker": "Ringeck/Lew glosses"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, Fühlen references",
+          "note": "Soft pressure as part of bind reading."
+        }
+      ],
+      "related": ["liechtenauer.long.fuhlen", "liechtenauer.long.hart"]
+    },
+    {
+      "id": "liechtenauer.long.sprechfenster",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Sprechfenster",
+      "englishTerm": "Speaking Window",
+      "briefDescription": "A point-forward contact condition associated with longpointed engagement and reading the bind through the line of contact.",
+      "fullDescription": "Speaking Window is attested inside the Liechtenauer gloss tradition as the poised state of remaining at the sword, observing the opponent, and reading what is available from the bind. It belongs with Langort, Fuhlen, and winding work, and should be understood as a named tactical condition of point-forward engagement rather than as a later Meyer-only embellishment.",
+      "briefApplication": "Use Speaking Window when describing point-forward contact from which pressure and intention are read before the next action.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Sprechfenster / staying at the sword",
+        "folio_or_marker": "recital verse and Doebringer gloss"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Pseudo-Dobringer, on staying at the sword",
+          "note": "Explains that remaining in the bind and observing the opponent is called Sprechfenster by Liechtenauer."
+        },
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer recital witnesses, Sprechfenster verses",
+          "note": "Preserves the named Sprechfenster verses in the broader gloss tradition."
+        }
+      ],
+      "related": ["liechtenauer.long.langort", "liechtenauer.long.fuhlen"]
+    },
+    {
+      "id": "liechtenauer.long.zettel",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Zettel",
+      "englishTerm": "Recital / Mnemonic Verse",
+      "briefDescription": "The mnemonic verse core attributed to Liechtenauer and explained by the later glosses.",
+      "fullDescription": "Zettel is not a fencing action but a source-structure term. It matters in a glossary because the gloss tradition is built around brief mnemonic verses that later authors unpack, so users often need a term for the underlying recital itself.",
+      "briefApplication": "Use Zettel when explaining that many glossary terms and tactical instructions come from a remembered verse core rather than from standalone prose definitions.",
+      "source_primary": {
+        "work": "Liechtenauer tradition",
+        "section": "Mnemonic recital",
+        "folio_or_marker": "tradition-wide"
+      },
+      "citations": [
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Zettel",
+          "note": "The mnemonic recital as a source-text concept."
+        }
+      ],
+      "related": ["liechtenauer.long.vor", "liechtenauer.long.indes", "liechtenauer.long.vier_leger"]
+    },
+    {
+      "id": "liechtenauer.long.ueberlaufen",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Uberlaufen",
+      "englishTerm": "Overrunning",
+      "briefDescription": "A named principle of striking over or ahead of the opponent's rising or shorter line so their action is defeated by superior reach and timing.",
+      "fullDescription": "Overrunning belongs among the core Hauptstucke because it teaches a specific tactical answer to an opponent who rises or works from below into a weaker geometric line. The idea is not merely to hit high; it is to use the stronger overline and longer path to suppress or beat the incoming action before it can finish cleanly.",
+      "briefApplication": "Use Overrunning when your line can travel over and defeat the opponent's rising or shorter action before it closes.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "17 Hauptstucke",
+        "folio_or_marker": "Uberlaufen material"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Wiktenauer, Uberlaufen",
+          "note": "One of the named Hauptstucke in the Liechtenauer tradition."
+        }
+      ],
+      "related": ["liechtenauer.long.langort", "liechtenauer.long.vor", "liechtenauer.long.zwerchhau"]
+    },
+    {
+      "id": "liechtenauer.long.hande_trucken",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Hande Trucken",
+      "englishTerm": "Pressing the Hands",
+      "briefDescription": "A named post-bind action of pressing or cutting at the opponent's hands and arms to force release, pain, or tactical opening.",
+      "fullDescription": "Pressing the Hands rounds out the close-contact Liechtenauer vocabulary by naming a specific way to punish the opponent's exposed hands after the bind has formed. It is part control and part finishing action, and it matters because the glosses treat hand attacks as a real tactical solution rather than incidental target choice.",
+      "briefApplication": "Use Pressing the Hands when close contact exposes the opponent's hands or arms to painful pressure or cutting control.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "17 Hauptstucke",
+        "folio_or_marker": "Hande Trucken material"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Wiktenauer, Hande Trucken",
+          "note": "Named Hauptstuck focused on hand pressure and attack."
+        }
+      ],
+      "related": ["liechtenauer.long.abschneiden", "liechtenauer.long.krieg", "liechtenauer.long.durchlaufen"]
+    },
+    {
+      "id": "liechtenauer.long.versetzen",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Versetzen",
+      "englishTerm": "Displacing",
+      "briefDescription": "The broad act of displacing the opponent's strike or guard-line while simultaneously threatening or setting the point.",
+      "fullDescription": "Versetzen is the larger displacement concept behind the famous four displacements and should not be collapsed entirely into Absetzen. In the gloss tradition it names a way of answering incoming threat while immediately contesting the line, often with the point already prepared to wound if the opening is present.",
+      "briefApplication": "Use Displacing when you need the general concept of opposing and redirecting the incoming line while taking the initiative back.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Four displacements and related glosses",
+        "folio_or_marker": "Versetzen material"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Wiktenauer, Vier Versetzen",
+          "note": "The displacements as a named tactical set in the Liechtenauer tradition."
+        }
+      ],
+      "related": ["liechtenauer.long.absetzen", "liechtenauer.long.vier_leger", "liechtenauer.long.ansetzen"]
+    },
+    {
+      "id": "liechtenauer.long.ansetzen",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Johannes Liechtenauer", "Sigmund ain Ringeck", "Lew"],
+      "originalTerm": "Ansetzen",
+      "englishTerm": "Setting On",
+      "briefDescription": "The act of setting the point onto an opening as part of the displacement and threat logic of the Liechtenauer glosses.",
+      "fullDescription": "Setting On is a verse-level support term rather than a standalone flagship technique, but it matters because the displacements are not passive parries. They are meant to oppose the attack while the point is set in against one of the openings. Keeping the term separate helps explain how Versetzen regains initiative instead of just blocking.",
+      "briefApplication": "Use Setting On when describing the point being laid onto an opening during or immediately after a displacement.",
+      "source_primary": {
+        "work": "Liechtenauer gloss tradition",
+        "section": "Four displacements and related verses",
+        "folio_or_marker": "Ansetzen references"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Liechtenauer tradition, four displacements references",
+          "note": "Ansetzen as point-setting language tied to the displacements."
+        }
+      ],
+      "related": ["liechtenauer.long.versetzen", "liechtenauer.long.absetzen", "liechtenauer.long.langort"]
+    }
+  ]
+}

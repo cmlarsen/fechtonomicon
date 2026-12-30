@@ -1,0 +1,911 @@
+{
+  "meta": {
+    "title": "Meyer Longsword"
+  },
+  "records": [
+    {
+      "id": "meyer.long.vom_tag",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Vom Tag",
+      "englishTerm": "From the Roof",
+      "briefDescription": "Meyer's principal high guard, carried high at the shoulder or above the head as a ready platform for committed descending and diagonal blows.",
+      "fullDescription": "In Meyer, Vom Tag is a practical striking guard rather than a frozen pose. The sword is borne high so the fencer can launch forceful cuts with little delay, especially when taking the initiative from wide measure. Meyer uses it as a core entry guard and as a teaching position for strong body-powered cutting.",
+      "briefApplication": "Use Vom Tag to enter boldly, threaten the upper openings, and chamber Meyer's chief cuts with immediate forward intent.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, early guard material"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, longsword guard section",
+          "note": "Vom Tag as one of the core longsword guards."
+        },
+        {
+          "type": "Reference",
+          "locator": "Jeffrey Forgeng, Fechtkunst Glossary",
+          "note": "Cross-source usage of Vom Tag and related guard names."
+        }
+      ],
+      "related": ["meyer.long.zornhut", "meyer.long.zornhau", "meyer.long.zwerchhau"]
+    },
+    {
+      "id": "meyer.long.zornhut",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Zornhut",
+      "englishTerm": "Wrath Guard",
+      "briefDescription": "A Meyer-specific wrathful high chamber over the rear shoulder, carried to launch a forceful diagonal blow without extra preparation.",
+      "fullDescription": "Zornhut is closely related to Vom Tag but is named for its readiness to deliver a wrathful committed stroke. In Meyer it functions as an aggressive shouldered chamber, emphasizing intention and immediate release into the cut rather than the earlier gloss tradition's narrower tactical language around Zornhau.",
+      "briefApplication": "Use Zornhut when you want an overtly aggressive chamber for a direct opening attack or a forceful countercut.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, longsword guards"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, longsword guard section",
+          "note": "Named high guard associated with wrathful striking."
+        },
+        {
+          "type": "Reference",
+          "locator": "Jeffrey Forgeng, Fechtkunst Glossary",
+          "note": "Glossary entry for Zornhut in Meyer."
+        }
+      ],
+      "related": ["meyer.long.vom_tag", "meyer.long.zornhau"]
+    },
+    {
+      "id": "meyer.long.alber",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Alber",
+      "englishTerm": "Fool",
+      "briefDescription": "A low inviting guard that appears open while preserving the ability to rise, displace, and answer from below.",
+      "fullDescription": "Meyer keeps Alber as a provocative low guard, but he treats it as part of a broad pedagogical system of guards and transitions rather than only as the classic target of Scheitelhau. The hands stay low, the point drops, and the fencer invites an overconfident attack that can be answered by lifting into hanging or thrusting work.",
+      "briefApplication": "Use Alber to draw committed high attacks and answer them with rising defense, thrusts, or recovering cuts.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, longsword guards"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, longsword guard section",
+          "note": "Alber as a low provoking guard."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Alber across the German tradition."
+        }
+      ],
+      "related": ["meyer.long.scheitelhau", "meyer.long.pflug"]
+    },
+    {
+      "id": "meyer.long.ochs",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Ochs",
+      "englishTerm": "Ox",
+      "briefDescription": "A high side guard with the hilt near the head and the point threatening forward, used for thrusting, intercepting, and winding.",
+      "fullDescription": "Meyer presents Ochs as one of the essential point-forward working guards. It stands high with the point in presence and serves as both a threatening guard and a transition point for winding or hanging actions. Compared with early gloss material, Meyer explains it more didactically as part of a systematic set of guards and follow-on devices.",
+      "briefApplication": "Use Ochs to keep the point online, cover the upper line, and flow into thrusts or winding work after contact.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, longsword guards"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, longsword guard section",
+          "note": "Ochs among the named longsword guards."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Ochs in Meyer and earlier glosses."
+        }
+      ],
+      "related": ["meyer.long.pflug", "meyer.long.langort", "meyer.long.schielhau"]
+    },
+    {
+      "id": "meyer.long.pflug",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Pflug",
+      "englishTerm": "Plow",
+      "briefDescription": "A low point-forward guard with the hands near the hip, preserving cover while threatening a direct thrust or rising action.",
+      "fullDescription": "In Meyer, Pflug remains a practical low guard that can both receive and threaten. The point stays available and the hands remain comparatively safe, making the position useful for patient entry, recovery, and transitions into thrusting or winding. Meyer treats it as a regular part of the working guard system rather than only as a named target for Schielhau.",
+      "briefApplication": "Use Pflug to test the centerline, recover under cover, and drive quick thrusts or upward actions from below.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, longsword guards"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, longsword guard section",
+          "note": "Pflug as a core guard."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Pflug in Meyer, with note on Meyer's side-specific usage."
+        }
+      ],
+      "related": ["meyer.long.ochs", "meyer.long.langort", "meyer.long.schielhau"]
+    },
+    {
+      "id": "meyer.long.langort",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Langort",
+      "englishTerm": "Long Point",
+      "briefDescription": "An extended point-on position that finishes actions and controls measure by making the opponent deal with the point first.",
+      "fullDescription": "Meyer uses Langort as a real working position reached in motion, not just an illustration of long extension. It is valuable at the end of strikes, in thrusting actions, and whenever the fencer wants to keep the point in the center while assessing pressure. The emphasis is practical distance control and immediate continuation, not static posing.",
+      "briefApplication": "Use Langort to finish with the point online, deny easy entries, and maintain pressure after a completed action.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, longsword guards and devices"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, longsword section",
+          "note": "Langort as an extended point-forward position."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Langort and related uses such as speaking window."
+        }
+      ],
+      "related": ["meyer.long.ochs", "meyer.long.pflug"]
+    },
+    {
+      "id": "meyer.long.eisenport",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Eisenport",
+      "englishTerm": "Iron Gate",
+      "briefDescription": "A low gate-like guard held before the knee with the point rising forward, preserved by Meyer as a named guard but described as relatively old-fashioned in German longsword use.",
+      "fullDescription": "Meyer distinguishes Eisenport from Schrankhut rather than treating them as the same thing. In his longsword discussion it is a low thrust-ready gate with the hilt before the knee and the point rising toward the face, but he also notes that this manner had become less common among contemporary German longsword fencers because thrusting was less emphasized than before.",
+      "briefApplication": "Use Eisenport when you want a low guarded entry with the point still present, especially as a receiving or transitional thrusting guard.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, secondary guards"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, secondary guards",
+          "note": "Eisenport described as an older low guard in German longsword."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Iron Gate terminology and Meyer's distinction from Schrankhut."
+        }
+      ],
+      "related": ["meyer.long.schrankhut", "meyer.long.pflug"]
+    },
+    {
+      "id": "meyer.long.hangort",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Hängort",
+      "englishTerm": "Hanging Point",
+      "briefDescription": "A forward-extended hanging guard with the point drooping slightly from extended arms, close to Ochs but carried more out in front.",
+      "fullDescription": "Meyer's Hängort is a practical intermediate or working guard rather than a separate grand system of hangings. The sword is extended more in front of the body than in Ochs, with the point hanging somewhat down, which makes it useful as a receiving or connecting position in Meyer's fluid line work.",
+      "briefApplication": "Use Hängort when you want to meet the line with extended cover and continue into thrusting or winding without first recoiling.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, secondary guards"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, secondary guards",
+          "note": "Hängort as a hanging point position related to Ochs."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Hängort and related hanging terminology in Meyer."
+        }
+      ],
+      "related": ["meyer.long.ochs", "meyer.long.langort"]
+    },
+    {
+      "id": "meyer.long.schluessel",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Schlüssel",
+      "englishTerm": "Key",
+      "briefDescription": "A cross-handed chest-level guard with the short edge resting toward the lead arm and the point threatening forward, used as a compact controlling hub.",
+      "fullDescription": "In Meyer, Schlüssel is a distinct named guard, not merely a descriptive hand position. The hands cross near the chest and the point remains available, which lets the fencer break or redirect lines with comparatively little motion before turning outward into another action. It is one of the clearer examples of Meyer's expanded guard vocabulary beyond the four classic guards.",
+      "briefApplication": "Use Schlüssel when you need a compact central guard that can break contact, redirect the blade, and turn quickly into another line.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, secondary guards"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, secondary guards",
+          "note": "Schlüssel as a named cross-handed guard."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Key guard terminology and Meyer usage."
+        }
+      ],
+      "related": ["meyer.long.hangort", "meyer.long.schrankhut"]
+    },
+    {
+      "id": "meyer.long.nebenhut",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Nebenhut",
+      "englishTerm": "Side Guard",
+      "briefDescription": "A withdrawn low side guard with the sword near the hip and the point carried back, suited to sweeping entries and deceptive preparation.",
+      "fullDescription": "Nebenhut appears in Meyer as a practical side-held guard that narrows the body and stores rotational power. Because the sword is carried back, the fencer can draw the opponent forward and then answer with broad horizontal or rising actions. It is more characteristic of Meyer's expansive guard pedagogy than of the compact early Liechtenauer four guards.",
+      "briefApplication": "Use Nebenhut to invite pressure and then uncurl into a sweeping strike across the line.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, secondary guards"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, secondary guards",
+          "note": "Nebenhut as a side-held longsword guard."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Nebenhut across longsword and polearm sources."
+        }
+      ],
+      "related": ["meyer.long.wechselhut", "meyer.long.mittelhau"]
+    },
+    {
+      "id": "meyer.long.wechselhut",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Wechselhut",
+      "englishTerm": "Changer Guard",
+      "briefDescription": "A fuller guard label for Meyer's changing low guard, useful for discoverability but not best treated as wholly separate from Wechsel itself.",
+      "fullDescription": "In Meyer the simpler source term Wechsel carries the real weight. Wechselhut is useful as a glossary handle because many readers search for the fuller guard name, but it should not be treated as a distinct doctrine apart from Wechsel. The position is the same low changing guard: withdrawn to one side, ready to rise, change through, or shift lines once the opponent commits.",
+      "briefApplication": "Use Wechselhut as the fuller label for Meyer's changing low guard, especially when clarifying search and terminology alongside Wechsel.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, by-guards / changing guard material"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, longsword guard lists",
+          "note": "Meyer names Wechsel among the by-guards; the fuller Wechselhut label is retained here mainly as a discoverability handle."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Wechsel",
+          "note": "Broader German usage of Wechsel / Wechselhut terminology."
+        }
+      ],
+      "related": ["meyer.long.nebenhut", "meyer.long.pflug"]
+    },
+    {
+      "id": "meyer.long.schrankhut",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Schrankhut",
+      "englishTerm": "Barrier Guard",
+      "briefDescription": "A cross-body barrier position that closes one side and channels the opponent toward a line you are prepared to exploit.",
+      "fullDescription": "Meyer uses Schrankhut as an active controlling guard. The sword lies diagonally across the body like a barrier, not to wait passively but to deny a line and frame the next action. This kind of named positional nuance is typical of Meyer and marks a broader interpretive vocabulary than the early glosses.",
+      "briefApplication": "Use Schrankhut to shut down one lane, steer the exchange, and enter from the line the guard leaves ready to attack.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, secondary guards"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, secondary guards",
+          "note": "Schrankhut in the longsword guard material."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Barrier guard usage and translations."
+        }
+      ],
+      "related": ["meyer.long.nebenhut", "meyer.long.mittelhau"]
+    },
+    {
+      "id": "meyer.long.zornhau",
+      "category": "strike",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Zornhau",
+      "englishTerm": "Wrath Cut",
+      "briefDescription": "A forceful diagonal descending cut used by Meyer as a chief blow and a foundation for teaching committed body-driven striking.",
+      "fullDescription": "Meyer preserves the traditional name Zornhau but treats it within his broader cutting pedagogy rather than only as the core answer to an opposing overcut from the early glosses. It is a strong descending diagonal stroke from the shoulder line, meant to land decisively or drive through contact with authority.",
+      "briefApplication": "Use Zornhau as a forceful opening or countercut when you need a simple committed stroke that carries initiative forward.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword strikes",
+        "folio_or_marker": "1570, chief cuts"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, chief cuts",
+          "note": "Zornhau as a principal blow in Meyer's longsword."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Zornhau across Meyer and earlier glosses."
+        }
+      ],
+      "related": ["meyer.long.vom_tag", "meyer.long.zornhut"]
+    },
+    {
+      "id": "meyer.long.krumphau",
+      "category": "strike",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Krumphau",
+      "englishTerm": "Crooked Cut",
+      "briefDescription": "An oblique crossing cut that attacks from the side, often to the hands or over the blade, and is used to break structured high guards.",
+      "fullDescription": "Meyer retains Krumphau from the tradition, but he presents it as part of a broader practical repertoire of named cuts. The action crosses the line with a crooked path so the fencer can strike around or over the opponent's blade rather than contesting straight down the center.",
+      "briefApplication": "Use Krumphau to displace a high threatening blade and hit the hands, head, or exposed line beyond it.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword strikes",
+        "folio_or_marker": "1570, chief cuts"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, chief cuts",
+          "note": "Krumphau in the sequence of named strokes."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Krumphau and its tactical association with Ochs."
+        }
+      ],
+      "related": ["meyer.long.ochs", "meyer.long.schrankhut"]
+    },
+    {
+      "id": "meyer.long.zwerchhau",
+      "category": "strike",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Zwerchhau",
+      "englishTerm": "Thwart Cut",
+      "briefDescription": "A crosswise cut across the upper line, often thrown with hand rotation that lets the short edge lead from one side.",
+      "fullDescription": "In Meyer, Zwerchhau remains a high crosswise striking action used to seize the upper line and interrupt descending attacks. Meyer explains it as a teachable cut within his system of striking mechanics, not only as a verse-defined answer to Vom Tag. The emphasis is on crosswise attack, hand protection, and smooth continuation.",
+      "briefApplication": "Use Zwerchhau to take the high line quickly, especially when the opponent is preparing or delivering a descending blow.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword strikes",
+        "folio_or_marker": "1570, chief cuts"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, chief cuts",
+          "note": "Zwerchhau in Meyer's longsword cutting material."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Crosswise cut terminology and edge orientation."
+        }
+      ],
+      "related": ["meyer.long.vom_tag", "meyer.long.mittelhau"]
+    },
+    {
+      "id": "meyer.long.schielhau",
+      "category": "strike",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Schielhau",
+      "englishTerm": "Squinting Cut",
+      "briefDescription": "An oblique cut delivered with a displaced line and edge rotation so the opponent's point is shut out while your own strike arrives.",
+      "fullDescription": "Meyer keeps Schielhau as a named chief stroke, but in his treatment it belongs to a practical curriculum of cuts, counters, and hand positions. The action closes the line against a thrusting or point-forward threat while striking through on an oblique path, which is why later shorthand definitions that reduce it to a mere blade shape are incomplete.",
+      "briefApplication": "Use Schielhau against low or point-forward threats when you need to beat the line aside and hit in one motion.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword strikes",
+        "folio_or_marker": "1570, chief cuts"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, chief cuts",
+          "note": "Schielhau in the longsword striking sequence."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Traditional tactical connection to Pflug."
+        }
+      ],
+      "related": ["meyer.long.pflug", "meyer.long.ochs"]
+    },
+    {
+      "id": "meyer.long.scheitelhau",
+      "category": "strike",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Scheitelhau",
+      "englishTerm": "Parting Cut",
+      "briefDescription": "A straight descending blow on the crown line, used to punish low guards and overrun the opponent's attempt to rise.",
+      "fullDescription": "Scheitelhau in Meyer is still the direct downward cut associated with striking into Alber-like low postures, but Meyer frames it inside his orderly system of cuts and counters. Its value lies in the short direct path and in denying the opponent time to lift into a stronger defense.",
+      "briefApplication": "Use Scheitelhau when the opponent sinks low and leaves a direct centerline path open from above.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword strikes",
+        "folio_or_marker": "1570, chief cuts"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, chief cuts",
+          "note": "Scheitelhau in Meyer's longsword."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Parting or scalp cut terminology."
+        }
+      ],
+      "related": ["meyer.long.alber"]
+    },
+    {
+      "id": "meyer.long.mittelhau",
+      "category": "strike",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Mittelhau",
+      "englishTerm": "Middle Cut",
+      "briefDescription": "A horizontal cut through the middle line, aimed at the torso, arms, or any opening carried at mid height.",
+      "fullDescription": "Mittelhau is especially useful for understanding Meyer's broader cut taxonomy. Rather than reducing the art to a few verse-defined master strokes, Meyer teaches horizontal, rising, and descending lines as general cutting families and then shows how specific named strikes arise within them.",
+      "briefApplication": "Use Mittelhau when the opponent's middle openings are exposed or when you want a strong lateral strike from a withdrawn side guard.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword strikes",
+        "folio_or_marker": "1570, cutting lines"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, cutting lines",
+          "note": "General middle-line horizontal cut."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Mittelhau and related horizontal cut terminology."
+        }
+      ],
+      "related": ["meyer.long.zwerchhau", "meyer.long.nebenhut"]
+    },
+    {
+      "id": "meyer.long.zufechten",
+      "category": "phase",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Zufechten",
+      "englishTerm": "Approach",
+      "briefDescription": "The entering phase before firm blade engagement, where the fencer closes measure, presents threats, and tries to take control of the first action.",
+      "fullDescription": "Meyer divides the fight into understandable tactical phases. Zufechten is the onset or approach, where guards, steps, invitation, and first strikes matter most. It is not just walking in; it is the management of measure and initiative before the true close exchange develops.",
+      "briefApplication": "Use Zufechten concepts to shape the first tempo: choose the guard, close safely, and force the opponent to answer your threat.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "On the phases of fencing",
+        "folio_or_marker": "1570, tactical overview"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, tactical overview",
+          "note": "Approach as the beginning phase of the exchange."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Zufechten and Zutreten entries."
+        }
+      ],
+      "related": ["meyer.long.handarbeit", "meyer.long.abzug"]
+    },
+    {
+      "id": "meyer.long.handarbeit",
+      "category": "phase",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Handarbeit",
+      "englishTerm": "Handwork",
+      "briefDescription": "The close working phase after contact, where the fencer uses winding, short strikes, slicing, wrestling, and immediate follow-on actions.",
+      "fullDescription": "Meyer uses Handarbeit for the practical middle of the exchange when swords have met and there is no time for broad preparatory motions. It includes the quick work of the hands and strong-short motions at close measure. This overlaps with the earlier tradition's idea of Krieg, but Meyer presents it in a more instructional and phase-based way.",
+      "briefApplication": "Use Handarbeit once the bind forms and broad cuts are gone; work with short efficient actions that keep pressure on the opponent.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "On the phases of fencing",
+        "folio_or_marker": "1570, tactical overview"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, tactical overview",
+          "note": "Handarbeit as the middle working phase."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Handarbeit in Meyer."
+        }
+      ],
+      "related": ["meyer.long.zufechten", "meyer.long.abzug"]
+    },
+    {
+      "id": "meyer.long.abzug",
+      "category": "phase",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Abzug",
+      "englishTerm": "Withdrawal",
+      "briefDescription": "The safe leaving phase after the close exchange, where the fencer breaks measure under cover rather than lingering in danger.",
+      "fullDescription": "Meyer's Abzug is an explicit tactical reminder that ending the exchange well matters as much as entering it well. After scoring or creating separation, the fencer withdraws in a guarded way, often threatening with a parting action so the opponent cannot simply chase freely. This phase-based emphasis is more explicit in Meyer than in many shortened modern summaries.",
+      "briefApplication": "Use Abzug to leave measure under cover after your action lands or the exchange has run its course.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "On the phases of fencing",
+        "folio_or_marker": "1570, tactical overview"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, tactical overview",
+          "note": "Abzug as the concluding phase of the exchange."
+        },
+        {
+          "type": "Reference",
+          "locator": "Forgeng Glossary",
+          "note": "Abzug and Abzughau terminology."
+        }
+      ],
+      "related": ["meyer.long.zufechten", "meyer.long.handarbeit"]
+    },
+    {
+      "id": "meyer.long.sprechfenster",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Sprechfenster",
+      "englishTerm": "Speaking Window",
+      "briefDescription": "A German bind-reading term often associated with longpointed contact, retained here cautiously rather than as a strongly Meyer-specific named guard.",
+      "fullDescription": "Sprechfenster is useful for discoverability because readers often expect it in a German longsword glossary, but its footing in Meyer is weaker than terms like Langort, Hengen, or Wechsel. In this dataset it is best treated as a cautious concept entry for the point-forward state of remaining at the sword and reading the opponent through contact, not as a firmly Meyer-specific guard with the same status as his named by-guards and handworks.",
+      "briefApplication": "Use Speaking Window cautiously for point-forward bind reading, especially where Meyer-like longpointed contact is being described without claiming a uniquely Meyer guard.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "related longpoint material; Meyer-specific naming less secure"
+      },
+      "citations": [
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Sprechfenster",
+          "note": "German-tradition term associated with remaining in point-forward contact."
+        },
+        {
+          "type": "Reference",
+          "locator": "Jeffrey Forgeng, Fechtkunst Glossary",
+          "note": "Useful cross-tradition glossary support, but not strong evidence for a distinct Meyer guard."
+        }
+      ],
+      "related": ["meyer.long.langort", "meyer.long.hangort"]
+    },
+    {
+      "id": "meyer.long.einhorn",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Einhorn",
+      "englishTerm": "Unicorn",
+      "briefDescription": "A high point-up guard related to the key and crossed-hand family, presenting the point like a single horn above the line.",
+      "fullDescription": "Unicorn belongs in Meyer's extended guard vocabulary and helps users understand how crossed or key-like positions can rise into a high point presentation. It is best treated as part of the named family of secondary positions rather than as a purely illustrative metaphor.",
+      "briefApplication": "Use Unicorn when the point is carried high in a horn-like line from a crossed or key-derived posture.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "secondary guards"
+      },
+      "citations": [
+        {
+          "type": "Reference",
+          "locator": "Jeffrey Forgeng, Fechtkunst Glossary",
+          "note": "Einhorn and its relation to ending positions and high point presentation."
+        }
+      ],
+      "related": ["meyer.long.schluessel", "meyer.long.ochs"]
+    },
+    {
+      "id": "meyer.long.wechsel",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Wechsel",
+      "englishTerm": "Change",
+      "briefDescription": "Meyer's source-facing name for the changing low guard, carried withdrawn so the line can shift quickly under or around pressure.",
+      "fullDescription": "Wechsel is the better primary handle for Meyer than Wechselhut. Meyer lists it among his by-guards, and it names the low changing guard from which the fencer readily rises, changes through, or shifts the sword from one side to another. Treat Wechselhut as a fuller glossary label for the same guard family rather than as a separate Meyer concept.",
+      "briefApplication": "Use Wechsel for Meyer's low changing guard when emphasizing the source term rather than the fuller later label Wechselhut.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "1570, by-guards"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, longsword guard lists",
+          "note": "Wechsel named among Meyer's by-guards."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Wechsel",
+          "note": "Cross-source terminology and later fuller guard labels."
+        }
+      ],
+      "related": ["meyer.long.wechselhut", "meyer.long.nebenhut"]
+    },
+    {
+      "id": "meyer.long.mittelhut",
+      "category": "guard",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Mittelhut",
+      "englishTerm": "Middle Guard",
+      "briefDescription": "A middle-height guard used in Meyer's longsword to frame direct work from the center and to support later devices such as the Rose.",
+      "fullDescription": "Meyer's Middle Guard is a real named position, not just a passing midpoint in motion. It presents the sword from a central working line that can feed thrusts, cuts, and circular devices without the larger chambering of the higher guards. That makes it useful both as a lookup term and as part of Meyer's more expansive named guard vocabulary.",
+      "briefApplication": "Use Middle Guard when you want a central working posture that can launch direct actions or flow into Meyer's circular handwork.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword",
+        "folio_or_marker": "middle guard / Rose material"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, longsword middle guard references",
+          "note": "Mittelhut as a named longsword guard."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Mittelhut",
+          "note": "Meyer-associated Middle Guard terminology."
+        }
+      ],
+      "related": ["meyer.long.langort", "meyer.long.rinde", "meyer.long.zirckel"]
+    },
+    {
+      "id": "meyer.long.hengen",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Hengen",
+      "englishTerm": "Hanging",
+      "briefDescription": "An active hanging action of carrying the sword in a suspended line to control the center and feed winding or thrusting work.",
+      "fullDescription": "Hengen in Meyer is more than the static idea of a hanging guard. It names an active way of keeping the sword suspended in a strong line so the fencer can govern the center, receive pressure, and continue into thrusts or further handwork. This makes it a useful complement to Hangort, which names the position more than the working action.",
+      "briefApplication": "Use Hanging when the sword is carried in a suspended controlling line that can immediately continue into thrust, bind, or winding work.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword handwork",
+        "folio_or_marker": "hanging action references"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, hanging action references",
+          "note": "Hengen as active hanging work in the longsword."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Hengen",
+          "note": "Named hanging action in the German tradition, including Meyer."
+        }
+      ],
+      "related": ["meyer.long.hangort", "meyer.long.pflug", "meyer.long.langort"]
+    },
+    {
+      "id": "meyer.long.binden",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Binden",
+      "englishTerm": "Binding",
+      "briefDescription": "The condition of blade contact from which Meyer's handwork proceeds, especially once broad striking gives way to closer working.",
+      "fullDescription": "Binden is one of the clearest missing Meyer handwork terms. Meyer explicitly treats the handwork as arising from binding or remaining on the opponent's blade, which makes Binden more than a generic German word for contact. In a Meyer glossary it names the moment and condition in which the swords come together and the fencer can begin to feel, remain, shift, wind, or deceive without first breaking away.",
+      "briefApplication": "Use Binding when the blades have met and the exchange turns from broad cuts into controlled handwork at the sword.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword handwork",
+        "folio_or_marker": "1570, handwork overview and Anbinden / Bleiben / Fühlen"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, p. 24",
+          "note": "Lists anbinden among the principal handworks in the longsword overview."
+        },
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, p. 55",
+          "note": "States that the handwork stands chiefly in binding or remaining."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Binden",
+          "note": "Dedicated term page with Meyer material."
+        }
+      ],
+      "related": ["meyer.long.handarbeit", "meyer.long.bleiben", "meyer.long.hengen"]
+    },
+    {
+      "id": "meyer.long.bleiben",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Bleiben",
+      "englishTerm": "Remaining On",
+      "briefDescription": "Remaining on the opponent's blade rather than disengaging, so pressure can be governed and continued in handwork.",
+      "fullDescription": "Bleiben is a directly named Meyer handwork term paired closely with binding and feeling. It matters because Meyer does not treat every contact as a cue to leave; often the right choice is to remain on the opponent's sword, keep measure and pressure, and continue from there. That makes Bleiben a genuine named concept in Meyer's close work rather than a modern gloss for 'staying in the bind.'",
+      "briefApplication": "Use Remaining On when you stay at the sword after contact to control pressure and continue into the next handwork.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword handwork",
+        "folio_or_marker": "1570, Anbinden / Bleiben / Fühlen"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, p. 55",
+          "note": "Defines Bleiben within the core handwork sequence."
+        },
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, p. 291",
+          "note": "Bleiben reappears in Meyer's later handwork grouping."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Category:Handworks (Meyer)",
+          "note": "Categorizes Bleiben among Meyer's handworks."
+        }
+      ],
+      "related": ["meyer.long.binden", "meyer.long.handarbeit", "meyer.long.hengen"]
+    },
+    {
+      "id": "meyer.long.verschieben",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Verschieben",
+      "englishTerm": "Shifting Forward",
+      "briefDescription": "A named Meyer handwork for moving or shifting the sword ahead in contact so the line can be governed and continued.",
+      "fullDescription": "Verschieben is a clearly attested Meyer action and deserves inclusion before more speculative second-tier terms. It belongs to the family of close technical motions that keep the sword active in contact rather than resetting to wide play. In glossary use it is best treated as a specific named handwork of shifting the sword forward through the line in order to control, clear, or continue.",
+      "briefApplication": "Use Shifting Forward when you advance the sword through contact to control the line and open the next action.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword handwork",
+        "folio_or_marker": "1570, handwork overview and named action"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, p. 24",
+          "note": "Included in Meyer's overview list of the longsword handworks."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Verschieben",
+          "note": "Dedicated Meyer term page."
+        }
+      ],
+      "related": ["meyer.long.binden", "meyer.long.bleiben", "meyer.long.handarbeit"]
+    },
+    {
+      "id": "meyer.long.rinde",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Rinde",
+      "englishTerm": "Round",
+      "briefDescription": "A named circular handwork in Meyer, including single and double forms, used to travel around the line without abandoning contact.",
+      "fullDescription": "Rinde is a real Meyer term and should stay, but it is better glossed cautiously as a round rather than turned into a generic 'winding circle.' Meyer uses it for circular blade work that goes around the line in an ordered way, including single and double forms, especially in material linked with the Rose. It is related to circular travel and deception, but it should not be collapsed into any circular motion whatsoever.",
+      "briefApplication": "Use Rinde for Meyer's named round action when the sword goes around the line in a structured circular handwork.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword handwork",
+        "folio_or_marker": "Rinde / Rose references"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, Rinde references",
+          "note": "Rinde as a named circular handwork."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Rinde",
+          "note": "Named Meyer handwork associated with circular deception."
+        }
+      ],
+      "related": ["meyer.long.zirckel", "meyer.long.mittelhut", "meyer.long.zwerchhau"]
+    },
+    {
+      "id": "meyer.long.zirckel",
+      "category": "concept",
+      "weapon": "longsword",
+      "master": ["Joachim Meyer"],
+      "originalTerm": "Zirckel",
+      "englishTerm": "Circle",
+      "briefDescription": "A circular motion of sword-work used in Meyer to travel around lines and support linked handwork.",
+      "fullDescription": "Circle is a supporting term in Meyer's handwork vocabulary rather than a single flagship technique. It matters because Meyer repeatedly organizes actions through circular travel of the blade, especially where one device feeds another without breaking the flow. Keeping Zirckel as its own entry helps explain how actions like Rinde and the Rose are built.",
+      "briefApplication": "Use Circle when describing the circular path that carries the sword around a line into the next linked action.",
+      "source_primary": {
+        "work": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens",
+        "section": "Longsword handwork",
+        "folio_or_marker": "circular handwork references"
+      },
+      "citations": [
+        {
+          "type": "Primary source",
+          "locator": "Meyer 1570, circular handwork references",
+          "note": "Zirckel as supporting circular action terminology."
+        },
+        {
+          "type": "Reference",
+          "locator": "Wiktenauer, Rosen",
+          "note": "Circular work around the Rose and related devices."
+        }
+      ],
+      "related": ["meyer.long.rinde", "meyer.long.mittelhut", "meyer.long.wechsel"]
+    }
+  ]
+}

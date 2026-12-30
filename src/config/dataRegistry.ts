@@ -33,17 +33,24 @@ export interface DataSetConfig {
 export const DATA_REGISTRY: readonly DataSetConfig[] = [
   {
     id: 'italian-longsword',
-    name: 'Italian Longsword',
-    description: "Fiore dei Liberi and Filippo Vadi's Italian longsword systems",
+    name: 'Fiore Longsword',
+    description: "Fiore dei Liberi's longsword system from Fior di Battaglia",
     dataFile: 'italian-longsword-data.json',
     idPrefix: 'italian.long.',
   },
   {
-    id: 'german-longsword',
-    name: 'German Longsword',
-    description: "Joachim Meyer's German longsword system",
-    dataFile: 'german-longsword-data.json',
-    idPrefix: 'meyer1570.long.',
+    id: 'meyer-longsword',
+    name: 'Meyer Longsword',
+    description: "Joachim Meyer's 1570 longsword as its own late German discipline",
+    dataFile: 'meyer-longsword-data.json',
+    idPrefix: 'meyer.long.',
+  },
+  {
+    id: 'liechtenauer-longsword',
+    name: 'Liechtenauer Longsword',
+    description: "The Liechtenauer gloss tradition, centered on the earlier longsword recital and glosses",
+    dataFile: 'liechtenauer-longsword-data.json',
+    idPrefix: 'liechtenauer.long.',
   },
   {
     id: 'vadi-longsword',
@@ -81,7 +88,7 @@ export function getDataFilePathByRecordId(recordId: string): string | undefined 
  */
 export function getDisciplineFromRecordId(recordId: string): Discipline {
   const config = getDataSetByIdPrefix(recordId);
-  return config?.id ?? 'german-longsword'; // fallback to german-longsword
+  return config?.id ?? 'meyer-longsword';
 }
 
 /**

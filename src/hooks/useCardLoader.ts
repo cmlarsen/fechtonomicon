@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import germanData from '../../assets/data/german-longsword-data.json';
 import italianData from '../../assets/data/italian-longsword-data.json';
+import liechtenauerData from '../../assets/data/liechtenauer-longsword-data.json';
+import meyerData from '../../assets/data/meyer-longsword-data.json';
 import vadiData from '../../assets/data/vadi-longsword-data.json';
 import { DATA_REGISTRY, getDisciplineFromRecordId } from '../config/dataRegistry';
 import { useTermStore } from '../store/termStore';
@@ -29,7 +30,8 @@ interface DataFile {
  */
 const DATA_FILE_MAP: Record<string, DataFile> = {
   'italian-longsword-data.json': italianData as DataFile,
-  'german-longsword-data.json': germanData as DataFile,
+  'meyer-longsword-data.json': meyerData as DataFile,
+  'liechtenauer-longsword-data.json': liechtenauerData as DataFile,
   'vadi-longsword-data.json': vadiData as DataFile,
 };
 
