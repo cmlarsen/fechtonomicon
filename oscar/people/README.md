@@ -10,7 +10,7 @@
 
 Only CC0: `make.py` stops at any piece whose own file does not say so. The pack's label is not enough (rehmanpolanski_hair_bun_brown is in a CC0 pack and says AGPL3).
 Used: Viking tunic, pants and boots by RehmanPolanski; everything else from the MakeHuman system assets.
-The models stay out of git.
+The models are in git (`stage/people/`); `make.py` makes the same ones again, to the last point.
 
 ## Clothes made here
 
