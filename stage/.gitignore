@@ -2,3 +2,5 @@
 build/
 data/lexicon/
 __pycache__/
+bake/clips/
+duel/bake/clips/

@@ -1,7 +1,10 @@
 cd "${0:h}/.."
-: ${WORK:?set WORK to the oscar-motion work folder that holds flow/}
-POSES=${POSES:-$PWD/../oscar/meyer/motion}; PYTHON=${PYTHON:-python3}
-(cd $POSES && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather.py $OLDPWD && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather_danzig.py $OLDPWD && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather_messer.py $OLDPWD && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather_fiore.py $OLDPWD) || exit 1
+PYTHON=${PYTHON:-python3}
+zsh bake/lexicon.sh > /dev/null
+if [[ -n $WORK ]]; then
+  POSES=${POSES:-$PWD/../oscar/meyer/motion}
+  (cd $POSES && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather.py $OLDPWD && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather_danzig.py $OLDPWD && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather_messer.py $OLDPWD && OSCAR_WORK=$WORK $PYTHON -W ignore $OLDPWD/bake/gather_fiore.py $OLDPWD) || exit 1
+fi
 node bake/moves.mjs || exit 1
 rm -rf data/moves; mkdir -p data/moves tex
 $PYTHON -W ignore bake/prints.py $PWD || exit 1

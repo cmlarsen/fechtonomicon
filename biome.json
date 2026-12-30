@@ -17,7 +17,7 @@
       "!**/web-build",
       "!**/coverage",
       "!**/oscar",
-      "!**/stage/bake/recovered",
+      "!**/stage/bake/in",
       "!**/*.jsbundle",
       "!**/.metro-health-check*",
       "!research",
