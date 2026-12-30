@@ -1,0 +1,1 @@
+oscar/archive/*.tar.zst filter=lfs diff=lfs merge=lfs -text
