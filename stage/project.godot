@@ -5,7 +5,7 @@ run/main_scene="res://stage.tscn"
 config/icon="res://icon.png"
 run/low_processor_mode=true
 boot_splash/bg_color=Color(0.133, 0.204, 0.231, 1)
-boot_splash/show_image=false
+boot_splash/image="res://splash.png"
 [display]
 window/size/viewport_width=390
 window/size/viewport_height=844
