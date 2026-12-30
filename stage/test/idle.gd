@@ -2,6 +2,7 @@ extends "res://test/picker.gd"
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	Flags.all_traditions()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	await wait(0.5)

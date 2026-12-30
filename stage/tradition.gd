@@ -16,13 +16,16 @@ const ALL := [
 ]
 
 static func find(id: String) -> int:
-	return maxi(0, ALL.find_custom(func(t: Dictionary) -> bool: return t.id == id))
+	return maxi(0, ALL.find_custom(func(t: Dictionary) -> bool: return t.id == id and Flags.tradition(id)))
+
+static func shown() -> Array:
+	return range(ALL.size()).filter(func(i: int) -> bool: return Flags.tradition(ALL[i].id))
 
 static func peers(weapon: String, room: String) -> Array:
-	return range(ALL.size()).filter(func(i: int) -> bool: return ALL[i].weapon == weapon and room in ALL[i].rooms)
+	return shown().filter(func(i: int) -> bool: return ALL[i].weapon == weapon and room in ALL[i].rooms)
 
 static func read() -> Array:
-	return ALL.map(entries)
+	return ALL.map(func(t: Dictionary) -> Array: return entries(t) if Flags.tradition(t.id) else [])
 
 static func entries(t: Dictionary) -> Array:
 	var records: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/lexicon/%s.json" % t.file)).records

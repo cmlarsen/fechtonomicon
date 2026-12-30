@@ -18,6 +18,7 @@ const CARDS := {
 var cards := {}
 var faces := {}
 var traditions := Chooser.new()
+var shown := Tradition.shown()
 var strong: Font
 
 func build(stage: Node, modes: Array[String], plain: Font, medium: Font, strong_font: Font, top: float) -> Home:
@@ -42,12 +43,12 @@ func build(stage: Node, modes: Array[String], plain: Font, medium: Font, strong_
 		card.pressed.connect(func() -> void: chosen.emit(id))
 		list.add_child(card)
 		cards[id] = card
-	add_child(traditions.build(stage, medium, plain, Tradition.ALL.map(func(t: Dictionary) -> String: return t.name), Tradition.ALL.map(func(t: Dictionary) -> String: return t.line), 300, 20, top))
-	traditions.chosen.connect(func(i: int) -> void: turned_to.emit(i))
+	add_child(traditions.build(stage, medium, plain, shown.map(func(i: int) -> String: return Tradition.ALL[i].name), shown.map(func(i: int) -> String: return Tradition.ALL[i].line), 300, 20, top))
+	traditions.chosen.connect(func(k: int) -> void: turned_to.emit(shown[k]))
 	return self
 
 func show_tradition(i: int, rooms: Array) -> void:
-	traditions.show_choice(i)
+	traditions.show_choice(shown.find(i))
 	for id: String in cards:
 		var picture: String = Tradition.ALL[i].face if id == "guards" else CARDS[id].face
 		faces[id] = load("res://tex/%s.png" % picture) if picture != "" else null
