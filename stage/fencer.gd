@@ -6,6 +6,7 @@ const LONG_EDGE := Color("ee4630")
 const SHORT_EDGE := Color("ffc52e")
 const TRAIL_SECONDS := 0.32
 const CUT_SPEED := Vector2(5.0, 10.0)
+const IDLE_STEP := 1.0 / 60.0
 const JOINTED := [["upper_arm.R", "forearm.R", "hand.R"], ["upper_arm.L", "forearm.L", "hand.L"], ["thigh.R", "shin.R", "foot.R"], ["thigh.L", "shin.L", "foot.L"]]
 
 var skeleton: Skeleton3D
@@ -25,6 +26,10 @@ var clay: Array[StandardMaterial3D] = []
 var one_hand := false
 var feder_meshes: Array[MeshInstance3D] = []
 var messer_node: Node3D
+var rest: Array[Transform3D] = []
+var rest_ends: Array[Transform3D] = []
+var rested := 0.0
+var unspent := 0.0
 
 func setup(body: Color, joint: Color, ribbon: Color) -> Fencer:
 	tint = body
@@ -276,3 +281,60 @@ func draw_trail(delta: float, pace := 1.0) -> void:
 			trail_mesh.surface_set_color(Color(trail_tint, trail_tint.a * fade))
 			trail_mesh.surface_add_vertex((b[1] as Vector3).cubic_interpolate(c[1], a[1], d[1], u))
 	trail_mesh.surface_end()
+
+func come_to_rest() -> void:
+	rest.clear()
+	for n in skeleton.get_bone_count():
+		rest.append(skeleton.get_bone_pose(n))
+	rest_ends = ends()
+	rested = 0.0
+	unspent = IDLE_STEP
+
+func breathe(delta: float) -> void:
+	unspent += delta
+	if rest.is_empty() or unspent < IDLE_STEP * 0.9:
+		return
+	rested += unspent
+	unspent = 0.0
+	for n in rest.size():
+		skeleton.set_bone_pose(n, rest[n])
+	var t := rested
+	var ease_in := 0.75 * smoothstep(0.0, 1.5, t)
+	var breath := ease_in * sin(t * TAU / 4.4)
+	var shift := ease_in * sin(t * TAU / 7.3)
+	var drift := ease_in * sin(t * TAU / 11.0)
+	var late := ease_in * sin(t * TAU / 4.4 - 0.9)
+	var up := (skeleton.global_basis.inverse() * Vector3.UP).normalized()
+	var along := rest_ends[2].origin - rest_ends[3].origin
+	along = (along - up * along.dot(up)).normalized()
+	var across := up.cross(along)
+	var chest := skeleton.find_bone("chest")
+	var head := skeleton.find_bone("head")
+	var body := skeleton.get_bone_global_pose(chest)
+	var hilt := skeleton.get_bone_global_pose(feder)
+	var gaze := skeleton.get_bone_global_pose(head).basis
+	var seat := skeleton.get_bone_global_pose(hips)
+	seat.origin += along * shift * 0.018 + across * drift * 0.007 + up * (breath * 0.006 - ease_in * 0.012)
+	seat.basis = Basis(up, deg_to_rad(1.4) * drift) * seat.basis
+	skeleton.set_bone_global_pose(hips, seat)
+	for bone: String in ["waist", "ribs", "chest"]:
+		turn_bone(skeleton.find_bone(bone), Basis(across, deg_to_rad(0.55) * breath) * Basis(along, deg_to_rad(-0.35) * drift))
+	for bone: String in ["clavicle.R", "clavicle.L"]:
+		var n := skeleton.find_bone(bone)
+		var out := skeleton.get_bone_global_pose(skeleton.get_bone_children(n)[0]).origin - skeleton.get_bone_global_pose(n).origin
+		turn_bone(n, Basis(out.cross(up).normalized(), deg_to_rad(2.2) * breath))
+	var skull := skeleton.get_bone_global_pose(head)
+	skull.basis = Basis(up, deg_to_rad(1.6) * drift) * gaze
+	skeleton.set_bone_global_pose(head, skull)
+	hilt = skeleton.get_bone_global_pose(chest) * body.affine_inverse() * hilt
+	hilt.basis = Basis(across, deg_to_rad(1.1) * late) * Basis(along, deg_to_rad(0.7) * shift) * hilt.basis
+	skeleton.set_bone_global_pose(feder, hilt)
+	for i in limbs.size():
+		if i < 2 and i >= (1 if one_hand else 2):
+			continue
+		stretch(limbs[i], hilt * rest_ends[i] if i < 2 else rest_ends[i])
+
+func turn_bone(n: int, by: Basis) -> void:
+	var at := skeleton.get_bone_global_pose(n)
+	at.basis = by * at.basis
+	skeleton.set_bone_global_pose(n, at)

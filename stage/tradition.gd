@@ -10,19 +10,22 @@ const ALL := [
 	{"id": "meyer", "name": "Meyer", "line": "Longsword, 1570", "weapon": "longsword", "school": "meyer", "face": "t-Ochs", "rooms": ["guards", "steps", "lexicon", "quiz", "cuts", "duel", "spar"], "file": GERMAN, "voices": ["Meyer 1570", ""]},
 	{"id": "danzig", "name": "RDL", "line": "Longsword, 1400s", "weapon": "longsword", "school": "danzig", "face": "t-OchsRDL", "rooms": ["guards", "steps", "lexicon", "quiz", "cuts"], "file": GERMAN, "voices": ["Danzig"]},
 	{"id": "messer", "name": "Messer", "line": "Lecküchner, 1482", "weapon": "messer", "school": "messer", "face": "t-StierR", "rooms": ["guards", "steps", "lexicon", "quiz", "cuts"], "file": "messer-data"},
-	{"id": "fiore", "name": "Fiore", "line": "Longsword, about 1410", "weapon": "longsword", "school": "meyer", "face": "", "rooms": ["lexicon"], "file": "italian-longsword-data", "master": "Fiore dei Liberi"},
+	{"id": "fiore", "name": "Fiore", "line": "Longsword, about 1410", "weapon": "longsword", "school": "fiore", "face": "t-F_Finestra", "rooms": ["guards", "lexicon"], "file": "italian-longsword-data", "master": "Fiore dei Liberi"},
 	{"id": "vadi", "name": "Vadi", "line": "Longsword, 1480s", "weapon": "longsword", "school": "meyer", "face": "", "rooms": ["lexicon"], "file": "vadi-longsword-data"},
 	{"id": "capoferro", "name": "Capo Ferro", "line": "Rapier, 1610", "weapon": "rapier", "school": "meyer", "face": "", "rooms": ["lexicon"], "file": "capoferro-rapier-data"},
 ]
 
 static func find(id: String) -> int:
-	return maxi(0, ALL.find_custom(func(t: Dictionary) -> bool: return t.id == id))
+	return maxi(0, ALL.find_custom(func(t: Dictionary) -> bool: return t.id == id and Flags.tradition(id)))
+
+static func shown() -> Array:
+	return range(ALL.size()).filter(func(i: int) -> bool: return Flags.tradition(ALL[i].id))
 
 static func peers(weapon: String, room: String) -> Array:
-	return range(ALL.size()).filter(func(i: int) -> bool: return ALL[i].weapon == weapon and room in ALL[i].rooms)
+	return shown().filter(func(i: int) -> bool: return ALL[i].weapon == weapon and room in ALL[i].rooms)
 
 static func read() -> Array:
-	return ALL.map(entries)
+	return ALL.map(func(t: Dictionary) -> Array: return entries(t) if Flags.tradition(t.id) else [])
 
 static func entries(t: Dictionary) -> Array:
 	var records: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/lexicon/%s.json" % t.file)).records

@@ -1,7 +1,7 @@
 extends Node3D
 
 const FACING := deg_to_rad(-45.0)
-const SCHOOLS := ["meyer", "danzig", "messer"]
+const SCHOOLS := ["meyer", "danzig", "messer", "fiore"]
 const EDGE := 22.0
 const SWIPE := 10.0
 const RECENT := 0.1
@@ -18,7 +18,8 @@ const ALSO := {"stich": "thrust", "abzug": "back", "verkehren": "verkehrer", "sc
 const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 40.0, "high": 0.5}
 const DANZIG_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.66}
 const MESSER_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.2, "fov": 40.0, "high": 0.56}
-const TURN := {"OchsRDL": 0.42}
+const FIORE_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.62}
+const TURN := {"OchsRDL": 0.42, "F_Longa": 0.3}
 const CUT_VIEW := {"yaw": -0.64, "left": -0.3, "pitch": 0.11, "far": 4.55, "fov": 49.0, "high": 0.92}
 const DUEL_VIEW := {"yaw": -0.98, "left": -0.98, "pitch": 0.14, "far": 5.2, "fov": 49.0, "high": 0.38}
 const SPAR_VIEW := {"yaw": -0.3, "left": -0.3, "pitch": 0.13, "far": 5.0, "fov": 49.0, "high": 0.5}
@@ -69,12 +70,16 @@ const ROWS := {
 	"meyer": ["drill", "thrust", "back", "oberhau", "zornhau", "mittelhau", "unterhau", "zwerchhau", "krumphau", "schielhau"],
 	"danzig": ["five", "openings", "thrust", "oberhau", "zornhau", "krumphau", "zwerchhau", "zwerch_low", "schielhau", "scheitelhau", "fehler", "verkehrer", "krone", "slice_over", "slice_under", "press"],
 	"messer": ["messer_drill", "six", "thrust", "back", "oberhau", "unterhau", "mittelhau", "zornhau", "wecker", "entrusthau", "zwinger", "geferhau", "wincker", "umschlagen", "schnitt", "fehlen", "durchwechseln", "abnehmen", "halbmesser"],
+	"fiore": [],
 }
 const TAGS := {
 	"TagShoulder": "A guard with the left foot forward and the sword held on the right shoulder.",
 	"TagRDL": "A guard with the left foot forward and the sword held high over the head with outstretched arms.",
 }
-const OPENS := {"meyer": "Ochs", "danzig": "TagShoulder", "messer": "Luginsland"}
+const OPENS := {"meyer": "Ochs", "danzig": "TagShoulder", "messer": "Luginsland", "fiore": "F_DonnaDestra"}
+const LONG_NAME := 176.0
+const HOME := 0.8
+const HEROES := {"meyer": "Tag", "danzig": "TagShoulder", "messer": "Luginsland", "fiore": "F_DonnaDestra"}
 const OURS := ["zornhau_other", "schielhau_other", "scheitelhau_other", "fehler_other", "verkehrer_other", "krone_other"]
 const STRIDES := {"pass": "with a passing step", "gather": "with a gathering step"}
 const STEPS := [
@@ -157,8 +162,8 @@ var stood := Transform3D.IDENTITY
 var spots := {}
 var pending: Array[String] = []
 var pan_from := Vector3.ZERO
-var guard_dial := {"meyer": 0.0, "danzig": 0.0, "messer": 0.0}
-var cut_dial := {"meyer": 2.0, "danzig": 0.0, "messer": 0.0}
+var guard_dial := {"meyer": 0.0, "danzig": 0.0, "messer": 0.0, "fiore": 0.0}
+var cut_dial := {"meyer": 2.0, "danzig": 0.0, "messer": 0.0, "fiore": 0.0}
 var step_dial := 0.0
 var clock := 0.0
 var playing := false
@@ -179,6 +184,8 @@ var drop := 0.0
 var pushed := 0.0
 var tall := 1.8
 var broad := 1.0
+var raised := 0.0
+var plain_title: Font
 var focus := Vector3(0, 0.82, 0)
 var touches := {}
 var spin := Vector2.ZERO
@@ -320,6 +327,7 @@ func build_controls() -> void:
 	var strong := system_font(700, 28)
 	var medium := system_font(600, 17)
 	var plain := system_font(400, 17)
+	plain_title = strong
 	style(title, strong, 34, Color.WHITE)
 	style(subtitle, plain, 17, Color(1, 1, 1, 0.82))
 	var top := 58.0
@@ -553,9 +561,10 @@ func place_for(names: Array, i: int) -> Dictionary:
 	var s: String = t.school
 	var wanted := names.map(plain_name)
 	var guards: Array = data[s]
-	for at in guards.size():
-		if plain_name(guards[at].name) in wanted:
-			return {"school": s, "guard": at, "act": "", "words": t.name}
+	for key: String in ["name", "term", "alias"]:
+		for at in guards.size():
+			if plain_name(guards[at].get(key, "-")) in wanted:
+				return {"school": s, "guard": at, "act": "", "words": t.name}
 	for act: String in ROWS[s] if Flags.attacks else []:
 		if not DRILLS.has(act) and (plain_name(ACTS[act].name) in wanted or wanted.any(func(w: String) -> bool: return ALSO.get(w, "") == act)):
 			return {"school": s, "guard": -1, "act": act, "words": t.name}
@@ -654,7 +663,8 @@ func enter(to: String) -> void:
 	subtitle.visible = not at_home and mode != "quiz"
 	for line: Label in [title, subtitle]:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if guards else HORIZONTAL_ALIGNMENT_LEFT
-	title.add_theme_font_size_override("font_size", 26 if guards else 34)
+	title.add_theme_font_override("font", Home.FACE if at_home else plain_title)
+	title.add_theme_font_size_override("font_size", 43 if at_home else 26 if guards else 34)
 	subtitle.add_theme_font_size_override("font_size", 15 if guards else 17)
 	gear.visible = not (framed() or mode == "steps")
 	acts.close()
@@ -678,7 +688,7 @@ func enter(to: String) -> void:
 	timeline.visible = mode == "cuts" or mode == "steps"
 	slow.visible = timeline.visible or mode == "spar"
 	sides.visible = mode == "cuts"
-	acts.visible = guards and Flags.attacks
+	acts.visible = guards and Flags.attacks and not ROWS[school].is_empty()
 	story.visible = guards
 	quiz.visible = mode == "quiz"
 	story.reset()
@@ -695,15 +705,14 @@ func enter(to: String) -> void:
 	dial.flipped = alone() and lefty
 	dial.show_play = false
 	dial.fill(faces(), names, guard_dial[school] if posed() else {"cuts": cut_dial[school], "steps": step_dial}[mode])
-	var gview := DANZIG_VIEW if school == "danzig" else (MESSER_VIEW if school == "messer" else GUARD_VIEW)
-	look(gview if posed() else {"cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
+	look({"danzig": DANZIG_VIEW, "messer": MESSER_VIEW, "fiore": FIORE_VIEW}.get(school, GUARD_VIEW) if posed() else {"cuts": CUT_VIEW, "steps": STEP_VIEW}[mode])
 	if mode == "cuts":
 		open_cut(dial.index())
 	else:
 		line = 0.0
 		entitle(shelf()[dial.index()])
 		if posed():
-			settle(quiz.place() if mode == "quiz" else place(dial.index()))
+			settle(quiz.place() if mode == "quiz" else resting())
 		else:
 			open_step(dial.index())
 	focus = aim()
@@ -718,7 +727,7 @@ func arrange() -> void:
 	else:
 		pin(slow, 1.0, Rect2(-68, -248, 48, 44))
 	acts.lift(LOW + up if low else 0.0)
-	title.offset_top = back.offset_top + (0.0 if low or mode == "home" else 50.0)
+	title.offset_top = back.offset_top + (0.0 if low else -4.0 if mode == "home" else 50.0)
 	title.offset_bottom = title.offset_top + 44.0
 	subtitle.offset_top = back.offset_top + (43.0 if low else 92.0)
 	subtitle.offset_bottom = subtitle.offset_top + 24.0
@@ -736,7 +745,8 @@ func let_go_of_view() -> void:
 
 func guard_of(id: String) -> int:
 	var i := SCHOOLS.find(school)
-	return data.guards.find_custom(func(g: Dictionary) -> bool: return not g.has("term") and lexicon.about(g.name, i).get("id", "") == id)
+	var own: int = data.guards.find_custom(func(g: Dictionary) -> bool: return lexicon.about(g.name, i).get("id", "") == id)
+	return own if own >= 0 else data.guards.find_custom(func(g: Dictionary) -> bool: return lexicon.about(term(g), i).get("id", "") == id or lexicon.about(g.get("alias", ""), i).get("id", "") == id)
 
 func read_about(id: String) -> void:
 	var i := SCHOOLS.find(school)
@@ -767,6 +777,11 @@ func faces() -> Array[Texture2D]:
 func place(i: int) -> int:
 	return i + (data.guards.size() if on_left() else 0)
 
+func resting() -> int:
+	if mode != "home":
+		return place(dial.index())
+	return place(maxi(0, data.guards.find_custom(func(g: Dictionary) -> bool: return g.id == HEROES[school])))
+
 func on_left() -> bool:
 	return (tab == 0) != lefty
 
@@ -789,6 +804,7 @@ func entitle(item: Dictionary) -> void:
 		return
 	title.text = item.name
 	if mode == "guards":
+		title.add_theme_font_size_override("font_size", 26 if plain_title.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x < LONG_NAME or not peers.visible else 24)
 		var about: Dictionary = lexicon.about(term(item), SCHOOLS.find(school))
 		story.tell(about, lexicon.named(TAGS.get(item.id, about.get("briefDescription", "")), item.name))
 	subtitle.text = item.en + (", " + item.get("turned", "the film mirrored") if mode == "cuts" and take(item) != item.id else "")
@@ -899,7 +915,7 @@ func fill_acts() -> void:
 	acts.fill(row, row.map(func(act: String) -> String: return ACTS[act].name), row.map(func(act: String) -> String: return ACTS[act].en), DRILLS.keys())
 
 func known() -> Dictionary:
-	return data.messer_acts if school == "messer" else (data.danzig_acts if school == "danzig" else data.acts)
+	return data.get({"meyer": "acts"}.get(school, school + "_acts"), {})
 
 func shift(x: float) -> void:
 	lexicon.position.x = x if lexicon.visible else 0.0
@@ -963,7 +979,7 @@ func change_hands() -> void:
 		if mode == "steps":
 			open_step(dial.index())
 		else:
-			settle(place(dial.index()))
+			settle(resting())
 			timeline.visible = false
 			slow.visible = false
 		fit = room_needed()
@@ -1093,6 +1109,7 @@ func next_stop(from: int, to: int) -> int:
 	return from / n * n + to % n
 
 func settle(at: int) -> void:
+	at = spots.get(called(at), at)
 	guard = at
 	waiting = -1
 	pending.clear()
@@ -1110,7 +1127,10 @@ func settle(at: int) -> void:
 	oscar.pose(still, still.frames, 0.0)
 	tall = height()
 	broad = sideways()
+	raised = reach()
 	halt()
+	if mode == "home":
+		oscar.come_to_rest()
 
 func put_down(base: Transform3D) -> void:
 	oscar.skeleton.global_transform = Transform3D(facing(), Vector3.ZERO) * stood * base * data.rest
@@ -1376,6 +1396,8 @@ func arena() -> Node3D:
 
 func room_needed() -> float:
 	if alone():
+		if mode == "home":
+			return 1.0 + raised * 0.65 if looks.is_open else home_fit()
 		return maxf(upright() if framed() else 1.0 + reach() * 0.42, stretch())
 	var men := pair()
 	var across: Vector3 = men[1].centre() - men[0].centre()
@@ -1421,6 +1443,8 @@ func _process(delta: float) -> void:
 		if mode == "guards":
 			if acts.visible:
 				show_acts()
+		elif mode == "home" and not lexicon.visible:
+			oscar.breathe(delta)
 	elif mode == "duel":
 		bout.step(delta)
 	elif mode == "spar":
@@ -1476,11 +1500,17 @@ func sideways() -> float:
 	var screen := get_viewport().get_visible_rect().size
 	return maxf(1.0, ((absf(tip.x) + 0.1) / (tan(deg_to_rad(view.fov / 2.0)) * screen.x / screen.y) + tip.z) / (view.far * (1.0 + 0.42 * HERO)))
 
+func home_fit() -> float:
+	return maxf(1.0, metre(view.far * (1.0 + 0.42 * HOME)) * (tall + SOLES) / (welcome() - title.offset_top - 54.0))
+
+func welcome() -> float:
+	return get_viewport().get_visible_rect().size.y - 362.0
+
 func height() -> float:
 	return maxf(oscar.on_blade(0.75 if oscar.one_hand else 0.98).y, maxf(oscar.on_blade(-0.25).y, 1.8))
 
 func aside_wanted() -> float:
-	return 1.0 if looks.is_open else {"home": 0.8, "guards": HERO, "quiz": HERO}.get(mode, 0.0)
+	return 1.0 if looks.is_open else {"home": HOME, "guards": HERO, "quiz": HERO}.get(mode, 0.0)
 
 func drop_wanted() -> float:
 	if framed() and not looks.is_open:
@@ -1491,7 +1521,10 @@ func drop_wanted() -> float:
 		if mode == "quiz":
 			return lerpf(under, (soles() - half) / one - SOLES - focus.y + lean, SINK)
 		return maxf(UNDER_NAME, under)
-	return CARD_DROP * maxi(0, FULL_HOME - rooms().size()) if mode == "home" and not looks.is_open else 0.0
+	if mode != "home" or looks.is_open:
+		return 0.0
+	var scale := metre(view.far * home_fit() * (1.0 + 0.42 * HOME))
+	return (welcome() - get_viewport().get_visible_rect().size.y / 2.0) / scale - focus.y + 0.085 * view.far * HOME + CARD_DROP * maxi(0, FULL_HOME - rooms().size())
 
 func move_camera(delta: float) -> void:
 	var beat := minf(delta, 0.05)

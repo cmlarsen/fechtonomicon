@@ -1,6 +1,8 @@
 class_name Home
 extends Control
 
+const FACE := preload("res://font/Iceberg-Regular.ttf")
+
 signal chosen(to: String)
 signal turned_to(i: int)
 
@@ -17,6 +19,7 @@ const CARDS := {
 var cards := {}
 var faces := {}
 var traditions := Chooser.new()
+var shown := Tradition.shown()
 var strong: Font
 
 func build(stage: Node, modes: Array[String], plain: Font, medium: Font, strong_font: Font, top: float) -> Home:
@@ -41,12 +44,12 @@ func build(stage: Node, modes: Array[String], plain: Font, medium: Font, strong_
 		card.pressed.connect(func() -> void: chosen.emit(id))
 		list.add_child(card)
 		cards[id] = card
-	add_child(traditions.build(stage, medium, plain, Tradition.ALL.map(func(t: Dictionary) -> String: return t.name), Tradition.ALL.map(func(t: Dictionary) -> String: return t.line), 300, 20, top))
-	traditions.chosen.connect(func(i: int) -> void: turned_to.emit(i))
+	add_child(traditions.build(stage, medium, plain, shown.map(func(i: int) -> String: return Tradition.ALL[i].name), shown.map(func(i: int) -> String: return Tradition.ALL[i].line), 300, 20, top))
+	traditions.chosen.connect(func(k: int) -> void: turned_to.emit(shown[k]))
 	return self
 
 func show_tradition(i: int, rooms: Array) -> void:
-	traditions.show_choice(i)
+	traditions.show_choice(shown.find(i))
 	for id: String in cards:
 		var picture: String = Tradition.ALL[i].face if id == "guards" else CARDS[id].face
 		faces[id] = load("res://tex/%s.png" % picture) if picture != "" else null
@@ -63,7 +66,8 @@ func draw_card(card: Button, id: String) -> void:
 		card.draw_texture_rect(face, Rect2(at - Vector2(r, r), Vector2(r, r) * 2), false)
 	else:
 		card.draw_circle(at, r, Color("ccd6d6"), true, -1, true)
-		card.draw_string(strong, at + Vector2(-r, r * 0.3), {"lexicon": "Aa", "quiz": "?"}.get(id, words.left(1)), HORIZONTAL_ALIGNMENT_CENTER, r * 2, int(r * 0.85), Color("22343b"))
+		var book := id == "lexicon"
+		card.draw_string(FACE if book else strong, at + Vector2(-r, r * (0.36 if book else 0.3)), {"lexicon": "Aa", "quiz": "?"}.get(id, words.left(1)), HORIZONTAL_ALIGNMENT_CENTER, r * 2, int(r * (1.15 if book else 0.85)), Color("22343b"))
 	var x := at.x + r + 16
 	card.draw_string(strong, Vector2(x, middle + 7), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 	var tip := Vector2(card.size.x - 18, middle)

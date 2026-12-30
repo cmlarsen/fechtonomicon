@@ -19,6 +19,7 @@ func _ready() -> void:
 	if t > 0: stage.take_tradition(t); await wait(0.5)
 	var name: String = Tradition.ALL[t].name
 	var was: String = stage.called(stage.guard)
+	var left_at: float = stage.guard_dial[stage.school]
 	await shot("home-" + name)
 	await go("quiz"); await wait(0.9)
 	check("%s: the card opens the quiz" % name, stage.mode == "quiz" and quiz.visible and quiz.at == 0 and stage.called(stage.guard) == stage.called(quiz.place()))
@@ -89,9 +90,9 @@ func _ready() -> void:
 	await tap(mid(quiz.choices[quiz.deck[3].right])); await wait(0.2)
 	check("and a late tap changes nothing", quiz.marks.size() == 4 and not quiz.marks[3])
 	await tap(mid(stage.back)); await wait(0.9)
-	check("Back leads home, in the guard he had before", stage.mode == "home" and not quiz.visible and stage.called(stage.guard) == was and stage.title.visible)
+	check("Back leads home, in the guard he stands in there", stage.mode == "home" and not quiz.visible and stage.called(stage.guard) == was and stage.title.visible)
 	await go("guards"); await wait(0.9)
-	check("and Guards is as it was", stage.called(stage.guard) == was and stage.dial.visible and stage.title.visible and not quiz.visible)
+	check("and Guards is as it was", stage.guard_dial[stage.school] == left_at and stage.called(stage.guard) == stage.called(stage.place(int(left_at))) and stage.dial.visible and stage.title.visible and not quiz.visible)
 	await tap(mid(stage.back)); await wait(0.9)
 	await go("quiz"); await wait(0.9)
 	check("the next quiz begins anew", quiz.at == 0 and quiz.marks.is_empty() and quiz.left > 13.0)

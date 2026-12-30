@@ -15,7 +15,7 @@ func _ready() -> void:
 	camera = stage.camera
 	camera.fov = 24.0
 	var only := OS.get_environment("SCHOOL")
-	for school in ["danzig", "messer", "meyer"]:
+	for school in ["danzig", "messer", "fiore", "meyer"]:
 		if not stage.data.has(school) or only not in ["", school]: continue
 		stage.school = school; stage.learn()
 		var seen := {}

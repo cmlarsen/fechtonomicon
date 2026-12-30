@@ -2,6 +2,8 @@ extends "res://test/picker.gd"
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	var all := OS.get_environment("TRADITIONS") == "all"
+	if all: Flags.all_traditions()
 	quiet()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
@@ -9,14 +11,33 @@ func _ready() -> void:
 	await wait(0.4)
 	var looks: Looks = stage.looks
 	check("the cards are Guards, Footwork, Lexicon and Quiz", stage.home.cards.keys() == ["guards", "steps", "lexicon", "quiz"])
+	if not all:
+		check("only Meyer, RDL and Messer are offered", stage.home.traditions.names == ["Meyer", "RDL", "Messer"] and stage.peers.names == ["Meyer", "RDL"] and stage.lexicon.peers.names == ["Meyer", "RDL"])
+		check("a phone that had Fiore chosen opens with Meyer", Tradition.find("fiore") == 0 and Tradition.find("messer") == 2)
+		await tap(mid(stage.home.traditions.button)); await wait(0.6); await shot("menu")
+		await tap(mid(stage.home.traditions.rows[0])); await wait(0.6)
 	await shot("home")
 	await go("guards"); await wait(0.4)
 	check("no duel and no spar are built", stage.bout == null and stage.spar == null)
 	await shot("guards")
-	for i in 3:
+	for i in 4 if all else 3:
 		await choose(i); await wait(0.6)
-		check("%s shows its guards and no attacks" % stage.school, not stage.acts.visible and stage.dial.visible and stage.dial.badge == ("" if stage.school == "messer" else "R"))
+		check("%s shows its guards and no attacks" % stage.school, not stage.acts.visible and stage.dial.visible and stage.dial.badge == ("R" if stage.school in ["meyer", "danzig"] else ""))
 		await shot(stage.school)
+	if all:
+		check("Fiore opens in Donna with the longsword, twelve guards", stage.title.text == "Donna" and stage.dial.coins.size() == 12 and not stage.oscar.one_hand and stage.peers.visible)
+		await pick(at("F_Longa"))
+		check("and goes to Posta Longa", route() == "F_DonnaDestra-F_Longa" and stage.along == 1.0)
+	for t in [2, 3] if all else [2]:
+		await choose(t); await wait(0.4)
+		var one_sided: String = {2: "Luginsland", 3: "F_Breve"}[t]
+		await pick(at(one_sided))
+		stage.tab = 0
+		stage.enter("guards"); await wait(0.3)
+		stage.dial.go((at(one_sided) + 1) % stage.data.guards.size()); await wait(0.35)
+		stage.dial.go(at(one_sided)); await wait(3.0)
+		check("%s, with Left chosen before, can be taken back halfway" % one_sided, stage.called(stage.guard) == one_sided and not stage.playing)
+		stage.tab = 1
 	await choose(0); await wait(0.6)
 	var knob: Vector2 = mid(stage.acts.knob)
 	touch(0, knob, true); await wait(0.6); touch(0, knob, false); await wait(0.2)
@@ -50,7 +71,7 @@ func _ready() -> void:
 	check("back to Guards", stage.mode == "guards" and stage.title.text == "Pflug")
 	await tap(mid(stage.back)); await wait(0.7)
 	await tap(mid(stage.gear)); await wait(0.6)
-	for i in 3:
+	for i in 4 if all else 3:
 		stage.take_tradition(i); await wait(1.2)
 		check("his head is clear of the title in %s" % stage.school, stage.camera.unproject_position(stage.oscar.centre() + Vector3.UP * 0.78).y / scale() > stage.title.get_global_rect().end.y - 4)
 		await shot("settings-" + stage.school)
@@ -62,7 +83,7 @@ func _ready() -> void:
 	var was: String = stage.school + stage.called(stage.guard)
 	var lex: Lexicon = stage.lexicon
 	var sizes := []
-	for i in Tradition.ALL.size():
+	for i in Tradition.shown():
 		await choose(i)
 		sizes.append(lex.count())
 		var t: Dictionary = Tradition.ALL[i]
@@ -71,7 +92,7 @@ func _ready() -> void:
 		await go("lexicon"); await wait(0.7)
 		check("  and the list holds only those", lex.listed.filter(func(o: Dictionary) -> bool: return not o.head).size() == lex.count() and lex.shelf.scroll_vertical == 0)
 		await tap(mid(lex.back)); await wait(0.7)
-	check("the books are %s" % [sizes], sizes == [68, 35, 88, 36, 71, 46])
+	check("the books are %s" % [sizes], sizes == [68, 35, 88, 36, 71, 46].slice(0, sizes.size()))
 	var living := []
 	for b in lex.books:
 		for e: Dictionary in b:
@@ -110,6 +131,10 @@ func _ready() -> void:
 	await tap(mid(stage.back)); await wait(0.5)
 	check("back leads to the entry", lex.visible and lex.entry.originalTerm == "Ochs")
 	check("and still on the left", lex.left_side and stage.mode == "entry" and stage.called(stage.guard) == "OchsRDL_other")
+	if all:
+		for want in [["Posta Longa", "F_Longa"], ["Dente di Cinghiaro", "F_Dente"], ["Posta di Fenestra", "F_Finestra"]]:
+			var led: Dictionary = stage.place_for([want[0]], 3)
+			check("%s has its own figure" % want[0], not led.is_empty() and led.school == "fiore" and stage.data.fiore[led.guard].id == want[1])
 	check("a cut has its text and no picture", stage.place_for(["Krumphau"], 1).is_empty() and stage.place_for(["Wecker"], 2).is_empty())
 	await tap(mid(lex.back)); await wait(0.3)
 	check("then the list", lex.shelf.visible and not lex.page.visible)
@@ -127,8 +152,8 @@ func _ready() -> void:
 				if not stage.place_for(lex.names_of(e), b).is_empty(): shown += 1
 			if not e.category in Lexicon.ORDER: broken += 1
 	check("every entry has a place in the list, %d readings lead to 3D" % shown, broken == 0 and shown > 25)
-	for s: String in stage.SCHOOLS:
-		for g: Dictionary in stage.data[s]:
+	for s: String in stage.SCHOOLS.filter(func(id: String) -> bool: return all or id != "fiore"):
+		for g: Dictionary in stage.data.get(s, []):
 			var name: String = stage.plain_name(stage.term(g))
 			if not lex.books[stage.SCHOOLS.find(s)].any(func(e: Dictionary) -> bool: return lex.names_of(e).any(func(n: String) -> bool: return stage.plain_name(n) == name)): print("no text for ", s, " ", g.name)
 	print("TOUCH ", bad, " failed" if bad else " all passed")

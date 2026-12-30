@@ -62,7 +62,7 @@ func fill(to: Array, words: Array, below: Array, special: Array) -> void:
 	lines = below
 	marked = special
 	if not current in ids:
-		current = "oberhau" if "oberhau" in ids else ids[0]
+		current = "oberhau" if "oberhau" in ids else ids[0] if not ids.is_empty() else ""
 	close()
 
 func show_state(ready: Array, now: String, later: Array) -> void:

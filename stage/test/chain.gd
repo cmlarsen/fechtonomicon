@@ -22,19 +22,20 @@ func _ready() -> void:
 		stage.settle(rng.randi_range(0, 2 * n - 1)); stage.focus = stage.aim()
 		var last := {}
 		var calls := rng.randi_range(1, 5); var ends := 0
-		stage.perform(acts[rng.randi_range(0, acts.size() - 1)])
+		if acts.is_empty(): pick(rng.randi_range(0, 2 * n - 1))
+		else: stage.perform(acts[rng.randi_range(0, acts.size() - 1)])
 		while (stage.playing or calls > 0) and ends < 4000:
 			ends += 1
 			if calls > 0 and (rng.randf() < 0.02 or not stage.playing):
 				calls -= 1
-				if rng.randf() < 0.3: pick(rng.randi_range(0, 2 * n - 1))
+				if acts.is_empty() or rng.randf() < 0.3: pick(rng.randi_range(0, 2 * n - 1))
 				else: stage.perform(acts[rng.randi_range(0, acts.size() - 1)])
 			stage.step_change(STEP); stage.move_camera(STEP)
 			if stage.move.is_empty(): last = {}; continue
 			look(last)
 		if stage.playing: print("CHAIN STUCK ", i)
 		if not stage.move.is_empty() and stage.guard != stage.move.target: print("CHAIN guard is not the end of the chain ", stage.guard, " ", stage.move.target)
-		if stage.dial.index() != stage.guard % n or stage.place(stage.dial.index()) != stage.guard: print("CHAIN dial shows another guard ", stage.dial.index(), " ", stage.guard)
+		if stage.dial.index() != stage.guard % n or stage.called(stage.place(stage.dial.index())) != stage.called(stage.guard): print("CHAIN dial shows another guard ", stage.dial.index(), " ", stage.guard)
 		if stage.title.text != stage.data.guards[stage.guard % n].name: print("CHAIN title ", stage.title.text, " in guard ", stage.guard)
 	for k in most: print("CHAIN %-28s %7.2f   %s" % [k, most[k], where[k]])
 	print("CHAIN lowest foot bone %.1f cm" % (low * 100))

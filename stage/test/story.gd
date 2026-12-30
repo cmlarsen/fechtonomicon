@@ -4,6 +4,7 @@ var story: Story
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	Flags.all_traditions()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	await wait(0.4)
@@ -117,7 +118,7 @@ func _ready() -> void:
 	check("and home", stage.mode == "home" and stage.kept.is_empty())
 	await go("guards"); await wait(0.9)
 	var peers: Chooser = stage.peers
-	check("the longsword traditions stand opposite Back, level with the name", peers.is_visible_in_tree() and peers.names == ["Meyer", "RDL"] and peers.button.text == "Meyer" and absf(mid(peers.button).y - mid(stage.title).y) < 1.0 and absf(390 - peers.button.get_global_rect().end.x - stage.back.global_position.x) < 1.0)
+	check("the longsword traditions stand opposite Back, level with the name", peers.is_visible_in_tree() and peers.names == ["Meyer", "RDL", "Fiore"] and peers.button.text == "Meyer" and absf(mid(peers.button).y - mid(stage.title).y) < 1.0 and absf(390 - peers.button.get_global_rect().end.x - stage.back.global_position.x) < 1.0)
 	stage.dial.go(at("Pflug")); await wait(3.6)
 	await tap(coin(at("Pflug"))); await wait(3.6)
 	var on: int = stage.tab
@@ -176,7 +177,7 @@ func _ready() -> void:
 	await tap(mid(books.button)); await wait(0.6); await tap(mid(books.rows[0])); await wait(0.6)
 	check("the Lexicon opens with its list", stage.lexicon.shelf.visible and stage.lexicon.rows.get_child_count() > 60)
 	await tap(mid(stage.lexicon.back)); await wait(0.9)
-	for t in 3:
+	for t in 4:
 		await choose(t); await go("guards"); await wait(0.9)
 		var none := []
 		var long := []
@@ -204,7 +205,7 @@ func _ready() -> void:
 			if story.entry.is_empty() or story.limit() < 100: none.append(stage.data.guards[i].name)
 		check("every guard of %s has a text" % stage.school, none.is_empty())
 		check("and it begins with the name %s" % [unnamed], unnamed.is_empty())
-		check("and the original text, but for Wacht, which has none %s" % [bare], bare == (["Wacht"] if stage.school == "messer" else []))
+		check("and the original text, but for Wacht and Fiore, which have none %s" % [bare], bare == (["Wacht"] if stage.school == "messer" else []) or stage.school == "fiore" and bare.size() == 12)
 		check("and every name is clear of the choice %s" % [tight], tight.is_empty())
 		check("and every name fits %s" % [long], long.is_empty())
 		var hits := []

@@ -3,6 +3,7 @@ extends "res://test/picker.gd"
 func _ready() -> void:
 	Engine.time_scale = 4.0
 	Flags.attacks = true
+	Flags.all_traditions()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	await wait(0.4)
@@ -12,7 +13,7 @@ func _ready() -> void:
 	var parts := maxi(1, OS.get_environment("PARTS").to_int())
 	var seen := 0
 	var n := 0
-	for b in 3:
+	for b in 4:
 		lex.turn_to(b)
 		for e: Dictionary in lex.books[b]:
 			n += 1
