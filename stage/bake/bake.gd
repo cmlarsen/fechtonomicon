@@ -104,7 +104,6 @@ func _initialize() -> void:
 			messer_plays.append({"id": c[0], "name": c[1], "en": c[2], "left": false, "both": exchange(c[0], c[0])})
 			if c.size() > 3: messer_plays[-1].coin = c[3]
 	save({"meyer": list, "danzig": plays, "messer": messer_plays}, "%s/data/cuts.dat" % out)
-	icon()
 	quit()
 
 func exchange(from: String, id: String) -> bool:
@@ -164,8 +163,3 @@ func track(m: Dictionary, n: int) -> Dictionary:
 			if i > 0 and r.dot(last[b]) < 0.0: r = -r
 			last[b] = r; q.append_array([r.x, r.y, r.z, r.w]); p.append_array([o.x, o.y, o.z])
 	return {"q": q, "p": p, "root": Transform3D(Basis(Vector3(a[0], a[4], a[8]), Vector3(a[1], a[5], a[9]), Vector3(a[2], a[6], a[10])), Vector3(a[3], a[7], a[11]))}
-
-func icon() -> void:
-	var b: Array = read("res://bake/in/body.json")["t-Ochs"]; var big := Image.load_from_file("%s/bake/in/coins/t-Ochs.webp" % out); big.convert(Image.FORMAT_RGBA8)
-	var z := int(360 * 5.2); big.resize(z, z, Image.INTERPOLATE_LANCZOS); var o := Image.create(1024, 1024, false, Image.FORMAT_RGBA8); o.fill(Color("22343b"))
-	o.blend_rect(big, Rect2i(0, 0, z, z), Vector2i(int(512 - (b[0] + b[2]) / 2.0 * 5.2), int(512 - (b[1] + b[3]) / 2.0 * 5.2))); o.convert(Image.FORMAT_RGB8); o.save_png("%s/icon.png" % out)

@@ -19,7 +19,7 @@ The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, foot
 `data/` is not in git, except `duel.dat`: a fresh copy runs after `zsh bake/bake.sh data` (15 seconds; needs Godot, Node and a Python with numpy and scipy), and `build.sh` does that by itself when `data/` is missing or does not match `bake/data.sha256`. After a pull that changes `bake/in/`, bake again before the tests. `tex/`, `people/`, `oscar.glb`, `icon.png` and the `.import` and `.uid` files are in git; commit them when they change. `bake/in/` holds everything the bake reads and is in git: without `WORK`, `bake.sh` bakes from it as it is and names every file that differs from `bake/data.sha256` (none on the Mac and Godot 4.7 it was written with; another machine may round differently); with `WORK` it first gathers moves, stations and fingers from there anew and writes `bake/data.sha256` afresh: commit that with `bake/in/`. `duel.dat` stays in git because a new bake of it turns the fingers by up to 1.3 degrees. `bake/clips/` and `duel/bake/clips/` are steps on the way and stay out. `guards.json` must hold the Ochs that `oscar.glb` stands in, which is the one of 25 December 2026 from before its repair and not today's: `bake.gd` measures the bones against it. `pose.mjs` is `oscar/meyer/motion/guards/pose.js` with `kin.js` as one ES module (`npx esbuild pose.js --bundle --format=esm --platform=node`). The guard moves themselves are in git (`flow_store.py restore` in `oscar/meyer/motion/`).
 
     zsh bake/bake.sh data                                                              # bake/in -> data, all a fresh copy needs
-    PYTHON=<python with numpy, scipy, pillow> zsh bake/bake.sh                         # bake/in -> data, tex, icon
+    PYTHON=<python with numpy, scipy, pillow> zsh bake/bake.sh                         # bake/in -> data, tex
     WORK=<oscar-motion work folder> PYTHON=<the same> zsh bake/bake.sh                 # the same after new solves
     POSES=<other checkout>/oscar/meyer/motion                                          # only if the guards lie in another worktree
     zsh duel/bake/bake.sh                                                              # strokes of the duel -> data/duel.dat
@@ -37,6 +37,10 @@ The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, foot
 ## Release
 
 This app is version 2.0.0 of Fechtonomicon and replaces the React Native app (1.2.1 in the App Store), so the bundle id is the same, `com.yetanothersidequest.fechtonomicon`. Name, version and build number are in `export_presets.cfg` and `project.godot`. Apple refuses an update that leaves out a device the version before ran on. The old app ran on iPhone and iPad and asked for `arm64` only, so `targeted_device_family` stays 2 (both), and `build.sh` takes out the demand for an A12 chip that Godot writes into the project for this renderer, whatever the export option says.
+
+`zsh release.sh` after `build.sh` archives the app and writes `build/ipa/Fechtonomicon.ipa`, signed for the App Store. It needs a folder `SIGNING` (`~/.appstoreconnect/fechtonomicon-signing`, never in git) with `distribution.p12`, `p12-password` and the profile, made by `asc signing fetch --profile-type IOS_APP_STORE --create-missing --create-missing-certificate`; the identity is in a temporary keychain only while it signs. Raise `application/version` in `export_presets.cfg` for every new upload of the same version. Godot's sound code names the microphone, so the app must carry a text for that permission; it never asks for it.
+
+`test/store.tscn` takes the eight App Store pictures into `OUT`, at 1320x2868 for the iPhone and 2064x2752 for the iPad (`OUT=... python3 test/quiet.py res://test/store.tscn 110 --resolution 1320x2868`). With `ONLY=icon` and 2048x2048 it takes the picture for `icon.png`: `magick icon.png -crop 1780x1780+251+263 +repage -resize 1024x1024 -alpha off -strip PNG24:icon.png`.
 
 ## The two fencers
 

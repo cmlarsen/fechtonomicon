@@ -1,6 +1,6 @@
 # App Store texts for 2.0.0
 
-Paste these into App Store Connect. The limits are Apple's.
+These are in App Store Connect since 30 December 2026. The limits are Apple's.
 
 ## Name (30)
 
@@ -60,7 +60,7 @@ hema,longsword,fencing,sword,messer,meyer,liechtenauer,medieval,guard,footwork,m
 | Age rating | 4+ now; answer Apple's questions again for 2.0: the app shows swords and guards, no opponent, no blows, no blood |
 | Price | $3.99 now |
 | Devices | iPhone and iPad, iOS 17 or later |
-| Privacy label | Data Not Collected. Version 1 sent usage events to PostHog, so check what the label says now |
+| Privacy label | Data Not Collected, as the store already says |
 | Privacy policy | https://github.com/cmlarsen/fechtonomicon/blob/main/PRIVACY.md |
 | Support | https://github.com/cmlarsen/fechtonomicon/blob/main/SUPPORT.md |
 | Marketing | https://github.com/cmlarsen/fechtonomicon/blob/main/MARKETING.md |
@@ -71,4 +71,4 @@ This version is a rewrite of the app in Godot. It needs no account and no connec
 
 ## Screenshots
 
-The pictures in `apple_store_assets/` show version 1 and must be replaced, for iPhone and for iPad. Suggested: home; a guard; the text of a guard with the original German; footwork with the footprints; a Lexicon entry; a quiz question; the settings with an outfit.
+In `apple_store_assets/2.0/`, eight each for the iPhone (1320x2868) and the iPad (2064x2752), in the order of the store. `stage/test/store.tscn` takes them, see `stage/README.md`. The other pictures in `apple_store_assets/` show version 1.
