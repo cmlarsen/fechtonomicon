@@ -1,5 +1,6 @@
 cd "${0:h}"
 zsh bake/lexicon.sh > /dev/null
+shasum -a 256 -c --status bake/data.sha256 2> /dev/null || zsh bake/bake.sh data || exit 1
 rm -rf build/ios && mkdir -p build/ios && touch build/.gdignore
 godot --headless --path . --export-release iPhone build/ios/Stage.xcodeproj > build/export.log 2>&1
 grep -E 'SCRIPT ERROR|^ERROR|Parse Error' build/export.log
