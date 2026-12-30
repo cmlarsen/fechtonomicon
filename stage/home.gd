@@ -2,6 +2,8 @@ class_name Home
 extends Control
 
 const FACE := preload("res://font/Iceberg-Regular.ttf")
+const COIN := Color("707373")
+const ICONS := {"lexicon": preload("res://icon/book.svg"), "quiz": preload("res://icon/sword.svg")}
 
 signal chosen(to: String)
 signal turned_to(i: int)
@@ -65,9 +67,12 @@ func draw_card(card: Button, id: String) -> void:
 	if face:
 		card.draw_texture_rect(face, Rect2(at - Vector2(r, r), Vector2(r, r) * 2), false)
 	else:
-		card.draw_circle(at, r, Color("ccd6d6"), true, -1, true)
-		var book := id == "lexicon"
-		card.draw_string(FACE if book else strong, at + Vector2(-r, r * (0.36 if book else 0.3)), {"lexicon": "Aa", "quiz": "?"}.get(id, words.left(1)), HORIZONTAL_ALIGNMENT_CENTER, r * 2, int(r * (1.15 if book else 0.85)), Color("22343b"))
+		card.draw_circle(at, r, COIN, true, -1, true)
+		if ICONS.has(id):
+			var half := Vector2(r, r) * 0.74
+			card.draw_texture_rect(ICONS[id], Rect2(at - half, half * 2), false)
+		else:
+			card.draw_string(strong, at + Vector2(-r, r * 0.3), words.left(1), HORIZONTAL_ALIGNMENT_CENTER, r * 2, int(r * 0.85), Color.WHITE)
 	var x := at.x + r + 16
 	card.draw_string(strong, Vector2(x, middle + 7), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 	var tip := Vector2(card.size.x - 18, middle)

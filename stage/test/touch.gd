@@ -12,7 +12,7 @@ func _ready() -> void:
 	check("starts at home", stage.mode == "home" and stage.home.visible and not stage.dial.visible and not stage.acts.visible)
 	await go("guards"); await wait(0.4)
 	check("starts on Ochs", stage.title.text == "Ochs")
-	check("the guards stand in alphabetical order", Array(stage.dial.labels) == ["Alber", "Einhorn", "Eisenport", "Hengetort", "Langort", "Nebenhut", "Ochs", "Pflug", "Schlüssel", "Schrankhut", "Vom Tag", "Wechsel", "Zornhut"])
+	check("the guards stand in alphabetical order", stage.dial.labels.map(func(l: PackedStringArray) -> String: return " ".join(l)) == ["Alber", "Einhorn", "Eisenport", "Hengetort", "Langort", "Nebenhut", "Ochs", "Pflug", "Schlüssel", "Schrankhut", "Vom Tag", "Wechsel", "Zornhut"])
 	await drag(0, Vector2(330, row()), Vector2(60, row()), 20)
 	check("scrolling the row picks nothing", stage.move.is_empty() and stage.title.text == "Ochs" and stage.dial.goal == at("Ochs"))
 	var left_at: float = stage.dial.value
