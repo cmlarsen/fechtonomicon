@@ -10,6 +10,8 @@ const CARD_DROP := 0.3
 const HERO := 0.25
 const CLEAR := 30.0
 const UNDER_NAME := 0.17
+const AIR_UNDER_TALLY := 30.0
+const SINK := 0.7
 const SOLES := 0.3
 const LOW := 66.0
 const ALSO := {"stich": "thrust", "abzug": "back", "verkehren": "verkehrer", "schnitt": "slice_over"}
@@ -134,6 +136,7 @@ var acts := Wheel.new()
 var prints := Prints.new()
 var shade := TextureRect.new()
 var story := Story.new()
+var quiz := Quiz.new()
 
 var mode := "guards"
 var from_lexicon := false
@@ -180,6 +183,7 @@ var aside := 0.0
 var drop := 0.0
 var pushed := 0.0
 var tall := 1.8
+var broad := 1.0
 var raised := 0.0
 var plain_title: Font
 var focus := Vector3(0, 0.82, 0)
@@ -382,6 +386,10 @@ func build_controls() -> void:
 	lexicon.build(self, plain, medium, strong, top)
 	lexicon.left.connect(leave_lexicon)
 	lexicon.wanted.connect(show_in_3d)
+	if Flags.quiz:
+		screen.add_child(quiz.build(self, plain, medium, strong, top))
+		quiz.turned.connect(change_to)
+		quiz.done.connect(go_back)
 	home.build(self, modes, plain, medium, strong, top + 52)
 	home.turned_to.connect(take_tradition)
 	home.chosen.connect(func(to: String) -> void: if mode == "home" and not lexicon.visible: go(to))
@@ -503,7 +511,17 @@ func alone() -> bool:
 	return posed() or mode == "steps"
 
 func posed() -> bool:
-	return mode in ["guards", "home", "entry"]
+	return mode in ["guards", "home", "entry", "quiz"]
+
+func framed() -> bool:
+	return mode in ["guards", "quiz"]
+
+func quiz_poses() -> Dictionary:
+	var out := {}
+	for i in data.guards.size():
+		var g: Dictionary = data.guards[i]
+		out.get_or_add(term(g), []).append_array([i, i + data.guards.size()] if g.get("both", true) else [i])
+	return out
 
 func shelf() -> Array:
 	return data.guards if posed() else {"cuts": cut_list, "steps": steps()}[mode]
@@ -516,6 +534,8 @@ func go(to: String) -> void:
 		passage.slide(true)
 		lexicon.open()
 	else:
+		if to == "quiz":
+			quiz.start(school, quiz_poses())
 		change_room(to)
 
 func go_back() -> void:
@@ -639,13 +659,14 @@ func enter(to: String) -> void:
 	var at_home := mode == "home"
 	home.visible = at_home
 	back.visible = not at_home
-	subtitle.visible = not at_home
+	title.visible = mode != "quiz"
+	subtitle.visible = not at_home and mode != "quiz"
 	for line: Label in [title, subtitle]:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if guards else HORIZONTAL_ALIGNMENT_LEFT
 	title.add_theme_font_override("font", Home.FACE if at_home else plain_title)
 	title.add_theme_font_size_override("font_size", 43 if at_home else 26 if guards else 34)
 	subtitle.add_theme_font_size_override("font_size", 15 if guards else 17)
-	gear.visible = not (guards or mode == "steps")
+	gear.visible = not (framed() or mode == "steps")
 	acts.close()
 	home.traditions.open(false)
 	peers.open(false)
@@ -663,12 +684,13 @@ func enter(to: String) -> void:
 		spar.mirror(lefty)
 		spar.open(mode == "spar")
 		dress()
-	dial.visible = not duel and not at_home and mode != "entry"
+	dial.visible = not duel and not at_home and not mode in ["entry", "quiz"]
 	timeline.visible = mode == "cuts" or mode == "steps"
 	slow.visible = timeline.visible or mode == "spar"
 	sides.visible = mode == "cuts"
 	acts.visible = guards and Flags.attacks and not ROWS[school].is_empty()
 	story.visible = guards
+	quiz.visible = mode == "quiz"
 	story.reset()
 	if duel:
 		halt()
@@ -690,7 +712,7 @@ func enter(to: String) -> void:
 		line = 0.0
 		entitle(shelf()[dial.index()])
 		if posed():
-			settle(resting())
+			settle(quiz.place() if mode == "quiz" else resting())
 		else:
 			open_step(dial.index())
 	focus = aim()
@@ -1055,7 +1077,7 @@ func press_coin() -> void:
 		on_coin()
 
 func pace() -> float:
-	return 1.0 if mode == "guards" else rate
+	return 1.0 if framed() else rate
 
 func on_coin() -> void:
 	if mode == "cuts":
@@ -1104,6 +1126,7 @@ func settle(at: int) -> void:
 	oscar.carry = []
 	oscar.pose(still, still.frames, 0.0)
 	tall = height()
+	broad = sideways()
 	raised = reach()
 	halt()
 	if mode == "home":
@@ -1226,6 +1249,7 @@ func append(id: String, act := "", lead := false, pause := 0.0) -> void:
 	measure(t)
 	put_down(chain.pose(oscar, chain.length, data.rest))
 	tall = height()
+	broad = sideways()
 	var link := chain.links[-1]
 	link.pan = aim() - pan_from - before
 	if act != "" and not lead:
@@ -1251,7 +1275,7 @@ func measure(t: float) -> void:
 
 func show_line() -> void:
 	timeline.marks = move.chain.hits()
-	timeline.visible = mode != "guards"
+	timeline.visible = not framed()
 	timeline.queue_redraw()
 	slow.visible = timeline.visible
 
@@ -1356,6 +1380,7 @@ func settle_here(at: int) -> void:
 	waiting = -1
 	move = {}
 	tall = height()
+	broad = sideways()
 	halt()
 	timeline.visible = false
 	slow.visible = false
@@ -1373,7 +1398,7 @@ func room_needed() -> float:
 	if alone():
 		if mode == "home":
 			return 1.0 + raised * 0.65 if looks.is_open else home_fit()
-		return maxf(upright() if mode == "guards" else 1.0 + reach() * 0.42, stretch())
+		return maxf(upright() if framed() else 1.0 + reach() * 0.42, stretch())
 	var men := pair()
 	var across: Vector3 = men[1].centre() - men[0].centre()
 	across.y = 0
@@ -1461,14 +1486,19 @@ func metre(away: float) -> float:
 	return get_viewport().get_visible_rect().size.y / (2.0 * tan(deg_to_rad(view.fov / 2.0)) * away)
 
 func ceiling() -> float:
-	return subtitle.offset_bottom + CLEAR
+	return back.offset_bottom + AIR_UNDER_TALLY if mode == "quiz" else subtitle.offset_bottom + CLEAR
 
 func soles() -> float:
-	return get_viewport().get_visible_rect().size.y - Story.PEEK - 138.0
+	return get_viewport().get_visible_rect().size.y - (quiz.room() + Quiz.AIR if mode == "quiz" else Story.PEEK + 138.0)
 
 func upright() -> float:
 	var space := soles() - ceiling()
-	return maxf(1.0, metre(view.far * (1.0 + 0.42 * HERO)) * (tall + SOLES) / space)
+	return maxf(broad if mode == "quiz" else 1.0, metre(view.far * (1.0 + 0.42 * HERO)) * (tall + SOLES) / space)
+
+func sideways() -> float:
+	var tip := Basis(Vector3.UP, line + turn_wanted()).inverse() * (oscar.on_blade(0.75 if oscar.one_hand else 0.98) - aim())
+	var screen := get_viewport().get_visible_rect().size
+	return maxf(1.0, ((absf(tip.x) + 0.1) / (tan(deg_to_rad(view.fov / 2.0)) * screen.x / screen.y) + tip.z) / (view.far * (1.0 + 0.42 * HERO)))
 
 func home_fit() -> float:
 	return maxf(1.0, metre(view.far * (1.0 + 0.42 * HOME)) * (tall + SOLES) / (welcome() - title.offset_top - 54.0))
@@ -1480,12 +1510,17 @@ func height() -> float:
 	return maxf(oscar.on_blade(0.75 if oscar.one_hand else 0.98).y, maxf(oscar.on_blade(-0.25).y, 1.8))
 
 func aside_wanted() -> float:
-	return 1.0 if looks.is_open else {"home": HOME, "guards": HERO}.get(mode, 0.0)
+	return 1.0 if looks.is_open else {"home": HOME, "guards": HERO, "quiz": HERO}.get(mode, 0.0)
 
 func drop_wanted() -> float:
-	if mode == "guards" and not looks.is_open:
+	if framed() and not looks.is_open:
 		var one := metre(view.far * upright() * (1.0 + 0.42 * HERO))
-		return maxf(UNDER_NAME, tall - focus.y - (get_viewport().get_visible_rect().size.y / 2.0 - ceiling()) / one + 0.085 * view.far * HERO)
+		var half := get_viewport().get_visible_rect().size.y / 2.0
+		var lean: float = 0.085 * view.far * HERO
+		var under := tall - focus.y - (half - ceiling()) / one + lean
+		if mode == "quiz":
+			return lerpf(under, (soles() - half) / one - SOLES - focus.y + lean, SINK)
+		return maxf(UNDER_NAME, under)
 	if mode != "home" or looks.is_open:
 		return 0.0
 	var scale := metre(view.far * home_fit() * (1.0 + 0.42 * HOME))
@@ -1503,9 +1538,9 @@ func move_camera(delta: float) -> void:
 		focus = focus.lerp(aim(), 1.0 - exp(-7.0 * delta))
 	elif not move.is_empty():
 		focus = pan_from + move.chain.pan(now()) + move.chain.lean(now())
-	fit = lerpf(fit, room_needed(), 1.0 - exp((-4.0 if mode == "guards" else -7.0) * delta))
+	fit = lerpf(fit, room_needed(), 1.0 - exp((-4.0 if framed() else -7.0) * delta))
 	aside = lerpf(aside, aside_wanted(), 1.0 - exp(-9.0 * delta))
-	drop = lerpf(drop, drop_wanted(), 1.0 - exp((-4.0 if mode == "guards" else -9.0) * delta))
+	drop = lerpf(drop, drop_wanted(), 1.0 - exp((-4.0 if framed() else -9.0) * delta))
 	camera.v_offset = -0.085 * far * aside + drop
 	var back := far * fit * (1.0 + 0.42 * aside)
 	var arm := Basis(Vector3.UP, yaw + line + turn) * Basis(Vector3.RIGHT, -pitch) * Vector3(0, 0, back)

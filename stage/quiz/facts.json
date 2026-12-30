@@ -1,0 +1,213 @@
+{
+  "meyer": {
+    "twins": [["Pflug", "Eisenport"], ["Wechsel", "Nebenhut"]],
+    "guards": {
+      "Zornhut": {
+        "use": "Cut hard and slanting down from the shoulder",
+        "like": ["Vom Tag", "Ochs"]
+      },
+      "Vom Tag": {
+        "use": "Cut from above, at them or down onto their sword",
+        "like": ["Zornhut", "Ochs"]
+      },
+      "Ochs": {
+        "use": "Attack first and force them to parry",
+        "like": ["Zornhut", "Vom Tag", "Einhorn", "Langort", "Schlüssel"]
+      },
+      "Langort": {
+        "use": "Bind on their sword and cut as soon as they lift away",
+        "like": ["Ochs", "Schlüssel", "Eisenport"]
+      },
+      "Pflug": {
+        "use": "Threaten a thrust up from below",
+        "like": ["Eisenport", "Hengetort"]
+      },
+      "Alber": {
+        "use": "Parry first, then strike back",
+        "like": ["Schrankhut", "Eisenport", "Hengetort", "Schlüssel", "Nebenhut", "Wechsel"]
+      },
+      "Einhorn": {
+        "use": "Swing up into it to tempt a cut, then cut into their blade",
+        "like": ["Ochs", "Schlüssel"]
+      },
+      "Schlüssel": {
+        "use": "Thrust at the face, then cut on the side they parried from",
+        "like": ["Langort", "Ochs", "Einhorn", "Alber", "Eisenport", "Pflug"]
+      },
+      "Hengetort": {
+        "use": "Catch a cut on the flat of the blade, then wind to the head",
+        "like": ["Alber", "Pflug", "Schrankhut"]
+      },
+      "Eisenport": {
+        "use": "Sink low and turn cuts and thrusts aside",
+        "like": ["Pflug", "Alber", "Langort", "Schlüssel", "Schrankhut"]
+      },
+      "Schrankhut": {
+        "use": "Lift the hands to catch a cut, then cut up at the arms",
+        "like": ["Alber", "Eisenport", "Hengetort", "Nebenhut", "Wechsel"]
+      },
+      "Nebenhut": {
+        "use": "Step out of the way of a cut and answer with a Krumphau",
+        "like": ["Wechsel", "Schrankhut", "Alber", "Vom Tag", "Zornhut"]
+      },
+      "Wechsel": {
+        "use": "Cut up from below with the short edge, then strike high",
+        "like": ["Nebenhut", "Schrankhut", "Alber"]
+      }
+    },
+    "counters": [
+      {
+        "guard": "Vom Tag",
+        "ask": "Which cut counters everything that comes from Vom Tag?",
+        "right": "Zwerchhau",
+        "wrong": ["Krumphau", "Schielhau", "Mittelhau"]
+      },
+      {
+        "guard": "Pflug",
+        "ask": "Which cut does Meyer use against Pflug?",
+        "right": "Schielhau",
+        "wrong": ["Zwerchhau", "Krumphau", "Unterhau", "Kronhau"]
+      },
+      {
+        "guard": "Langort",
+        "ask": "Which cut does Meyer use against Langort?",
+        "right": "Schielhau",
+        "wrong": ["Zwerchhau", "Kronhau", "Unterhau", "Mittelhau"]
+      },
+      {
+        "guard": "Alber",
+        "ask": "What beats an attack that rises from Alber?",
+        "right": "Überlaufen",
+        "wrong": ["Ablaufen", "Zucken", "Duplieren", "Verkehren"]
+      }
+    ]
+  },
+  "danzig": {
+    "twins": [["Alber", "Schrankhut"]],
+    "guards": {
+      "Vom Tag": {
+        "use": "Let their cut miss, then hit the head before they recover",
+        "like": []
+      },
+      "Ochs": {
+        "use": "Meet a cut with the hilt high and thrust to the face",
+        "like": ["Pflug", "Langort"]
+      },
+      "Pflug": {
+        "use": "Set a thrust aside and thrust back in the same movement",
+        "like": ["Ochs"]
+      },
+      "Langort": {
+        "use": "Keep the point at the face and see what they do",
+        "like": ["Ochs"]
+      },
+      "Alber": {
+        "use": "Push up from below when their sword lands on yours",
+        "like": []
+      },
+      "Schrankhut": {
+        "use": "Leave one side open, step away from the cut and hit the hands",
+        "like": []
+      }
+    },
+    "counters": [
+      {
+        "guard": "Ochs",
+        "ask": "Which cut breaks Ochs?",
+        "right": "Krumphau",
+        "wrong": ["Zwerchhau", "Schielhau", "Scheitelhau", "Zornhau"]
+      },
+      {
+        "guard": "Vom Tag",
+        "ask": "Which cut breaks Vom Tag?",
+        "right": "Zwerchhau",
+        "wrong": ["Krumphau", "Schielhau", "Scheitelhau"]
+      },
+      {
+        "guard": "Pflug",
+        "ask": "Which cut breaks Pflug?",
+        "right": "Schielhau",
+        "wrong": ["Krumphau", "Zwerchhau", "Scheitelhau", "Zornhau"]
+      },
+      {
+        "guard": "Alber",
+        "ask": "Which cut breaks Alber?",
+        "right": "Scheitelhau",
+        "wrong": ["Krumphau", "Zwerchhau", "Schielhau", "Zornhau"]
+      },
+      {
+        "guard": "Langort",
+        "ask": "Which cut breaks Langort?",
+        "right": "Schielhau",
+        "wrong": ["Krumphau", "Zwerchhau", "Scheitelhau", "Zornhau"]
+      }
+    ]
+  },
+  "messer": {
+    "twins": [["Bastei", "Schrankhut"], ["Stier", "Hangender Ort"]],
+    "guards": {
+      "Luginsland": {
+        "use": "Keep them back with long cuts and thrusts from above",
+        "like": ["Wacht", "Stier", "Langer Ort"]
+      },
+      "Wacht": {
+        "use": "Cut down hard without giving them your forearm",
+        "like": ["Luginsland"]
+      },
+      "Stier": {
+        "use": "Wind against a cut from above and thrust down to the face",
+        "like": ["Eber", "Hangender Ort", "Luginsland"]
+      },
+      "Eber": {
+        "use": "Set a thrust aside and thrust up to the face",
+        "like": ["Stier", "Bastei"]
+      },
+      "Bastei": {
+        "use": "Let them rush in, then thrust up from below",
+        "like": ["Eber", "Langer Ort", "Schrankhut"]
+      },
+      "Schrankhut": {
+        "use": "Tempt a cut from above, step aside and strike the Wecker",
+        "like": ["Bastei"]
+      },
+      "Langer Ort": {
+        "use": "Keep the point at the face, so they must deal with it first",
+        "like": ["Luginsland", "Bastei"]
+      },
+      "Hangender Ort": {
+        "use": "Cover the head from a cut at the ear and push the point into the chest",
+        "like": ["Stier"]
+      },
+      "Gewappnete Hand": {
+        "use": "Thrust, press and lock up close with both hands",
+        "like": []
+      }
+    },
+    "counters": [
+      {
+        "guard": "Luginsland",
+        "ask": "Which cut breaks Luginsland?",
+        "right": "Entrüsthau",
+        "wrong": ["Zwinger", "Wecker", "Unterhau"]
+      },
+      {
+        "guard": "Stier",
+        "ask": "Which cut breaks Stier?",
+        "right": "Wecker",
+        "wrong": ["Zwinger", "Geférhau", "Entrüsthau", "Wincker"]
+      },
+      {
+        "guard": "Eber",
+        "ask": "Which cut breaks Eber?",
+        "right": "Zwinger",
+        "wrong": ["Entrüsthau", "Geférhau", "Wincker"]
+      },
+      {
+        "guard": "Bastei",
+        "ask": "Which cut breaks Bastei?",
+        "right": "Geférhau",
+        "wrong": ["Zwinger", "Wecker", "Entrüsthau", "Wincker"]
+      }
+    ]
+  }
+}
