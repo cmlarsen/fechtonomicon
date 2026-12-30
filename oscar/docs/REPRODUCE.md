@@ -9,7 +9,6 @@ The order of the steps, what each needs, how to know it worked, and the traps. W
 | turn a clip into a motion of two men | 4 |
 | solve the moves between guards from nothing | 5 |
 | change one guard and carry it through to everything | 6 |
-| renew the figures on the app's cards | 7 |
 | know which check finds which fault | 8 |
 | know what the user expects | 9 |
 | avoid what cost us time | 10 |
@@ -167,22 +166,14 @@ This was forgotten in parts more than once. Nebenhut stayed broken on the cards 
 4. Copy `work/flow` (section 2), then `flow.py stations NAME`. The other stations stay as they are.
 5. `flow.py all` solves only the moves that touch the guard. Then `fix`, `point`, `via`, as in section 5. If all moves out of the guard fail the same way, the guard is wrong, not the moves. **For a small change** copy `work/flow` first, then `warm.py COPY A-B ...` and `warm.py acts OLDWORK NAME ...` begin from the old ways, minutes instead of an hour (`ENGINE.md`, 141). Then `guard.py stale` (what still has the old guard) and `guard.py same OLDWORK` (what changed its step, edge or blow); both must be explained line by line (`ENGINE.md`, 170 to 174). Do not run `undo` on moves with a step (142). The strokes that touch the guard: `acts.py`, `strike.py`, `quick.py`, and the winds whose `up`, `low` or `to` names it.
 6. `guards/page.sh`, `flow_joins.py NAME`, `guards/page.sh`, `verify.py moves`, `flow_joins.py chains 150`, a judge, `flow_store.py save`.
-7. The app's cards: section 7.
+7. The Stage: `stage/bake/bake.sh`, see `stage/README.md`.
 8. The private page "Oscar guards in flow": only `data/moves.js` and `data/man.js` change. No film pictures, photos or plates on it.
 9. The set's renders, its .blend and the review page: `WORKFLOW.md`, 9 and 10. The public review page belongs to another account and cannot be changed from here.
 10. `CLAUDE.md` (state), `ENGINE.md` (finding, log).
 
-## 7. The figures in the app
+## 7. The figures in the app (gone)
 
-From the root of the repo:
-
-    (cd oscar/meyer && /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P build.py -- norender nohit nosave mesh3d)     # every figure, into meyer/qa/3d
-    oscar/.venv/bin/python scripts/figure/build_data.py oscar       # rig.json and 35 poses in assets/figure
-    yarn install --frozen-lockfile
-    node scripts/figure/preview.js OUT                              # all 35 in the app's own viewer: OUT/index.html
-    yarn format:check && yarn lint && yarn typecheck && yarn test:ci
-
-**Always all cards at once, without `set:`.** Cards and rig belong together: another run of Blender may number the corners of the meshes differently, and one new card on an old rig falls apart. Look at all 35 on the preview, also with `?turn=1.6`, and at a few on a phone.
+The 35 cards belonged to the React Native app, which was removed on 30 December 2026 for version 2.0.0. The Stage takes its guards from the moves (`stage/bake/`). The cards (`assets/figure/`), `scripts/figure/build_data.py` and the steps are in git before that: `git log --diff-filter=D -- scripts/figure`.
 
 ## 8. Which check finds which fault
 

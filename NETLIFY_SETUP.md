@@ -1,5 +1,7 @@
 # Netlify Function Setup Guide
 
+Installed copies of the 1.x app send corrections to `https://fechtonomicon.netlify.app/.netlify/functions/suggest-edit`, which opens a pull request against `assets/data/`. The site there is the last web build of that app. Both stay online as they were last deployed: `ignore = "exit 0"` in `netlify.toml` makes Netlify skip every new build, because the web app can no longer be built from this repository. To deploy the function again, take `ignore` out and give the site something to publish; that replaces the web app.
+
 ## Step 1: Create GitHub Personal Access Token
 
 1. Go to https://github.com/settings/tokens
@@ -38,72 +40,10 @@
 
 5. Click **Save**
 
-## Step 3: Deploy to Netlify
+## Test
 
-The function will automatically deploy when you push to your connected branch:
-
-```bash
-# Make sure your code is committed
-git add .
-git commit -m "Add Netlify function for edit suggestions"
-git push
-```
-
-Netlify will:
-- Build your web app (`yarn build:web`)
-- Deploy the function from `netlify/functions/suggest-edit.ts`
-- Make it available at: `https://[your-site].netlify.app/.netlify/functions/suggest-edit`
-
-## Step 4: Update Function URL (if needed)
-
-Check your Netlify site URL and update if different:
-
-1. Go to Netlify dashboard → Your site → **Site details**
-2. Copy your site URL (e.g., `https://fechtonomicon.netlify.app`)
-3. Update `src/utils/netlifyConfig.ts` if your site URL is different
-
-## Step 5: Test Locally (Optional)
-
-To test the function locally before deploying:
-
-```bash
-# Install Netlify CLI (if not already installed)
-npm install -g netlify-cli
-
-# Create .env.local file in project root
-echo "GITHUB_TOKEN=your_token_here" > .env.local
-echo "GITHUB_REPO_OWNER=yetanothersidequest" >> .env.local
-echo "GITHUB_REPO_NAME=fechtonomicon" >> .env.local
-echo "EXPO_PUBLIC_NETLIFY_FUNCTION_URL=http://localhost:8888/.netlify/functions/suggest-edit" >> .env.local
-
-# Run Netlify dev server
-netlify dev
-```
-
-The function will be available at `http://localhost:8888/.netlify/functions/suggest-edit`
-
-## Verification Checklist
-
-- [ ] GitHub token created with correct permissions
-- [ ] Token added to Netlify environment variables (scoped to Functions)
-- [ ] Code committed and pushed
-- [ ] Netlify deployment successful (check Deploys tab)
-- [ ] Function URL matches your site URL in `netlifyConfig.ts`
-- [ ] Tested edit submission in the app
+`yarn install && yarn test` runs the tests of the field mapping.
 
 ## Troubleshooting
 
-**Function returns 500 error:**
-- Check Netlify function logs: Site → Functions → suggest-edit → View logs
-- Verify `GITHUB_TOKEN` is set correctly in environment variables
-- Ensure token has correct permissions
-
-**Function not found (404):**
-- Verify `netlify.toml` has `functions = "netlify/functions"`
-- Check that `netlify/functions/suggest-edit.ts` exists
-- Ensure deployment completed successfully
-
-**Token errors:**
-- Verify token hasn't expired
-- Check token has "Contents: Read and write" and "Pull requests: Read and write"
-- Ensure token is scoped to the correct repository
+If the function returns 500, look at its log (Site, Functions, suggest-edit) and check that `GITHUB_TOKEN` is set, has not expired and may write contents and pull requests of the repository.
