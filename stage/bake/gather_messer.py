@@ -6,6 +6,7 @@ sys.path.insert(0, '.')
 import messer_flow as mf
 import messer_flow_page as mfp
 import messer_flow_store as mfs
+import messer_steps as mst
 
 here = Path(sys.argv[1]) / 'bake' / 'in'
 here.mkdir(parents=True, exist_ok=True)
@@ -14,9 +15,13 @@ here.mkdir(parents=True, exist_ok=True)
 if not (mf.FLOW / 'stations.json').exists() and mfs.STORE.exists():
     mfs.restore()
 
+if not mst.OUT.exists():
+    mst.restore()
+
 S = mf.stations()
 m = mfp.moves()
 routes = mfp.routes(m)
+steps = mst.packed()
 tight = json.load(open(mf.FLOW / 'tight.json')) if (mf.FLOW / 'tight.json').exists() else {}
 
 # Canonical Messer strike/action table: action -> preferred list of direct strike moves
@@ -84,7 +89,7 @@ guards_out = {
 
 plan = plan_actions()
 json.dump(
-    dict(weapon='messer', fps=mf.FPS, guards=guards_out, moves=m, routes=routes, plan=plan, tight=tight),
+    dict(weapon='messer', fps=mf.FPS, guards=guards_out, moves={**m, **steps}, routes=routes, plan=plan, tight=tight),
     open(here / 'messer.json', 'w'),
 )
 

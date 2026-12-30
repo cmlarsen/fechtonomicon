@@ -1,4 +1,4 @@
-"""move_look.py OUT ID[+elbow|+shoulder|+fall|+knee] ... : guard moves as the page plays them, 8 moments from two sides, as neutral numbered sheets for a fresh judge (OUT/sheets/s01.jpg ...). +fault plants a known fault. OUT/key.json says which sheet is which; never show it to the judge. strike:NAME takes a stroke of strike.py (STRIKES=strikes_rdl: of acts_rdl.py), with most of the 8 moments around the hit. ONLY=1,5 in the environment draws those sheets alone."""
+"""move_look.py OUT ID[+elbow|+shoulder|+fall|+knee] ... : guard moves as the page plays them, 8 moments from two sides, as neutral numbered sheets for a fresh judge (OUT/sheets/s01.jpg ...). +fault plants a known fault. OUT/key.json says which sheet is which; never show it to the judge. strike:NAME takes a stroke of strike.py (STRIKES=strikes_rdl: of acts_rdl.py), with most of the 8 moments around the hit. step:NAME takes a step of messer_steps.py. ONLY=1,5 in the environment draws those sheets alone."""
 import json,os,random,subprocess,sys; from concurrent.futures import ThreadPoolExecutor; from pathlib import Path
 import numpy as np; from PIL import Image,ImageDraw; from scipy.spatial.transform import Rotation as Ro
 H=Path(__file__).resolve().parent; FLOW=Path(os.environ.get('OSCAR_WORK',os.path.expanduser('~/Library/Caches/oscar-motion/work')))/'flow'; BL='/Applications/Blender.app/Contents/MacOS/Blender'
@@ -24,8 +24,8 @@ def plant(m,kind):
         if kind=='knee' and far<.25: mirror(p,'L','hi','kn','an','kp')
         if kind=='fall': tilt(p,26*float(np.clip(1-far/.22,0,1)))
     return m
-def sheet(O,num,m,fps,fr):
-    n=f's{num:02d}'; W=O/'work'; (W/n).mkdir(parents=True,exist_ok=True); json.dump(dict(name=n,fps=30,trim=[0,len(m)-1],men=[m]),open(W/n/'motion.json','w'))
+def sheet(O,num,m,fps,fr,weapon='feder'):
+    n=f's{num:02d}'; W=O/'work'; (W/n).mkdir(parents=True,exist_ok=True); json.dump(dict(name=n,weapon=weapon,fps=30,trim=[0,len(m)-1],men=[m]),open(W/n/'motion.json','w'))
     q=subprocess.run([BL,'-b','--factory-startup','-P','anim.py','--',n,'look','frames:'+','.join(map(str,fr))],cwd=H,env=dict(os.environ,OSCAR_WORK=str(W)),capture_output=True,text=True); L=W/n/'look'
     if any(not(L/f'{f:04d}_{v}.jpg').exists() for f in fr for v in('front','left')): return n+' FAILED '+(q.stdout+q.stderr)[-600:]
     S=Image.new('RGB',(2200,1500),'white'); d=ImageDraw.Draw(S)
@@ -35,7 +35,10 @@ def sheet(O,num,m,fps,fr):
     (O/'sheets').mkdir(exist_ok=True); S.save(O/'sheets'/f'{n}.jpg',quality=88); return n+' ok'
 def struck(O,num,x,kind):
     m=x['men'][0]; m=plant(m,kind) if kind else m; h,f,n=x['plan']['hit'],x['fps'],len(m)-1; return sheet(O,num,m,f,[0]+[max(0,min(n,round((h+d)*f))) for d in(-.35,-.22,-.12,-.05,.03,.15)]+[n])
+def stepped(O,num,x,kind):
+    m=x['men'][0]; m=plant(m,kind) if kind else m; return sheet(O,num,m,x['fps'],[round(i) for i in np.linspace(0,len(m)-1,8)],'messer')
 def one(O,num,id,kind):
+    if id[:5]=='step:': return stepped(O,num,json.load(open(FLOW.parent/'messer_steps'/f'{id[5:]}.json')),kind)
     if id[:7]=='strike:': return struck(O,num,json.load(open(FLOW.parent/os.environ.get('STRIKES','strikes')/f'{id[7:]}.json')),kind)
     r=subprocess.run(['node',str(H/'guards'/'run.js'),str(FLOW/'page.json'),'30'],input=json.dumps([dict(ids=[id])]),capture_output=True,text=True,check=True); m=json.loads(r.stdout)['men'][0]; m=plant(m,kind) if kind else m; src=json.load(open(FLOW/f'{id}.json'))['men'][0]
     for i,p in enumerate(m): [p.setdefault(k,v) for k,v in src[round(i*(len(src)-1)/max(1,len(m)-1))].items()]

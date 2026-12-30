@@ -1,7 +1,7 @@
 class_name Person
 
 const PEOPLE := [
-	{"id": "oscar", "name": "Oscar"},
+	{"id": "oscar", "name": "Plain figure"},
 	{"id": "man-a", "name": "Man 1"},
 	{"id": "man-b", "name": "Man 2"},
 	{"id": "woman-a", "name": "Woman 1"},

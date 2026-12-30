@@ -100,6 +100,7 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
     $P move_look.py OUT A-B C-D+elbow ...        # sheets for a fresh judge, with planted faults
     $P flow_store.py save                        # when all is well: into git with it
     $P acts.py restore                           # the strokes and steps of one man; `acts.py cuts` and `acts.py steps` solve them anew
+    $P messer_steps.py restore                   # the footwork with the Messer; without `restore` it is solved anew (needs work/messer_flow), `save` keeps it
     $P strike.py restore                         # the same strokes, and the cuts and thrusts of flow.py, with the timing of a blow; anew: `acts_joins.py page; strike.py all`, 15 minutes
     $P quick.py restore                          # 52 short strokes and feints for Spar; anew: `quick.py base; quick.py feints; quick.py time; quick.py save`, 66 tried, those with a fault are left out
     $P acts_joins.py; $P acts_joins.py whole     # their overlaps and the plan for the stage, 3 minutes with whole sequences; `whole` alone tests only those
@@ -135,6 +136,18 @@ Only needed when guards or solver change. To have the present moves: `../../.ven
   `more_rdl.py` holds the list of the later moves (low Zwerchhau, Fehler, Verkehrer, Krone, slices, pressing the hands); `acts_rdl.py` reads it. Expected: no fault in the 25 strokes of `acts_rdl` and the 25 of `strikes_rdl`, all joins, 192 of 196 sequences. In the other four the right elbow swings 31 degrees in a frame where 30 are possible: the Krumphau from the right is at that limit by itself.
 
   Fingers: a folder with a link `flow` to `flow_rdl` as `OSCAR_WORK` for `guards/man.py -- man glb`. `stage/bake/bake.sh` takes them in by `gather_danzig.py`.
+- Fiore's twelve longsword guards (`flow_fiore.py`, set `fiore`, one side each): `still.py fiore` first, 12 of 12 without a fault. Then their stations and all 132 moves (results in `work/flow_fiore`, in git as `solved/flow_fiore.jsonl`):
+
+      $P flow_fiore.py store restore               # or solve them, with POOL=9 processes:
+      $P flow_fiore.py flow stations; $P flow_fiore.py flow stage
+      $P flow_fiore.py flow stage undo             # then straight, drawn_in, undo, fair, undo
+      $P flow_fiore.py mend A-B ...; $P flow_fiore.py flow via A-B ...
+      $P flow_fiore.py page OUT; $P flow_fiore.py joins; $P flow_fiore.py store save
+      OSCAR_FLOW_WORK=$OSCAR_WORK/flow_fiore blender -b --factory-startup -P guards/man.py -- man glb
+
+  `stage/bake/bake.sh` takes them in by `gather_fiore.py`.
+  Expected on 29 December 2026: 121 of 132 moves without a fault, all pass `verify.py`; the other 11 (nine of them at Dente Mezano) the app plays as two moves through a third guard. First pass about 75 minutes with 8 processes, `via` 5 minutes, the six smoothing passes 15, joins 8.
+- To do this while somebody works on the Mac: put `nice -n 15` before the solver, with POOL a few below the number of cores (`taskpolicy -c utility` holds each process at 40 % of a slow core, `-c background` at less), and run Godot by `stage/test/quiet.py`, which renders without a window and never takes the focus.
 - The filmed exchanges from the other side (after `limbs.py` and `physics.py` have made `work/NAME`): `$P film_other.py zornhau-a zwerch-a mittelhau-a sturzhau-a windhau-a`, 3 to 6 minutes each; the six in `TRY` need another beginning: `$P film_other.py oberhau-a try=1,0,0,0,0,0,1,1`, then `$P film_other.py keep oberhau-a_other-1_0_0_0_0_0_1_1`. All eleven without a fault, the blow lands at the time of the film. `prellhau2-a` has none yet: 20 tries left the forearms through each other at the second blow or the upper arm 15 mm in the head. Then `anim.py -- NAME-a_other glb` in Blender and `stage/bake/pair.py ~/Library/Caches/oscar-motion/work NAME-a_other ...`.
 - The plays for two after Ringeck, Danzig and Lew: `$P plays.py restore; $P plays.py meet; $P follow.py restore; $P follow.py meet`, then for each play `blender -b --factory-startup -P anim.py -- PLAY glb` and `stage/bake/pair.py WORK PLAY PLAY_other`, then `stage/bake/bake.sh`. The Zornhau is packed as `zornhau` and goes into the app as `zornhau_rdl`, because Meyer's has the name already. From nothing: `$P plays.py ends PLAY`, `b`, `a`, `meet`, about 80 seconds in all (`ENGINE.md`, 162 to 169).
 - A run can be stopped and started again: finished moves are kept as long as solver text and guards are the same.

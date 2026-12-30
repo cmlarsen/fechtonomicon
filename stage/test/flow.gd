@@ -11,6 +11,7 @@ var old_turn := 0.0
 func _ready() -> void:
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
+	stage.enter("guards")
 	stage.set_process(false); stage.dial.set_process(false)
 	if OS.get_environment("SCHOOL") != "": stage.take_school(OS.get_environment("SCHOOL"))
 	var n: int = stage.data.guards.size()
@@ -62,7 +63,7 @@ func tick(name: String) -> void:
 	stage.step_change(STEP); stage.move_camera(STEP); watch(name, true)
 
 func watch(name: String, on: bool) -> void:
-	var sk: Skeleton3D = stage.you.skeleton
+	var sk: Skeleton3D = stage.oscar.skeleton
 	for b in ["hips", "foot.L", "foot.R", "head", "hand.R"]:
 		var p: Vector3 = sk.global_transform * sk.get_bone_global_pose(sk.find_bone(b)).origin
 		if on: top(b, p.distance_to(last[b]) * 100.0, name)

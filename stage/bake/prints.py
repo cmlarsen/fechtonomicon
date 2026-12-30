@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image,ImageDraw,ImageFilter
 here=Path(sys.argv[1]); clips={}
 for f in sorted((here/'bake'/'clips').glob('*.json')):
-    if f.stem.startswith('acts') or f.stem in('Pflug','Pflug_other'): clips.update({c['file']:c for c in json.load(open(f))['clips']})
+    if f.stem.startswith(('acts','messer')) or f.stem in('Pflug','Pflug_other'): clips.update({c['file']:c for c in json.load(open(f))['clips']})
 steps=json.load(open(here/'bake'/'clips'/'plan.json'))['steps']
 OUTER=[(-.105,0),(-.098,.026),(-.07,.034),(-.03,.029),(.02,.030),(.07,.038),(.115,.040),(.150,.028),(.168,.004)]; INNER=[(.165,-.020),(.140,-.038),(.100,-.044),(.055,-.036),(.01,-.022),(-.03,-.024),(-.07,-.032),(-.098,-.024)]
 def shape(n=12):

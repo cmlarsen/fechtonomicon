@@ -48,6 +48,22 @@ const messerOrder = [
   'HangenderOrt',
   'GewappneteHand',
 ];
+const fiorePath = new URL('./in/fiore.json', import.meta.url);
+const fiore = fs.existsSync(fiorePath) ? JSON.parse(fs.readFileSync(fiorePath)) : null;
+const fioreOrder = [
+  'F_DonnaDestra',
+  'F_DonnaSinistra',
+  'F_Finestra',
+  'F_Longa',
+  'F_Breve',
+  'F_PortaDiFerro',
+  'F_PortaMezana',
+  'F_Dente',
+  'F_DenteMezano',
+  'F_CodaLonga',
+  'F_Bicorno',
+  'F_Frontale',
+];
 const left = (g) => d.guards[g].side.startsWith('left');
 const linked = (a, b) =>
   a !== b && (left(a) === left(b) || a.replace('_other', '') === b.replace('_other', ''));
@@ -70,6 +86,13 @@ const STEPS = {
   triangle: ['triangle', 'triangle<'],
   triangle2: ['triangle2'],
   broken: ['broken'],
+};
+const MESSER_STEPS = {
+  messer_pass: ['messer_pass', 'messer_pass_other'],
+  messer_follow: ['messer_follow'],
+  messer_back: ['messer_back', 'messer_back_other'],
+  messer_spring: ['messer_spring', 'messer_spring_other'],
+  messer_round: ['messer_round'],
 };
 const rest = {};
 let worst = 0,
@@ -170,6 +193,7 @@ const lay = (d, order, joined, poseMod = P, weapon = 'feder') => {
 lay(d, order, linked);
 lay(danzig, danzigOrder, (a, b) => a !== b);
 if (messer) lay(messer, messerOrder, (a, b) => a !== b, PMesser, 'messer');
+if (fiore) lay(fiore, fioreOrder, (a, b) => a !== b);
 const known = (d, joined) => (id) =>
   id.endsWith('-back') && !d.moves[id.slice(0, -5)] && joined(...id.slice(0, -5).split('-'))
     ? id.slice(0, -5)
@@ -234,7 +258,13 @@ const extra = strokes(
 );
 const after = strokes(danzig, planned(danzig.plan), between);
 const messerExtra = messer
-  ? strokes(messer, planned(messer.plan), betweenMesser, PMesser, 'messer')
+  ? strokes(
+      messer,
+      [...planned(messer.plan), ...Object.values(MESSER_STEPS).flat()],
+      betweenMesser,
+      PMesser,
+      'messer'
+    )
   : [];
 const messerNamed = messer ? known(messer, betweenMesser) : (x) => x;
 share('acts', extra, 6);
@@ -264,13 +294,17 @@ fs.writeFileSync(
     tight: {
       ...danzig.tight,
       ...(messer ? messer.tight : {}),
+      ...(fiore ? fiore.tight : {}),
       ...Object.fromEntries(
         Object.entries(acts.tight).map(([k, v]) => [k.split('>').map(named).join('>'), v])
       ),
     },
-    steps: Object.fromEntries(
-      Object.entries(STEPS).map(([k, v]) => [k, v.map((i) => named(i).replace('<', '-home'))])
-    ),
+    steps: {
+      ...Object.fromEntries(
+        Object.entries(STEPS).map(([k, v]) => [k, v.map((i) => named(i).replace('<', '-home'))])
+      ),
+      ...(messer ? MESSER_STEPS : {}),
+    },
   })
 );
 console.log(

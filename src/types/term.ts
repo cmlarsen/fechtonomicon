@@ -68,12 +68,22 @@ export interface SourceLink {
   note?: string;
 }
 
+export interface OriginalText {
+  text: string;
+  translation: string;
+  place: string;
+  textCredit?: string;
+  translationCredit: string;
+  url: string;
+}
+
 /** The text of a card that can differ from one source or master to another */
 export interface TermText {
   briefDescription: string;
   fullDescription?: string;
   briefApplication?: string;
   fullApplication?: string;
+  original?: OriginalText;
 }
 
 /** An alternative reading of a term, shown as its own tab on the card */

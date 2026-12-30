@@ -26,12 +26,19 @@ var travel := 0.0
 var trace := PackedVector2Array()
 var lit := PackedFloat32Array()
 var show_play := false
+var badge := ""
 var before: Array[Texture2D] = []
 var blend := 1.0
 var flipped := false
 
 func _ready() -> void:
 	resized.connect(func() -> void: rest_at(int(goal)))
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCROLL_BEGIN and held:
+		held = false
+		aimed = -1
+		queue_redraw()
 
 func fill(textures: Array[Texture2D], names: PackedStringArray, at: float) -> void:
 	coins = textures
@@ -170,6 +177,13 @@ func _draw() -> void:
 			draw_string(font, Vector2(x - 48, lerpf(91.0, 95.0, on)), labels[i], HORIZONTAL_ALIGNMENT_CENTER, 96, 13, Color(1, 1, 1, lerpf(0.8, 1.0, on)))
 		if on > 0.0:
 			draw_arc(Vector2(x, 38), 36.5, 0, TAU, 96, Color(1, 1, 1, on), 3.0, true)
+		if badge != "" and font and on > 0.0:
+			for letter: String in ["L", "R"]:
+				var spot_at := Vector2(x + (-31 if letter == "L" else 31), 5)
+				var active := letter == badge
+				draw_circle(spot_at, 13, Color("1a2a31", on), true, -1, true)
+				draw_circle(spot_at, 11.5, Color(Color.WHITE if active else Color("44545c"), on), true, -1, true)
+				draw_string(font, spot_at + Vector2(-12, 5), letter, HORIZONTAL_ALIGNMENT_CENTER, 24, 14, Color(Color("14222a") if active else Color("b4c0c4"), on))
 		if show_play and i == int(goal):
 			draw_circle(Vector2(x, 38), 32, Color(0.078, 0.133, 0.165, 0.46), true, -1, true)
 			draw_colored_polygon(PackedVector2Array([Vector2(x - 7, 26), Vector2(x - 7, 50), Vector2(x + 13, 38)]), Color.WHITE)

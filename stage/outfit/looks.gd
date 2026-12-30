@@ -4,17 +4,27 @@ extends Control
 signal changed(side: int)
 signal turned_to(side: int)
 signal closed
+signal handed
 
 const SAVE := "user://looks.json"
 const START := [{"who": "oscar", "outfit": "plain", "dye": 0}, {"who": "oscar", "outfit": "plain", "dye": 1}]
+const HAND_SAVE := "user://hand.json"
+const HANDS := ["Left", "Right"]
 const SIDES := ["You", "Opponent"]
 const PAPER := Color("1a2a31")
 
 var looks := START.duplicate(true)
 var side := 0
+var lefty := false
+var wheel_known := false
+var tradition := ""
 var kept := false
+var is_open := false
+var passing: Tween
 var sheet := PanelContainer.new()
 var sides: Array[Button] = []
+var hands: Array[Button] = []
+var done: Button
 var people: Array[Button] = []
 var outfits: Array[Button] = []
 var dyes: Array[Button] = []
@@ -44,21 +54,47 @@ func build(from: Node, medium: Font, strong: Font) -> Looks:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 4)
 	rows.add_child(top)
-	for i in 2:
-		var tab: Button = stage.make_tab(medium, 15, Vector2(96, 44))
-		tab.text = SIDES[i]
-		tab.pressed.connect(turn_to.bind(i))
-		top.add_child(tab)
-		sides.append(tab)
+	var heading := make_label(strong, "Settings", 20)
+	top.add_child(heading)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(gap)
-	var done: Button = stage.make_tab(strong, 15, Vector2(76, 44))
+	done = stage.make_tab(strong, 15, Vector2(76, 44))
 	done.text = "Done"
 	done.pressed.connect(close)
 	stage.skin_button(done, true, 22, true)
 	top.add_child(done)
+	var grip := HBoxContainer.new()
+	rows.add_child(grip)
+	var ask := make_label(medium, "Sword hand", 15)
+	ask.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grip.add_child(ask)
+	var pair := PanelContainer.new()
+	pair.add_theme_stylebox_override("panel", stage.rounded(Color(1, 1, 1, 0.1), 22, 0))
+	grip.add_child(pair)
+	var halves := HBoxContainer.new()
+	halves.add_theme_constant_override("separation", 0)
+	pair.add_child(halves)
+	for i in 2:
+		var half: Button = stage.make_tab(medium, 14, Vector2(76, 44))
+		half.text = HANDS[i]
+		half.pressed.connect(take_hand.bind(i == 0))
+		halves.add_child(half)
+		hands.append(half)
+	var whose := HBoxContainer.new()
+	whose.add_theme_constant_override("separation", 4)
+	rows.add_child(whose)
+	var outfit_label := make_label(medium, "Outfit", 15)
+	outfit_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	whose.add_child(outfit_label)
+	if Flags.opponent():
+		for i in 2:
+			var tab: Button = stage.make_tab(medium, 15, Vector2(96, 44))
+			tab.text = SIDES[i]
+			tab.pressed.connect(turn_to.bind(i))
+			whose.add_child(tab)
+			sides.append(tab)
 	var faces := HBoxContainer.new()
 	faces.add_theme_constant_override("separation", 6)
 	rows.add_child(faces)
@@ -93,15 +129,61 @@ func build(from: Node, medium: Font, strong: Font) -> Looks:
 	show_choice()
 	return self
 
+func make_label(font: Font, text: String, size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	stage.style(label, font, size, Color.WHITE)
+	return label
+
+func take_hand(left: bool) -> void:
+	if lefty == left:
+		return
+	lefty = left
+	show_choice()
+	save_hand()
+	handed.emit()
+
+func learn_wheel() -> void:
+	if not wheel_known:
+		wheel_known = true
+		save_hand()
+
+func learn_tradition(id: String) -> void:
+	tradition = id
+	save_hand()
+
+func save_hand() -> void:
+	if kept:
+		FileAccess.open(HAND_SAVE, FileAccess.WRITE).store_string(JSON.stringify({"left": lefty, "wheel": wheel_known, "tradition": tradition}))
+
 func open() -> void:
 	side = 0
+	is_open = true
 	visible = true
 	show_choice()
 	turned_to.emit(side)
+	move_sheet(0.0 if position.y > 0.0 else sheet.get_combined_minimum_size().y)
 
 func close() -> void:
-	visible = false
+	is_open = false
 	closed.emit()
+	move_sheet(0.0)
+
+func move_sheet(start: float) -> void:
+	if passing:
+		passing.kill()
+	if start > 0.0:
+		position.y = start
+	var from := position.y
+	var to := 0.0 if is_open else sheet.get_combined_minimum_size().y
+	passing = create_tween()
+	passing.tween_method(func(t: float) -> void: position.y = lerpf(from, to, Passage.spring(t)), 0.0, Passage.LONG, Passage.LONG)
+	if not is_open:
+		passing.tween_callback(put_away)
+
+func put_away() -> void:
+	visible = false
+	position.y = 0.0
 
 func turn_to(i: int) -> void:
 	if side == i:
@@ -125,8 +207,10 @@ func choose(what: String, value: Variant) -> void:
 
 func show_choice() -> void:
 	var look: Dictionary = looks[side]
-	for i in 2:
+	for i in sides.size():
 		stage.skin_button(sides[i], i == side, 22, false)
+	for i in 2:
+		stage.skin_button(hands[i], lefty == (i == 0), 22, false)
 	for i in people.size():
 		stage.skin_button(people[i], Person.PEOPLE[i].id == look.who, 18, false)
 	for i in outfits.size():
@@ -159,6 +243,12 @@ func save() -> void:
 
 func recall() -> void:
 	kept = true
+	if FileAccess.file_exists(HAND_SAVE):
+		var hand: Variant = JSON.parse_string(FileAccess.get_file_as_string(HAND_SAVE))
+		lefty = hand is Dictionary and hand.get("left") == true
+		wheel_known = hand is Dictionary and hand.get("wheel") == true
+		tradition = str(hand.get("tradition", "")) if hand is Dictionary else ""
+	show_choice()
 	if not FileAccess.file_exists(SAVE):
 		return
 	var was: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))

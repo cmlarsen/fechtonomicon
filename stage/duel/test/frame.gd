@@ -4,13 +4,14 @@ var tag := ""
 var worst := {}
 
 func _ready() -> void:
+	Flags.all_on()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	await wait(0.3)
-	await tap(stage.tabs[3])
+	await go("duel")
 	for hand: String in (OS.get_environment("HAND") if OS.has_environment("HAND") else "right,left").split(","):
 		if hand == "left":
-			await tap(stage.hand)
+			stage.change_hands()
 		for reply: String in stage.bout.play.rules.replies:
 			for action in 3:
 				if button("Fall on the sword"):

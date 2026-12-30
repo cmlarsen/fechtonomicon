@@ -10,6 +10,14 @@
       "weapon": "longsword",
       "originalTerm": "Vom Tag",
       "englishTerm": "From the Roof",
+      "original": {
+        "text": "Die Hut des Tags, welche man auch sunsten die Oberhut nennet, wirt auff volgende weiß volbracht. Stehe mit deinem Lincken fuß vor, halt dein Schwerdt hoch uber deinem Haubt, das das ort gerad ubersich stehe, aller ding wie dich das Bilde zur Lincken, in der Figur welche mit dem Buchstaben C gezeichnet lehrt, was dann also von Oben herein gearbeit wirdt, heißt alles aus dem Tag oder Oberhut gefochten, darumb solch Leger der Tag genennet.",
+        "translation": "The Guard of the Day, which is also otherwise named the High Guard, is completed in the following way: stand with your left foot forward, hold your sword high over your head so that the point extends straight upward (as the portrait teaches you on the left side in the Figure which is designated with the letter C).\n\nWhatever is then worked from above here is called fencing From the Day or from the High Guard; therefore, such stances are called the Day.",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.6v and I.7v",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A high guard with the left foot forward, the sword held high over the head and the point straight up.",
       "fullDescription": "Stand with your left foot forward and hold your sword high over your head so that the point extends straight upward. Meyer also calls this the High Guard, and says that anything worked from above is fenced 'from the Day.'\n\nIt sits at the top of the vertical line: a straight cut from above begins in the Day, passes through Langort and ends in Alber. If the sword is at your shoulder with the blade hanging behind you, that is a different guard in Meyer, the Zornhut.",
       "fullApplication": "Use Vom Tag to open with cuts from above. Meyer warns against waiting in any guard: attack as soon as you can reach, or move on into another guard so the opponent cannot read your plan.\n\nThe Zwerchhau is its counter. Meyer's verse says the Zwerchhau can counteract everything that comes from the Day, so expect it when you hold this guard, and use it yourself against an opponent who stands here.",
@@ -21,6 +29,13 @@
           "id": "liechtenauer-danzig",
           "label": "Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
+          "original": {
+            "text": "Merck, die hůtt haist vom tag. Do schick dich also mit: Stee mit dem lincken fueß vor vnd halt dein swert an deiner rechten achsel oder mit auff gerackten armen hoch über dem haubt, vnd stee also in der hůt.",
+            "translation": "Note, this guard is called From the Roof. Take it like this: stand with your left foot forward and hold your sword at your right shoulder, or with arms stretched up high over your head, and stand like this in the guard.",
+            "place": "Pseudo-Peter von Danzig gloss, Rome, Cod. 44 A 8 (1452), fol. 26r",
+            "translationCredit": "Machine translation",
+            "url": "https://wiktenauer.com/wiki/Pseudo-Peter_von_Danzig"
+          },
           "briefDescription": "A guard with the left foot forward and the sword held either on the right shoulder or high over the head with outstretched arms.",
           "fullDescription": "Stand with your left foot forward. Hold your sword on your right shoulder, or with outstretched arms high over your head. The gloss accepts both positions as the same guard, where Meyer keeps only the one overhead.",
           "briefApplication": "Cut or chase from Vom Tag, whether you start from the shoulder or overhead.",
@@ -126,6 +141,14 @@
       "weapon": "longsword",
       "originalTerm": "Alber",
       "englishTerm": "Fool",
+      "original": {
+        "text": "Der Olber wirt meines erachtens von dem wort Alber, welches ist so vil als einfeltig genennet, sintemal auß disem Leger kein volkomlicher fertiger streich mag erlanget werden, man erhole sich dann nach des widerparts durch einen absatz entpfangenen streichs, eines neuwen, welches fürwar einem Albern unnd einfeltigen menschen zu zu messen, ohne bereidten gegenstreich auff sich schlagen zulassen. Diser wirt also formirt, stehe mit dem Lincken fuß vor, halt dein Schwerdt mit dem ort vor dir außgestreckt auff die erden, für deinen vorgesezten fuß, das die kurtze schneid oben, die Lange unden stehe, so ligstu in diser Hut recht, wie du solches in gedachter Figur zur Rechten sehen kanst.",
+        "translation": "In my opinion, the Fool is named according to the word Alber (which means something like ‘simple-minded’) because no completely-finished strike can be achieved from this guard unless a fencer recovers with a new [strike] (after receiving their opponent’s strike by setting it off). This is truly the measure of a fool and a simple-minded person: to allow themselves to be attacked without a prepared counter strike.\n\nIt is formed like this: stand with the left foot forward, hold the sword with the point extended in front of you on the ground in front of your forward foot (so that the short edge faces upward and the long edge faces downward). Thus, you rest correctly in this guard (as you can see on the right side in the aforementioned Figure [C]).",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.7v",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A low guard with the left foot forward, the sword extended in front of you and the point on the ground before your forward foot.",
       "fullDescription": "Stand with your left foot forward and extend the sword in front of you so that the point rests on the ground before your forward foot, short edge up and long edge down.\n\nMeyer takes the name from a word meaning simple-minded. No complete strike can be made from here until you have first received the opponent's blow and recovered for a new one, and he calls it foolish to let yourself be attacked without a counter ready. Alber is where a straight cut from above ends, after passing from Vom Tag through Langort.",
       "fullApplication": "From Alber, slice long cuts away to both sides with your long edge (Abschneiden) until you see your advantage and can move to other work. Meyer also starts his Catapult cut here: pull the sword back past your right side, step in with the right foot and sling the cut at the head.\n\nBecause you cannot strike directly from Alber, don't wait in it without a plan.",
@@ -137,6 +160,13 @@
           "id": "liechtenauer-danzig",
           "label": "Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
+          "original": {
+            "text": "Merck, die hůtt haist alber. Do schick dich also mit: Stee mit dem rechten füess vor vnd halt dein swert mit gerackten armen für dir mit dem ort auff der erd, das die kurtz schneid oben gewäntt sey.",
+            "translation": "Note, this guard is called the Fool. Take it like this: stand with your right foot forward and hold your sword with outstretched arms in front of you with the point on the ground, so that the short edge is turned up.",
+            "place": "Pseudo-Peter von Danzig gloss, Rome, Cod. 44 A 8 (1452), fol. 26r",
+            "translationCredit": "Machine translation",
+            "url": "https://wiktenauer.com/wiki/Pseudo-Peter_von_Danzig"
+          },
           "briefDescription": "A low guard with the right foot forward, the arms outstretched and the point on the ground.",
           "fullDescription": "Stand with your right foot forward and hold your sword with outstretched arms in front of you, the point on the ground and the short edge turned up. Meyer describes nearly the same position with the left foot forward.",
           "briefApplication": "When they fall on your sword, work from underneath their blade.",
@@ -209,6 +239,14 @@
       "weapon": "longsword",
       "originalTerm": "Ochs",
       "englishTerm": "Ox",
+      "original": {
+        "text": "Der Obertheil am Man wirt dem Ochsen zugetheilt, unnd wie dasselbige zwey quatier hat, das Rechte und Lincke, also kan man auch das Leger des Ochsens in zwey theil, nemlich den Rechten unnd Lincken abtheilen. Der rechte Ochs wirdt nun also gemacht, stehe mit deinem Lincken fuß vor, halt das Schwerdt mit dem Hefft neben deinem Kopff, zur Rechten Seiten in der höhe, das dein vorder ort dem Man gegen dem gesicht stehe. Zum Lincken Ochsen schick dich disem zugegen, nemlich trit mit dem Rechten fuß vor, halt dein Schwerdt mit dem Hefft neben deinem Kopff zur Lincken seiten wie oben gemeld, so hastu beider Ochsen Hut oder Leger, welches Leger in der Figur so mit dem Buchstaben B verzeichnet ist, zur Lincken fürgebildet.",
+        "translation": "The upper part of the fencer is apportioned to the Ox, and because that has two quarters (the right and the left), a fencer can also partition the stance of the Ox into two parts like this (namely, the right and left).\n\nThe right Ox is now formed like this: stand with your left foot forward, hold the sword with the hilt next to your head high on the right side such that your front end points toward your opponent’s face.\n\nRegarding the left Ox, position yourself contrastingly to this: namely, step forward with your right foot, hold your sword with the hilt next to your head on the left side as reported above.\n\nThus, you have both Ox guards or stances. [The right] stance is depicted on the left side in the Figure designated with the letter B.",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.6v",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A high guard with the hilt beside the head and the point toward the opponent's face.",
       "fullDescription": "For the right Ochs, stand with your left foot forward and hold the hilt high beside the right side of your head, with the point toward the opponent's face. For the left Ochs, put your right foot forward and hold the hilt on the left side of your head.\n\nMeyer assigns Ochs to the upper half of the body, one side for each upper opening.",
       "fullApplication": "Meyer moves into Ochs as part of an attack. The Sturzhau drops the point into it during the approach, the Unterhau starts from it, and the double Prellhau is pulled around the head out of it. He says everything fenced from Ochs can also be fenced from Zornhut, so alternate the two to disguise your plan.\n\nHe has set the longsword thrust aside, so the point here mainly threatens. The Krumphau as the special answer to Ochs belongs to the older tradition.",
@@ -220,6 +258,13 @@
           "id": "liechtenauer-danzig",
           "label": "Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
+          "original": {
+            "text": "Merck, die vier leger das sein die vier hůten, da du aus fechten solt. Die erst hůtt ist vnd haist der ochs. Do schick dich also mit: Stee mit dem lincken fuess vor vnd halt dein swert neben deiner rechten seitten mit dem gehültz vor dem haubt, das dein dawmen vnder dem swert sey, vnd heng ym den ort gegen dem gesicht.\n\nMerck, zů der lincken seitten schick dich also in den ochsen: Stee mit dem rechten fuess vor vnd halt dein swert neben deiner lincken seitten mit dem gehültz vor dem haubt, das dein dawmen vnden sey, vnd heng ym den ort gegen dem gesicht. Das ist der ochs zw paiden seitten.",
+            "translation": "Note, the four positions are the four guards you should fence from. The first guard is called the Ox. Take it like this: stand with your left foot forward and hold your sword beside your right side with the hilt before your head, so that your thumb is under the sword, and hang the point toward his face.\n\nNote, on the left side take the Ox like this: stand with your right foot forward and hold your sword beside your left side with the hilt before your head, so that your thumb is underneath, and hang the point toward his face. That is the Ox on both sides.",
+            "place": "Pseudo-Peter von Danzig gloss, Rome, Cod. 44 A 8 (1452), fol. 25v",
+            "translationCredit": "Machine translation",
+            "url": "https://wiktenauer.com/wiki/Pseudo-Peter_von_Danzig"
+          },
           "briefDescription": "A high thrusting guard with the hilt before the head, the thumb under the sword and the point hanging in toward the face.",
           "fullDescription": "On the right, stand with your left foot forward and hold the sword near your right side with the hilt before your head, so that your thumb is under the sword and the point hangs in against their face. On the left, put your right foot forward and mirror it.\n\nThe two sides of Ochs are the two upper hangings. Each gives two windings, so half of the eight windings come from here.",
           "briefApplication": "Wind against an incoming cut and thrust to the face.",
@@ -292,6 +337,14 @@
       "weapon": "longsword",
       "originalTerm": "Pflug",
       "englishTerm": "Plow",
+      "original": {
+        "text": "Der undertheil des Mans wirt dem Pflug zugeeignet, unnd gleicher gestalt wie dieselbige zwey quatier oder zwo seiten die Rechte und Lincke hat, also wirt auch daher der Pflug der Rechte und der Lincke geheissen, seind beide an sich selbst nichts anders, dan ein stich von unden auff, den rechten Pflug volbring wie folget. Steh mit deinem Rechten fuß vor, halt deine Wehr mit dem Hefft neben deinem vorgesetzten Knie wende die spitzen oder den ort dem Man ins gesicht, als wolstu ihn von unden auff stechen, so bistu im Rechten Pflug, tritestu mit dem Lincken fuß fur, und thust ihm desgleichen, so ligestu im Lincken, unnd ist also der Recht Pflug in obgedachter Figur zur Rechten auch fürgebildet.",
+        "translation": "The lower part of the fencer is apportioned to the Plow, and being of the same configuration as the preceding [guard], has two quarters or two sides (the right and the left); therefore, the Plow is also called the right and the left. Both are, in and of themselves, nothing more than a thrust upward from below.\n\nComplete the right Plow as follows: stand with your right foot forward, hold your weapon with the hilt next to your forward knee, turn the tip or the point into your opponent’s face (as if you wanted to thrust at them from below). Thus, you are in right Plow.\n\nIf you step forward with the left foot and execute the same at them, then you rest in the left [Plow], and the right Plow is thus also depicted on the right side in the aforementioned Figure [B].",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.6v",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A low guard with the right foot forward, the hilt beside the forward knee and the point up toward the opponent's face.",
       "fullDescription": "For the right Pflug, stand with your right foot forward, hold the hilt beside your forward knee and turn the point toward the opponent's face, as if you meant to thrust from below. Step forward with the left foot and do the same on that side for the left Pflug.\n\nMeyer assigns Pflug to the lower half of the body. He says both sides are nothing more than a thrust upward from below.",
       "fullApplication": "Meyer gives two plays directly from Pflug. For hanging, lift your hilt so the blade hangs toward the ground, take the cut on your flat, then wind to the nearest opening. For the Kronhau, lift the crossguard level, catch the cut on it, then strike over with the short edge.\n\nAgainst an opponent in Pflug he recommends the Schielhau. As they rise to meet it, work to the lower openings and then to all four.",
@@ -303,6 +356,13 @@
           "id": "liechtenauer-danzig",
           "label": "Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
+          "original": {
+            "text": "Merck, die ander hůtt haist der phlueg. Da schick dich also mit: Stee mit dem lincken fuess vor vnd halt dein swert mit gekräutzten henden mit dem knopff vndersich neben deiner rechten seitten zů der hüff, das die kurtz schneid oben sey vnd der ort im stee gegen dem gesicht.\n\nMerck, zů der lincken seitten schick dich also in den phlueg: Stee mit dem rechten fuess vor vnd halt dein swert neben deiner lincken seitten mit dem knopff vndersich zů der hüff, das die lang schneid oben sey vnd im der ort ste gegen dem gesicht. Das ist der phlueg von paiden seitten.",
+            "translation": "Note, the second guard is called the Plow. Take it like this: stand with your left foot forward and hold your sword with crossed hands, the pommel down, beside your right side at the hip, so that the short edge is above and the point stands toward his face.\n\nNote, on the left side take the Plow like this: stand with your right foot forward and hold your sword beside your left side, the pommel down at the hip, so that the long edge is above and the point stands toward his face. That is the Plow on both sides.",
+            "place": "Pseudo-Peter von Danzig gloss, Rome, Cod. 44 A 8 (1452), fol. 25v and 26r",
+            "translationCredit": "Machine translation",
+            "url": "https://wiktenauer.com/wiki/Pseudo-Peter_von_Danzig"
+          },
           "briefDescription": "A low thrusting guard with the pommel down by the hip and the point toward the opponent's face.",
           "fullDescription": "On the right, stand with your left foot forward and hold the sword with crossed hands, the pommel down near your right hip, the short edge up and the point toward their face. On the left, stand with your right foot forward, the pommel at your left hip and the long edge up.\n\nCompared with Meyer, the opposite foot leads and the hilt sits at the hip instead of the forward knee. The two sides of Pflug are the two lower hangings, which give four of the eight windings.",
           "briefApplication": "Wait with the point on line, set their attack aside and thrust.",
@@ -385,6 +445,14 @@
       "weapon": "longsword",
       "originalTerm": "Langort",
       "englishTerm": "Long Point",
+      "original": {
+        "text": "Steh mit deinem Lincken fuß vor, halt dein Wehr mit außgestrecken Armen, lang für deinem gesicht, das dein forder ort dem widerpart gegen seinem gesicht stehe, so ligstu in der Hut des Langen orts, wie dich das Bild in der Figur so mit dem A verzeichnet lehret.",
+        "translation": "Stand with your left foot forward, hold your weapon with arms extended long in front of your face so that your front end extends toward your counterpart’s face. Thus, you rest in the guard of the Longpoint (as the portrait teaches in the Figure designated with A).",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.7v",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A guard with the left foot forward, the arms extended in front of your face and the point toward the opponent's face.",
       "fullDescription": "Stand with your left foot forward and hold your sword with arms extended long in front of your face, so that the point reaches toward the opponent's face.\n\nLangort is the middle of every descending cut and, in Meyer's words, the end of all binds. He says the old masters called it the Breaking Window because every other play can be countered from it.",
       "fullApplication": "Bind with a cut from above. When they lift their sword away again, cut from below at the chin between their arms. If they cut at your extended sword to beat it aside, let the point drop through underneath and cut to the other side (Durchwechseln).\n\nMeyer's own counter to Langort is a feint: threaten a long cut from above, turn it in the air into a Schielhau on top of their sword, then push the point at the face.",
@@ -396,6 +464,13 @@
           "id": "liechtenauer-danzig",
           "label": "Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
+          "original": {
+            "text": "So soltu auch nw wissen: Das sprechfenster, das ist auch ein hůt, dar inn dw wol sicher sten magst, vnd die hůt das ist der lang ort, der ist die edelst vnd die pest wer am swert. Wer do recht dar aus vechten kan, der twingt do mit den mann, das er sich an seinen danck schlahen muess lassen vnd mag vor dem ort wider zw slegen noch zw stichen komen.\n\n[…] Das ist ein ander stant vnd haist auch das sprechfenster. Merck, wenn dw mit dem zw fechten schir zw ym komen pist, so setz den lincken fues vor vnd halt im den ort lanck aus den armen gegen dem gesicht oder der prust.",
+            "translation": "You should also know this now: the Speaking Window is also a guard in which you can stand quite safely, and that guard is the Long Point. It is the noblest and best defense with the sword. Whoever can fence from it properly forces the man to let himself be struck against his will, and because of the point he can come neither to blows nor to thrusts.\n\n[…] This is another stance and is also called the Speaking Window. Note, when you have almost reached him in the approach, set your left foot forward and hold the point toward his face or chest with your arms extended.",
+            "place": "Pseudo-Peter von Danzig gloss, Rome, Cod. 44 A 8 (1452), fol. 36r and 36v",
+            "translationCredit": "Machine translation",
+            "url": "https://wiktenauer.com/wiki/Pseudo-Peter_von_Danzig"
+          },
           "briefDescription": "The extended point held against the face or chest, praised as the noblest and best ward with the sword.",
           "fullDescription": "Set your left foot forward and hold the point long, with outstretched arms, against their face or chest before the swords bind. The gloss teaches this stance together with the Sprechfenster, and says that whoever fences correctly from it can force the other to be struck.",
           "briefApplication": "Hold the point in their face and answer whatever they do about it.",
@@ -474,6 +549,14 @@
       "weapon": "longsword",
       "originalTerm": "Eisenport",
       "englishTerm": "Iron Gate",
+      "original": {
+        "text": "Was die recht Eysenport ist, wirstu hierunden im Rapier fechten weitläuffigern bericht finden, Dann dieweil das stechen mit dem Schwerdt bey uns Teutschen auffgehaben, ist auch dise Hut gentzlich abkommen und zu grundt gangen, brauchen es aber Heutigs tags die Italianer unnd andere Nationen, ist jetz im grund die schranckhut, und wirt von den unerfarnen als die von der Eisenport keinen bericht haben dafür gebrauchet.\n\nDieweil aber gleichwol ein underscheid darunder, hab ich die alle beide alhie kürtzlich erkleren wöllen, Unnd wirt die Eisenport also gemacht, stehe mit deinem rechten Fuß vor, halt dein Schwerdt mit dem Hefft vor deinem Knie, mit stracken hangenden Armen, das dein orth ubersich aus dem Manne gegen seinem gesicht stehe, hast also dein Schwerdt vor dir zum schutz, wie eine Eisenethür, dann wan du mit den füssen weit stehest, also das der Leib nider kompt, so kanstu alle häuw und stich daraus von dir abtragen.",
+        "translation": "You will find more extensive information as to what is the correct Iron Gate later in the Rapier [Section]. Because thrusting with the sword has been abolished for us Germans, this guard has also completely fallen into decline and has perished, though the Italians and other nations currently use it. These days it is fundamentally the Crossed Guard and is used by the inexperienced, as they lack information about the Iron Gate.\n\nHowever, because there is a difference between them, I wanted to briefly explain both here. The Iron Gate is formed like this: stand with your right foot forward and hold your sword with the hilt in front of your knee with arms hanging straight down (so that your point extends upward out toward your opponent’s face). You thus have your sword in front of you for defense like an Iron Gate. Then, when you stand with your feet wide so that the body sinks down, you can remove all cuts and thrusts away from you.",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.8r",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A low, sunken guard with the hilt held before the knee and the point angled upward toward the opponent's face, forming a protective 'iron gate' from which cuts and thrusts can be turned aside.",
       "fullDescription": "Stand with your right foot forward and hold your sword with the hilt in front of your knee, your arms hanging straight down, so that the point extends upward and out toward your opponent's face. Stand with your feet wide so that your body sinks low; from this sunken position you can carry away all cuts and thrusts directed at you, holding the sword before you for defense 'like an iron gate.' The point is up and forward (roughly between Pflug and Langort), not down—this is what distinguishes the true Eisenport.\n\nMeyer notes that because thrusting with the sword had largely fallen out of use among the Germans of his day, this guard had declined, though the Italians and other nations still used it. He observes that the inexperienced, lacking knowledge of the Eisenport, tend to substitute the Schrankhut (crossed hands, point on the ground) for it; the two are related but distinct. He treats the Iron Gate more fully in his Rapier section.",
       "fullApplication": "Use Eisenport as a strong, covering guard: sinking low behind the sword, you can turn aside descending cuts and thrusts and answer with a thrust or cut up into your opponent's face or openings, since the point already sits forward and up toward him. It is a defensive, space-holding posture from which you drive the point forward rather than a chamber for big cuts.\n\nMeyer himself remarks that the guard had fallen into decline among Germans because thrusting with the longsword had been set aside, and that it belongs more to the thrust-oriented play he details in the Rapier. Treat it as a specialized, somewhat old-fashioned covering guard—useful for holding a firm barrier and threatening the thrust—rather than one of the four principal guards (Ochs, Pflug, vom Tag, Alber) from which Meyer's core longsword play flows. Do not confuse it with the Schrankhut, which the untrained often use in its place.\n\nThe plays Meyer later gives under the name Eisenport are really for the Schrankhut, as he says himself: lift your crossed hands, catch the cut on your strong, then cut at the arms from below as they pull away.",
@@ -536,6 +619,14 @@
       "weapon": "longsword",
       "originalTerm": "Hengetort",
       "englishTerm": "Hanging Point",
+      "original": {
+        "text": "Wie du das Hangetort in das werck richten solt, lehret dich das Bild zur Rechten in obgedachter Figur, allein das darinnen die Arm nit gnugsam gestreckt hie angezeigt wirt, Derwegen schicke dich in gemelde Hut also, stehe mit dem rechten Fuß vor, halt deine Wehr mit außgestreckten Armen vor dir, das die Klingen etwas undersich gegen der erden hange, diß Leger ist durchauß fast dem Ochsen gleichförmig, allein das du im Ochsen die Arm strack in die höhe empor heltest, hie aber gerad vor deinem Gsicht außgestreckt sein sollen, und das Schwerdt gegen der erden hangen lassest, darumb es denn auch das Hangetort geheissen.",
+        "translation": "The portrait on the right side in the above-mentioned Figure [F] teaches how you should correctly initiate the Hanging Point (except that the arms are not shown as sufficiently straight here).\n\nTherefore, position yourself in the aforementioned guard like this: stand with your right foot forward, hold your weapon in front of yourself with arms extended (so that the blade hangs somewhat downward toward the earth). This stance is certainly almost identical to the Ox, except that you hold the arms straight up high in the Ox. Here, however, they should be extended [forward] exactly in front of your face, and you let the sword hang toward the ground, for which reason it is then also called Hanging Point.",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.9r",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A guard with the arms extended forward in front of the face and the blade hanging down toward the ground, like Ochs but with the arms held out straight instead of high.",
       "fullDescription": "Stand with your right foot forward and hold your sword with your arms extended forward, straight out in front of your face, so that the blade hangs somewhat downward toward the earth. Meyer says this stance is almost identical to the Ox, except that in the Ox you hold the arms high up in the air, whereas here they should be stretched out level in front of your face while the sword hangs toward the ground—which is why it is called the Hanging Point.\n\nHold it only briefly. In the approach, Meyer has you strike upward through the opponent's face two or three times, turning into this guard each time, until you see your chance to attack.",
       "fullApplication": "If they cut from above toward your right, catch it on your flat and either step out toward their right or stay on the blade and wind the short edge in at the head. Then turn quickly into Langort so the long edge pushes their next work away.\n\nIf they cut toward your left, step your left foot behind your right, pull the hanging sword up toward your right shoulder and cut at the head at the same time as they do.\n\nIf they come under your blade at your right ear, turn into Langort with the long edge down to set it off. Step toward their right, push your pommel through under your right arm and strike down at the right ear with the short edge.",
@@ -715,6 +806,14 @@
       "weapon": "longsword",
       "originalTerm": "Schlüssel",
       "englishTerm": "Key",
+      "original": {
+        "text": "Der Schlüssel ist in der Figur welche mit dem Buchstaben D verzeichnet, also fürgebildet, stehestu mit deinem Lincken fuß vor, und haltest dein Schwerdt mit dem Hefft und gecreutzigten henden vor deiner Brust, das die kurtze schneide auff dem Lincken Arm lige, unnd das ort gegen des Mans gesicht stehe, so wirt dis Leger oder Hut recht gemacht.",
+        "translation": "The Key is illustrated like this in the Figure which is designated with the letter D: if you stand with your left foot forward, and you hold your sword with the hilt and crossed hands in front of your chest (so that the short edge rests on top of your left arm and the point extends toward your opponent’s face), then this stance or guard is formed correctly.",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.9r",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A guard with the hilt and crossed hands held before the chest, the short edge resting on the left arm and the point directed forward at the opponent's face, threatening the thrust while shutting the high line.",
       "fullDescription": "Stand with your left foot forward and hold your sword with the hilt and crossed hands in front of your chest, so that the short (false) edge rests on top of your left arm and the point extends forward toward your opponent's face. The crossed-hand structure braces the blade across the front of your body, closing the high line while keeping the point online as a standing threat. Meyer illustrates it in the figure marked D.\n\nKeep the arms supported and the point steady on your opponent's face. From the Key the hands are already set to wind: it is the base position from which Meyer forms the Unicorn (Einhorn)—you simply wing the elbows out and lift the crossed hands up to your right so the point rises. The guard should feel braced and forward-threatening rather than withdrawn, controlling the center with a covered, point-forward structure.",
       "fullApplication": "Use Schlüssel to shut down your opponent's high attacks while keeping your own point online: the crossed hands and covered blade let you catch or bar a descending strike, and the point stays aimed at the face so you can answer immediately with a thrust. It is a guard of closing and threatening at once—you occupy the center and dare your opponent to work around a covered point.\n\nBecause the hands are already crossed and braced, the Key flows directly into winding and into the Unicorn (Einhorn): lift the crossed hands up to your right and the point rises into a high threat, or wind to thrust as the pressure in the bind dictates. Use it when you want to hold a strong forward barrier before turning it into a thrust or a winding attack.\n\nDon't remain in Schlüssel statically—like a key, its purpose is to turn: brace the line, then unlock it into a thrust, a wind, or a rise into the Unicorn as the opening appears.",
@@ -798,6 +897,14 @@
       "weapon": "longsword",
       "originalTerm": "Einhorn",
       "englishTerm": "Unicorn",
+      "original": {
+        "text": "Komm im zufechten mit dem Lincken Fuß vor, flügel von beiden seiten auff, als wollestu dich in vorgenanten Schlüssel Legern, fahre mit geschrenckten henden ubersich zu deiner Rechten, das die spitz in der höhe ubersich heraus sehe, so heist es im Einhorn, und stehest wie du in der Figur hiegegen mit dem E gezeichnet am Bild zur Rechten sehen kanst.",
+        "translation": "Move into the Onset with your left foot forward, wing your elbows out on both sides as if you wanted [to position] yourself in the aforementioned Key stance, and lift your crossed hands upward to your right (so that the tip extends outwardly upward). This is called the Unicorn, and you stand as you can see in the portrait on the right in the Figure marked with E.",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.9r",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A high guard reached by winging the crossed hands up to the right so the point stands upward and outward.",
       "fullDescription": "Come into the Onset with your left foot forward, wing your elbows out to both sides as if setting into the Key (Schlüssel), then lift your crossed hands upward to your right so that the point extends outward and upward. This is the Unicorn (Meyer shows it in the figure marked E). It resembles the Ox, but where the Ox points at the face, the Unicorn points upward and outward like a single horn.\n\nKeep the crossed-hand structure that lets you wind and thrust immediately. Because you arrive in it by flinging the hands up from the Key, the Unicorn is a mobile, transitional high guard as much as a static posture—it stands ready to drop a strike, wind, or thrust down onto the opponent from above.",
       "briefApplication": "Use Einhorn as a high threat from which to thrust or wind down onto the opponent, especially after winging up out of a bind or the Key.",
@@ -866,6 +973,14 @@
       "weapon": "longsword",
       "originalTerm": "Nebenhut",
       "englishTerm": "Side Guard",
+      "original": {
+        "text": "In dise Hut schick dich also, Stehe mit dem Lincken fuß vor, halt dein Schwerdt neben der Rechten, mit der Spitzen auff der Erden, das der Knopff ubersich, und die kurtze schneid gegen dir stehe.",
+        "translation": "Position yourself in this guard like this: stand with your left foot forward, hold your sword next to the right [side] with the point on the ground (so that the pommel extends upward and the short edge faces toward you).",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.8r",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A low guard held beside the right with the point resting toward the ground and the pommel upward, from which you can sweep upward or across into rising and horizontal strikes.",
       "fullDescription": "Stand with your left foot forward and hold your sword beside your right side with the point down toward the ground, so that the pommel is upward and the short edge faces toward you. (This is Meyer's longsword Side Guard; in his Dußack he sets a Side Guard by the left hip with the point to the rear, but in the longsword it sits low on the right with the point down.) Your body turns slightly to present a narrow profile, and the guard looks withdrawn and passive while holding potential energy for a rising or crosswise strike.\n\nYour stance should be coiled, weight ready to drive forward as the blade sweeps up and across the opponent's line. Because the point starts low and to the side, you uncoil through a large arc to strike, which telegraphs the target less than a high guard since the blade must travel regardless of where you aim. It is close kin to the Change (Wechsel), which sits low on the same side—the difference is chiefly the foot forward and the edge orientation.",
       "fullApplication": "Use Nebenhut to invite your opponent to commit to an attack on your apparently open upper openings, then answer with a powerful rising or crosswise strike driven by full body rotation. This guard excels at baiting and countering: your low, withdrawn position tempts an aggressive opponent to strike, giving you the chance to sweep up and across with an Unterhau (rising strike) or a Zwerchhau (thwart strike) from below their line. The narrow profile you present makes you a harder target.\n\nMeyer says to fence from the Side Guard mainly with the Krumphau. When they cut at your opening, leap with your right foot toward their left, well out of the cut, and strike with crossed hands above and behind their blade at the head. Then pull quickly upward with crossed hands and hit the left ear from below with the outward flat.\n\nDon't overuse this guard, as holding it too long surrenders the initiative (Vor). Use it as a brief provocation or a transitional moment before exploding into action; the large sweeping arcs it allows generate significant power through body mechanics.",
@@ -928,6 +1043,14 @@
       "weapon": "longsword",
       "originalTerm": "Schrankhut",
       "englishTerm": "Barrier Guard",
+      "original": {
+        "text": "Die Schranckhut aber ist, wann du dein Schwerdt mit geschrenckten henden vor dir mit dem ort auff der erden heltest, wie in volgender Figur deren Buchstaben das F ist, augenscheinlich zuersehen.",
+        "translation": "In contrast, the Crossed Guard is when you would hold your sword with crossed hands in front of yourself with the point on the ground (as is clear to see in the following Figure whose letter is F).",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.8r",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A low guard held with crossed hands in front of the body and the point resting on the ground, forming a barred cross in front of you to catch cuts and thrusts before rising into a counter.",
       "fullDescription": "Stand with the sword held in crossed hands in front of your body with the point down on the ground, forming a low barrier (Meyer illustrates it in the figure marked F). The crossed-hand structure bars the line in front of you, and because the point is grounded you sit behind a solid cover rather than a diagonal high-to-low guard. It can be set on either side, and the low, sunken posture lets you carry incoming cuts and thrusts aside.\n\nMeyer treats the Schrankhut (the 'Crossed Guard') as closely related to the Eisenport: he notes that the inexperienced, lacking knowledge of the true Iron Gate, commonly use the Schrankhut in its place. The difference is that the Eisenport holds the point up and forward toward the face, while in the Schrankhut the crossed hands set the point down on the ground. Keep the posture braced and ready to rise, wind, or slice as your opponent commits.",
       "fullApplication": "Use Schrankhut as a low, barred cover: from behind the crossed hands you catch or carry away your opponent's cuts and thrusts, then rise, wind, or slice into your counter as they commit. Sinking low behind the grounded point gives you a firm barrier against attacks to the lower openings, and the crossed structure lets you displace strongly to either side.\n\nBecause Meyer links it to the Eisenport, treat it much as you would that guard: a defensive, space-holding posture from which you answer with a thrust or a rising cut rather than a chamber for large blows. It suits opponents who press with cuts, since you meet them behind a solid cross and immediately work out of the bind.\n\nDon't remain static in this guard; use it to receive and cover, then rise or wind out of it into your attack. It works well combined with footwork that drives the cross forward into the opponent's space as you displace their strike.",
@@ -939,6 +1062,13 @@
           "id": "liechtenauer-danzig",
           "label": "Danzig",
           "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452)",
+          "original": {
+            "text": "Merck, den krump haw magstu auch treiben aus der schranck hůt von paiden seitten, vnd in die hůt schick dich also: Wenn dw mit dem zů vechten zw ym kumpst, so ste mit dem lincken fuess vor vnd halt dein swert mit dem ort neben deiner rechten seitten auff der erden, das die lang schneid oben sey, vnd gib dich plöß mit der lincken seitten. […]\n\nItem, also schick dich mit der schranck hůt zw deiner lincken seitten: Wenn du mit dem zů vechten zů ym kumpst, so stee mit dem rechten fueß vor vnd halt dein swert neben deiner lincken seytten auff der erden mit gekräutzten henden, das die kurtz schneid oben sey, vnd gib dich plos mit der rechten seytten.",
+            "translation": "Note, you can also do the Krumphau from the Barrier Guard on both sides, and you take the guard like this: when you come to him in the approach, stand with your left foot forward and hold your sword with the point on the ground beside your right side, so that the long edge is above, and leave your left side open. […]\n\nAlso, take the Barrier Guard on your left side like this: when you come to him in the approach, stand with your right foot forward and hold your sword on the ground beside your left side with crossed hands, so that the short edge is above, and leave your right side open.",
+            "place": "Pseudo-Peter von Danzig gloss, Rome, Cod. 44 A 8 (1452), fol. 17r and 17v",
+            "translationCredit": "Machine translation",
+            "url": "https://wiktenauer.com/wiki/Pseudo-Peter_von_Danzig"
+          },
           "briefDescription": "A low guard with the point near the ground at one side, used to draw a cut and answer it with the Krumphau.",
           "fullDescription": "On the right, stand with your left foot forward and hold the point on the ground near your right side, long edge up. On the left, stand with your right foot forward and hold the sword near your left side with crossed hands, short edge up.\n\nThe sword sits beside the body on either side. Meyer's version has crossed hands and the point on the ground in front of you.",
           "briefApplication": "Leave one side open, then spring away from the cut and strike the hands.",
@@ -1005,6 +1135,14 @@
       "weapon": "longsword",
       "originalTerm": "Zornleger / Zornhut",
       "englishTerm": "Wrath Guard",
+      "original": {
+        "text": "Die Zornhut ist also genant, das solch Leger zornig geberd erzeiget, wirt also gemacht. Stehe mit deinem Lincken fuß vor, halt dein Schwerdt auff der rechten Achsel, also das die Kling hindersich herab zum gefaßten streich hanget, und ist alhier zumercken, das alle stuck die aus der Hut des Ochsens gebracht, auch aus dem Zornleger gefochten werden können, allein das ungleiche geberde zu verführung des Mans in disem Quatier sich erzeigen, unnd jetzt dise, bald die andern gebraucht werden können, besihe hievon die Figur so mit dem Buchstaben E verzeichnet.",
+        "translation": "The Wrath Guard is so-named because such a stance indicates a wrathful body language and is formed like this: stand with your left foot forward, hold your sword at the right shoulder such that the blade hangs down behind you (for the planned strike).\n\nIt should be noted here that all sequences that originate from the guard of the Ox can also be fenced from the Wrath Stance, except that the fencer should manifest dissimilar body language to mislead their opponent in this quarter, so either one can quickly be used (this now, the other then). Regarding this [guard], see the Figure designated with the letter E.",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.7v",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A high guard held at the right shoulder with the blade hanging down behind, showing 'wrathful' body language; from it Meyer says you can fence everything that comes from the Ox, using the different posture to deceive your opponent.",
       "fullDescription": "Stand with your left foot forward and hold your sword at your right shoulder so that the blade hangs down behind you, ready for the planned strike. The guard is named for the wrathful bearing it shows: Meyer says the posture displays an angry body language that both threatens and misleads. Your hands sit at the right shoulder and the point falls back and down behind you, loading a strong descending strike.\n\nMeyer notes that every sequence you can bring from the guard of the Ox can also be fenced from the Wrath Guard—the value of the stance is that it presents a dissimilar body language, so you can mislead your opponent and use now this guard, now the other. Keep the body poised over your feet rather than heavily rear-weighted; the posture should read as aggressive and ready to release either the strong descending Wrath Cut or the same plays you would make from the Ox.",
       "fullApplication": "Use Zornhut when you want to threaten a powerful descending diagonal strike and to show aggressive intent that forces your opponent to respect it. From the right shoulder you can drive the Zornhau (Wrath Cut) straight into an opponent who opens the upper line, seizing the initiative (Vor), or meet an incoming Oberhau by cutting wrathfully into it and then working out of the bind.\n\nMeyer's key point is that the Wrath Guard is interchangeable in its plays with the Ox: anything you would do from the Ox—winding, thrusting, cutting to the openings—you can also set up from here, but with a different, 'wrathful' body language that deceives your opponent about your intentions. Alternate between this stance and the Ox to keep your opponent guessing.\n\nUse it when facing another high guard, where a strong descending cut or a bind and wind is the natural exchange, and whenever you want to load an aggressive strike while concealing which line you will actually attack.",
@@ -2817,6 +2955,14 @@
       "englishTerm": "Change Guard",
       "fullApplication": "Use Wechselhut when you want to create uncertainty and provoke reactions from your opponent. This guard excels at tactical flexibility—you're positioned to change quickly to any other guard or to launch attacks from unexpected angles. The low, withdrawn position invites your opponent to attack high, giving you the opportunity to rise with an Unterhau (rising strike) or to suddenly shift to a thrust.\n\nUse Wechselhut when you need to reset the tactical situation or when you want to draw out your opponent's committed attack so you can counter. The guard is particularly valuable in Meyer's system (1570) where guard transitions and deceptive changes are emphasized. From Wechselhut, you can quickly change to Ochs for a high thrust, shift to Pflug for a centerline thrust, or explode upward into Vom Tag for a descending cut.\n\nThe name itself tells you how to use it: as a 'changer,' it's meant for transitioning rather than holding. Use this guard when facing an opponent who is hesitant or defensive—the withdrawn position may tempt them to attack, giving you the opening you need. The guard also works well when you want to appear less threatening momentarily before launching a rapid offensive. Don't remain in Wechselhut long; it's a transitional moment, not a stable defensive position.",
       "definition": "A secondary guard known as the \"Changer\" with the sword held low on one side, facilitating a quick change to another line or guard (often to provoke or deceive).",
+      "original": {
+        "text": "Dise Hut wirt also volbracht, stehe mit deinem Rechten fuß vor, halt deine Wehr mit dem ort oder Schwech auff der Erden neben dir zur seiten außgestreckt, das die kurtze schneid gegen dem Man stehet, wie du solches an dem Bild in der Figur so mit dem D vermerckt sehen kanst.",
+        "translation": "This guard is completed like this: stand with your right foot forward, hold your weapon with the point or Weak extended to the ground next to your side (so that the short edge faces your opponent), as you can see the same in the portrait [on the right] in the Figure marked with D.",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.8r",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
       "briefDescription": "A secondary guard known as the \"Changer\" with the sword held low on one side, facilitating a quick change to another line or guard (often to provoke or deceive).",
       "fullDescription": "Stand with your right foot forward and hold your sword with the point or Weak (the forward part of the blade) extended down to the ground beside you, so that the short edge faces toward your opponent (Meyer shows it in the figure marked D). Your hands sit low by your side and the blade runs down alongside you. The guard's name, Wechsel ('the Change'), reflects its purpose: it is a springboard for rapidly changing lines and guards rather than a position to hold.\n\nYour posture should be mobile and ready to spring, with weight distributed for quick movement in any direction. The low, withdrawn appearance can invite your opponent to commit, giving you the opening to change through to another line and counter. From here you can rise with a cut, change through to a thrust, or shift up into a higher guard. It is close kin to the Side Guard (Nebenhut), which sits low on the same side—the chief differences are the foot forward and the edge orientation.",
       "briefApplication": "Use Wechselhut when you want to create uncertainty and provoke reactions from your opponent.",

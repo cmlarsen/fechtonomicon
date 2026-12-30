@@ -3,6 +3,7 @@ extends Node
 var stage: Node
 
 func _ready() -> void:
+	Flags.all_on()
 	stage = load("res://stage.tscn").instantiate()
 	add_child(stage)
 	stage.set_process(false)
