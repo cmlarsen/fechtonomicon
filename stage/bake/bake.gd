@@ -19,17 +19,17 @@ const MESSER := [
 ]
 const FIORE := [
 	{"id": "F_DonnaDestra", "ids": ["F_DonnaDestra", "F_DonnaDestra"], "both": false, "name": "Donna", "en": "Woman's guard", "sources": ["Getty MS Ludwig XV 13 fol. 23v", "Getty MS Ludwig XV 13 fol. 23v"], "term": "Posta di Donna"},
-	{"id": "F_DonnaSinistra", "ids": ["F_DonnaSinistra", "F_DonnaSinistra"], "both": false, "name": "Donna Sinestra", "en": "Left woman's guard", "sources": ["Getty MS Ludwig XV 13 fol. 23v", "Getty MS Ludwig XV 13 fol. 23v"], "term": "Posta di Donna la Sinestra", "alias": "Posta di Fenestra la Sinestra", "coin": "Donna left"},
+	{"id": "F_DonnaSinistra", "ids": ["F_DonnaSinistra", "F_DonnaSinistra"], "both": false, "name": "Donna Sinestra", "en": "Left woman's guard", "sources": ["Getty MS Ludwig XV 13 fol. 23v", "Getty MS Ludwig XV 13 fol. 23v"], "term": "Posta di Donna la Sinestra", "alias": "Posta di Fenestra la Sinestra", "coin": "D. Sinestra"},
 	{"id": "F_Finestra", "ids": ["F_Finestra", "F_Finestra"], "both": false, "name": "Fenestra", "en": "Window guard", "sources": ["Getty MS Ludwig XV 13 fol. 23v", "Getty MS Ludwig XV 13 fol. 23v"], "term": "Posta di Fenestra"},
 	{"id": "F_Longa", "ids": ["F_Longa", "F_Longa"], "both": false, "name": "Posta Longa", "en": "Long guard", "sources": ["Getty MS Ludwig XV 13 fol. 24r", "Getty MS Ludwig XV 13 fol. 24r"], "coin": "Longa"},
 	{"id": "F_Breve", "ids": ["F_Breve", "F_Breve"], "both": false, "name": "Posta Breve", "en": "Short guard", "sources": ["Getty MS Ludwig XV 13 fol. 24r", "Getty MS Ludwig XV 13 fol. 24r"], "coin": "Breve"},
-	{"id": "F_PortaDiFerro", "ids": ["F_PortaDiFerro", "F_PortaDiFerro"], "both": false, "name": "Porta di Ferro", "en": "Full iron gate", "sources": ["Getty MS Ludwig XV 13 fol. 23v", "Getty MS Ludwig XV 13 fol. 23v"], "term": "Tutta Porta di Ferro (Porta di Ferro Piana Terrena)", "coin": "Iron gate"},
+	{"id": "F_PortaDiFerro", "ids": ["F_PortaDiFerro", "F_PortaDiFerro"], "both": false, "name": "Porta di Ferro", "en": "Full iron gate", "sources": ["Getty MS Ludwig XV 13 fol. 23v", "Getty MS Ludwig XV 13 fol. 23v"], "term": "Tutta Porta di Ferro", "coin": "P. di Ferro"},
 	{"id": "F_PortaMezana", "ids": ["F_PortaMezana", "F_PortaMezana"], "both": false, "name": "Mezana Porta", "en": "Middle iron gate", "sources": ["Getty MS Ludwig XV 13 fol. 24r", "Getty MS Ludwig XV 13 fol. 24r"], "term": "Mezana Porta di Ferro", "coin": "Mezana"},
-	{"id": "F_Dente", "ids": ["F_Dente", "F_Dente"], "both": false, "name": "Dente di Cinghiaro", "en": "Boar's tooth", "sources": ["Getty MS Ludwig XV 13 fol. 24r", "Getty MS Ludwig XV 13 fol. 24r"], "term": "Posta Dente di Cinghiaro", "coin": "Dente"},
+	{"id": "F_Dente", "ids": ["F_Dente", "F_Dente"], "both": false, "name": "Dente", "en": "Boar's tooth", "sources": ["Getty MS Ludwig XV 13 fol. 24r", "Getty MS Ludwig XV 13 fol. 24r"], "term": "Posta Dente di Cinghiaro", "alias": "Dente di Cinghiaro"},
 	{"id": "F_DenteMezano", "ids": ["F_DenteMezano", "F_DenteMezano"], "both": false, "name": "Dente Mezana", "en": "Middle boar's tooth", "sources": ["Getty MS Ludwig XV 13 fol. 24v", "Getty MS Ludwig XV 13 fol. 24v"], "term": "Posta Dente di Cinghiaro Mezana", "coin": "D. Mezana"},
 	{"id": "F_CodaLonga", "ids": ["F_CodaLonga", "F_CodaLonga"], "both": false, "name": "Coda Longa", "en": "Long tail", "sources": ["Getty MS Ludwig XV 13 fol. 24v", "Getty MS Ludwig XV 13 fol. 24v"], "term": "Posta di Coda Longa"},
 	{"id": "F_Bicorno", "ids": ["F_Bicorno", "F_Bicorno"], "both": false, "name": "Bicorno", "en": "Two-horned guard", "sources": ["Getty MS Ludwig XV 13 fol. 24v", "Getty MS Ludwig XV 13 fol. 24v"], "term": "Posta di Bicorno"},
-	{"id": "F_Frontale", "ids": ["F_Frontale", "F_Frontale"], "both": false, "name": "Frontale", "en": "Crown guard", "sources": ["Getty MS Ludwig XV 13 fol. 24v", "Getty MS Ludwig XV 13 fol. 24v"], "term": "Posta Frontale (Posta di Corona)"},
+	{"id": "F_Frontale", "ids": ["F_Frontale", "F_Frontale"], "both": false, "name": "Frontale", "en": "Crown guard", "sources": ["Getty MS Ludwig XV 13 fol. 24v", "Getty MS Ludwig XV 13 fol. 24v"], "term": "Posta Frontale"},
 ]
 const MESSER_STATIONS := ["Luginsland", "Wacht", "StierR", "StierL", "EberR", "EberL", "Bastei", "BasteiL", "SchrankhutR", "SchrankhutL", "LangerOrt", "Sprechfenster", "HangenderOrt", "GewappneteHand"]
 const MESSER_PLAYS := [

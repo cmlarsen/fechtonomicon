@@ -17,7 +17,7 @@ const GUARD_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.3, "fov": 4
 const DANZIG_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.66}
 const MESSER_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.2, "fov": 40.0, "high": 0.56}
 const FIORE_VIEW := {"yaw": 0.0, "left": 0.0, "pitch": 0.1, "far": 5.6, "fov": 40.0, "high": 0.62}
-const TURN := {"OchsRDL": 0.42}
+const TURN := {"OchsRDL": 0.42, "F_Longa": 0.3}
 const CUT_VIEW := {"yaw": -0.64, "left": -0.3, "pitch": 0.11, "far": 4.55, "fov": 49.0, "high": 0.92}
 const DUEL_VIEW := {"yaw": -0.98, "left": -0.98, "pitch": 0.14, "far": 5.2, "fov": 49.0, "high": 0.38}
 const SPAR_VIEW := {"yaw": -0.3, "left": -0.3, "pitch": 0.13, "far": 5.0, "fov": 49.0, "high": 0.5}
@@ -75,6 +75,7 @@ const TAGS := {
 	"TagRDL": "A guard with the left foot forward and the sword held high over the head with outstretched arms.",
 }
 const OPENS := {"meyer": "Ochs", "danzig": "TagShoulder", "messer": "Luginsland", "fiore": "F_DonnaDestra"}
+const LONG_NAME := 176.0
 const HOME := 0.8
 const HEROES := {"meyer": "Tag", "danzig": "TagShoulder", "messer": "Luginsland", "fiore": "F_DonnaDestra"}
 const OURS := ["zornhau_other", "schielhau_other", "scheitelhau_other", "fehler_other", "verkehrer_other", "krone_other"]
@@ -781,6 +782,7 @@ func entitle(item: Dictionary) -> void:
 		return
 	title.text = item.name
 	if mode == "guards":
+		title.add_theme_font_size_override("font_size", 26 if plain_title.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x < LONG_NAME or not peers.visible else 24)
 		var about: Dictionary = lexicon.about(term(item), SCHOOLS.find(school))
 		story.tell(about, lexicon.named(TAGS.get(item.id, about.get("briefDescription", "")), item.name))
 	subtitle.text = item.en + (", " + item.get("turned", "the film mirrored") if mode == "cuts" and take(item) != item.id else "")
@@ -1085,6 +1087,7 @@ func next_stop(from: int, to: int) -> int:
 	return from / n * n + to % n
 
 func settle(at: int) -> void:
+	at = spots.get(called(at), at)
 	guard = at
 	waiting = -1
 	pending.clear()

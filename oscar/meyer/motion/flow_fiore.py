@@ -18,11 +18,24 @@ def possible_(q,add,quick=False,arm=''):
     a=possible(q,add,quick,arm)
     for s in 'RL':      # flow.possible does not look at a forearm across the other shoulder, where both Donnas and the Finestra hold it
         if arm in('',s): v=flow.pos(.142-(flow.seg(q['el'+s],q['wr'+s],10)-q['sh'+'LR'[s=='L']][...,None,:]).norm(dim=-1)); add('through',(v/.006)**2+v/.006)
+    c=q['cross']; g=flow.torch.linspace(.03,.95,24,dtype=c.dtype)[:,None]
+    for s in 'RL':      # nor at the blade against his own upper arms
+        if arm in('',s): x,y=q['sh'+s],q['el'+s]; b=c[...,None,:]+q['Rs'][...,2][...,None,:]*g; e=(y-x)[...,None,:]; h=(((b-x[...,None,:])*e).sum(-1)/(e*e).sum(-1)).clamp(0,1); v=flow.pos(.075-(b-x[...,None,:]-e*h[...,None]).norm(dim=-1)); add('through',(v/.006)**2+v/.006)
     if easing:
         f=-q['Rhead'][...,1]; add('face',(flow.pos(flow.torch.atan2(f[...,1],f[...,0]).abs()*57.2958-face)/1.6)**2); add('face',(flow.pos(flow.torch.asin(q['Rhead'][...,2,0].clamp(-.999,.999)).abs()*57.2958-TILT)/1.)**2)
+        for t in('headj','head'): add('face',(flow.pos(.103-(flow.seg(q['cross'],q['cross']+q['Rs'][...,2]*1.,60)-q[t][...,None,:]).norm(dim=-1))/.002)**2)
         for s in 'RL': add('face',(flow.pos(.21-(q['wr'+s]-q['head']).norm(dim=-1))/.004)**2)
     return a
 flow.possible=possible_
+played=flow.played
+def played_(id,m,M):
+    f=played(id,m,M); c,u=(flow.np_([p[k] if k=='cross' else flow.np_(p['Rs'])[:,2] for p in M]) for k in('cross','u')); t=flow.np.linspace(.03,.95,60)[:,None]
+    for s in 'RL':
+        a,b=(flow.np_([p[k+s] for p in M]) for k in('sh','el')); d=[]
+        for i in range(len(M)): x=c[i]+u[i]*t; e=b[i]-a[i]; h=flow.np.clip((x-a[i])@e/(e@e),0,1)[:,None]; d.append(float(flow.np.linalg.norm(x-a[i]-e*h,axis=1).min())-.045)
+        if min(d)<0: f=f+[f'BLADE   goes {-1000*min(d):.0f} mm through the own upper arm.{s} at clip {int(flow.np.argmin(d))}']
+    return f
+flow.played=played_
 def looking(n):
     """flow.ease, and he looks at the opponent with an upright head. Fiore draws the chest turned so far from him (Finestra, Donna la sinestra, Dente mezano) that no neck brings the face round: the trunk turns by what is missing, sword and feet stay"""
     global easing,face; easing,face=True,FACE.get(n,26.)

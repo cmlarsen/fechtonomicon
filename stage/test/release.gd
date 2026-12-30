@@ -11,10 +11,23 @@ func _ready() -> void:
 	await go("guards"); await wait(0.4)
 	check("no duel and no spar are built", stage.bout == null and stage.spar == null)
 	await shot("guards")
-	for i in 3:
+	for i in 4:
 		await choose(i); await wait(0.6)
-		check("%s shows its guards and no attacks" % stage.school, not stage.acts.visible and stage.dial.visible and stage.dial.badge == ("" if stage.school == "messer" else "R"))
+		check("%s shows its guards and no attacks" % stage.school, not stage.acts.visible and stage.dial.visible and stage.dial.badge == ("R" if stage.school in ["meyer", "danzig"] else ""))
 		await shot(stage.school)
+	check("Fiore opens in Donna with the longsword, twelve guards", stage.title.text == "Donna" and stage.dial.coins.size() == 12 and not stage.oscar.one_hand and stage.peers.visible)
+	await pick(at("F_Longa"))
+	check("and goes to Posta Longa", route() == "F_DonnaDestra-F_Longa" and stage.along == 1.0)
+	for t in [2, 3]:
+		await choose(t); await wait(0.4)
+		var one_sided: String = {2: "Luginsland", 3: "F_Breve"}[t]
+		await pick(at(one_sided))
+		stage.tab = 0
+		stage.enter("guards"); await wait(0.3)
+		stage.dial.go((at(one_sided) + 1) % stage.data.guards.size()); await wait(0.35)
+		stage.dial.go(at(one_sided)); await wait(3.0)
+		check("%s, with Left chosen before, can be taken back halfway" % one_sided, stage.called(stage.guard) == one_sided and not stage.playing)
+		stage.tab = 1
 	await choose(0); await wait(0.6)
 	var knob: Vector2 = mid(stage.acts.knob)
 	touch(0, knob, true); await wait(0.6); touch(0, knob, false); await wait(0.2)
@@ -48,7 +61,7 @@ func _ready() -> void:
 	check("back to Guards", stage.mode == "guards" and stage.title.text == "Pflug")
 	await tap(mid(stage.back)); await wait(0.7)
 	await tap(mid(stage.gear)); await wait(0.6)
-	for i in 3:
+	for i in 4:
 		stage.take_tradition(i); await wait(1.2)
 		check("his head is clear of the title in %s" % stage.school, stage.camera.unproject_position(stage.oscar.centre() + Vector3.UP * 0.78).y / scale() > stage.title.get_global_rect().end.y - 4)
 		await shot("settings-" + stage.school)
@@ -108,6 +121,9 @@ func _ready() -> void:
 	await tap(mid(stage.back)); await wait(0.5)
 	check("back leads to the entry", lex.visible and lex.entry.originalTerm == "Ochs")
 	check("and still on the left", lex.left_side and stage.mode == "entry" and stage.called(stage.guard) == "OchsRDL_other")
+	for want in [["Posta Longa", "F_Longa"], ["Dente di Cinghiaro", "F_Dente"], ["Posta di Fenestra", "F_Finestra"]]:
+		var led: Dictionary = stage.place_for([want[0]], 3)
+		check("%s has its own figure" % want[0], not led.is_empty() and led.school == "fiore" and stage.data.fiore[led.guard].id == want[1])
 	check("a cut has its text and no picture", stage.place_for(["Krumphau"], 1).is_empty() and stage.place_for(["Wecker"], 2).is_empty())
 	await tap(mid(lex.back)); await wait(0.3)
 	check("then the list", lex.shelf.visible and not lex.page.visible)
