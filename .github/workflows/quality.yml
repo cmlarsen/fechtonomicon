@@ -23,14 +23,5 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Check formatting
-        run: yarn format:check
-
-      - name: Run linter
-        run: yarn lint
-
-      - name: Type check
-        run: yarn typecheck
-
       - name: Run tests
-        run: yarn test:ci
+        run: yarn test

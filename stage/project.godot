@@ -1,6 +1,7 @@
 config_version=5
 [application]
-config/name="Fechtonomicon Stage"
+config/name="Fechtonomicon"
+config/version="2.0.0"
 run/main_scene="res://stage.tscn"
 config/icon="res://icon.png"
 run/low_processor_mode=true

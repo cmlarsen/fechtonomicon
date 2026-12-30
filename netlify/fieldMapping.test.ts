@@ -1,4 +1,4 @@
-import { getCardField, resolveFieldKey, updateCardField } from '../../netlify/lib/fieldMapping';
+import { getCardField, resolveFieldKey, updateCardField } from './lib/fieldMapping';
 
 describe('fieldMapping', () => {
   describe('resolveFieldKey', () => {

@@ -14,7 +14,7 @@ interface EditRequest {
 
 /**
  * Data set registry for the Netlify function
- * Keep this in sync with src/config/dataRegistry.ts
+ * The data sets of the 1.x app
  *
  * To add a new data set:
  * 1. Add an entry here with the idPrefix and dataFile path

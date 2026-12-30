@@ -1,7 +1,7 @@
 cd "${0:h}"
 PHONE=${PHONE:?set PHONE to the device id from: xcrun devicectl list devices}
-APP=com.yetanothersidequest.fechtonomicon.stage
-xcrun devicectl device install app --device $PHONE build/dd/Build/Products/Release-iphoneos/Stage.app 2>&1 | grep -iE 'installed|error'
+APP=com.yetanothersidequest.fechtonomicon
+xcrun devicectl device install app --device $PHONE build/dd/Build/Products/Release-iphoneos/Fechtonomicon.app 2>&1 | grep -iE 'installed|error'
 if [[ $1 == bench ]]; then
   if xcrun devicectl device info lockState --device $PHONE 2>&1 | grep -q 'passcodeRequired: true'; then echo "The phone is locked: installed, not started, no speed test"; exit 1; fi
   rm -rf build/phone; mkdir -p build/phone
