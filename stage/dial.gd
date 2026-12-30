@@ -6,6 +6,9 @@ signal pressed_current
 
 const GAP := 84.0
 const EDGE := 52.0
+const LABEL := 13
+const LABEL_WIDE := 78.0
+const LABEL_LINE := 15.0
 const TAP := 9.0
 const COAST := 2.4
 const RECENT := 0.1
@@ -13,7 +16,7 @@ const RESTED := 0.08
 const FASTEST := 40.0
 
 var coins: Array[Texture2D] = []
-var labels: PackedStringArray = []
+var labels: Array[PackedStringArray] = []
 var font: Font
 var value := 0.0
 var goal := 0.0
@@ -42,9 +45,19 @@ func _notification(what: int) -> void:
 
 func fill(textures: Array[Texture2D], names: PackedStringArray, at: float) -> void:
 	coins = textures
-	labels = names
+	labels.assign(Array(names).map(wrapped))
 	blend = 1.0
 	rest_at(roundi(at))
+
+func wrapped(words: String) -> PackedStringArray:
+	var lines := PackedStringArray([""])
+	for word in words.split(" "):
+		var longer := (lines[-1] + " " + word).strip_edges()
+		if lines[-1] != "" and lines.size() < 2 and font.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL).x > LABEL_WIDE:
+			lines.append(word)
+		else:
+			lines[-1] = longer
+	return lines
 
 func rest_at(i: int) -> void:
 	goal = i
@@ -174,7 +187,8 @@ func _draw() -> void:
 			draw_texture_rect(before[i], box, false, Color(1, 1, 1, shown))
 		draw_texture_rect(coins[i], box, false, Color(1, 1, 1, shown * blend))
 		if font:
-			draw_string(font, Vector2(x - 48, lerpf(91.0, 95.0, on)), labels[i], HORIZONTAL_ALIGNMENT_CENTER, 96, 13, Color(1, 1, 1, lerpf(0.8, 1.0, on)))
+			for k in labels[i].size():
+				draw_string(font, Vector2(x - 60, 94.0 + k * LABEL_LINE), labels[i][k], HORIZONTAL_ALIGNMENT_CENTER, 120, LABEL, Color(1, 1, 1, lerpf(0.8, 1.0, on)))
 		if on > 0.0:
 			draw_arc(Vector2(x, 38), 36.5, 0, TAU, 96, Color(1, 1, 1, on), 3.0, true)
 		if badge != "" and font and on > 0.0:

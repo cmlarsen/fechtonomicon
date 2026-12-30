@@ -77,7 +77,9 @@ const TAGS := {
 	"TagRDL": "A guard with the left foot forward and the sword held high over the head with outstretched arms.",
 }
 const OPENS := {"meyer": "Ochs", "danzig": "TagShoulder", "messer": "Luginsland", "fiore": "F_DonnaDestra"}
-const LONG_NAME := 176.0
+const TITLE := 32
+const TITLE_AIR := 10.0
+const TITLE_DROP := 3.0
 const HOME := 0.8
 const HEROES := {"meyer": "Tag", "danzig": "TagShoulder", "messer": "Luginsland", "fiore": "F_DonnaDestra"}
 const OURS := ["zornhau_other", "schielhau_other", "scheitelhau_other", "fehler_other", "verkehrer_other", "krone_other"]
@@ -330,6 +332,7 @@ func build_controls() -> void:
 	plain_title = strong
 	style(title, strong, 34, Color.WHITE)
 	style(subtitle, plain, 17, Color(1, 1, 1, 0.82))
+	subtitle.add_theme_constant_override("line_spacing", 0)
 	var top := 58.0
 	var safe := DisplayServer.get_display_safe_area()
 	if OS.has_feature("mobile") and safe.position.y > 0:
@@ -662,10 +665,11 @@ func enter(to: String) -> void:
 	title.visible = mode != "quiz"
 	subtitle.visible = not at_home and mode != "quiz"
 	for line: Label in [title, subtitle]:
-		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if guards else HORIZONTAL_ALIGNMENT_LEFT
-	title.add_theme_font_override("font", Home.FACE if at_home else plain_title)
-	title.add_theme_font_size_override("font_size", 43 if at_home else 26 if guards else 34)
-	subtitle.add_theme_font_size_override("font_size", 15 if guards else 17)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if headed() else HORIZONTAL_ALIGNMENT_LEFT
+	title.add_theme_font_override("font", Home.FACE if at_home or headed() else plain_title)
+	title.add_theme_font_size_override("font_size", 43 if at_home else TITLE if headed() else 34)
+	subtitle.add_theme_font_size_override("font_size", 15 if headed() else 17)
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if headed() else TextServer.AUTOWRAP_OFF
 	gear.visible = not (framed() or mode == "steps")
 	acts.close()
 	home.traditions.open(false)
@@ -727,10 +731,12 @@ func arrange() -> void:
 	else:
 		pin(slow, 1.0, Rect2(-68, -248, 48, 44))
 	acts.lift(LOW + up if low else 0.0)
-	title.offset_top = back.offset_top + (0.0 if low else -4.0 if mode == "home" else 50.0)
+	title.offset_top = back.offset_top + (TITLE_DROP if headed() else -4.0 if mode == "home" else 50.0)
 	title.offset_bottom = title.offset_top + 44.0
-	subtitle.offset_top = back.offset_top + (43.0 if low else 92.0)
+	subtitle.offset_top = back.offset_top + (42.0 if headed() else 92.0)
 	subtitle.offset_bottom = subtitle.offset_top + 24.0
+	subtitle.offset_left = back.offset_right + TITLE_AIR if headed() else 20.0
+	subtitle.offset_right = -subtitle.offset_left
 	dial.offset_top = -Story.PEEK - 128.0 - up if low else -138.0
 	dial.offset_bottom = dial.offset_top + 100.0
 	title.modulate.a = 1.0 - smoothstep(20.0, 110.0, up)
@@ -803,8 +809,9 @@ func entitle(item: Dictionary) -> void:
 		title.text = "Fechtonomicon"
 		return
 	title.text = item.name
+	if headed():
+		fit_title()
 	if mode == "guards":
-		title.add_theme_font_size_override("font_size", 26 if plain_title.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x < LONG_NAME or not peers.visible else 24)
 		var about: Dictionary = lexicon.about(term(item), SCHOOLS.find(school))
 		story.tell(about, lexicon.named(TAGS.get(item.id, about.get("briefDescription", "")), item.name))
 	subtitle.text = item.en + (", " + item.get("turned", "the film mirrored") if mode == "cuts" and take(item) != item.id else "")
@@ -813,6 +820,18 @@ func entitle(item: Dictionary) -> void:
 		skin_button(side_tabs[i], i == tab, 19, false)
 		side_tabs[i].disabled = not item.get("both", true)
 	sides.modulate.a = 1.0 if item.get("both", true) else 0.4
+
+func headed() -> bool:
+	return mode == "guards" or mode == "steps"
+
+func fit_title() -> void:
+	var middle := get_viewport().get_visible_rect().size.x / 2.0
+	var side := peers.button.size.x + 20.0 if peers.visible else back.offset_right
+	var wide := (middle - side - TITLE_AIR) * 2.0
+	var big := TITLE
+	while big > 20 and Home.FACE.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > wide:
+		big -= 1
+	title.add_theme_font_size_override("font_size", big)
 
 func term(item: Dictionary) -> String:
 	return item.get("term", item.name)
@@ -1335,6 +1354,8 @@ func announce(link: Dictionary) -> void:
 	else:
 		title.text = ACTS[link.act].name
 		subtitle.text = ACTS[link.act].en + (", " + STRIDES[link.track.step] if STRIDES.has(link.track.step) and link.act != "back" else "") + (", ours from the left" if link.id in OURS else "")
+	if headed():
+		fit_title()
 
 func show_acts() -> void:
 	var here := standing()
