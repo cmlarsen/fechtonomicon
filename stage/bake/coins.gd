@@ -11,7 +11,7 @@ func _ready() -> void:
 	stage.set_process(false)
 	stage.title.get_parent().visible = false
 	stage.slab_node.visible = false
-	stage.air.background_color = Color("dfe6e6"); stage.air.fog_enabled = false; stage.air.ambient_light_energy = 0.6
+	stage.air.background_color = Home.COIN; stage.air.fog_enabled = false; stage.air.ambient_light_energy = 0.6
 	camera = stage.camera
 	camera.fov = 24.0
 	var only := OS.get_environment("SCHOOL")
@@ -58,7 +58,7 @@ func shoot(man: Fencer, yaw: float, name: String) -> void:
 	var scale := im.get_width() / get_viewport().get_visible_rect().size.x
 	box = Rect2(box.position * scale, box.size * scale)
 	var wide := maxf(box.size.y, box.size.x * 0.86) / 0.84
-	var o := Image.create(int(wide), int(wide), false, Image.FORMAT_RGBA8); o.fill(Color("dfe6e6"))
+	var o := Image.create(int(wide), int(wide), false, Image.FORMAT_RGBA8); o.fill(Home.COIN)
 	var corner := box.get_center() - Vector2(wide, wide) / 2.0
 	o.blit_rect(im, Rect2i(Vector2i(corner), Vector2i(int(wide), int(wide))), Vector2i(maxi(0, -int(corner.x)), maxi(0, -int(corner.y))))
 	o.resize(SIZE, SIZE, Image.INTERPOLATE_LANCZOS)

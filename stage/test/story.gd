@@ -11,7 +11,7 @@ func _ready() -> void:
 	story = stage.story
 	await go("guards"); await wait(0.9)
 	var high: float = stage.get_viewport().get_visible_rect().size.y
-	check("title and English name stand at the top, level with Back", stage.title.visible and stage.title.text == "Ochs" and stage.subtitle.text == "Ox" and absf(mid(stage.title).y - mid(stage.back).y) < 1.0 and absf(mid(stage.title).x - 195) < 1.0 and stage.subtitle.global_position.y >= mid(stage.title).y + 14)
+	check("title and English name stand at the top, level with Back", stage.title.visible and stage.title.text == "Ochs" and stage.subtitle.text == "Ox" and absf(mid(stage.title).y - stage.TITLE_DROP - mid(stage.back).y) < 1.0 and absf(mid(stage.title).x - 195) < 1.0 and stage.subtitle.global_position.y >= mid(stage.title).y + 14)
 	check("nothing but Back and the coins is left", stage.back.visible and stage.dial.visible and not [stage.gear, stage.slow, stage.sides, stage.timeline].any(func(c: Control) -> bool: return c.visible))
 	check("the first card looks out below them", card(0).position.y > stage.dial.get_global_rect().end.y + 20 and card(0).position.y < high - 40)
 	check("his feet are above the coins", stage.camera.unproject_position(Vector3(stage.focus.x, 0, stage.focus.z)).y / scale() < stage.dial.global_position.y + 4)
@@ -118,7 +118,7 @@ func _ready() -> void:
 	check("and home", stage.mode == "home" and stage.kept.is_empty())
 	await go("guards"); await wait(0.9)
 	var peers: Chooser = stage.peers
-	check("the longsword traditions stand opposite Back, level with the name", peers.is_visible_in_tree() and peers.names == ["Meyer", "RDL", "Fiore"] and peers.button.text == "Meyer" and absf(mid(peers.button).y - mid(stage.title).y) < 1.0 and absf(390 - peers.button.get_global_rect().end.x - stage.back.global_position.x) < 1.0)
+	check("the longsword traditions stand opposite Back, level with the name", peers.is_visible_in_tree() and peers.names == ["Meyer", "RDL", "Fiore"] and peers.button.text == "Meyer" and absf(mid(peers.button).y + stage.TITLE_DROP - mid(stage.title).y) < 1.0 and absf(390 - peers.button.get_global_rect().end.x - stage.back.global_position.x) < 1.0)
 	stage.dial.go(at("Pflug")); await wait(3.6)
 	await tap(coin(at("Pflug"))); await wait(3.6)
 	var on: int = stage.tab

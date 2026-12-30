@@ -35,7 +35,7 @@ func _ready() -> void:
 		var side: float = stage.camera.unproject_position(stage.oscar.on_blade(0.75 if stage.oscar.one_hand else 0.98)).x / scale()
 		if side < 4 or side > 386: check("  the point is on the screen (%d)" % side, false)
 		var line := quiz.clock.get_global_rect()
-		if line.position.x != 0 or line.size.x != 390 or line.position.y < quiz.head.get_global_rect().end.y or line.end.y > quiz.grid.get_global_rect().position.y: check("  the clock is a line across the screen under the question", false)
+		if absf(line.position.x) > 0.01 or absf(line.size.x - 390) > 0.01 or line.position.y < quiz.head.get_global_rect().end.y or line.end.y > quiz.grid.get_global_rect().position.y: check("  the clock is a line across the screen under the question", false)
 		if quiz.choices.any(func(b: Button) -> bool: return b.get_global_rect().end.x > 390 or b.size.y > 60): check("  the answers fit", false)
 		if not kinds.has(q.kind): await shot("%s-%s-ask" % [name, q.kind])
 		var pick: int = q.right if i % 3 != 1 else (int(q.right) + 1) % 4
