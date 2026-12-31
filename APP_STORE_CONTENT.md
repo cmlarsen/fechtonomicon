@@ -1,44 +1,26 @@
 # App Store texts for 2.0.0
 
-These are in App Store Connect since 30 December 2026. The limits are Apple's.
+These are in App Store Connect since 31 December 2026. The limits are Apple's.
 
 ## Name (30)
 
-Fechtonomicon
+Fechtonomicon: HEMA Reference
 
 ## Subtitle (30)
 
-Historical fencing in 3D
+Real Medieval Swordfighting
 
 ## Promotional text (170)
 
-The guards and footwork of the old German masters, shown by a fencer in 3D. Turn him around, read what the master wrote, then take the quiz.
+A pocket reference for Historical European Martial Arts. Each guard is rendered in 3D from historical woodcuts and manuscripts, showing sword, body, and hand position.
 
 ## Description (4000)
 
-A fencer stands in front of you, sword in hand. Pick a guard and he moves into it. Turn him around, look at the hands and the feet, and read what the master wrote about it.
+Fechtonomicon currently covers three German traditions: Joachim Meyer's Longsword, the RDL Liechtenauer glosses, and Hans Lecküchner's Langes Messer. More coming soon.
 
-GUARDS
-See each guard from every side, and watch the fencer change from one to another. Most can be shown left and right.
+It has 3D views of guards and footwork that you can rotate, zoom in on, and transition between. You can also customize your fencer, including switching between left- and right-handed.
 
-FOOTWORK
-Ten steps for the longsword and five for the Messer, with footprints on the floor.
-
-LEXICON
-Guards, cuts, techniques and ideas of Historical European Martial Arts (HEMA), explained in plain English, linked to each other, with their sources. For many guards you can read the original German beside a translation.
-
-QUIZ
-Ten questions against the clock: name the guard, say what it is good for, say what answers it.
-
-THREE TRADITIONS
-• Meyer: the longsword of Joachim Meyer, 1570
-• RDL: the longsword of the 1400s after Johannes Liechtenauer, in the commentaries of Ringeck, Danzig and Lew
-• Messer: the Langes Messer of Johannes Lecküchner, 1482
-
-YOUR FENCER
-A plain wooden figure or one of four people, in several outfits and colors, right-handed or left-handed.
-
-Works offline. No accounts, no ads, no tracking.
+Includes the original text and English translations, as well as commentary on interpretation and usage. There is even a little mini-game where you can quiz yourself.
 
 ## What's New in 2.0.0
 
@@ -48,7 +30,7 @@ Please note: the flashcards, the home screen widget and the Italian texts (Fiore
 
 ## Keywords (100)
 
-hema,longsword,fencing,sword,messer,meyer,liechtenauer,medieval,guard,footwork,martial arts,german
+longsword,messer,fencing,guard,footwork,sword,meyer,liechtenauer,german,historical,3d,training,quiz
 
 ## Settings
 
