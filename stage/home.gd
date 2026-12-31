@@ -3,14 +3,14 @@ extends Control
 
 const FACE := preload("res://font/Iceberg-Regular.ttf")
 const COIN := Color("707373")
-const ICONS := {"lexicon": preload("res://icon/book.svg"), "quiz": preload("res://icon/sword.svg")}
+const ICONS := {"guards": preload("res://icon/shield.svg"), "steps": preload("res://icon/feet.svg"), "lexicon": preload("res://icon/book.svg"), "quiz": preload("res://icon/sword.svg")}
 
 signal chosen(to: String)
 signal turned_to(i: int)
 
 const CARDS := {
 	"guards": {"name": "Guards", "face": ""},
-	"steps": {"name": "Footwork", "face": "s-pass"},
+	"steps": {"name": "Footwork", "face": ""},
 	"lexicon": {"name": "Lexicon", "face": ""},
 	"quiz": {"name": "Quiz", "face": ""},
 	"cuts": {"name": "Cuts", "face": "c-krumphau"},
@@ -53,7 +53,7 @@ func build(stage: Node, modes: Array[String], plain: Font, medium: Font, strong_
 func show_tradition(i: int, rooms: Array) -> void:
 	traditions.show_choice(shown.find(i))
 	for id: String in cards:
-		var picture: String = Tradition.ALL[i].face if id == "guards" else CARDS[id].face
+		var picture: String = CARDS[id].face
 		faces[id] = load("res://tex/%s.png" % picture) if picture != "" else null
 		cards[id].visible = id in rooms
 		cards[id].queue_redraw()
