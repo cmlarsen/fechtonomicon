@@ -55,7 +55,7 @@ hema,longsword,fencing,sword,messer,meyer,liechtenauer,medieval,guard,footwork,m
 | Field | Value |
 |---|---|
 | Bundle ID | `com.yetanothersidequest.fechtonomicon` |
-| Version, build | 2.0.0, 1 |
+| Version, build | 2.0.0, 2 |
 | Categories | Education, Sports (as now) |
 | Age rating | 4+ now; answer Apple's questions again for 2.0: the app shows swords and guards, no opponent, no blows, no blood |
 | Price | $3.99 now |
