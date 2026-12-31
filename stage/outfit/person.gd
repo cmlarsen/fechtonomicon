@@ -31,6 +31,7 @@ const DYES := [
 	{"name": "Black", "dye": Color("2a2a2f")},
 ]
 const FLESH := ["body", "body cut", "eyes", "hair", "hair tucked", "brows"]
+const HAIR := ["hair", "hair tucked", "brows"]
 const BARE := ["head", "neck", "hand"]
 const FIRM := ["head", "neck"]
 const DYED := ["red", "tunic"]
@@ -99,9 +100,15 @@ static func put_on(skeleton: Skeleton3D, part: Dictionary, name: String, dye: Co
 	for s in part.mesh.get_surface_count():
 		var from: StandardMaterial3D = part.mesh.surface_get_material(s)
 		var kind := from.resource_name.trim_prefix("sewn ")
-		if kind == "wire" or not (kind in CLOTH or name in PRESSED):
+		if kind == "wire":
 			continue
 		var m := ShaderMaterial.new()
+		if name in HAIR:
+			m.shader = preload("res://outfit/hair.gdshader")
+			m.set_shader_parameter("strands", from.albedo_texture)
+			m.set_shader_parameter("rough", from.roughness)
+			node.set_surface_override_material(s, m)
+			continue
 		m.shader = preload("res://outfit/wear.gdshader")
 		if kind in CLOTH:
 			var cloth: Array = CLOTH[kind]
@@ -116,7 +123,7 @@ static func put_on(skeleton: Skeleton3D, part: Dictionary, name: String, dye: Co
 			m.set_shader_parameter("weave", from.albedo_texture)
 			m.set_shader_parameter("bumps", from.normal_texture)
 			m.set_shader_parameter("repeat", 1.0)
-			m.set_shader_parameter("rough", 0.9)
+			m.set_shader_parameter("rough", 0.9 if name in PRESSED else from.roughness)
 			if name in DYED:
 				m.set_shader_parameter("dye", dye.lerp(Color.WHITE, 0.35))
 		if name in PRESSED and kind not in ["rubber", "stud"]:
@@ -145,11 +152,6 @@ static func open(id: String) -> Dictionary:
 				m.cull_mode = BaseMaterial3D.CULL_BACK
 				m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 				out.cage = bounds(mi.mesh, s, -INF)
-			if name in ["hair", "hair tucked", "brows"]:
-				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-				m.alpha_scissor_threshold = 0.35
-				m.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
-				m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			if name == "body cut":
 				out.hand.albedo_color = tone(mi, m)
 				var skull := bounds(mi.mesh, s, 1.62)

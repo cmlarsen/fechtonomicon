@@ -35,6 +35,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (determinant(mat3(MODEL_MATRIX)) < 0.0) {
+		NORMAL = -NORMAL;
+	}
 	ALBEDO = texture(weave, UV * repeat).rgb * dye * brighten;
 	NORMAL_MAP = texture(bumps, UV * repeat).rgb;
 	ROUGHNESS = rough;

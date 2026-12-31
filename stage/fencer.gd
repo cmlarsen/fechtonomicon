@@ -89,6 +89,7 @@ func paint(man: Node, body: Material, joint: Material) -> void:
 				"Oscar clay", "Oscar face": mesh.set_surface_override_material(s, body)
 				"Oscar joint", "Left side blue", "Right side green": mesh.set_surface_override_material(s, joint)
 				"Feder furniture", "Grip leather":
+					mesh.mesh.surface_get_material(s).cull_mode = BaseMaterial3D.CULL_BACK
 					if not feder_meshes.has(mesh): feder_meshes.append(mesh)
 				"Feder steel":
 					mesh.set_surface_override_material(s, steel)
