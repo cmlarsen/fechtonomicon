@@ -28,6 +28,7 @@ The fencer is the app: a Godot 4.7 project that shows Meyer's guards, cuts, foot
     godot --path . --resolution 390x844 res://test/touch.tscn                          # must say "all passed"
     godot --path . --resolution 390x844 res://test/release.tscn                        # the app as it ships; must say "all passed"
     godot --path . --resolution 390x844 res://test/scroll.tscn                         # a finger in the Lexicon; must say "all passed"
+    godot --path . --resolution 600x900 res://test/mirror.tscn                         # every person and outfit, left-handed lit like right-handed; must say "all alike"
     godot --headless --path . res://test/facts.tscn                                    # the quiz against the cards, 400 rounds each; must say "all passed"
     SEED=1 BOOK=0 godot --path . --resolution 390x844 res://test/quiz.tscn             # a whole quiz, BOOK 0 to 2; must say "all passed"
     SEED=1 MS=40000 godot --path . --resolution 390x844 res://test/fuzz.tscn           # no errors
@@ -94,6 +95,6 @@ The guards stand in alphabetical order by the name on the screen (`line_up()`, s
 
 `sides` in `data/stage.dat` holds the side of each drawing (`LEFT` in `flow.py`). `sources` says who describes each side; the screen does not show it at present.
 
-The left-handed fencer is the same motion in a mirror (`facing()`, `stand_pair()`), so nothing is stored twice. In the cuts both men are mirrored and the attacker stays on the left.
+The left-handed fencer is the same motion in a mirror (`facing()`, `stand_pair()`), so nothing is stored twice. In a mirror Godot takes every front for a back, and a double-sided material then turns its normals inward (black clothes, green faces). So whatever he wears is drawn by `outfit/wear.gdshader` or `outfit/hair.gdshader`, which turn them back; a `StandardMaterial3D` on him must be one-sided. In the cuts both men are mirrored and the attacker stays on the left.
 
 In the Cuts tab Left | Right shows an exchange from the other side. The films show one side only, so the other is solved anew: `oscar/meyer/motion/film_other.py` puts both men in the mirror but keeps them right-handed, `anim.py NAME-a_other glb` makes the model and `bake/pair.py WORK NAME-a_other ...` the file in `bake/in/`. The subtitle says "the film mirrored". `both` is false for the Prellhau, which has no other side without a fault yet; the switch is dimmed there. `flipped` tells whether the camera looks from the mirrored place (`load_cut()`).
