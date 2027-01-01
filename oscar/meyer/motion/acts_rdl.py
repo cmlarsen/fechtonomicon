@@ -54,7 +54,7 @@ def from_bent(name,like,hit,knots,edge=1,slow=1.,hold=0,last=None,way=False,**_)
         w=np.array(json.load(open(flow.HERE/'rdl_ways.json'))[name]); v=[0.,*w[:,0],1.]; c=o['cross'].numpy(); o['cross']=acts.T_(PchipInterpolator(v,np.r_[c[:1],w[:,1:4],c[-1:]])(u)).float(); o['Rs']=acts.T_(flow.RotationSpline(v,Ro.from_matrix(np.stack([R[0],*(turned(z,e).numpy() for z,e in zip(w[:,4:7],w[:,7:])),R[-1]])))(u).as_matrix()).float()
     h=hit*T; m.update(kind='cut' if edge>0 else 'rise',hit=h,sweep=[max(.05,h-.35),h+.05],T=T,n=n,foot=[z*slow for z in m['foot']],through=None,slow=slow,like=like); return S[m['from']],S[m['to']],m,{k:v.float() for k,v in o.items()},acts.torch.arange(n)/acts.FPS
 shot_,film_,keys_=acts.shot,acts.from_film,acts.from_keys; acts.HOW.update(film=from_film,later=from_later,bent=from_bent); acts.CUTS=CUTS
-OBER=('TagShoulder-AlberRDL','TagShoulder_other-AlberRDL_other','TagShoulder-PflugRDL_other'); POINT=[f'{a}-LangortRDL' for a in('OchsRDL','OchsRDL_other','PflugRDL','PflugRDL_other','AlberRDL','SchrankhutRDL_other')]+['AlberRDL_other-LangortRDL_other']
+OBER=('TagShoulder-PflugRDL_other','TagShoulder_other-PflugRDL'); POINT=[f'{a}-LangortRDL' for a in('OchsRDL','OchsRDL_other','PflugRDL','PflugRDL_other','AlberRDL','SchrankhutRDL_other')]+['AlberRDL_other-LangortRDL_other']
 if sys.argv[1:2]==['strike']: os.environ['RDL_STRIKE']='1'; sys.argv=sys.argv[1:]
 if os.environ.get('RDL_STRIKE'):
     import strike
@@ -102,7 +102,7 @@ if os.environ.get('RDL_JOINS'):
         out={}
         for g in ALL:
             left=g not in RIGHT; way=swap if left else lambda n:n
-            for c,a in FROM.items(): a={'krumphau':'SchrankhutRDL_other','krone':'AlberRDL'}.get(c,way(a)) if left else a; i={'oberhau':f"{a}-{way('AlberRDL')}-strike"}.get(c,c+('_other' if left else '')); out.setdefault(c,{})[g]=[i] if g==a else [f'{g}-{a}',i]
+            for c,a in FROM.items(): a={'krumphau':'SchrankhutRDL_other','krone':'AlberRDL'}.get(c,way(a)) if left else a; i={'oberhau':f"{a}-{way('PflugRDL_other')}-strike"}.get(c,c+('_other' if left else '')); out.setdefault(c,{})[g]=[i] if g==a else [f'{g}-{a}',i]
             if g=='SchrankhutRDL': out['krumphau'][g]=['krumphau_low']
             far='LangortRDL_other' if (g!='LangortRDL')!=left or g=='LangortRDL_other' else 'LangortRDL'; side='' if far.endswith('_other') else '_other'; to=[] if g==far else [f'{g}-{far}']
             for c in('slice_over','slice_under'): out.setdefault(c,{})[g]=[*to,c+side]

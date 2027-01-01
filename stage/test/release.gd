@@ -92,7 +92,7 @@ func _ready() -> void:
 		await go("lexicon"); await wait(0.7)
 		check("  and the list holds only those", lex.listed.filter(func(o: Dictionary) -> bool: return not o.head).size() == lex.count() and lex.shelf.scroll_vertical == 0)
 		await tap(mid(lex.back)); await wait(0.7)
-	check("the books are %s" % [sizes], sizes == [68, 35, 88, 36, 71, 46].slice(0, sizes.size()))
+	check("the books are %s" % [sizes], sizes == [70, 37, 88, 36, 71, 46].slice(0, sizes.size()))
 	var living := []
 	for b in lex.books:
 		for e: Dictionary in b:

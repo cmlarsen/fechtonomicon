@@ -6,7 +6,7 @@ from flow_page import moves,pack
 ACTS=WORK/'acts'; STRIKES=WORK/'strikes'; PACE=1.2; flow_joins.FLOW=ACTS; played_=flow_joins.play; other=lambda n:n[:-6] if n.endswith('_other') else n+'_other'
 GUARDS=['Zornhut','Tag','Ochs','Langort','Pflug','Alber','Einhorn','Schluessel','Hangetort','Eisenport','Schrankhut','Nebenhut','Wechsel']; DRAWN_LEFT={'Langort','Pflug','Hangetort','Eisenport','Wechsel'}
 left=lambda n:(n.replace('_other','') in DRAWN_LEFT)!=n.endswith('_other'); on=lambda g,s:g if left(g)==s else other(g)
-CUTS={'oberhau':('Tag','Pflug'),'zornhau':('Zornhut','Wechsel'),'mittelhau':('Zornhut','Langort'),'unterhau':('Nebenhut','Ochs'),'zwerchhau':('Zornhut','Ochs'),'krumphau':('Zornhut','Eisenport'),'schielhau':('Tag','Ochs')}; FILES=dict(mittelhau='mittelhau',unterhau='unterhau',zwerchhau='zwerch',krumphau='krump',schielhau='schiel')
+CUTS={'oberhau':('Tag','Alber'),'zornhau':('Zornhut','Wechsel'),'mittelhau':('Zornhut','Langort'),'unterhau':('Nebenhut','Ochs'),'zwerchhau':('Zornhut','Ochs'),'krumphau':('Zornhut','Eisenport'),'schielhau':('Tag','Ochs')}; FILES=dict(mittelhau='mittelhau',unterhau='unterhau',zwerchhau='zwerch',krumphau='krump',schielhau='schiel')
 WIND=dict(Tag='Ochs',Zornhut='Ochs',Nebenhut='Pflug',Langort='Pflug',Wechsel='Pflug')
 def play(jobs,fps):
     """strokes of strike.py are solved for the pace of the stage and judged at it; as soon as a move of flow.py is among them, all is judged at the pace that one was solved for"""

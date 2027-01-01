@@ -72,6 +72,60 @@ Modern fencers, mostly cuts for show or for practice. A cut in earnest may look 
 
 The limits are ours: the range of the films with a margin. The thrust has no film behind it, only Silver and Giganti, and its numbers are not tried on a new stroke yet.
 
+## The sword as a lever
+
+Two hands on a long grip can turn the sword between them. The front hand drives on, the back hand slows, stops or is drawn back, and the blade whips over. Sean Franklin and others call this push-pull, and it is argued about. What the masters and the films say, read on 1 January 2027:
+
+### In the books
+
+| Source | Place | What it says | Use |
+|---|---|---|---|
+| Meyer 1570 | I.39v.1, out of the Hanget ort | in the cut from the right shoulder to the head, jerk the pommel hard to the inside of your arm, "so schwingt sich dein kling dester gewaltiger zu seinem Kopff" | the lever in a real cut from above, for power. The strongest place we have |
+| Meyer 1570 | I.35r.3 | short edge over the hand to the left ear: let the pommel snap up, "so gehet es desto dieffer" | goes deeper |
+| Meyer 1570 | I.14r.4, Kronhauw | "stoß den Knopff behendt ubersich" and hit behind his blade | the blade tips over on the spot |
+| Meyer 1570 | I.13r.4, double Prellhauw | the pommel touches the forearm at the hit | the far end of the turn, struck with the flat |
+| Danzig, Ringeck, Lew | D 16r.2, Duplieren | push the pommel under the right arm with the left hand | short blow from the bind |
+| Danzig | D 25r.2, Scheitelhau against the Kron | stay high with the arms, lift the pommel with the left hand, the point sinks | point over a parry |
+| Lecküchner | 89r | elbow down to the body, then snap the short edge at the head | one hand: the elbow is the lever |
+
+Meyer also asks for long arms (I.10v.2) and the strength of the whole body (preface, b3v). So the lever sits on top of the big cut and does not replace it. No gloss describes it for the plain Oberhau; Meyer's place above is the nearest. Not one of them says when in the stroke it happens.
+
+### Today
+
+- **For it.** Scholar Victoria: the lead hand is a moving fulcrum cast forward, the rear hand does the work of turning the blade. The Exiles: every cut has some of it, mostly from the rear hand. Matt Easton: calling it wrong is not justified.
+- **Against it.** Sean Franklin (SwordSTEM 2018, 2019): a pull on its own gives less speed than the body, weak structure and no follow-through; he grants that both together are faster. Michael Edelson: hands close together.
+- **Measured elsewhere.** In golf the torque of the wrists grows, falls off and is past zero before the hit (Nesbit and Serrano). In kendo the wrist of the best strikers slows sharply late in the cut, while college fencers keep pushing (Miyake and Kaga 2003, two against a few, 60 Hz). Energy goes from the arms into the tool when the hands slow down (White 2006, a model of golf).
+- **Longsword.** Renk measured 1000 to 2000 degrees a second at the peak. Merkert (2019) has 11.1 m/s for the point. Nobody has published the way of the two hands in an Oberhau, as far as we found.
+
+Both sides are satisfied by one order: both hands go forward with the blade held back; the lever works in the middle of the cut; at the hit it is over, the hilt is slowing and the blade is nearly in line with the arms.
+
+### In our films
+
+`lead.py` measures it with `lever(M,fps,hit)`. Six filmed Oberhau, Zornhau and Sturzhau, medians, seconds before the fastest moment of the point:
+
+| | -0.25 | -0.20 | -0.15 | -0.10 | -0.05 | 0 |
+|---|---|---|---|---|---|---|
+| Point, m/s | 6.3 | 7.5 | 9.6 | 10.7 | 13.3 | 15.3 |
+| Blade turns, degrees a second | 350 | 402 | 479 | 490 | 672 | 738 |
+| Cross along the swing, m/s | +0.4 | +0.2 | +0.9 | +1.9 | +3.0 | +3.8 |
+| Pommel along the swing, m/s | -1.6 | -1.9 | -1.4 | -0.8 | +0.3 | +1.1 |
+| Blade to right forearm, degrees | 90 | 95 | 87 | 73 | 63 | 50 |
+
+The pommel runs against the blow until 0.07 s before the peak. In fifteen of eighteen filmed cuts of every kind the pommel goes against the blow by 0.3 m/s or more at some moment of the last quarter second; in the other three, a Schielhau and both Zwerchhau, it stands still. The hands go forward while the blade stays cocked at a right angle to the forearm, and the turn comes in the last fifth of a second.
+
+### In our Oberhau
+
+| | Films, median | Ours at first | Ours now, right | Ours now, left |
+|---|---|---|---|---|
+| Still guard to hit | they come out of other movements | 0.99 s | 0.55 s | 0.57 s |
+| Point, m/s | 15.3 | 11.7 | 12.7 | 12.4 |
+| Blade turns, degrees a second | 738 | 403 | 563 | 530 |
+| Slowest pommel, m/s | -1.9 | +0.7 | -0.1 | -0.1 |
+| Blade to forearm at its widest | 95 | 66 | 93 | 59 |
+
+The solver finds no possible body for more yet: shoulders, back and balance set the limit, with a step of two metres under the cut. The filmed men step as far (1.7 to 2.2 m in these six), so this is a limit of our solver or of how we reckon forces, not of men.
+
+
 ## Open
 
 - A Fehler is two actions. The check looks at the last one only.

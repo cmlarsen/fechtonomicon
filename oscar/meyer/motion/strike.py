@@ -37,19 +37,22 @@ def body_clock(t,foot,T,hit,late,fly,rest):
     """the clock of hips and feet: they wait in the guard, the foot is in the air for `fly` seconds and lands `late` seconds after the hit, whatever the time of the solved move was"""
     from scipy.interpolate import PchipInterpolator
     down=hit+late; up=max(.06,down-fly); end=max(t[-1],down+.3); k=[(0.,0.),(up,foot[0]*rest),(down,foot[1]),(end,T)]; return PchipInterpolator(*map(np.array,zip(*k)))(t)
-def in_the_room(u,way,k,w,X,sword,hilt,turn,y0):
+def levered(u,ahead,k):
+    """where the hilt is on its way while the blade is at u: it runs `ahead` seconds before the hit and the blade has caught up 0.12 s after it. So the hands go first with the blade held back, and then the sword pivots between them: the cross slows down, the pommel stops or is pulled back, the point whips over"""
+    t=np.arange(len(u),dtype=float); g=ramp(T_(t),.0,max(k-.16*FAST,2)).numpy()*(1-ramp(T_(t),k-.14*FAST,k+.12*FAST).numpy()); return np.maximum.accumulate(np.interp(t+ahead*FAST*g,t,u))
+def in_the_room(u,way,k,w,X,sword,hilt,turn,y0,lag=0.):
     """the law of speed is for the point in the room. Hips that turn and travel on a clock of their own add to it or take away, so the sword is moved along its way until the sum is right"""
     pel=at(X['pel'],w); Q=rz(T_(turn*(np.unwrap(at(X['yaw'],w,True))-y0)).double()).numpy(); t=np.arange(len(u),dtype=float)
     for _ in range(6):
-        tip=pel+np.einsum('tij,tj->ti',Q,at(hilt,u)+at(sword,u)[:,:,2]*BLADE); S=np.r_[0,np.cumsum(np.linalg.norm(np.diff(tip,axis=0),axis=1))]+t*1e-7; want=np.r_[way[:k+1]/way[k]*S[k],S[k]+(way[k+1:]-way[k])/max(way[-1]-way[k],1e-9)*(S[-1]-S[k])]; u=np.maximum.accumulate(.3*u+.7*np.interp(np.interp(want,S,t),t,u))
+        tip=pel+np.einsum('tij,tj->ti',Q,at(hilt,levered(u,lag,k))+at(sword,u)[:,:,2]*BLADE); S=np.r_[0,np.cumsum(np.linalg.norm(np.diff(tip,axis=0),axis=1))]+t*1e-7; want=np.r_[way[:k+1]/way[k]*S[k],S[k]+(way[k+1:]-way[k])/max(way[-1]-way[k],1e-9)*(S[-1]-S[k])]; u=np.maximum.accumulate(.3*u+.7*np.interp(np.interp(want,S,t),t,u))
     return u
-def timed(name,top=11.,run=4.5,brake=1.4,trunk=5.,lead_=0.,late=.05,fly=.5,wait=0.,rest=1.,pace=1.2,hips=0,land=0.,turn=0):
+def timed(name,top=11.,run=4.5,brake=1.4,trunk=5.,lead_=0.,late=.05,fly=.5,wait=0.,rest=1.,pace=1.2,hips=0,land=0.,turn=0,lever=0.):
     x=source(name); m=dict(x['plan']); P=[pull(p) for p in x['men'][0]]; X={k:np.stack([np_(p[k]) for p in P]) for k in P[0]}; n=len(P); X=palms(X); y0=float(X['yaw'][-1]); R=rz(T_(turn*(np.unwrap(X['yaw'])-y0)).double()).numpy(); back=lambda v:np.einsum('tji,tj->ti',R,v); straight=m['kind']=='thrust' and not turn
     sword=np.einsum('tji,tjk->tik',R,X['Rs']); hilt=back(X['cross']-X['pel']); fine=np.linspace(0,n-1,(n-1)*20+1); tip=at(X['cross'],fine)+at(X['Rs'],fine)[:,:,2]*BLADE if straight else at(hilt,fine)+at(sword,fine)[:,:,2]*BLADE; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(tip,axis=0),axis=1))]
-    h=float(np.interp((m['hit']-land)*FPS_,fine,s)); go=min(h,run); hit=2*go/top/.92+(h-go)/3.5+wait; hit=round(hit*FAST)/FAST; T=hit+(m['T']-m['hit'])/pace; N=round(T*FAST)+1; t=np.arange(N)/FAST; tt=np.arange((N-1)*20+1)/FAST/20; v=law(tt,hit,T,h,s[-1]-h,top,run,brake); way=np.r_[0,np.cumsum((v[1:]+v[:-1])/2)]; k=np.searchsorted(tt,hit); way=np.where(tt<=tt[k],way/way[k]*h,h+(way-way[k])/max(way[-1]-way[k],1e-9)*(s[-1]-h)); u=np.interp(way[::20],s+np.arange(len(s))*1e-9,fine); w=body_clock(t,m['foot'],m['T'],hit,late,fly,rest)*FPS_; o={}; u=u if straight else in_the_room(u,way[::20],round(hit*FAST),w,X,sword,hilt,turn,y0); g=(1-ramp(T_(t),0,.15)+ramp(T_(t),T-.15,T)).numpy(); mild=lambda sd,l:slower(u,sd,l)*(1-g)+u*g; soft_,arms=mild(trunk,lead_),mild(trunk/2.5,lead_/3)
+    h=float(np.interp((m['hit']-land)*FPS_,fine,s)); go=min(h,run); hit=2*go/top/.92+(h-go)/3.5+wait; hit=round(hit*FAST)/FAST; T=hit+(m['T']-m['hit'])/pace; N=round(T*FAST)+1; t=np.arange(N)/FAST; tt=np.arange((N-1)*20+1)/FAST/20; v=law(tt,hit,T,h,s[-1]-h,top,run,brake); way=np.r_[0,np.cumsum((v[1:]+v[:-1])/2)]; k=np.searchsorted(tt,hit); way=np.where(tt<=tt[k],way/way[k]*h,h+(way-way[k])/max(way[-1]-way[k],1e-9)*(s[-1]-h)); u=np.interp(way[::20],s+np.arange(len(s))*1e-9,fine); w=body_clock(t,m['foot'],m['T'],hit,late,fly,rest)*FPS_; o={}; u=u if straight else in_the_room(u,way[::20],round(hit*FAST),w,X,sword,hilt,turn,y0,lever); uh=u if straight else levered(u,lever,round(hit*FAST)); g=(1-ramp(T_(t),0,.15)+ramp(T_(t),T-.15,T)).numpy(); mild=lambda sd,l:slower(u,sd,l)*(1-g)+u*g; soft_,arms=mild(trunk,lead_),mild(trunk/2.5,lead_/3)
     for k in FEET: o[k]=at(X[k],soft_ if hips and k in('yaw','Rp') else w,ANGLES(k))
-    for k in BODY_: o[k]=at(X[k],soft_ if k[0]=='S' else arms if k[:3]=='Rcl' else u,ANGLES(k))
-    y1=np.unwrap(o['yaw']); y1=y1-round((y1[-1]-y0)/2/np.pi)*2*np.pi; Q=rz(T_(turn*(y1-y0)).double()).numpy(); o['Rs']=Q@at(sword,u); o['cross']=o['pel']+np.einsum('tij,tj->ti',Q,at(hilt,u))
+    for k in BODY_: o[k]=at(X[k],soft_ if k[0]=='S' else arms if k[:3]=='Rcl' else uh,ANGLES(k))
+    y1=np.unwrap(o['yaw']); y1=y1-round((y1[-1]-y0)/2/np.pi)*2*np.pi; Q=rz(T_(turn*(y1-y0)).double()).numpy(); o['Rs']=Q@at(sword,u); o['cross']=o['pel']+np.einsum('tij,tj->ti',Q,at(hilt,uh))
     if straight: o['Rs'],o['cross']=at(X['Rs'],u),at(X['cross'],u)
     elif m['kind']=='thrust': g_=np.linspace(0,n-1,(n-1)*6+1); r=along(o['cross']+o['Rs'][:,:,2]*BLADE,at(X['cross'],g_)+at(X['Rs'],g_)[:,:,2]*BLADE)/6; o['Rs'],o['cross']=at(X['Rs'],r),at(X['cross'],r)
     m.update(T=(N-1)/FAST,n=N,fps=FAST,hit=hit,foot=[max(.06,hit+late-fly),hit+late],sweep=[hit-.25,hit+.05]); return x,m,{k:T_(v).float() for k,v in o.items()},torch.tensor(t).float()
@@ -75,9 +78,13 @@ def effort(q):
     x_,y_=chest[...,0],chest[...,1]; T_c=T_c+(12.8*.117**2+13.1*.10**2)*(cr(x_,acc(x_))+cr(y_,acc(y_)))*.6+cr(c-base,f)+M
     for part,*_ in big: T_c=T_c+sum(cr(g-base,f_)+h for f_,g,h in part)
     o['back']=T_c.add(1e-5).norm(dim=-1); w=total/80/9.81; o['shake']=(blur((w-blur(w,2.8)).pow(2).sum(-1),6.)+1e-6).sqrt(); return o
-def drive(m,base,t,like,iters=420,tight=0):
+def spin(R): z=R[...,2]; return ((z[1:]-z[:-1])*FAST).add(1e-6).norm(dim=-1)
+def pommel(R,cross):
+    """speed of the pommel along the swing of the blade, below zero where it is pulled against the blow"""
+    z=R[...,2]; d=z[1:]-z[:-1]; p=cross-z*.27; return ((p[1:]-p[:-1])*FAST*d/d.norm(dim=-1,keepdim=True).clamp(min=.02)).sum(-1)
+def drive(m,base,t,like,iters=420,tight=0,whip=1.,faster=1.,pull_=0.):
     """the timed stroke made possible: joints, floor and muscles as in verify.py, while the point keeps its speed"""
-    n=m['n']; k=torch.minimum(t*FAST,(n-1)-t*FAST); mask=ramp(k,0,9)[:,None]; q0=push(base,STILL(n)); planted={}; thrust=m['kind']=='thrust'; tip0=q0['tip']; v0=((tip0[1:]-tip0[:-1])*FAST).norm(dim=-1); near=torch.exp(-((t[1:]-m['hit']+.08)/.13)**2); aim=ramp(t,m['hit']-.35,m['hit']-.2)*(t<m['hit']+.02); far0=min(.68,m['far']+.03)
+    n=m['n']; k=torch.minimum(t*FAST,(n-1)-t*FAST); mask=ramp(k,0,9)[:,None]; q0=push(base,STILL(n)); planted={}; thrust=m['kind']=='thrust'; tip0=q0['tip']; w0=spin(q0['Rs']); v0=((tip0[1:]-tip0[:-1])*FAST).norm(dim=-1); near=torch.exp(-((t[1:]-m['hit']+.08)/.13)**2); sharp=torch.exp(-((t[1:]-m['hit']+.04)/.09)**2); w0=w0*(1+(whip-1)*sharp); v0=v0*(1+(faster-1)*near); early=torch.exp(-((t[1:]-m['hit']+.14)/.08)**2); p0=blur(pommel(q0['Rs'],q0['cross']),1.)-pull_*early; aim=ramp(t,m['hit']-.35,m['hit']-.2)*(t<m['hit']+.02); far0=min(.68,m['far']+.03)
     for s in 'RL': p=base['ball'+s]; planted[s]=((torch.cat([p[1:]-p[:-1],p[-1:]*0]).norm(dim=-1)<.001)&(base['air'+s]<.006)).float()
     def cost(q,d,add):
         possible(q,add); dd=lambda x:(x:=held(x))[2:]-2*x[1:-1]+x[:-2]; d3=lambda x:(x:=held(x))[3:]-3*x[2:-1]+3*x[1:-2]-x[:-3]
@@ -88,6 +95,7 @@ def drive(m,base,t,like,iters=420,tight=0):
         add('sword',rho(d['sw']/(.04 if thrust else .10)),1. if thrust else .5); add('sword',rho(d['sr']/rad(8 if thrust else 20)),.8 if thrust else .4)
         for x,w in(('tip',1.),('cross',.35)): back,side=bends(q[x],.003,12.); add('wave',back,(300. if thrust else 120.)*w); add('wave',side,14.*w)
         v=((q['tip'][1:]-q['tip'][:-1])*FAST).add(1e-6).norm(dim=-1); add('pace',(pos(.95*v0-v)/(.08*v0.max()))**2*near,3.); add('pace',(pos(v-1.15*v0-.6)/(.08*v0.max()))**2,.5)
+        if not thrust: w=spin(q['Rs']); add('lever',(pos(.97*w0-w)/(.08*w0.max()))**2*near,3.); add('lever',(pos(blur(pommel(q['Rs'],q['cross']),1.)-p0-.2)/.6)**2*early,3.)
         out=(q['cross']-(q['shR']+q['shL'])/2).norm(dim=-1); add('out',(pos(far0-out)/.03)**2*torch.exp(-((t-m['hit'])/.05)**2),1.)
         E=effort(q); [add('force',(pos(E[k+s]/LOAD[k]-.82+.08*tight)/.06)**2) for k in('wrist','elbow','shoulder','hands') for s in 'RL']; add('force',(pos(E['back']/LOAD['back']-.8+.08*tight)/.06)**2); add('force',(pos(E['shake']-.17+.02*tight)/.02)**2)
         for j,s in enumerate('RL'): z=planted[s][:,None]; add('stand',(d['foot'][:,2*j:2*j+2]/.002)**2*z,1.); add('stand',(d['air'][:,j]/.002)**2*z[:,0],.5); add('stand',(pos(-(base['air'+s]+d['air'][:,j]))/.002)**2,.5); add('lift',(pos(base['air'+s].clamp(max=.030)-base['air'+s]-d['air'][:,j])/.004)**2*(base['air'+s]>.012),.5)
@@ -109,6 +117,9 @@ def tell(name,m,M,f,note=''):
     v=tips(M); w=flaws(M); print(f"{name:26s} hit {m['hit']:.2f} top {v.max():.1f} m/s at {v.argmax()/FAST:.2f}, {len(f)} faults, wave {w['wave']:.0f}, {bent(m,M):.0f} in the strike {note}| "+' '.join(f'{z:.0f}' for z in v[::6]),flush=True); [print('      ',y) for y in f[:6]]
 def far(M,hit):
     i=int(round(hit*FPS_)); return max(float(np.linalg.norm(np_(p['cross'])-(np_(p['shR'])+np_(p['shL']))/2)) for p in M[max(0,i-3):i+3])
+def low(M,hit):
+    """metres the hands are below the shoulders when the edge is at the head"""
+    i=int(round(hit*FAST)); return -max(p['cross'][2]-(p['shR'][2]+p['shL'][2])/2 for p in M[max(0,i-2):i+2])
 def leads(M,hit):
     """the edge that goes first in the solved move, just before the hit"""
     from flow_page import leads as L; g=lambda k:np.array([r[k] for r in M],float); c=g('cross')+g('Rs')[...,2]*.7; v=np.diff(c,axis=0); i=slice(max(0,int((hit-.35)*FPS_)),int(hit*FPS_)); q=(v*(g('Rs')[1:,:,0]+g('Rs')[:-1,:,0])/2).sum(1)/np.maximum(np.linalg.norm(v,axis=1),1e-4); q=q[i].mean(); return 0 if abs(q)<.6 else int(np.sign(q))
@@ -121,20 +132,37 @@ def look(job):
         N,E_=drive(m,back_in(M),t,x['men'][0][0],250,again); f_,j_=check(name,m,N)
         if len(f_)<len(f): M,E,f,j=N,E_,f_,j_
     return name,m,M,f,j,{a:round(b) for a,b in E.items() if b>=1},round(time.time()-t0)
+def harder(job):
+    """a clean cut taken further step by step: the blade turns faster and the point gets quicker, and the last step without a fault stays"""
+    name,whip,faster,pull_,steps,iters=job; x=json.load(open(STRIKES/f'{name}.json')); m=x['plan']; M=x['men'][0]; t=torch.arange(m['n']).float()/FAST; f,j=check(name,m,M); best=(score(m,M,f,{}),M,f); trail=[round(best[0])]; miss=0
+    for i in range(steps):
+        N,E=drive(m,back_in(M),t,M[0],iters,1 if f else 0,whip,faster,pull_); f,j=check(name,m,N)
+        if f: N,E=drive(m,back_in(N),t,M[0],iters,1.3); f,j=check(name,m,N)
+        c=score(m,N,f,{}); trail.append(round(c)); M=N
+        if c<best[0]: best=(c,N,f); miss=0
+        else: miss+=1
+        if miss>2: break
+    return name,m,best,trail,(whip,faster,pull_,iters)
+def push_on(L):
+    with ProcessPoolExecutor(int(os.environ.get('POOL',13)),mp_context=mp.get_context('spawn')) as P:
+        top={}
+        for z in as_completed([P.submit(harder,(n,w,v,u,int(os.environ.get('STEPS',7)),i)) for n in L for w,v,u in((1.1,1.,.5),(1.1,1.04,1.),(1.2,1.,1.),(1.2,1.05,.5),(1.35,1.05,1.)) for i in(160,)]):
+            name,m,(c,M,f),trail,how=z.result(); o=lead.lever(M,FAST,m['hit']); print(f"{name:26s} {c:6.0f} {len(f)} faults top {tips(M).max():.1f} turn {o['turn']:.0f} pommel {o['pommel']:+.1f} cocked {o['cocked']:.0f} {how} {trail} {f[:2]}",flush=True); g=STRIKES/f'{name}.json'
+            if c<top.get(name,1e9): top[name]=c; json.dump(dict(name=name,cost=c,plan=m,faults_text=f,fps=FAST,trim=[0,len(M)-1],men=[M]),open(g,'w'))
 def bent(m,M):
     """how far the way of the point bends to and fro while it is fast, in degrees"""
     h=int(m['hit']*FAST); return flaws(M[max(0,h-24):h+7])['wave']
 def score(m,M,f,E):
     """less is better: faults, then a slow point at the hit, a hurried raise, waves, and what the solver could not smooth"""
-    v=tips(M); i=int(m['hit']*FAST); top=v[max(0,i-12):i+3].max(); early=np.percentile(v[:max(1,i-24)],95); w=dict(wave=waves(m,M)); aim=5. if m['kind']=='thrust' else 13.; return len(f)*1000+lead.cost(lead.order(M,FAST,m['hit']),m['kind'])+60*max(0,1-top/aim)*10+40*max(0,early/top-.3)*10+1.5*min(w['wave'],200)+.05*sum(E.values())
+    v=tips(M); i=int(m['hit']*FAST); top=v[max(0,i-12):i+3].max(); early=np.percentile(v[:max(1,i-24)],95); w=dict(wave=waves(m,M)); aim=5. if m['kind']=='thrust' else 13.; o=lead.lever(M,FAST,m['hit']); whip=0 if m['kind']=='thrust' else 300*max(0,1-o['turn']/650)+40*max(0,o['pommel']+1)+600*max(0,.55-far(M,m['hit']*FAST/FPS_))+600*max(0,low(M,m['hit'])-.08)*(m['from'][:3]=='Tag'); return whip+ len(f)*1000+lead.cost(lead.order(M,FAST,m['hit']),m['kind'])+60*max(0,1-top/aim)*10+40*max(0,early/top-.3)*10+1.5*min(w['wave'],200)+.05*sum(E.values())
 def wanted():
     """the moves that the stage plays when a cut or a thrust is called for"""
     p=json.load(open(OUT/'plan.json')); return sorted({i[-1].removesuffix('-strike') for a,x in p.items() if a!='back' for i in x.values()})
 from itertools import product
-STEP=((.06,.52),(.10,.56),(.14,.56),(.14,.62))
+STEP=((.06,.52),(.10,.56),(.14,.56),(.14,.62)); CUTSTEP=((.10,.46),(.14,.47),(.14,.50),(.17,.48))
 def grid(kind):
     if kind=='thrust': return [dict(top=a,run=r,brake=.5,late=l,fly=y,wait=w,turn=u,trunk=c) for (a,r),(l,y),w,u,c in product(((5.,1.2),(5.5,1.8),(6.5,2.4)),STEP,(0.,.08),(0.,1.),(4.,7.))]
-    return [dict(top=a,late=l,fly=y,turn=u,trunk=c,lead_=e,land=d,wait=w) for a,(l,y),u,(c,e),d,w in product((8.,9.,10.5),STEP,(0.,.5,1.),((3.,0.),(5.,2.),(8.,3.),(6.,-2.)),(0.,.18),(0.,.08))]
+    return [dict(top=a,late=l,fly=y,turn=u,trunk=c,lead_=e,land=d,wait=w,lever=z,rest=q) for a,(l,y),u,(c,e),d,w,z,q in product((11.5,12.5,13.),CUTSTEP,(0.,.5,1.),((5.,2.),(8.,3.)),(0.,.12),(0.,),(.06,.07,.08,.10),(.6,1.))]
 def rough(jobs):
     """how far the timed stroke is from a possible one before any solving, so that only the best starts are solved"""
     out=[]; old=dict(SPEED)
@@ -154,7 +182,7 @@ def run(L,iters=300,most=int(os.environ.get('STARTS',8))):
         for n,x in R.items():
             taken={}; pick=[]
             for c,k in sorted(x,key=lambda y:y[0]):
-                g=(k['late'],k['turn'],k.get('lead_',0)); tied=('turn',k['turn'])
+                g=(k['late'],k['turn'],k.get('rest',1),k.get('lever',0)); tied=('turn',k['turn'])
                 if taken.get(g,0)<2 and taken.get(tied,0)<(most/2 if source(n)['plan']['kind']=='thrust' else most) and len(pick)<most: taken[g]=taken.get(g,0)+1; taken[tied]=taken.get(tied,0)+1; pick.append((n,k,iters)); taken.setdefault('c',[]).append(round(c))
             print(n,'starts',taken['c'],flush=True); J+=pick
         for z in as_completed([P.submit(look,j) for j in J]):
@@ -166,6 +194,7 @@ if __name__=='__main__':
     L=[x for x in sys.argv[1:] if x!='fresh']
     if L==['list']: [tell(x['name'],x['plan'],x['men'][0],x['faults_text'],f"cost {x['cost']:.0f} {x['plan']['timing']} ") for x in(json.load(open(f)) for f in sorted(STRIKES.glob('*.json')))]
     elif L==['save']: X=[json.load(open(STRIKES/f'{n}.json')) for n in wanted() if (STRIKES/f'{n}.json').exists()]; X=[x for x in X if not x['faults_text']]; KEPT.write_text(''.join(json.dumps(ROUGH(x),separators=(',',':'))+'\n' for x in X)); print(len(X),'saved',round(KEPT.stat().st_size/1e6,1),'MB')
+    elif L[0]=='harder': push_on(L[1:])
     elif L==['restore']:
         STRIKES.mkdir(parents=True,exist_ok=True)
         for y in open(KEPT): x=json.loads(y); f=check(x['name'],x['plan'],x['men'][0])[0]; x['faults_text']=[y for y in f if y[:5]!='ORDER']; json.dump(x,open(STRIKES/f"{x['name']}.json",'w')); print(x['name'],len(x['faults_text']),'faults'+(', led by the body: solve it again' if len(f)>len(x['faults_text']) else ''))

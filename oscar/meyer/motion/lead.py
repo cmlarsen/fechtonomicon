@@ -21,6 +21,10 @@ def order(M,fps,hit,before=1.3):
     while i>a and f[i]>.4: i-=1
     while j<e and f[j]>.4: j+=1
     return o|dict(lift=(i-b)/fps,land=(j-h)/fps)
+def lever(M,fps,hit):
+    """the sword as a lever between the hands: turn, the fastest turning of the blade near the hit in degrees a second; pommel, its slowest speed along the swing in the last 0.25 s, below zero when it is pulled against the blow; cocked and laid, the angle between blade and right forearm at its widest before the hit and at the hit"""
+    g=lambda k:smooth(np.array([p[k] for p in M],float),max(.016*fps,.6),axis=0,mode='nearest'); Z=g('Rs')[:,:,2]; Z/=np.linalg.norm(Z,axis=1)[:,None]; d=np.gradient(Z,axis=0)*fps; w=np.linalg.norm(d,axis=1); d=d/np.maximum(w,1e-6)[:,None]; v=np.gradient(g('cross')-Z*.27,axis=0)*fps; h=min(round(hit*fps),len(M)-1); a=max(0,h-round(.25*fps)); f=g('wrR')-g('elR'); f/=np.linalg.norm(f,axis=1)[:,None]; q=np.degrees(np.arccos(np.clip((f*Z).sum(1),-1,1)))
+    return dict(turn=float(np.degrees(w[max(0,h-round(.12*fps)):h+round(.05*fps)+1].max())),pommel=float((v*d).sum(1)[a:h+1].min()),cocked=float(q[a:h+1].max()),laid=float(q[h]))
 def faults(o,kind='cut'):
     L=LIMITS['thrust' if kind=='thrust' else 'cut']; out=[]
     if o['hipsway']>.12 and o['hips']>L['hips']: out.append(f"LED BY THE HIPS  {100*o['hips']:.0f}% of {100*o['hipsway']:.0f} cm done when the blade starts, {100*L['hips']:.0f}% allowed")
