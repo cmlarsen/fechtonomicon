@@ -55,14 +55,14 @@ No third-party manuscript scans or video files are stored in git. All public-dom
 
 | Strike | German | *Cgm 582* Folio | Leading Edge | Footwork Pairing | Flow Lines (`from → to`) |
 |---|---|---|---|---|---|
-| **Wrath Cut** | *Zornhau* | `3r–4v` | Long edge (`+1`) | Passing step forward (*Vorschritt*) | `Luginsland → SchrankhutL`, `Luginsland → EberL` |
+| **Wrath Cut** | *Zornhau* | `3r–4v` | Long edge (`+1`) | Passing step forward (*Vorschritt*) | `Wacht → LangerOrt`, ending with the point at the face (3v) |
 | **Waker** | *Wecker* | `15r`, `19r`, `21r–22r` | Long edge (`+1`) into high point | **Offline leap right** (*Springen / Seitenschritt*) | `SchrankhutR → StierL`, `EberR → StierL`, `Luginsland → StierL` |
 | **Disarming / Scaffolding Cut** | *Entrüsthau* | `25r`, `46v`, `81v`, `84r` | Short/blunt edge (`-1`) or strong | **Offline leap right** with the right foot (*Springen / Seitenschritt*); our moves still leap left | `SchrankhutL → StierR`, `Bastei → StierR`, `EberL → StierR` |
-| **Constrainer** | *Zwinger* | `28v` | Short/blunt edge (`-1`) over blade | Passing step forward | `Bastei → StierL`, `SchrankhutL → LangerOrt` |
-| **Endangering Cut** | *Geférhau* | `29r–29v` | Long edge (`+1`) dropping point low | Gathering / lunge step (*Nachschritt / Ausfall*) | `Luginsland → EberR`, `Luginsland → SchrankhutR`, `Luginsland → Bastei` |
-| **Waver** | *Wincker* | `30r` | Long edge (`+1`) winding short edge | Passing step forward | `StierR → StierL`, `StierL → StierR`, `StierR → EberL` |
-| **High Cut** | *Oberhau* | `3v`, `69v` | Long edge (`+1`) | Passing or gathering step | `Luginsland → LangerOrt`, `StierR → Bastei`, `StierR → SchrankhutL`, `StierL → SchrankhutR`, `StierL → Bastei` |
-| **Rising Cut** | *Unterhau* | `33r`, `200r` | Long (`+1`) or short (`-1`) edge up | Passing or gathering step | `Bastei → Luginsland`, `SchrankhutR → Luginsland`, `SchrankhutL → Luginsland`, `EberR → Luginsland`, `EberL → Luginsland` |
+| **Constrainer** | *Zwinger* | `28v` | Short/blunt edge (`-1`) over blade | Passing step forward | `BasteiL → LangerOrt`, left foot in front at first (28v) |
+| **Endangering Cut** | *Geférhau* | `29r–29v` | Long edge (`+1`), arm stays high, the point sinks to face or chest | Spring with the right foot, the left was in front | `Luginsland → EberR`, `Luginsland → SchrankhutR`, `Luginsland → Bastei` |
+| **Waver** | *Wincker* | `30r` | Begins as a blow with the long edge, turns in the blow and hits with the short edge, then goes through to the other side | Passing step forward | `StierR → StierL`, `StierL → StierR`, `StierR → EberL` |
+| **High Cut** | *Oberhau* | `3v`, `69v` | Long edge (`+1`) | Passing or gathering step | `Luginsland → LangerOrt`: after each blow fall into the point (39r, 38v) |
+| **Rising Cut** | *Unterhau* | `33r`, `200r` | The short edge (`-1`) goes first, mostly from the left (65r) | Right foot first, the left one after | `SchrankhutL → LangerOrt` |
 | **Thrust / Long Point** | *Stich / Langer Ort* | `4r`, `200v`; Kal `73r` | Point online (`thrust`) | Passing or lunge step | Any guard `→ LangerOrt` (especially `Bastei`, `EberR`, `EberL`, `StierR`, `StierL`, `SchrankhutR`) |
 
 ---

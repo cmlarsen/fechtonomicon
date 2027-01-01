@@ -26,16 +26,16 @@ tight = json.load(open(mf.FLOW / 'tight.json')) if (mf.FLOW / 'tight.json').exis
 
 # Canonical Messer strike/action table: action -> preferred list of direct strike moves
 ACTION_MOVES = {
-    'zornhau':       ['Luginsland-SchrankhutL', 'Wacht-SchrankhutL', 'Luginsland-EberL'],
+    'zornhau':       ['Wacht-LangerOrt'],
     'wecker':        ['SchrankhutR-StierL', 'EberR-StierL', 'Luginsland-StierL'],
     'entrusthau':    ['SchrankhutL-StierR', 'Bastei-StierR', 'EberL-StierR'],
-    'zwinger':       ['Bastei-StierL', 'SchrankhutL-LangerOrt'],
+    'zwinger':       ['BasteiL-LangerOrt'],
     'geferhau':      ['Luginsland-EberR', 'Luginsland-SchrankhutR', 'Luginsland-Bastei'],
     'wincker':       ['StierR-StierL', 'StierL-StierR', 'StierR-EberL', 'StierL-EberR'],
-    'oberhau':       ['StierR-Bastei', 'StierL-Bastei', 'Wacht-LangerOrt', 'Luginsland-LangerOrt', 'StierR-SchrankhutL', 'StierL-SchrankhutR'],
-    'unterhau':      ['Bastei-Luginsland', 'BasteiL-Luginsland', 'EberR-Luginsland', 'EberL-Luginsland', 'SchrankhutR-Luginsland', 'SchrankhutL-Luginsland'],
-    'mittelhau':     ['BasteiL-EberL', 'Wacht-EberL'],
-    'thrust':        ['EberR-LangerOrt', 'Bastei-LangerOrt', 'BasteiL-LangerOrt', 'EberL-LangerOrt', 'StierR-LangerOrt', 'StierL-LangerOrt', 'SchrankhutR-LangerOrt', 'HangenderOrt-LangerOrt'],
+    'oberhau':       ['Luginsland-LangerOrt'],
+    'unterhau':      ['SchrankhutL-LangerOrt'],
+    'mittelhau':     ['Wacht-EberL'],
+    'thrust':        ['EberR-LangerOrt', 'Bastei-LangerOrt', 'EberL-LangerOrt', 'StierR-LangerOrt', 'StierL-LangerOrt', 'SchrankhutR-LangerOrt', 'HangenderOrt-LangerOrt'],
     'back':          ['LangerOrt-SchrankhutR-back', 'LangerOrt-BasteiL-back', 'LangerOrt-EberR-back', 'LangerOrt-StierL-back', 'EberR-Bastei-back', 'StierR-SchrankhutR-back'],
     'umschlagen':    ['HangenderOrt-StierL'],
     'schnitt':       ['HangenderOrt-EberL'],
@@ -44,6 +44,13 @@ ACTION_MOVES = {
     'abnehmen':      ['Sprechfenster-StierL'],
     'halbmesser':    ['GewappneteHand-LangerOrt'],
 }
+NAMED = {
+    'Wacht-LangerOrt': dict(name='Zornhau'),
+    'BasteiL-LangerOrt': dict(name='Zwinger', kind='rise', edge=-1),
+    'SchrankhutL-LangerOrt': dict(name='Unterhau'),
+}
+for k, x in NAMED.items():
+    m[k].update(x)
 
 
 def step_to(a, b):

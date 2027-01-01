@@ -53,15 +53,15 @@ R and L: the foot in front. None of these strokes has the new timing yet.
 
 | Attack | The text | Ours | Verdict | What to do |
 |---|---|---|---|---|
-| Zornhau 3v | from the right, from above; let the point shoot in at face or chest | ends low in the Schrankhut or Eber | contradicts: the end | Wacht to the Langer Ort |
+| Zornhau 3v | from the right, from above; let the point shoot in at face or chest | ends low in the Schrankhut or Eber | contradicts: the end | **done**: Wacht to the Langer Ort, long edge |
 | Wecker 14v | L in front, at the shoulder or in the right Schrankhut; leap with the **right** foot well to the right; long edge on his blade, then the point to the face | both feet slide, or the left one passes | contradicts: the step | solve again, Schrankhut to Langer Ort with a leap |
 | Entrüsthau 25r | L in front, Messer on the ground at the right; leap well to your **right**, hilt before the head, thumb below, short edge to his upper left | out of guards on the left, R in front, leap to the left | contradicts: side, foot and beginning | solve again, right Schrankhut to the Stier |
-| Zwinger 28v | L in front, point on the ground, thumb below; **short** edge with a long arm over his Messer to the face; keep the long point | R in front, or ends in the Stier | contradicts: the foot, or the end | left Bastei to the Langer Ort, over his blade |
+| Zwinger 28v | L in front, point on the ground, thumb below; **short** edge with a long arm over his Messer to the face; keep the long point | R in front, or ends in the Stier | contradicts: the foot, or the end | **done**: left Bastei to the Langer Ort, short edge, the right foot passes |
 | Geferhau 29r | Luginsland with **L** in front; spring with the right foot, long edge from above, keep the arm high and sink the point to face or chest | the left foot passes, the hilt drops to the belt | contradicts: foot and end | needs a Luginsland with the left foot in front; ends in the Hangender Ort |
 | Wincker 30r | L in front; long edge with a long arm, turn in the blow and hit with the **short** edge, go through and hit the other side | one blow with the long edge from Stier to Stier | contradicts: edge and second blow | a chain of two |
-| Oberhau 31r, 39r, 38v | from the right shoulder straight from above, long arm, L in front in the Luginsland, spring with the right; after each blow fall into the point | to the Langer Ort: right. To the Schrankhut or Bastei: low | agrees or contradicts, by the way chosen | keep only those that end in the point |
-| Unterhau 65r | long arm, mostly from the left, right foot first and left one after; the **short** edge goes first; then the long point | long edge from the left; ends high | contradicts: edge and end | left Schrankhut to the Langer Ort |
-| Mittelhau | the name is not in the book | level cut | ours | keep one, and say that it is ours |
+| Oberhau 31r, 39r, 38v | from the right shoulder straight from above, long arm, L in front in the Luginsland, spring with the right; after each blow fall into the point | to the Langer Ort: right. To the Schrankhut or Bastei: low. The right foot is in front already and only slides | contradicts: the foot, and the end by the way chosen | end **done**: only Luginsland to the Langer Ort is kept. Foot open: needs the Luginsland with the left foot in front, as the Geferhau |
+| Unterhau 65r | long arm, mostly from the left, right foot first and left one after; the **short** edge goes first; then the long point | long edge from the left; ends high | contradicts: edge and end | **done**: left Schrankhut to the Langer Ort, short edge, right foot first |
+| Mittelhau | the name is not in the book | level cut | ours | **done**: one kept, Wacht to the left Eber; its card says that the name and the level way are ours |
 | Thrust 188v, 200r | L in front, long arm, step with the right in the thrust | the same | agrees | |
 | Umschlagen 6r, 82v | strike round from the bind to the other opening | the same | agrees; the end is ours | |
 | Schnitt 102v | he strikes round: spring with the **left** foot to his right side, long edge over his arm, press away | no step, a swing down to the hip | contradicts: step and kind | solve again as a press |
@@ -76,4 +76,4 @@ Nothing in the book says from which side a left-handed man does it; the app's mi
 
 - The errors are mostly in the **end** of a blow and in the **step**, hardly ever in the edge. Ends were chosen for the flow of the guards, and a step straight ahead was the easy one to solve.
 - The Meyer and RDL cuts from the **right** were read carefully once and hold. Those from the **left** were made as mirrors, and the texts treat the left side differently.
-- The Messer moves were named after they were solved. Eleven of sixteen do not do what their name says.
+- The Messer moves were named after they were solved. Eleven of sixteen did not do what their name says; the Zornhau, Zwinger and Unterhau do now, by choosing another stroke that was already solved.
