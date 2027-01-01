@@ -5389,6 +5389,149 @@
           "author": "Steel City Historical Fencing"
         }
       ]
+    },
+    {
+      "id": "meyer1570.long.tritt",
+      "category": "footwork",
+      "master": ["Joachim Meyer"],
+      "weapon": "longsword",
+      "originalTerm": "Tritt",
+      "englishTerm": "Step",
+      "definition": "Every cut has its own step, made together with the cut.",
+      "briefDescription": "Every cut has its own step, and the two happen together.",
+      "fullDescription": "Meyer gives the steps a chapter of their own. All fencing is for nothing, he says, however skilful it is, if the steps aren't used correctly with it. He quotes an old rule: whoever steps only after the cut will have little joy of their art.\n\nSo each cut gets its own step, at the same time as the cut. Step too early or too late and you ruin your own piece.\n\nHe names three kinds of step: forward and back, to the side along a triangle, and the broken or stolen step, where a foot starts forward and is set down behind you instead. He keeps the last one for the rapier.",
+      "briefApplication": "Start the sword and let the foot travel under it, so that cut and step finish together.",
+      "fullApplication": "Step with the foot of the side you cut from: the right foot for a cut from the right, the left foot for a cut from the left.\n\nMeyer also uses the step to deceive. Look as if you were about to take a long step and stay close with your feet. When they expect you to come slowly, be on them quickly with long steps.\n\nMeyer doesn't say whether hand or foot moves first inside that shared time. George Silver, an Englishman writing in 1599, does: the hand goes before the foot, because the hand is faster. The filmed cuts we measured for this app mostly agree. The sword starts, the foot leaves the ground just after it and lands at about the moment of the hit.",
+      "interpretationLabel": "Meyer 1570",
+      "attribution": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570)",
+      "original": {
+        "text": "Wer Trit erst nach den Häuwen,\nDarff sich seiner kunst wenig frewen.\n\nDerwegen ein jeder streich sein eigen Trit muß haben, welcher zugleich mit dem streich soll geschehen, wiltu anderst etwas mit deinen stucken welcher du dich gebrauchest außrichten, denn Trittestu zu frü oder zu spat, so ist es umb dein stuck geschehen, und bringest dich also selbst umb deine Häuw",
+        "translation": "Whoever initially steps after the cut\nmay find little joy in their art.\n\nTherefore, each strike must have its own step, which should occur simultaneously with the strike. If you want to achieve anything with the sequences you use but you step too early or too late, then your sequence is ruined and you yourself bring your cuts to naught.",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.23v–24r",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
+      "interpretations": [
+        {
+          "id": "liechtenauer-danzig",
+          "label": "Danzig",
+          "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452), with Ringeck and Lew",
+          "briefDescription": "Follow every cut with the foot of the side you cut from.",
+          "fullDescription": "Stand with the left foot in front to cut from the right, and with the right foot in front to cut from the left. Then let the back foot follow the cut.\n\nAll three glosses call a cut false when the foot stays behind. Ringeck gives the reason: one side of the body is left behind, so the cut is too short and can't take its proper way down to the other side. When the foot follows, the Danzig gloss says, the body comes rightly into balance and the cuts are long and true.",
+          "briefApplication": "Cut first and let the foot follow, every time and on both sides.",
+          "fullApplication": "To follow is the glosses' own word: the cut leads and the foot goes after it. They don't say how far behind it may be.\n\nA still older commentary, Nuremberg 3227a, asks for steps that are measured: neither too short nor too long, and sure enough that you can go straight on if your first blow fails.",
+          "sources": [
+            {
+              "title": "Pseudo-Peter von Danzig gloss of the longsword (English)",
+              "url": "https://wiktenauer.com/wiki/Pseudo-Peter_von_Danzig/Cory_Winslow_2016",
+              "type": "text",
+              "author": "Translated by Cory Winslow"
+            },
+            {
+              "title": "Ringeck gloss, Dresden C 487, fol. 11v to 13v",
+              "url": "https://wiktenauer.com/wiki/Sigmund_Ringeck",
+              "type": "text",
+              "author": "Sigmund Ringeck"
+            },
+            {
+              "title": "Nuremberg 3227a, fol. 20r to 23v",
+              "url": "https://wiktenauer.com/wiki/Pseudo-Hans_D%C3%B6bringer",
+              "type": "text",
+              "author": "Anonymous"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Meyer 1570, ch. 7: Steps (English)",
+          "url": "https://wiktenauer.com/wiki/Joachim_Meyer/Garber_Sword_Ch7_2023",
+          "type": "text",
+          "author": "Translated by Rebecca Garber"
+        },
+        {
+          "title": "Meyer 1570, fol. I.23v (original German)",
+          "url": "https://wiktenauer.com/wiki/Page:Gr%C3%BCndtliche_Beschreibung_der_Kunst_des_Fechtens_(Joachim_Me%C3%BFer)_1570.pdf/67",
+          "type": "text",
+          "author": "Joachim Meyer"
+        },
+        {
+          "title": "Paradoxes of Defence (1599), section 14",
+          "url": "https://wiktenauer.com/wiki/George_Silver",
+          "type": "text",
+          "author": "George Silver",
+          "note": "English tradition"
+        }
+      ]
+    },
+    {
+      "id": "meyer1570.long.hauen",
+      "category": "concept",
+      "master": ["Joachim Meyer"],
+      "weapon": "longsword",
+      "originalTerm": "Hauen",
+      "englishTerm": "Cutting",
+      "definition": "What every cut has in common: long arms, at the opponent, as soon as you can reach.",
+      "briefDescription": "What all cuts share: long arms, aimed at the opponent, and begun as soon as you can reach.",
+      "fullDescription": "Meyer sorts all cuts into two kinds. The straight ones are struck at the opponent with the long edge and extended arms. There are four: Oberhau, Zornhau, Mittelhau and Unterhau. Every other cut comes from these, and so he calls them the principal cuts. In the turned ones, such as the Zwerchhau and the Krumphau, the hands turn the sword during the cut, so that the short edge or the flat hits.\n\nA cut doesn't stop where it hits. It runs through three guards: it starts in one, passes through a second and ends in a third. The Oberhau goes from Vom Tag through Langort to Alber. So you always end somewhere you can begin again.",
+      "briefApplication": "Don't wait in a guard. Cut as soon as you can reach.",
+      "fullApplication": "Meyer warns against standing long in a guard. Come into it, and as soon as you can reach the opponent, attack.\n\nHe also says that a good fencer doesn't just parry. When the other one cuts, they cut too, and when the other one steps, they step too.\n\nFor your own practice: let the point start before your weight does. If your body goes first, the opponent sees the cut coming while your sword is still standing still.",
+      "interpretationLabel": "Meyer 1570",
+      "attribution": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570)",
+      "original": {
+        "text": "Der Häuw aber so viel das Schwerdt jetzt belangt, sind zweierley underschiedne art, als gerade und verkerte Häuw, die Gerade nenne ich so mit Langer schneid und außgestreckten Armen gegen dem Man gehauwen werden, deren sein vier Ober, Zorn, Mittel, Underhauw",
+        "translation": "There are two different types of cuts which are now relevant to the sword, the straight and inverted cuts. I name “the straight cuts” those which are cut against an opponent with the long edge and extended arms, of which there are four: High, Wrath, Middle, and Low Cut.",
+        "place": "Joachim Meyer, Gründtliche Beschreibung der Kunst des Fechtens (1570), fol. I.10v",
+        "textCredit": "Transcription by Michael Chidester (Wiktenauer), CC BY 4.0",
+        "translationCredit": "Translation by Rebecca L. R. Garber, CC BY 4.0",
+        "url": "https://wiktenauer.com/wiki/Joachim_Meyer"
+      },
+      "interpretations": [
+        {
+          "id": "liechtenauer-danzig",
+          "label": "Danzig",
+          "attribution": "Pseudo-Peter von Danzig gloss on Liechtenauer, in the Codex Danzig (1452), with Ringeck and Lew",
+          "briefDescription": "Cut at the opponent and not at the sword, with the strength of the whole body, and keep the point on them.",
+          "fullDescription": "Whatever you want to fence, do it with the whole strength of the body. Cut close, at the head and at the body, and keep the point before the face or the chest. Then they can't change through below your sword.\n\nThe older commentary in Nuremberg 3227a has a picture for a straight thrust along the sword: as if a cord or thread were tied to your point and pulled it to the nearest opening. It too tells you to go for the opponent and not for the sword, and warns that whoever cuts in a wide curve is often put to shame.",
+          "briefApplication": "Strike first, the moment one step or one leap would reach them.",
+          "fullApplication": "Nuremberg 3227a calls the first blow the Vorschlag. Strike it boldly as soon as you see you can reach. If it hits, follow it up. If they stop it, stay on the sword, feel whether they are hard or soft, and work on.\n\nKeep measure in everything. Don't strike the first blow so hastily that you can't recover for the next one.",
+          "sources": [
+            {
+              "title": "Pseudo-Peter von Danzig gloss of the longsword (English)",
+              "url": "https://wiktenauer.com/wiki/Pseudo-Peter_von_Danzig/Cory_Winslow_2016",
+              "type": "text",
+              "author": "Translated by Cory Winslow"
+            },
+            {
+              "title": "Ringeck gloss, Dresden C 487, fol. 11v to 13v",
+              "url": "https://wiktenauer.com/wiki/Sigmund_Ringeck",
+              "type": "text",
+              "author": "Sigmund Ringeck"
+            },
+            {
+              "title": "Nuremberg 3227a, fol. 20r to 23v",
+              "url": "https://wiktenauer.com/wiki/Pseudo-Hans_D%C3%B6bringer",
+              "type": "text",
+              "author": "Anonymous"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Meyer 1570, ch. 4: The cuts (English)",
+          "url": "https://wiktenauer.com/wiki/Joachim_Meyer/Garber_Sword_Ch4_2023",
+          "type": "text",
+          "author": "Translated by Rebecca Garber"
+        },
+        {
+          "title": "Meyer 1570, fol. I.10v (original German)",
+          "url": "https://wiktenauer.com/wiki/Page:Gr%C3%BCndtliche_Beschreibung_der_Kunst_des_Fechtens_(Joachim_Me%C3%BFer)_1570.pdf/41",
+          "type": "text",
+          "author": "Joachim Meyer"
+        }
+      ]
     }
   ]
 }
