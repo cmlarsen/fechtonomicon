@@ -117,11 +117,13 @@ The pommel runs against the blow until 0.07 s before the peak. In fifteen of eig
 
 | | Films, median | Ours at first | Ours now, right | Ours now, left |
 |---|---|---|---|---|
-| Still guard to hit | they come out of other movements | 0.99 s | 0.55 s | 0.57 s |
-| Point, m/s | 15.3 | 11.7 | 12.7 | 12.4 |
-| Blade turns, degrees a second | 738 | 403 | 563 | 530 |
-| Slowest pommel, m/s | -1.9 | +0.7 | -0.1 | -0.1 |
-| Blade to forearm at its widest | 95 | 66 | 93 | 59 |
+| Still guard to hit | they come out of other movements | 0.99 s | 0.55 s | 0.52 s |
+| Point, m/s | 15.3 | 11.7 | 12.7 | 12.5 |
+| Blade turns, degrees a second | 738 | 403 | 563 | 538 |
+| Slowest pommel, m/s | -1.9 | +0.7 | -0.1 | +0.4 |
+| Blade to forearm at its widest | 95 | 66 | 93 | 52 |
+
+The Oberhau after the RDL glosses, from the right and the left shoulder: blade 501 and 529 degrees a second, pommel -2.0 and +0.5 m/s. All four come down in one straight line, seen by the man they are aimed at.
 
 The solver finds no possible body for more yet: shoulders, back and balance set the limit, with a step of two metres under the cut. The filmed men step as far (1.7 to 2.2 m in these six), so this is a limit of our solver or of how we reckon forces, not of men.
 
