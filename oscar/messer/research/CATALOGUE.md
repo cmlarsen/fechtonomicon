@@ -57,7 +57,7 @@ No third-party manuscript scans or video files are stored in git. All public-dom
 |---|---|---|---|---|---|
 | **Wrath Cut** | *Zornhau* | `3r–4v` | Long edge (`+1`) | Passing step forward (*Vorschritt*) | `Luginsland → SchrankhutL`, `Luginsland → EberL` |
 | **Waker** | *Wecker* | `15r`, `19r`, `21r–22r` | Long edge (`+1`) into high point | **Offline leap right** (*Springen / Seitenschritt*) | `SchrankhutR → StierL`, `EberR → StierL`, `Luginsland → StierL` |
-| **Disarming / Scaffolding Cut** | *Entrüsthau* | `25r`, `46v`, `81v`, `84r` | Short/blunt edge (`-1`) or strong | **Offline leap left** (*Springen / Seitenschritt*) | `SchrankhutL → StierR`, `Bastei → StierR`, `EberL → StierR` |
+| **Disarming / Scaffolding Cut** | *Entrüsthau* | `25r`, `46v`, `81v`, `84r` | Short/blunt edge (`-1`) or strong | **Offline leap right** with the right foot (*Springen / Seitenschritt*); our moves still leap left | `SchrankhutL → StierR`, `Bastei → StierR`, `EberL → StierR` |
 | **Constrainer** | *Zwinger* | `28v` | Short/blunt edge (`-1`) over blade | Passing step forward | `Bastei → StierL`, `SchrankhutL → LangerOrt` |
 | **Endangering Cut** | *Geférhau* | `29r–29v` | Long edge (`+1`) dropping point low | Gathering / lunge step (*Nachschritt / Ausfall*) | `Luginsland → EberR`, `Luginsland → SchrankhutR`, `Luginsland → Bastei` |
 | **Waver** | *Wincker* | `30r` | Long edge (`+1`) winding short edge | Passing step forward | `StierR → StierL`, `StierL → StierR`, `StierR → EberL` |
@@ -75,7 +75,7 @@ Derived from Lecküchner *Cgm 582* (`66v`, `185v`, `186r`, `201v`, plus the bala
 |---|---|---|---|
 | **Passing Step** | *Schreiten / Vorschritt* | `pass` | Rear foot passes forward past the standing foot (`~0.75–1.05 m`), landing together with the cut or thrust; swaps lead foot (`L ↔ R`). |
 | **Gathering Step & Lunge** | *Nachschritt / Ausfall* | `gather` | Lead foot advances (`~0.28–0.35 m`) with the cut or thrust while the rear foot follows to preserve guard stance and measure without swapping lead (`L → L` or `R → R`). |
-| **Offline Leap / Side Step** | *Springen / Seitenschritt* | `offline` | Explosive diagonal-lateral step off the centerline (`±0.26 m` lateral + forward advance) powering *Wecker* (stepping right offline against *Stier*) and *Entrüsthau* (stepping left offline against *Luginsland*). |
+| **Offline Leap / Side Step** | *Springen / Seitenschritt* | `offline` | Explosive diagonal-lateral step off the centerline (`±0.26 m` lateral + forward advance) powering *Wecker* (stepping right offline against *Stier*) and *Entrüsthau* (the text leaps right against *Luginsland*; our moves still go left). |
 | **Retreating Step** | *Rückschritt / Abzug* | `back` | Front foot steps back past the rear foot to widen measure, fall back into *Bastei* / *Schrankhut*, or exit cleanly after a thrust (*Abzug*). |
 | **Circular Stepping** | *Umbeschreiten* | Chain of `offline` + `pass` | Pivoting and stepping around the opponent's flank in close measure to win the outside line for *Winden*, *Durchlaufen*, and *Messer Nehmen*. |
 | **Standing on the Scales** | *Auf der Waage stehen* | Zero-moment-point balance (`verify.py`) | Centered, poised weight distribution (*"wie auf einer Waage"*) allowing instantaneous shift forward, back, or offline without telegraphing or over-committing (`sway < 3 cm` in guards, `< 6 cm` in motion). |

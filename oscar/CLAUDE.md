@@ -14,6 +14,7 @@ Blender and posed from period pictures: 12 Meyer guards, 14 Meyer strikes and ha
 | `docs/AGENT_BRIEFS.md` | You delegate research or judging. The briefs that worked. |
 | `docs/reports/` | You want the three judge reports as written. |
 | `meyer/research/CATALOGUE.md`, `fiore/research/CATALOGUE.md` | You look for the next pose, or need evidence for a name, foot or folio. |
+| `meyer/research/STRIKING.md` | You time a cut or a thrust, or write about one: what Meyer, the glosses, 3227a and Silver say about hand, body and foot, what the films show, and the limits we took. |
 | `liechtenauer/research/CATALOGUE.md` | You pose other masters of the Liechtenauer tradition: sources, links, licences, feet. Written by an agent: check the feet again before posing. No scans saved yet. |
 | `liechtenauer/research/rdl/README.md` | You make a variant in the RDL tradition (Ringeck, Danzig, Lew) beside Meyer: what differs, what to build, card corrections. Quotes checked against transcriptions, not scans; fourteen guards, the 182 moves between them, the five hidden cuts from both sides and the thrusts are done. |
 | `meyer/README.md` | You (or the user) use the .blend by hand. |
